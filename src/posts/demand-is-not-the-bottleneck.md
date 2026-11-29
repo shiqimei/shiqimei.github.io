@@ -95,8 +95,6 @@ Fennec already has most of the parts: intake from Discord and feedback channels,
 
 Agents don't lack ability. What they lack is knowing what to do next without someone holding the whip.
 
-<p class="post-note"><em>This post came out of a question I asked my agent: does an agent need a new operating system? We talked it through and found that Unix already answers how agents use computers. The part that's actually stuck is how humans hand demand to agents.</em></p>
-
 </div>
 
 <div class="lang-zh">
@@ -188,7 +186,5 @@ Fennec 已经有大部分零件了：Discord 和反馈渠道接入、queue、知
 - 每个项目一个 owner agent：拿着章程，盯着反馈、崩溃、CI 和 thread 里的抱怨，往 queue 里提案，每条附上信号来源；否决理由自动写回知识库。
 
 agent 不缺能力，缺的是不用人挥鞭子，也知道下一步该干什么。
-
-<p class="post-note"><em>这篇是从我问 agent 的一个问题聊出来的：agent 需要一个新的操作系统吗？聊到最后发现，agent 怎么用电脑，Unix 已经回答得很好了；真正卡住的是人怎么把需求交给 agent。</em></p>
 
 </div>
