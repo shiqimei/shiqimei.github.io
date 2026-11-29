@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1072" height="460" viewBox="0 0 1072 460" role="img" aria-labelledby="title desc">
+  <title id="title">From human-whipped agents to signal-driven agents</title>
+  <desc id="desc">Top: every task passes through the human, so work stops when the human stops. Bottom: an owner agent reads demand signals directly, proposes work, and the human only picks.</desc>
+  <rect width="1072" height="460" fill="#000"/>
+  <g font-family="SFMono-Regular, SF Mono, JetBrains Mono, monospace">
+    <text x="40" y="40" fill="#888" font-size="17" letter-spacing="2">TODAY: THE HUMAN IS THE PIPE</text>
+    <rect x="40" y="60" width="240" height="90" fill="#050505" stroke="#555" stroke-width="3"/>
+    <text x="160" y="100" fill="#fff" font-size="20" text-anchor="middle" font-weight="600">THE WORLD</text>
+    <text x="160" y="128" fill="#aaa" font-size="15" text-anchor="middle">feedback, crashes, CI</text>
+    <line x1="280" y1="105" x2="396" y2="105" stroke="#777" stroke-width="3"/>
+    <polygon points="416,105 394,93 394,117" fill="#777"/>
+    <rect x="416" y="60" width="240" height="90" fill="#050505" stroke="#fff" stroke-width="3"/>
+    <text x="536" y="100" fill="#fff" font-size="20" text-anchor="middle" font-weight="600">HUMAN</text>
+    <text x="536" y="128" fill="#aaa" font-size="15" text-anchor="middle">notice, think, write</text>
+    <line x1="656" y1="105" x2="772" y2="105" stroke="#777" stroke-width="3"/>
+    <polygon points="792,105 770,93 770,117" fill="#777"/>
+    <rect x="792" y="60" width="240" height="90" fill="#050505" stroke="#555" stroke-width="3"/>
+    <text x="912" y="100" fill="#fff" font-size="20" text-anchor="middle" font-weight="600">AGENTS</text>
+    <text x="912" y="128" fill="#aaa" font-size="15" text-anchor="middle">idle until told</text>
+
+    <line x1="40" y1="196" x2="1032" y2="196" stroke="#333" stroke-width="2"/>
+
+    <text x="40" y="240" fill="#888" font-size="17" letter-spacing="2">NEXT: THE HUMAN PICKS</text>
+    <rect x="40" y="260" width="240" height="90" fill="#050505" stroke="#555" stroke-width="3"/>
+    <text x="160" y="300" fill="#fff" font-size="20" text-anchor="middle" font-weight="600">THE WORLD</text>
+    <text x="160" y="328" fill="#aaa" font-size="15" text-anchor="middle">signals, cited</text>
+    <line x1="280" y1="305" x2="396" y2="305" stroke="#777" stroke-width="3"/>
+    <polygon points="416,305 394,293 394,317" fill="#777"/>
+    <rect x="416" y="260" width="240" height="90" fill="#050505" stroke="#fff" stroke-width="3"/>
+    <text x="536" y="300" fill="#fff" font-size="20" text-anchor="middle" font-weight="600">OWNER AGENT</text>
+    <text x="536" y="328" fill="#aaa" font-size="15" text-anchor="middle">charter + proposals</text>
+    <line x1="656" y1="305" x2="772" y2="305" stroke="#777" stroke-width="3"/>
+    <polygon points="792,305 770,293 770,317" fill="#777"/>
+    <rect x="792" y="260" width="240" height="90" fill="#050505" stroke="#555" stroke-width="3"/>
+    <text x="912" y="300" fill="#fff" font-size="20" text-anchor="middle" font-weight="600">WORKER AGENTS</text>
+    <text x="912" y="328" fill="#aaa" font-size="15" text-anchor="middle">short tasks</text>
+
+    <line x1="536" y1="350" x2="536" y2="384" stroke="#777" stroke-width="3"/>
+    <polygon points="536,404 524,382 548,382" fill="#777"/>
+    <text x="536" y="436" fill="#fff" font-size="18" text-anchor="middle">HUMAN: approve / reject + reason -&gt; taste</text>
+  </g>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1072" height="420" viewBox="0 0 1072 420" role="img" aria-labelledby="title desc">
+  <title id="title">Control plane and execution plane</title>
+  <desc id="desc">A thin agent host routes tool calls to full-OS workers: a cloud Linux worker, a macOS worker with Xcode, and a GPU or browser worker.</desc>
+  <rect width="1072" height="420" fill="#000"/>
+  <g font-family="SFMono-Regular, SF Mono, JetBrains Mono, monospace">
+    <text x="40" y="44" fill="#888" font-size="17" letter-spacing="2">CONTROL PLANE</text>
+    <rect x="40" y="64" width="360" height="300" fill="#050505" stroke="#fff" stroke-width="3"/>
+    <text x="220" y="108" fill="#fff" font-size="26" text-anchor="middle" font-weight="600">AGENT HOST</text>
+    <text x="220" y="140" fill="#aaa" font-size="17" text-anchor="middle">thin, no untrusted code</text>
+    <text x="70" y="192" fill="#ddd" font-size="18">event log</text>
+    <text x="70" y="226" fill="#ddd" font-size="18">model client</text>
+    <text x="70" y="260" fill="#ddd" font-size="18">tool router</text>
+    <text x="70" y="294" fill="#ddd" font-size="18">worker registry</text>
+    <text x="70" y="328" fill="#ddd" font-size="18">wake on events</text>
+
+    <text x="652" y="44" fill="#888" font-size="17" letter-spacing="2">EXECUTION PLANE</text>
+    <rect x="652" y="64" width="380" height="80" fill="#050505" stroke="#555" stroke-width="3"/>
+    <text x="842" y="100" fill="#fff" font-size="21" text-anchor="middle" font-weight="600">LINUX WORKER</text>
+    <text x="842" y="128" fill="#aaa" font-size="16" text-anchor="middle">default, same region</text>
+    <rect x="652" y="174" width="380" height="80" fill="#050505" stroke="#555" stroke-width="3"/>
+    <text x="842" y="210" fill="#fff" font-size="21" text-anchor="middle" font-weight="600">MACOS WORKER</text>
+    <text x="842" y="238" fill="#aaa" font-size="16" text-anchor="middle">Xcode, signing</text>
+    <rect x="652" y="284" width="380" height="80" fill="#050505" stroke="#555" stroke-width="3"/>
+    <text x="842" y="320" fill="#fff" font-size="21" text-anchor="middle" font-weight="600">GPU / BROWSER</text>
+    <text x="842" y="348" fill="#aaa" font-size="16" text-anchor="middle">on demand</text>
+
+    <line x1="400" y1="214" x2="630" y2="104" stroke="#777" stroke-width="3"/>
+    <polygon points="650,94 627,96 637,116" fill="#777"/>
+    <line x1="400" y1="214" x2="630" y2="214" stroke="#777" stroke-width="3"/>
+    <polygon points="652,214 630,202 630,226" fill="#777"/>
+    <line x1="400" y1="214" x2="630" y2="314" stroke="#777" stroke-width="3"/>
+    <polygon points="650,324 637,304 627,326" fill="#777"/>
+    <text x="526" y="196" fill="#aaa" font-size="15" text-anchor="middle">exec / fs / snapshot</text>
+
+    <text x="536" y="400" fill="#888" font-size="16" text-anchor="middle">full OS, snapshot, fork, throw away</text>
+  </g>
+</svg>

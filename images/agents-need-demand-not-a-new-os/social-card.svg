@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#000"/>
+  <g font-family="SFMono-Regular, SF Mono, JetBrains Mono, monospace">
+    <text x="72" y="88" fill="#ff6e1a" font-size="22" font-weight="600" letter-spacing="3">FENNEC / AGENT-NATIVE</text>
+    <line x1="72" y1="116" x2="1128" y2="116" stroke="#333" stroke-width="2"/>
+    <text x="72" y="236" fill="#fff" font-size="60" font-weight="700">Agents Don't Need</text>
+    <text x="72" y="318" fill="#fff" font-size="60" font-weight="700">a New OS.</text>
+    <text x="72" y="400" fill="#fff" font-size="60" font-weight="700">They Need Demand.</text>
+    <text x="72" y="490" fill="#888" font-size="26">Unix already answered how agents use computers.</text>
+    <text x="1128" y="566" fill="#ff6e1a" font-size="22" text-anchor="end" font-weight="600">SHIQIMEI.GITHUB.IO</text>
+  </g>
+</svg>
