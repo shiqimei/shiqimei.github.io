@@ -37,7 +37,7 @@ I thought so at first. Look closer, though, and demand is everywhere:
 - the feature a competitor just shipped
 - the rot piling up in the codebase
 
-All of that is real demand. The problem is that before any of it becomes a task for an agent, it has to go through one person: they have to see it, think it through and write it down.
+All of that is real demand. The problem is that before any of it becomes a task for an agent, it has to go through one person: they have to **see it, think it through and write it down**.
 
 So what's limited isn't demand. It's **the human bandwidth to say demand out loud**. Every task has to squeeze through that one narrow pipe.
 
@@ -129,7 +129,7 @@ Agents don't lack ability. What they lack is knowing what to do next without som
 - 竞品刚发的功能
 - 代码里越堆越多的坏味道
 
-这些全都是真实的需求。问题是，它们要变成 agent 的任务，必须先经过一个人：看到它，想清楚，写下来。
+这些全都是真实的需求。问题是，它们要变成 agent 的任务，必须先经过一个人：**看到它，想清楚，写下来**。
 
 所以有限的不是需求，是**人“说出需求”的带宽**。所有任务都要挤过这一根细管子。
 
