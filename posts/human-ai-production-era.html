@@ -4,23 +4,38 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>The Human-AI Production Era: A Forecast - Shiqi Mei</title>
-  <link rel="icon" type="image/png" href="../avatar.png">
-  <link rel="stylesheet" href="../css/style.css">
+  <link rel="icon" type="image/png" href="/avatar.png">
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
   <div class="container">
-    <a href="/" class="back-link">&larr; back</a>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter></svg>
+    <header class="site-header">
+      <a class="brand" href="/">
+        <svg class="brand-mark sketch" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" class="clay"/><path d="M10 18 C 13 12, 19 12, 22 18"/></svg>
+        <span>Shiqi Mei</span>
+      </a>
+      <nav class="site-nav">
+        <a href="/" class="nav-link active">Writing</a>
+        <a href="/gists.html" class="nav-link">Gists</a>
+        <a href="/projects.html" class="nav-link">Projects</a>
+        <a href="/about.html" class="nav-link">About</a>
+      </nav>
+      <button class="search-btn" id="searchBtn" aria-label="Search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+        <span class="search-label">Search</span>
+        <kbd>⌘K</kbd>
+      </button>
+    </header>
 
     <article>
       <header class="post-header">
-        <div class="post-header-row">
-          <h1 class="post-title">The Human-AI Production Era: A Forecast</h1>
-          <div class="lang-toggle" id="langToggle">
-            <button data-lang="en" class="active">EN</button>
-            <button data-lang="zh">CN</button>
-          </div>
+        <p class="post-meta"><span>Jan 12, 2026</span></p>
+        <h1 class="post-title">The Human-AI Production Era: A Forecast</h1>
+        <div class="lang-toggle" id="langToggle">
+          <button data-lang="en" class="active">English</button>
+          <button data-lang="zh">中文</button>
         </div>
-        <p class="post-meta">Jan 12, 2026</p>
       </header>
 
       <div class="post-content">
@@ -172,7 +187,21 @@
       <p>&copy; 2026 Shiqi Mei</p>
     </footer>
   </div>
-  <script type="module" src="../js/highlight.js"></script>
-  <script src="../js/lang-toggle.js"></script>
+  <script type="module" src="/js/highlight.js"></script>
+  <script src="/js/lang-toggle.js"></script>
+  <script src="/js/search.js"></script>
+  <script>
+    // Let readers open diagrams full size (wide figures get small on phones)
+    document.querySelectorAll('.post-content img').forEach(function (img) {
+      if (img.closest('a')) return;
+      var a = document.createElement('a');
+      a.href = img.getAttribute('src');
+      a.className = 'figure-link';
+      a.target = '_blank';
+      a.rel = 'noopener';
+      img.replaceWith(a);
+      a.appendChild(img);
+    });
+  </script>
 </body>
 </html>

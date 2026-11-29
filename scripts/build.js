@@ -190,17 +190,40 @@ function generatePosts(posts) {
   console.log(`Generated ${posts.length} posts`);
 }
 
+// Sketchbook card art: soft tints and hand-drawn doodles, cycled per post
+const CARD_TINTS = [
+  { bg: '#f6e3d8', accent: '#d0704a' },
+  { bg: '#e5eadf', accent: '#7d8c6b' },
+  { bg: '#e1e8ee', accent: '#6f8fa8' },
+  { bg: '#f1e6cf', accent: '#b8893a' },
+];
+const CARD_DOODLES = [
+  '<path d="M14 80 C 40 30, 68 30, 80 60 S 128 90, 146 22" stroke="ACCENT"/><circle cx="146" cy="22" r="6"/>',
+  '<rect x="22" y="26" width="48" height="48" rx="10" stroke="ACCENT"/><path d="M74 50 H 98"/><circle cx="122" cy="50" r="22"/><path d="M114 50 l6 7 l11 -13" stroke="ACCENT"/>',
+  '<circle cx="50" cy="38" r="14"/><path d="M28 86 C 30 60, 70 60, 72 86"/><rect x="96" y="34" width="42" height="34" rx="10" stroke="ACCENT"/><path d="M74 56 C 82 50, 90 50, 96 52" stroke-dasharray="4 5"/>',
+  '<rect x="26" y="18" width="108" height="64" rx="8"/><path d="M38 40 l10 8 l-10 8" stroke="ACCENT"/><path d="M56 58 H 80"/>',
+  '<circle cx="40" cy="50" r="10" stroke="ACCENT"/><circle cx="90" cy="26" r="8"/><circle cx="96" cy="76" r="8"/><circle cx="132" cy="50" r="10"/><path d="M50 46 L 82 30 M50 54 L 88 72 M98 30 L 124 46 M104 72 L 124 56"/>',
+  '<path d="M30 70 L 80 84 L 130 70 L 80 56 Z"/><path d="M30 54 L 80 68 L 130 54 L 80 40 Z" stroke="ACCENT"/><path d="M30 38 L 80 52 L 130 38 L 80 24 Z"/>',
+];
+
 // Generate index.html with timeline
 function generateIndex(posts) {
   const template = readTemplate('index.html');
 
-  const timelineHtml = posts.map(post => `      <article class="timeline-item">
-        <time class="timeline-date">${formatDate(post.date)}</time>
-        <h2 class="timeline-title">
-          <a href="posts/${post.slug}">${post.title}</a>
-        </h2>
-        <p class="timeline-excerpt">${post.excerpt}</p>
-      </article>`).join('\n\n');
+  const timelineHtml = posts.map((post, i) => {
+    const tint = CARD_TINTS[i % CARD_TINTS.length];
+    const doodle = CARD_DOODLES[i % CARD_DOODLES.length].replace(/ACCENT/g, tint.accent);
+    return `      <a class="post-card${i === 0 ? ' featured' : ''}" href="posts/${post.slug}">
+        <div class="post-card-thumb" style="background:${tint.bg}" aria-hidden="true">
+          <svg class="sketch" viewBox="0 0 160 100">${doodle}</svg>
+        </div>
+        <div class="post-card-body">
+          <time class="post-card-date">${formatDate(post.date)}</time>
+          <h2 class="post-card-title">${post.title}</h2>
+          <p class="post-card-excerpt">${post.excerpt}</p>
+        </div>
+      </a>`;
+  }).join('\n');
 
   const html = template.replace('{{TIMELINE}}', timelineHtml);
   fs.writeFileSync(path.join(ROOT, 'index.html'), html);

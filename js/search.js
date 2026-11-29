@@ -44,8 +44,7 @@
   // Build search index from global JSON file
   function buildIndex() {
     // Determine base path (handle posts/ subdirectory)
-    const isInSubdir = window.location.pathname.includes('/posts/');
-    const basePath = isInSubdir ? '../' : '';
+    const basePath = '/';
 
     fetch(basePath + 'search-index.json')
       .then(res => res.json())

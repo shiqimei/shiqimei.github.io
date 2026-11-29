@@ -9,243 +9,318 @@
 </head>
 <body>
   <div class="container">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter></svg>
     <header class="site-header">
-      <div class="site-header-content">
-        <h1 class="site-title"><a href="/">Shiqi Mei</a></h1>
-        <p class="site-description">notes on software, systems, and tools</p>
-        <nav class="site-nav">
-          <a href="/" class="nav-link active">Blog</a>
-          <a href="gists.html" class="nav-link">Gists</a>
-          <a href="projects.html" class="nav-link">Projects</a>
-          <a href="about.html" class="nav-link">About</a>
-        </nav>
-      </div>
-      <button class="search-btn" id="searchBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="11" cy="11" r="8"></circle>
-          <path d="M21 21l-4.35-4.35"></path>
-        </svg>
-        <span>Search</span>
+      <a class="brand" href="/">
+        <svg class="brand-mark sketch" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" class="clay"/><path d="M10 18 C 13 12, 19 12, 22 18"/></svg>
+        <span>Shiqi Mei</span>
+      </a>
+      <nav class="site-nav">
+        <a href="/" class="nav-link active">Writing</a>
+        <a href="/gists.html" class="nav-link">Gists</a>
+        <a href="/projects.html" class="nav-link">Projects</a>
+        <a href="/about.html" class="nav-link">About</a>
+      </nav>
+      <button class="search-btn" id="searchBtn" aria-label="Search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+        <span class="search-label">Search</span>
         <kbd>⌘K</kbd>
       </button>
     </header>
 
-    <main class="timeline">
-      <article class="timeline-item">
-        <time class="timeline-date">Nov 29, 2026</time>
-        <h2 class="timeline-title">
-          <a href="posts/agents-need-demand-not-a-new-os">Agents Don't Need a New OS. They Need Demand.</a>
-        </h2>
-        <p class="timeline-excerpt">I asked my agent how it would design an agent-native OS. Five rounds later we had dropped the kernel, the distro and the new OS entirely, and landed on the real bottleneck: agents only move when a human pushes them, and human demand is finite.</p>
-      </article>
+    <section class="hero">
+      <div class="hero-text">
+        <h1 class="hero-title">A sketchbook for the age of agents.</h1>
+        <p class="hero-description">I build <a href="https://runta.com">Runta</a> and Fennec, and write down what I learn about giving work to machines and keeping people in charge.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg class="sketch" viewBox="0 0 420 380">
+          <circle class="draw" cx="110" cy="150" r="26"/>
+          <path class="draw" d="M70 270 C 72 215, 148 215, 150 270"/>
+          <rect class="draw d2 clay" x="138" y="226" width="22" height="36" rx="4"/>
+          <path class="dash" d="M165 220 C 220 180, 240 120, 300 105"/>
+          <path class="dash" d="M165 235 C 230 230, 260 200, 310 195"/>
+          <path class="dash" d="M165 250 C 220 290, 260 290, 300 288"/>
+          <g class="bob"><rect class="draw d4 clay" x="295" y="78" width="60" height="50" rx="14"/><circle class="draw d4" cx="314" cy="102" r="3"/><circle class="draw d4" cx="336" cy="102" r="3"/></g>
+          <g class="bob b2"><rect class="draw d4 sage" x="308" y="170" width="60" height="50" rx="14"/><circle class="draw d4" cx="327" cy="194" r="3"/><circle class="draw d4" cx="349" cy="194" r="3"/></g>
+          <g class="bob b3"><rect class="draw d4 sky" x="295" y="262" width="60" height="50" rx="14"/><circle class="draw d4" cx="314" cy="286" r="3"/><circle class="draw d4" cx="336" cy="286" r="3"/></g>
+          <path class="draw d2 faint" d="M40 300 C 140 296, 260 304, 390 300"/>
+        </svg>
+      </div>
+    </section>
 
-      <article class="timeline-item">
-        <time class="timeline-date">Aug 12, 2026</time>
-        <h2 class="timeline-title">
-          <a href="posts/let-agents-act-humans-decide">Let Agents Act. Humans Decide.</a>
-        </h2>
-        <p class="timeline-excerpt">An agent-native product model developed at Runta: agents own execution, humans own authority, and the system enforces the boundary.</p>
-      </article>
-
-      <article class="timeline-item">
-        <time class="timeline-date">Apr 17, 2026</time>
-        <h2 class="timeline-title">
-          <a href="posts/rsync-fuzzy-gzip-rsyncable">rsync --fuzzy + gzip --rsyncable: Cutting Release Uploads 6× at the Same Bandwidth</a>
-        </h2>
-        <p class="timeline-excerpt">Our publish pipeline hit a 2.5 Mbps VPS bandwidth cap. We cut upload time from 20s to 3.4s without changing the pipe — by combining gzip --rsyncable with rsync --fuzzy against versioned tarballs.</p>
-      </article>
-
-      <article class="timeline-item">
-        <time class="timeline-date">Mar 9, 2026</time>
-        <h2 class="timeline-title">
-          <a href="posts/onboard-agents-as-teammates">Onboard Agents as Your Teammates</a>
-        </h2>
-        <p class="timeline-excerpt">Current agent systems treat agents as interns — assign task, get result, done. What's missing is scope: a persistent area of ownership that lets agents generate their own work proactively.</p>
-      </article>
-
-      <article class="timeline-item">
-        <time class="timeline-date">Feb 24, 2026</time>
-        <h2 class="timeline-title">
-          <a href="posts/the-living-kernel">The New Engine: The Living Kernel</a>
-        </h2>
-        <p class="timeline-excerpt">The context protocol described the water. The bootstrap spiral described the motion. Neither exists without the pipe — a versioned, governed, replayable runtime where context is the primary citizen and agents are ephemeral compute. ContextOS is that pipe. And its deepest proof of concept is that it builds itself.</p>
-      </article>
-
-      <article class="timeline-item">
-        <time class="timeline-date">Feb 21, 2026</time>
-        <h2 class="timeline-title">
-          <a href="posts/end-of-human-bandwidth">The New Engine: The Paradigm Flip</a>
-        </h2>
-        <p class="timeline-excerpt">Meetings, specs, UIs, alignment reviews — none of these are natural law. They're compensatory structures for human bandwidth. When agents replace humans on the main execution path, those structures don't get optimized — they evaporate.</p>
-      </article>
-
-      <article class="timeline-item">
-        <time class="timeline-date">Feb 21, 2026</time>
-        <h2 class="timeline-title">
-          <a href="posts/the-bootstrap-spiral">The New Engine: The Bootstrap Spiral</a>
-        </h2>
-        <p class="timeline-excerpt">Humans build tools for humans. Humans build tools for agents. Agents build tools for agents. Agents build agents that build agents. The bootstrap spiral is the phase transition where agents step on their own output and rise -- left foot on right foot, straight to the sky.</p>
-      </article>
-
-      <article class="timeline-item">
-        <time class="timeline-date">Feb 21, 2026</time>
-        <h2 class="timeline-title">
-          <a href="posts/the-context-protocol">The New Engine: The Context Protocol</a>
-        </h2>
-        <p class="timeline-excerpt">Skills tell agents how. Context tells agents what. But nothing tells agents what happened before. Every agent interaction is a first date -- polite, careful, and completely ignorant of history. The context protocol is the missing infrastructure.</p>
-      </article>
-
-      <article class="timeline-item">
-        <time class="timeline-date">Feb 8, 2026</time>
-        <h2 class="timeline-title">
-          <a href="posts/websocket-cold-start-react-strictmode">Why Our WebSocket Takes 23 Seconds to Connect (React StrictMode + IPv6)</a>
-        </h2>
-        <p class="timeline-excerpt">A WebSocket connection that should take 100ms was taking 23 seconds. Debugging it required structured logging on both frontend and backend to isolate the problem to React StrictMode zombie WebSockets and IPv6 fallback delays.</p>
-      </article>
-
-      <article class="timeline-item">
-        <time class="timeline-date">Feb 3, 2026</time>
-        <h2 class="timeline-title">
-          <a href="posts/ralph-wiggum-loop-claude-code">The Ralph Wiggum Loop: How a Bash While-True Became an AI Development Pattern</a>
-        </h2>
-        <p class="timeline-excerpt">Inside the Ralph Wiggum plugin for Claude Code -- the stop hook architecture, completion promises, and the debate over independent context windows vs continuous sessions.</p>
-      </article>
-
-      <article class="timeline-item">
-        <time class="timeline-date">Jan 29, 2026</time>
-        <h2 class="timeline-title">
-          <a href="posts/xterm-remote-terminal-clipboard-ux">Building a Better Remote Terminal: Clipboard, Multiline, and Image Paste in xterm.js</a>
-        </h2>
-        <p class="timeline-excerpt">How to implement Shift+Enter multiline input, tmux yank to local clipboard via OSC 52, and Ctrl+V image paste for Claude Code in a web-based terminal.</p>
-      </article>
-
-      <article class="timeline-item">
-        <time class="timeline-date">Jan 28, 2026</time>
-        <h2 class="timeline-title">
-          <a href="posts/xterm-unicode-docker-exec-locale">Fixing Unicode Rendering in xterm.js: It's Not the Frontend</a>
-        </h2>
-        <p class="timeline-excerpt">Why Unicode characters render as underscores in web terminals, and how the real fix is passing LANG/LC_ALL to docker exec.</p>
-      </article>
-
-      <article class="timeline-item">
-        <time class="timeline-date">Jan 26, 2026</time>
-        <h2 class="timeline-title">
-          <a href="posts/exponential-decay-data-mixing">Mixing High-Quality Data into Large Datasets with Exponential Decay</a>
-        </h2>
-        <p class="timeline-excerpt">A practical technique for distributing curated records across large datasets using exponential decay, ensuring quality surfaces early without clustering.</p>
-      </article>
-
-      <article class="timeline-item">
-        <time class="timeline-date">Jan 18, 2026</time>
-        <h2 class="timeline-title">
-          <a href="posts/claude-code-data-analysis-codebases-all-you-need">Claude Code for Data Analysis: Large Datasets as Codebases is All You Need</a>
-        </h2>
-        <p class="timeline-excerpt">How to use Claude Code for enterprise data analysis by transforming the problem into codebase file editing. Covers embeddings + clustering limitations, the IR workflow pattern, parallel Task agents, and report validation to prevent hallucinations.</p>
-      </article>
-
-      <article class="timeline-item">
-        <time class="timeline-date">Jan 16, 2026</time>
-        <h2 class="timeline-title">
-          <a href="posts/web-scraping-infrastructure-complexity">Why Building a Web Scraper is Harder Than You Think</a>
-        </h2>
-        <p class="timeline-excerpt">A breakdown of the infrastructure required for production web scraping - from proxy pools to anti-bot bypass to hosted scrapers - and why SaaS solutions exist.</p>
-      </article>
-
-      <article class="timeline-item">
-        <time class="timeline-date">Jan 13, 2026</time>
-        <h2 class="timeline-title">
-          <a href="posts/rag-architectures-overview">From Chunks to Graphs: An Overview of RAG Architectures</a>
-        </h2>
-        <p class="timeline-excerpt">A comprehensive comparison of Traditional RAG, GraphRAG, and LightRAG - their architectures, trade-offs, and when to use each.</p>
-      </article>
-
-      <article class="timeline-item">
-        <time class="timeline-date">Jan 12, 2026</time>
-        <h2 class="timeline-title">
-          <a href="posts/human-ai-production-era">The Human-AI Production Era: A Forecast</a>
-        </h2>
-        <p class="timeline-excerpt">On the paradigm shift from human-centric to agent-centric tools, the progressive automation of work, and what it means for human society.</p>
-      </article>
-
-      <article class="timeline-item">
-        <time class="timeline-date">Jan 11, 2026</time>
-        <h2 class="timeline-title">
-          <a href="posts/claude-code-fork-agent-subagents">Claude Code's Fork and Agent Arguments: Running Skills in Sub-Agents</a>
-        </h2>
-        <p class="timeline-excerpt">The context fork and agent arguments let skills run in isolated sub-agents, keeping intermediate steps out of the main conversation's context window.</p>
-      </article>
-
-      <article class="timeline-item">
-        <time class="timeline-date">Jan 7, 2026</time>
-        <h2 class="timeline-title">
-          <a href="posts/agent-skill-vs-mcp-context-efficiency">Why Agent Skills Beat MCP for Context Efficiency</a>
-        </h2>
-        <p class="timeline-excerpt">Agent Skills use progressive disclosure and script execution to dramatically reduce context consumption compared to MCP's upfront tool loading approach.</p>
-      </article>
-
-      <article class="timeline-item">
-        <time class="timeline-date">Jan 3, 2026</time>
-        <h2 class="timeline-title">
-          <a href="posts/macos-square-corners">Removing Rounded Corners and Window Borders on macOS</a>
-        </h2>
-        <p class="timeline-excerpt">A deep dive into modifying macOS system assets to achieve square window corners and remove the 1px window border.</p>
-      </article>
-
-      <article class="timeline-item">
-        <time class="timeline-date">Dec 16, 2025</time>
-        <h2 class="timeline-title">
-          <a href="posts/claude-code-zero-tokens-hang">Fixing Claude Code "0 Tokens" Hang: macOS Proxy and SSE Streaming</a>
-        </h2>
-        <p class="timeline-excerpt">Why Claude Code hangs at "0 tokens" when macOS has disabled-but-configured proxy settings that interfere with SSE streaming.</p>
-      </article>
-
-      <article class="timeline-item">
-        <time class="timeline-date">Aug 7, 2025</time>
-        <h2 class="timeline-title">
-          <a href="posts/ai-agents-code-universal-tool">AI Agents and the New Tool Paradigm: Code as the Universal Interface</a>
-        </h2>
-        <p class="timeline-excerpt">On knowledge alignment, context engineering, HITL limitations, and why code is becoming the universal tool for machine intelligence.</p>
-      </article>
-
-      <article class="timeline-item">
-        <time class="timeline-date">Nov 29, 2023</time>
-        <h2 class="timeline-title">
-          <a href="posts/information-distribution-cognition">Information Distribution, Deep Thinking, and Building Cognition</a>
-        </h2>
-        <p class="timeline-excerpt">Information quality determines decision quality. Your cognition - built from deep thinking about the information you acquire - shapes every decision you make.</p>
-      </article>
-
-      <article class="timeline-item">
-        <time class="timeline-date">Nov 12, 2023</time>
-        <h2 class="timeline-title">
-          <a href="posts/tech-company-going-global-guide">The Complete Guide to Taking Your Tech Startup Global</a>
-        </h2>
-        <p class="timeline-excerpt">A practical guide covering corporate structure, payment infrastructure, banking, team management, cloud services, and visa options for tech founders expanding to North America.</p>
-      </article>
-
-      <article class="timeline-item">
-        <time class="timeline-date">Nov 3, 2021</time>
-        <h2 class="timeline-title">
-          <a href="posts/karabiner-elements-advanced-rules">How to Add Karabiner Elements Advanced Mapping Rules</a>
-        </h2>
-        <p class="timeline-excerpt">Create conditional key remapping rules that exclude specific applications using Karabiner Elements' Complex Modifications.</p>
-      </article>
-
-      <article class="timeline-item">
-        <time class="timeline-date">Feb 21, 2018</time>
-        <h2 class="timeline-title">
-          <a href="posts/deepin-boot-maker-usb-not-recognized">Deepin Boot Maker Not Recognizing USB Drive</a>
-        </h2>
-        <p class="timeline-excerpt">Why PE tools cause USB drives to be misidentified as local disks, and how to work around it.</p>
-      </article>
-
-      <article class="timeline-item">
-        <time class="timeline-date">Feb 21, 2018</time>
-        <h2 class="timeline-title">
-          <a href="posts/fixing-boot-issues-mbr-pbr-bcd">Fixing Boot Issues: A Deep Dive into MBR, PBR, and BCD</a>
-        </h2>
-        <p class="timeline-excerpt">Understanding and repairing Windows boot failures after removing a Linux dual-boot partition.</p>
-      </article>
+    <h2 class="section-title">Writing</h2>
+    <main class="post-grid">
+      <a class="post-card featured" href="posts/agents-need-demand-not-a-new-os">
+        <div class="post-card-thumb" style="background:#f6e3d8" aria-hidden="true">
+          <svg class="sketch" viewBox="0 0 160 100"><path d="M14 80 C 40 30, 68 30, 80 60 S 128 90, 146 22" stroke="#d0704a"/><circle cx="146" cy="22" r="6"/></svg>
+        </div>
+        <div class="post-card-body">
+          <time class="post-card-date">Nov 29, 2026</time>
+          <h2 class="post-card-title">Agents Don't Need a New OS. They Need Demand.</h2>
+          <p class="post-card-excerpt">I asked my agent how it would design an agent-native OS. Five rounds later we had dropped the kernel, the distro and the new OS entirely, and landed on the real bottleneck: agents only move when a human pushes them, and human demand is finite.</p>
+        </div>
+      </a>
+      <a class="post-card" href="posts/let-agents-act-humans-decide">
+        <div class="post-card-thumb" style="background:#e5eadf" aria-hidden="true">
+          <svg class="sketch" viewBox="0 0 160 100"><rect x="22" y="26" width="48" height="48" rx="10" stroke="#7d8c6b"/><path d="M74 50 H 98"/><circle cx="122" cy="50" r="22"/><path d="M114 50 l6 7 l11 -13" stroke="#7d8c6b"/></svg>
+        </div>
+        <div class="post-card-body">
+          <time class="post-card-date">Aug 12, 2026</time>
+          <h2 class="post-card-title">Let Agents Act. Humans Decide.</h2>
+          <p class="post-card-excerpt">An agent-native product model developed at Runta: agents own execution, humans own authority, and the system enforces the boundary.</p>
+        </div>
+      </a>
+      <a class="post-card" href="posts/rsync-fuzzy-gzip-rsyncable">
+        <div class="post-card-thumb" style="background:#e1e8ee" aria-hidden="true">
+          <svg class="sketch" viewBox="0 0 160 100"><circle cx="50" cy="38" r="14"/><path d="M28 86 C 30 60, 70 60, 72 86"/><rect x="96" y="34" width="42" height="34" rx="10" stroke="#6f8fa8"/><path d="M74 56 C 82 50, 90 50, 96 52" stroke-dasharray="4 5"/></svg>
+        </div>
+        <div class="post-card-body">
+          <time class="post-card-date">Apr 17, 2026</time>
+          <h2 class="post-card-title">rsync --fuzzy + gzip --rsyncable: Cutting Release Uploads 6× at the Same Bandwidth</h2>
+          <p class="post-card-excerpt">Our publish pipeline hit a 2.5 Mbps VPS bandwidth cap. We cut upload time from 20s to 3.4s without changing the pipe — by combining gzip --rsyncable with rsync --fuzzy against versioned tarballs.</p>
+        </div>
+      </a>
+      <a class="post-card" href="posts/onboard-agents-as-teammates">
+        <div class="post-card-thumb" style="background:#f1e6cf" aria-hidden="true">
+          <svg class="sketch" viewBox="0 0 160 100"><rect x="26" y="18" width="108" height="64" rx="8"/><path d="M38 40 l10 8 l-10 8" stroke="#b8893a"/><path d="M56 58 H 80"/></svg>
+        </div>
+        <div class="post-card-body">
+          <time class="post-card-date">Mar 9, 2026</time>
+          <h2 class="post-card-title">Onboard Agents as Your Teammates</h2>
+          <p class="post-card-excerpt">Current agent systems treat agents as interns — assign task, get result, done. What's missing is scope: a persistent area of ownership that lets agents generate their own work proactively.</p>
+        </div>
+      </a>
+      <a class="post-card" href="posts/the-living-kernel">
+        <div class="post-card-thumb" style="background:#f6e3d8" aria-hidden="true">
+          <svg class="sketch" viewBox="0 0 160 100"><circle cx="40" cy="50" r="10" stroke="#d0704a"/><circle cx="90" cy="26" r="8"/><circle cx="96" cy="76" r="8"/><circle cx="132" cy="50" r="10"/><path d="M50 46 L 82 30 M50 54 L 88 72 M98 30 L 124 46 M104 72 L 124 56"/></svg>
+        </div>
+        <div class="post-card-body">
+          <time class="post-card-date">Feb 24, 2026</time>
+          <h2 class="post-card-title">The New Engine: The Living Kernel</h2>
+          <p class="post-card-excerpt">The context protocol described the water. The bootstrap spiral described the motion. Neither exists without the pipe — a versioned, governed, replayable runtime where context is the primary citizen and agents are ephemeral compute. ContextOS is that pipe. And its deepest proof of concept is that it builds itself.</p>
+        </div>
+      </a>
+      <a class="post-card" href="posts/end-of-human-bandwidth">
+        <div class="post-card-thumb" style="background:#e5eadf" aria-hidden="true">
+          <svg class="sketch" viewBox="0 0 160 100"><path d="M30 70 L 80 84 L 130 70 L 80 56 Z"/><path d="M30 54 L 80 68 L 130 54 L 80 40 Z" stroke="#7d8c6b"/><path d="M30 38 L 80 52 L 130 38 L 80 24 Z"/></svg>
+        </div>
+        <div class="post-card-body">
+          <time class="post-card-date">Feb 21, 2026</time>
+          <h2 class="post-card-title">The New Engine: The Paradigm Flip</h2>
+          <p class="post-card-excerpt">Meetings, specs, UIs, alignment reviews — none of these are natural law. They're compensatory structures for human bandwidth. When agents replace humans on the main execution path, those structures don't get optimized — they evaporate.</p>
+        </div>
+      </a>
+      <a class="post-card" href="posts/the-bootstrap-spiral">
+        <div class="post-card-thumb" style="background:#e1e8ee" aria-hidden="true">
+          <svg class="sketch" viewBox="0 0 160 100"><path d="M14 80 C 40 30, 68 30, 80 60 S 128 90, 146 22" stroke="#6f8fa8"/><circle cx="146" cy="22" r="6"/></svg>
+        </div>
+        <div class="post-card-body">
+          <time class="post-card-date">Feb 21, 2026</time>
+          <h2 class="post-card-title">The New Engine: The Bootstrap Spiral</h2>
+          <p class="post-card-excerpt">Humans build tools for humans. Humans build tools for agents. Agents build tools for agents. Agents build agents that build agents. The bootstrap spiral is the phase transition where agents step on their own output and rise -- left foot on right foot, straight to the sky.</p>
+        </div>
+      </a>
+      <a class="post-card" href="posts/the-context-protocol">
+        <div class="post-card-thumb" style="background:#f1e6cf" aria-hidden="true">
+          <svg class="sketch" viewBox="0 0 160 100"><rect x="22" y="26" width="48" height="48" rx="10" stroke="#b8893a"/><path d="M74 50 H 98"/><circle cx="122" cy="50" r="22"/><path d="M114 50 l6 7 l11 -13" stroke="#b8893a"/></svg>
+        </div>
+        <div class="post-card-body">
+          <time class="post-card-date">Feb 21, 2026</time>
+          <h2 class="post-card-title">The New Engine: The Context Protocol</h2>
+          <p class="post-card-excerpt">Skills tell agents how. Context tells agents what. But nothing tells agents what happened before. Every agent interaction is a first date -- polite, careful, and completely ignorant of history. The context protocol is the missing infrastructure.</p>
+        </div>
+      </a>
+      <a class="post-card" href="posts/websocket-cold-start-react-strictmode">
+        <div class="post-card-thumb" style="background:#f6e3d8" aria-hidden="true">
+          <svg class="sketch" viewBox="0 0 160 100"><circle cx="50" cy="38" r="14"/><path d="M28 86 C 30 60, 70 60, 72 86"/><rect x="96" y="34" width="42" height="34" rx="10" stroke="#d0704a"/><path d="M74 56 C 82 50, 90 50, 96 52" stroke-dasharray="4 5"/></svg>
+        </div>
+        <div class="post-card-body">
+          <time class="post-card-date">Feb 8, 2026</time>
+          <h2 class="post-card-title">Why Our WebSocket Takes 23 Seconds to Connect (React StrictMode + IPv6)</h2>
+          <p class="post-card-excerpt">A WebSocket connection that should take 100ms was taking 23 seconds. Debugging it required structured logging on both frontend and backend to isolate the problem to React StrictMode zombie WebSockets and IPv6 fallback delays.</p>
+        </div>
+      </a>
+      <a class="post-card" href="posts/ralph-wiggum-loop-claude-code">
+        <div class="post-card-thumb" style="background:#e5eadf" aria-hidden="true">
+          <svg class="sketch" viewBox="0 0 160 100"><rect x="26" y="18" width="108" height="64" rx="8"/><path d="M38 40 l10 8 l-10 8" stroke="#7d8c6b"/><path d="M56 58 H 80"/></svg>
+        </div>
+        <div class="post-card-body">
+          <time class="post-card-date">Feb 3, 2026</time>
+          <h2 class="post-card-title">The Ralph Wiggum Loop: How a Bash While-True Became an AI Development Pattern</h2>
+          <p class="post-card-excerpt">Inside the Ralph Wiggum plugin for Claude Code -- the stop hook architecture, completion promises, and the debate over independent context windows vs continuous sessions.</p>
+        </div>
+      </a>
+      <a class="post-card" href="posts/xterm-remote-terminal-clipboard-ux">
+        <div class="post-card-thumb" style="background:#e1e8ee" aria-hidden="true">
+          <svg class="sketch" viewBox="0 0 160 100"><circle cx="40" cy="50" r="10" stroke="#6f8fa8"/><circle cx="90" cy="26" r="8"/><circle cx="96" cy="76" r="8"/><circle cx="132" cy="50" r="10"/><path d="M50 46 L 82 30 M50 54 L 88 72 M98 30 L 124 46 M104 72 L 124 56"/></svg>
+        </div>
+        <div class="post-card-body">
+          <time class="post-card-date">Jan 29, 2026</time>
+          <h2 class="post-card-title">Building a Better Remote Terminal: Clipboard, Multiline, and Image Paste in xterm.js</h2>
+          <p class="post-card-excerpt">How to implement Shift+Enter multiline input, tmux yank to local clipboard via OSC 52, and Ctrl+V image paste for Claude Code in a web-based terminal.</p>
+        </div>
+      </a>
+      <a class="post-card" href="posts/xterm-unicode-docker-exec-locale">
+        <div class="post-card-thumb" style="background:#f1e6cf" aria-hidden="true">
+          <svg class="sketch" viewBox="0 0 160 100"><path d="M30 70 L 80 84 L 130 70 L 80 56 Z"/><path d="M30 54 L 80 68 L 130 54 L 80 40 Z" stroke="#b8893a"/><path d="M30 38 L 80 52 L 130 38 L 80 24 Z"/></svg>
+        </div>
+        <div class="post-card-body">
+          <time class="post-card-date">Jan 28, 2026</time>
+          <h2 class="post-card-title">Fixing Unicode Rendering in xterm.js: It's Not the Frontend</h2>
+          <p class="post-card-excerpt">Why Unicode characters render as underscores in web terminals, and how the real fix is passing LANG/LC_ALL to docker exec.</p>
+        </div>
+      </a>
+      <a class="post-card" href="posts/exponential-decay-data-mixing">
+        <div class="post-card-thumb" style="background:#f6e3d8" aria-hidden="true">
+          <svg class="sketch" viewBox="0 0 160 100"><path d="M14 80 C 40 30, 68 30, 80 60 S 128 90, 146 22" stroke="#d0704a"/><circle cx="146" cy="22" r="6"/></svg>
+        </div>
+        <div class="post-card-body">
+          <time class="post-card-date">Jan 26, 2026</time>
+          <h2 class="post-card-title">Mixing High-Quality Data into Large Datasets with Exponential Decay</h2>
+          <p class="post-card-excerpt">A practical technique for distributing curated records across large datasets using exponential decay, ensuring quality surfaces early without clustering.</p>
+        </div>
+      </a>
+      <a class="post-card" href="posts/claude-code-data-analysis-codebases-all-you-need">
+        <div class="post-card-thumb" style="background:#e5eadf" aria-hidden="true">
+          <svg class="sketch" viewBox="0 0 160 100"><rect x="22" y="26" width="48" height="48" rx="10" stroke="#7d8c6b"/><path d="M74 50 H 98"/><circle cx="122" cy="50" r="22"/><path d="M114 50 l6 7 l11 -13" stroke="#7d8c6b"/></svg>
+        </div>
+        <div class="post-card-body">
+          <time class="post-card-date">Jan 18, 2026</time>
+          <h2 class="post-card-title">Claude Code for Data Analysis: Large Datasets as Codebases is All You Need</h2>
+          <p class="post-card-excerpt">How to use Claude Code for enterprise data analysis by transforming the problem into codebase file editing. Covers embeddings + clustering limitations, the IR workflow pattern, parallel Task agents, and report validation to prevent hallucinations.</p>
+        </div>
+      </a>
+      <a class="post-card" href="posts/web-scraping-infrastructure-complexity">
+        <div class="post-card-thumb" style="background:#e1e8ee" aria-hidden="true">
+          <svg class="sketch" viewBox="0 0 160 100"><circle cx="50" cy="38" r="14"/><path d="M28 86 C 30 60, 70 60, 72 86"/><rect x="96" y="34" width="42" height="34" rx="10" stroke="#6f8fa8"/><path d="M74 56 C 82 50, 90 50, 96 52" stroke-dasharray="4 5"/></svg>
+        </div>
+        <div class="post-card-body">
+          <time class="post-card-date">Jan 16, 2026</time>
+          <h2 class="post-card-title">Why Building a Web Scraper is Harder Than You Think</h2>
+          <p class="post-card-excerpt">A breakdown of the infrastructure required for production web scraping - from proxy pools to anti-bot bypass to hosted scrapers - and why SaaS solutions exist.</p>
+        </div>
+      </a>
+      <a class="post-card" href="posts/rag-architectures-overview">
+        <div class="post-card-thumb" style="background:#f1e6cf" aria-hidden="true">
+          <svg class="sketch" viewBox="0 0 160 100"><rect x="26" y="18" width="108" height="64" rx="8"/><path d="M38 40 l10 8 l-10 8" stroke="#b8893a"/><path d="M56 58 H 80"/></svg>
+        </div>
+        <div class="post-card-body">
+          <time class="post-card-date">Jan 13, 2026</time>
+          <h2 class="post-card-title">From Chunks to Graphs: An Overview of RAG Architectures</h2>
+          <p class="post-card-excerpt">A comprehensive comparison of Traditional RAG, GraphRAG, and LightRAG - their architectures, trade-offs, and when to use each.</p>
+        </div>
+      </a>
+      <a class="post-card" href="posts/human-ai-production-era">
+        <div class="post-card-thumb" style="background:#f6e3d8" aria-hidden="true">
+          <svg class="sketch" viewBox="0 0 160 100"><circle cx="40" cy="50" r="10" stroke="#d0704a"/><circle cx="90" cy="26" r="8"/><circle cx="96" cy="76" r="8"/><circle cx="132" cy="50" r="10"/><path d="M50 46 L 82 30 M50 54 L 88 72 M98 30 L 124 46 M104 72 L 124 56"/></svg>
+        </div>
+        <div class="post-card-body">
+          <time class="post-card-date">Jan 12, 2026</time>
+          <h2 class="post-card-title">The Human-AI Production Era: A Forecast</h2>
+          <p class="post-card-excerpt">On the paradigm shift from human-centric to agent-centric tools, the progressive automation of work, and what it means for human society.</p>
+        </div>
+      </a>
+      <a class="post-card" href="posts/claude-code-fork-agent-subagents">
+        <div class="post-card-thumb" style="background:#e5eadf" aria-hidden="true">
+          <svg class="sketch" viewBox="0 0 160 100"><path d="M30 70 L 80 84 L 130 70 L 80 56 Z"/><path d="M30 54 L 80 68 L 130 54 L 80 40 Z" stroke="#7d8c6b"/><path d="M30 38 L 80 52 L 130 38 L 80 24 Z"/></svg>
+        </div>
+        <div class="post-card-body">
+          <time class="post-card-date">Jan 11, 2026</time>
+          <h2 class="post-card-title">Claude Code's Fork and Agent Arguments: Running Skills in Sub-Agents</h2>
+          <p class="post-card-excerpt">The context fork and agent arguments let skills run in isolated sub-agents, keeping intermediate steps out of the main conversation's context window.</p>
+        </div>
+      </a>
+      <a class="post-card" href="posts/agent-skill-vs-mcp-context-efficiency">
+        <div class="post-card-thumb" style="background:#e1e8ee" aria-hidden="true">
+          <svg class="sketch" viewBox="0 0 160 100"><path d="M14 80 C 40 30, 68 30, 80 60 S 128 90, 146 22" stroke="#6f8fa8"/><circle cx="146" cy="22" r="6"/></svg>
+        </div>
+        <div class="post-card-body">
+          <time class="post-card-date">Jan 7, 2026</time>
+          <h2 class="post-card-title">Why Agent Skills Beat MCP for Context Efficiency</h2>
+          <p class="post-card-excerpt">Agent Skills use progressive disclosure and script execution to dramatically reduce context consumption compared to MCP's upfront tool loading approach.</p>
+        </div>
+      </a>
+      <a class="post-card" href="posts/macos-square-corners">
+        <div class="post-card-thumb" style="background:#f1e6cf" aria-hidden="true">
+          <svg class="sketch" viewBox="0 0 160 100"><rect x="22" y="26" width="48" height="48" rx="10" stroke="#b8893a"/><path d="M74 50 H 98"/><circle cx="122" cy="50" r="22"/><path d="M114 50 l6 7 l11 -13" stroke="#b8893a"/></svg>
+        </div>
+        <div class="post-card-body">
+          <time class="post-card-date">Jan 3, 2026</time>
+          <h2 class="post-card-title">Removing Rounded Corners and Window Borders on macOS</h2>
+          <p class="post-card-excerpt">A deep dive into modifying macOS system assets to achieve square window corners and remove the 1px window border.</p>
+        </div>
+      </a>
+      <a class="post-card" href="posts/claude-code-zero-tokens-hang">
+        <div class="post-card-thumb" style="background:#f6e3d8" aria-hidden="true">
+          <svg class="sketch" viewBox="0 0 160 100"><circle cx="50" cy="38" r="14"/><path d="M28 86 C 30 60, 70 60, 72 86"/><rect x="96" y="34" width="42" height="34" rx="10" stroke="#d0704a"/><path d="M74 56 C 82 50, 90 50, 96 52" stroke-dasharray="4 5"/></svg>
+        </div>
+        <div class="post-card-body">
+          <time class="post-card-date">Dec 16, 2025</time>
+          <h2 class="post-card-title">Fixing Claude Code "0 Tokens" Hang: macOS Proxy and SSE Streaming</h2>
+          <p class="post-card-excerpt">Why Claude Code hangs at "0 tokens" when macOS has disabled-but-configured proxy settings that interfere with SSE streaming.</p>
+        </div>
+      </a>
+      <a class="post-card" href="posts/ai-agents-code-universal-tool">
+        <div class="post-card-thumb" style="background:#e5eadf" aria-hidden="true">
+          <svg class="sketch" viewBox="0 0 160 100"><rect x="26" y="18" width="108" height="64" rx="8"/><path d="M38 40 l10 8 l-10 8" stroke="#7d8c6b"/><path d="M56 58 H 80"/></svg>
+        </div>
+        <div class="post-card-body">
+          <time class="post-card-date">Aug 7, 2025</time>
+          <h2 class="post-card-title">AI Agents and the New Tool Paradigm: Code as the Universal Interface</h2>
+          <p class="post-card-excerpt">On knowledge alignment, context engineering, HITL limitations, and why code is becoming the universal tool for machine intelligence.</p>
+        </div>
+      </a>
+      <a class="post-card" href="posts/information-distribution-cognition">
+        <div class="post-card-thumb" style="background:#e1e8ee" aria-hidden="true">
+          <svg class="sketch" viewBox="0 0 160 100"><circle cx="40" cy="50" r="10" stroke="#6f8fa8"/><circle cx="90" cy="26" r="8"/><circle cx="96" cy="76" r="8"/><circle cx="132" cy="50" r="10"/><path d="M50 46 L 82 30 M50 54 L 88 72 M98 30 L 124 46 M104 72 L 124 56"/></svg>
+        </div>
+        <div class="post-card-body">
+          <time class="post-card-date">Nov 29, 2023</time>
+          <h2 class="post-card-title">Information Distribution, Deep Thinking, and Building Cognition</h2>
+          <p class="post-card-excerpt">Information quality determines decision quality. Your cognition - built from deep thinking about the information you acquire - shapes every decision you make.</p>
+        </div>
+      </a>
+      <a class="post-card" href="posts/tech-company-going-global-guide">
+        <div class="post-card-thumb" style="background:#f1e6cf" aria-hidden="true">
+          <svg class="sketch" viewBox="0 0 160 100"><path d="M30 70 L 80 84 L 130 70 L 80 56 Z"/><path d="M30 54 L 80 68 L 130 54 L 80 40 Z" stroke="#b8893a"/><path d="M30 38 L 80 52 L 130 38 L 80 24 Z"/></svg>
+        </div>
+        <div class="post-card-body">
+          <time class="post-card-date">Nov 12, 2023</time>
+          <h2 class="post-card-title">The Complete Guide to Taking Your Tech Startup Global</h2>
+          <p class="post-card-excerpt">A practical guide covering corporate structure, payment infrastructure, banking, team management, cloud services, and visa options for tech founders expanding to North America.</p>
+        </div>
+      </a>
+      <a class="post-card" href="posts/karabiner-elements-advanced-rules">
+        <div class="post-card-thumb" style="background:#f6e3d8" aria-hidden="true">
+          <svg class="sketch" viewBox="0 0 160 100"><path d="M14 80 C 40 30, 68 30, 80 60 S 128 90, 146 22" stroke="#d0704a"/><circle cx="146" cy="22" r="6"/></svg>
+        </div>
+        <div class="post-card-body">
+          <time class="post-card-date">Nov 3, 2021</time>
+          <h2 class="post-card-title">How to Add Karabiner Elements Advanced Mapping Rules</h2>
+          <p class="post-card-excerpt">Create conditional key remapping rules that exclude specific applications using Karabiner Elements' Complex Modifications.</p>
+        </div>
+      </a>
+      <a class="post-card" href="posts/deepin-boot-maker-usb-not-recognized">
+        <div class="post-card-thumb" style="background:#e5eadf" aria-hidden="true">
+          <svg class="sketch" viewBox="0 0 160 100"><rect x="22" y="26" width="48" height="48" rx="10" stroke="#7d8c6b"/><path d="M74 50 H 98"/><circle cx="122" cy="50" r="22"/><path d="M114 50 l6 7 l11 -13" stroke="#7d8c6b"/></svg>
+        </div>
+        <div class="post-card-body">
+          <time class="post-card-date">Feb 21, 2018</time>
+          <h2 class="post-card-title">Deepin Boot Maker Not Recognizing USB Drive</h2>
+          <p class="post-card-excerpt">Why PE tools cause USB drives to be misidentified as local disks, and how to work around it.</p>
+        </div>
+      </a>
+      <a class="post-card" href="posts/fixing-boot-issues-mbr-pbr-bcd">
+        <div class="post-card-thumb" style="background:#e1e8ee" aria-hidden="true">
+          <svg class="sketch" viewBox="0 0 160 100"><circle cx="50" cy="38" r="14"/><path d="M28 86 C 30 60, 70 60, 72 86"/><rect x="96" y="34" width="42" height="34" rx="10" stroke="#6f8fa8"/><path d="M74 56 C 82 50, 90 50, 96 52" stroke-dasharray="4 5"/></svg>
+        </div>
+        <div class="post-card-body">
+          <time class="post-card-date">Feb 21, 2018</time>
+          <h2 class="post-card-title">Fixing Boot Issues: A Deep Dive into MBR, PBR, and BCD</h2>
+          <p class="post-card-excerpt">Understanding and repairing Windows boot failures after removing a Linux dual-boot partition.</p>
+        </div>
+      </a>
     </main>
 
     <footer class="site-footer">

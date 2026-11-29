@@ -11,7 +11,7 @@ async function highlightCode() {
     try {
       const html = await codeToHtml(code, {
         lang: lang,
-        theme: 'github-dark'
+        theme: 'github-light'
       })
 
       // Create wrapper with copy button

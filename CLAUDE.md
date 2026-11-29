@@ -25,7 +25,7 @@ Static blog site for Shiqi Mei hosted at https://shiqimei.github.io
 ├── sitemap.xml          # Generated sitemap
 ├── robots.txt           # Generated robots file
 ├── llms.txt             # Generated AI-friendly description
-├── css/style.css        # Shared styles (B&W theme)
+├── css/style.css        # Shared styles (Sketchbook theme)
 ├── js/search.js         # Command palette search
 └── about.html           # Static page (not generated)
 ```
@@ -78,10 +78,12 @@ This generates:
 
 ## Conventions
 
-### Theme
-- Sharp black & white, high contrast
-- Monospace fonts (SF Mono, JetBrains Mono)
-- No rounded corners, no emojis
+### Theme (Sketchbook, since 2026-11-29)
+- Warm cream paper (`--cream #faf7f0`, `--oat #efe8da`), ink text, clay accent `#d0704a` (plus sage and sky for variety)
+- Source Serif 4 for headings and post body, Inter for UI; code in SF Mono / JetBrains Mono
+- Hand-drawn line art: inline SVG with class `sketch` (the `#rough` filter is in every page header). Rounded cards and pill buttons, no emojis
+- Home page cards get a tint and doodle automatically (`CARD_TINTS` / `CARD_DOODLES` in `scripts/build.js`)
+- Mobile first: check every change at 390px wide as well as desktop. Nav scrolls sideways on phones, long code scrolls inside its block, tables scroll sideways, and post images open full size on tap
 
 ### Date Format
 - Frontmatter: `YYYY-MM-DD` (e.g., `2026-01-05`)
@@ -123,7 +125,7 @@ For technical/survey blog posts, follow this workflow:
 
 ### 3. Create SVG Figures (Critical Step)
 - Create figures in `images/<post-slug>/` folder
-- Follow blog theme: black background (#000), white/gray text, SF Mono font, sharp corners
+- Figures can stay in the original style (black background, white/gray text, SF Mono). The post CSS flips any `.svg` image onto the cream paper with `invert + hue-rotate`, so don't draw new figures on a light background
 - **Important**: Escape `&` as `&amp;` in SVG text elements
 - Test SVGs render correctly before proceeding
 
