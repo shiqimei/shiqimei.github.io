@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" role="img" aria-label="Two panels. Left: a person lashes a donkey and it walks one lap around a millstone. Right: the person sleeps and the donkey stands still.">
+  <defs><filter id="r" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></defs>
+  <defs>
+    <g id="donkey">
+      <path d="M20 30 C 22 16, 88 14, 98 26 C 106 38, 102 52, 92 54 L 30 54 C 18 52, 14 40, 20 30 Z"/>
+      <path d="M24 30 C 20 22, 14 16, 8 12"/>
+      <path d="M32 40 C 24 36, 16 30, 4 28"/>
+      <path d="M8 12 C 0 6, -14 8, -18 18 C -20 26, -10 32, 4 28"/>
+      <path d="M2 9 L -4 -12 L 9 5"/>
+      <path d="M10 10 L 14 -10 L 18 9"/>
+      <circle cx="-6" cy="16" r="1.6"/>
+      <path d="M30 54 L 27 82 M44 54 L 46 82 M80 54 L 77 82 M92 52 L 97 82"/>
+      <path d="M99 30 C 110 34, 112 46, 106 56"/>
+    </g>
+    <g id="stone">
+      <ellipse cx="0" cy="0" rx="62" ry="16"/>
+      <path d="M-62 0 L -62 22 C -62 38, 62 38, 62 22 L 62 0"/>
+      <circle cx="0" cy="0" r="6"/>
+    </g>
+  </defs>
+  <g fill="none" stroke="#24211d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" filter="url(#r)">
+    <!-- panel 1 -->
+    <rect x="12" y="12" width="356" height="300" rx="22" stroke="#cfc6b4"/>
+    <ellipse cx="160" cy="214" rx="132" ry="44" stroke="#958e84" stroke-dasharray="7 9"/>
+    <use href="#stone" x="150" y="196"/>
+    <path d="M150 196 L 236 172" stroke="#b8893a"/>
+    <use href="#donkey" x="200" y="150"/>
+    <path d="M302 196 l 0 0" />
+    <!-- person with whip -->
+    <circle cx="330" cy="98" r="14"/>
+    <path d="M330 112 L 330 172 M330 172 L 318 214 M330 172 L 342 214 M330 130 L 306 120"/>
+    <path d="M306 120 C 296 96, 280 84, 262 92" stroke="#d0704a"/>
+    <path d="M268 72 l -8 -10 M282 66 l -2 -12 M254 84 l -12 -6" stroke="#d0704a"/>
+    <!-- lap arrow -->
+    <path d="M60 252 C 90 276, 200 280, 262 250" stroke="#d0704a"/>
+    <path d="M250 246 L 264 249 L 256 261" stroke="#d0704a"/>
+
+    <!-- panel 2 -->
+    <rect x="392" y="12" width="356" height="300" rx="22" stroke="#cfc6b4"/>
+    <ellipse cx="540" cy="214" rx="132" ry="44" stroke="#cfc6b4" stroke-dasharray="7 9"/>
+    <use href="#stone" x="530" y="196"/>
+    <path d="M530 196 L 616 172" stroke="#b8893a"/>
+    <use href="#donkey" x="580" y="150"/>
+    <!-- donkey waiting -->
+    <path d="M556 118 q 6 -10 12 0 q 6 -10 12 0" stroke="#958e84"/>
+    <!-- person asleep, lying down -->
+    <circle cx="610" cy="282" r="12"/>
+    <path d="M622 286 L 700 288 M640 288 C 650 272, 676 272, 688 288"/>
+    <path d="M700 288 l 14 -4"/>
+    <path d="M624 254 l 12 0 l -12 12 l 12 0 M644 236 l 9 0 l -9 9 l 9 0 M660 220 l 7 0 l -7 7 l 7 0" stroke="#6f8fa8"/>
+  </g>
+</svg>

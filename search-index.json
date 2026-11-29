@@ -8,10 +8,10 @@
   },
   {
     "type": "post",
-    "title": "Agents Don't Need a New OS. They Need Demand.",
-    "excerpt": "I asked my agent how it would design an agent-native OS. Five rounds later we had dropped the kernel, the distro and the new OS entirely, and landed on the real bottleneck: agents only move when a human pushes them, and human demand is finite.",
+    "title": "Demand Isn't Scarce. Saying It Is.",
+    "excerpt": "Agents today are a donkey at a millstone: one lash, one lap. It looks like human demand is the limit. It isn't. Demand is everywhere. What's scarce is the human bandwidth to say it.",
     "date": "Nov 29, 2026",
-    "url": "posts/agents-need-demand-not-a-new-os"
+    "url": "posts/demand-is-not-the-bottleneck"
   },
   {
     "type": "post",

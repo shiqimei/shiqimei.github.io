@@ -486,7 +486,7 @@ article { max-width: 700px; margin: 0 auto; }
 }
 
 /* Older figures are drawn on black: flip them onto paper, keep their hues. */
-.post-content img[src$=".svg"] {
+.post-content img[src$=".svg"]:not(.illustration) {
   filter: invert(1) hue-rotate(180deg) saturate(.85);
   mix-blend-mode: multiply;
 }
@@ -667,3 +667,9 @@ article + .site-footer { max-width: 700px; margin-left: auto; margin-right: auto
   .post-card.featured .post-card-thumb { aspect-ratio: auto; height: clamp(150px, 34vw, 240px); }
 }
 .hero-title { font-size: clamp(2.25rem, 7.4vw, 4.75rem); }
+
+/* Hand-drawn illustrations are already on paper: no flip, a little more room */
+.post-content img.illustration { width: 100%; border-radius: 0; }
+@media (min-width: 760px) { .post-content img.illustration { width: calc(100% + 80px); max-width: none; margin-left: -40px; } }
+
+.post-content .post-note { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: 0.95em; color: var(--ink-2); }

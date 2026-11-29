@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" role="img" aria-label="An owner agent holding a charter reads signals and hands proposal cards to a person holding a phone. Approved cards go to worker agents. Rejected cards, with a reason, go into a notebook of taste.">
+  <defs><filter id="r" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></defs>
+  <g fill="none" stroke="#24211d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" filter="url(#r)">
+    <!-- signals raining in -->
+    <path d="M40 40 h 40 v 26 h -26 l -8 8 v -8 h -6 z" stroke="#d0704a"/>
+    <ellipse cx="128" cy="54" rx="11" ry="13" stroke="#7d8c6b"/><path d="M128 41 v 26 M117 50 l -8 -3 M139 50 l 8 -3" stroke="#7d8c6b"/>
+    <path d="M168 36 l 14 10 l 10 -4 l 14 18" stroke="#6f8fa8"/>
+    <path d="M70 84 l 6 26 M128 80 l -4 30 M186 74 l -14 36" stroke="#958e84" stroke-dasharray="4 7"/>
+    <!-- owner agent with charter -->
+    <rect x="70" y="124" width="104" height="86" rx="22" stroke="#d0704a"/>
+    <circle cx="104" cy="164" r="4"/><circle cx="140" cy="164" r="4"/>
+    <path d="M108 186 q 14 8 28 0"/>
+    <path d="M122 124 v -14 M122 106 a 4 4 0 1 1 0.1 0"/>
+    <path d="M86 210 l -6 40 M158 210 l 6 40"/>
+    <rect x="22" y="196" width="48" height="62" rx="6" stroke="#b8893a"/>
+    <path d="M32 212 h 28 M32 224 h 28 M32 236 h 18" stroke="#b8893a"/>
+    <!-- proposal cards -->
+    <rect x="214" y="150" width="70" height="48" rx="8" transform="rotate(-6 249 174)"/>
+    <rect x="248" y="166" width="70" height="48" rx="8" transform="rotate(4 283 190)"/>
+    <path d="M262 182 h 36 M262 194 h 24"/>
+    <path d="M192 176 C 200 170, 206 168, 212 170" stroke-dasharray="4 6"/>
+    <path d="M330 196 C 354 204, 372 214, 394 226" stroke-dasharray="4 6"/>
+    <path d="M382 222 L 396 228 L 388 240"/>
+    <!-- person with phone -->
+    <circle cx="452" cy="104" r="20"/>
+    <path d="M412 310 C 412 160, 492 160, 492 310"/>
+    <path d="M430 178 C 424 196, 428 206, 436 212"/>
+    <rect x="410" y="196" width="54" height="94" rx="10" stroke="#d0704a" fill="#faf7f0"/>
+    <rect x="420" y="210" width="34" height="30" rx="4"/>
+    <circle cx="426" cy="264" r="8" stroke="#7d8c6b"/><path d="M422 264 l 3 4 l 6 -8" stroke="#7d8c6b"/>
+    <circle cx="448" cy="264" r="8" stroke="#d0704a"/><path d="M444 260 l 8 8 M452 260 l -8 8" stroke="#d0704a"/>
+    <!-- approved: to workers -->
+    <path d="M520 150 C 560 110, 590 96, 622 92" stroke="#7d8c6b"/>
+    <path d="M612 84 L 624 92 L 612 100" stroke="#7d8c6b"/>
+    <rect x="640" y="50" width="56" height="46" rx="13"/><circle cx="658" cy="72" r="3"/><circle cx="678" cy="72" r="3"/>
+    <rect x="690" y="110" width="56" height="46" rx="13"/><circle cx="708" cy="132" r="3"/><circle cx="728" cy="132" r="3"/>
+    <path d="M700 38 l 8 -10 M716 44 l 12 -6 M752 102 l 0 -12" stroke="#7d8c6b"/>
+    <!-- rejected: reason into taste notebook -->
+    <path d="M520 250 C 560 270, 590 280, 622 280" stroke="#d0704a"/>
+    <path d="M612 272 L 624 280 L 612 288" stroke="#d0704a"/>
+    <path d="M640 250 h 46 a 8 8 0 0 1 8 8 v 64 h -46 a 8 8 0 0 1 -8 -8 z"/>
+    <path d="M694 250 h 46 a 8 8 0 0 1 8 8 v 64 h -54"/>
+    <path d="M654 272 h 26 M654 286 h 20 M708 272 h 26 M708 286 h 18"/>
+    <path d="M714 304 c -6 -6 -14 0 -6 8 l 6 6 l 6 -6 c 8 -8 0 -14 -6 -8" stroke="#d0704a"/>
+  </g>
+</svg>

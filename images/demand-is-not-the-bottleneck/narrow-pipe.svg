@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" role="img" aria-label="Many kinds of demand, feedback, crashes, falling metrics, failed CI and outdated packages, pour into a funnel whose narrow neck is one person. Only a thin trickle reaches the agents, who sit idle.">
+  <defs><filter id="r" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></defs>
+  <g fill="none" stroke="#24211d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" filter="url(#r)">
+    <!-- demand sources -->
+    <path d="M36 52 h 70 a 10 10 0 0 1 10 10 v 30 a 10 10 0 0 1 -10 10 h -44 l -14 14 v -14 h -12 a 10 10 0 0 1 -10 -10 v -30 a 10 10 0 0 1 10 -10 z" stroke="#d0704a"/>
+    <path d="M48 70 h 50 M48 84 h 34"/>
+    <ellipse cx="72" cy="168" rx="20" ry="24" stroke="#7d8c6b"/>
+    <path d="M72 144 v 48 M52 160 l -14 -6 M52 176 l -14 4 M92 160 l 14 -6 M92 176 l 14 4 M64 146 l -6 -12 M80 146 l 6 -12" stroke="#7d8c6b"/>
+    <path d="M30 240 v 56 h 90"/>
+    <path d="M36 248 l 22 14 l 18 -6 l 26 30" stroke="#6f8fa8"/>
+    <path d="M94 282 l 8 4 l -2 -10" stroke="#6f8fa8"/>
+    <rect x="150" y="30" width="56" height="44" rx="8"/>
+    <path d="M168 44 l 20 18 M188 44 l -20 18" stroke="#d0704a"/>
+    <path d="M150 268 l 30 -14 l 30 14 l -30 14 z M150 268 v 26 l 30 14 l 30 -14 v -26 M180 282 v 26" stroke="#b8893a"/>
+    <circle cx="176" cy="150" r="3"/><circle cx="196" cy="186" r="3"/><circle cx="168" cy="210" r="3"/><circle cx="200" cy="112" r="3"/>
+    <!-- funnel -->
+    <path d="M236 30 C 300 40, 360 130, 386 150 M236 300 C 300 290, 360 200, 386 180"/>
+    <path d="M140 92 C 190 110, 220 130, 250 140 M130 168 H 250 M128 262 C 180 230, 220 205, 250 192" stroke="#958e84" stroke-dasharray="5 8"/>
+    <!-- neck: a person -->
+    <path d="M386 150 H 470 M386 180 H 470"/>
+    <circle cx="428" cy="120" r="14" stroke="#d0704a"/>
+    <path d="M428 134 v 12 M414 140 l 14 6 l 14 -6" stroke="#d0704a"/>
+    <path d="M404 98 l -6 -8 M452 98 l 6 -8 M428 92 v -10" stroke="#d0704a"/>
+    <path d="M396 165 h 64" stroke="#d0704a" stroke-dasharray="3 7"/>
+    <!-- trickle -->
+    <path d="M470 165 C 500 165, 510 168, 530 168" stroke="#958e84" stroke-dasharray="3 9"/>
+    <!-- idle agents -->
+    <rect x="560" y="70" width="70" height="58" rx="16"/><circle cx="582" cy="98" r="3"/><circle cx="608" cy="98" r="3"/>
+    <rect x="640" y="140" width="70" height="58" rx="16"/><circle cx="662" cy="168" r="3"/><circle cx="688" cy="168" r="3"/>
+    <rect x="560" y="210" width="70" height="58" rx="16"/><circle cx="582" cy="238" r="3"/><circle cx="608" cy="238" r="3"/>
+    <path d="M636 64 h 6 M648 64 h 6 M660 64 h 6" stroke="#958e84"/>
+    <path d="M716 134 h 6 M728 134 h 6 M740 134 h 6" stroke="#958e84"/>
+    <path d="M636 204 h 6 M648 204 h 6 M660 204 h 6" stroke="#958e84"/>
+  </g>
+</svg>
