@@ -86,15 +86,6 @@ Once agents are proactive, the biggest risk is busywork: padding the task count,
 
 So only look at outcomes and acceptance rate. When acceptance drops, turn the agent's proactivity down automatically.
 
-## What this means for Fennec
-
-Fennec already has most of the parts: intake from Discord and feedback channels, the queue, the knowledge base, the phone app. Two things are missing:
-
-- a "Proposed" state in the queue, with one-tap approve and reject;
-- an owner agent per project that holds the charter, watches feedback, crashes, CI and complaints in threads, files proposals into the queue with their signal attached, and writes every rejection reason back into knowledge.
-
-Agents don't lack ability. What they lack is knowing what to do next without someone holding the whip.
-
 </div>
 
 <div class="lang-zh">
@@ -177,14 +168,5 @@ goal 的两个问题，用同一个办法解决：
 agent 主动起来以后，最大的风险是瞎忙：刷任务数，改没人在乎的东西。
 
 所以只看结果和采纳率。采纳率掉下来，就自动调低它的主动程度。
-
-## 在 Fennec 里怎么做
-
-Fennec 已经有大部分零件了：Discord 和反馈渠道接入、queue、知识库、手机端。还差两样：
-
-- queue 里加一个“待批准”状态，一键批准或否决；
-- 每个项目一个 owner agent：拿着章程，盯着反馈、崩溃、CI 和 thread 里的抱怨，往 queue 里提案，每条附上信号来源；否决理由自动写回知识库。
-
-agent 不缺能力，缺的是不用人挥鞭子，也知道下一步该干什么。
 
 </div>
