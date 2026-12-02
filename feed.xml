@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Shiqi Mei (English)</title>
+    <link>https://shiqimei.github.io/</link>
+    <description>notes on software, systems, and tools</description>
+    <language>en</language>
+    <lastBuildDate>Sun, 29 Nov 2026 00:00:00 GMT</lastBuildDate>
+    <atom:link href="https://shiqimei.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Demand Isn&apos;t Scarce. Saying It Is.</title>
+      <link>https://shiqimei.github.io/posts/demand-is-not-the-bottleneck?lang=en</link>
+      <guid isPermaLink="true">https://shiqimei.github.io/posts/demand-is-not-the-bottleneck?lang=en</guid>
+      <pubDate>Sun, 29 Nov 2026 00:00:00 GMT</pubDate>
+      <description>Agents today are a donkey at a millstone: one lash, one lap. It looks like human demand is the limit. It isn&apos;t. Demand is everywhere. What&apos;s scarce is the human bandwidth to say it.</description>
+    </item>
+    <item>
+      <title>Let Agents Act. Humans Decide.</title>
+      <link>https://shiqimei.github.io/posts/let-agents-act-humans-decide?lang=en</link>
+      <guid isPermaLink="true">https://shiqimei.github.io/posts/let-agents-act-humans-decide?lang=en</guid>
+      <pubDate>Wed, 12 Aug 2026 00:00:00 GMT</pubDate>
+      <description>An agent-native product model developed at Runta: agents own execution, humans own authority, and the system enforces the boundary.</description>
+    </item>
+    <item>
+      <title>rsync --fuzzy + gzip --rsyncable: Cutting Release Uploads 6× at the Same Bandwidth</title>
+      <link>https://shiqimei.github.io/posts/rsync-fuzzy-gzip-rsyncable?lang=en</link>
+      <guid isPermaLink="true">https://shiqimei.github.io/posts/rsync-fuzzy-gzip-rsyncable?lang=en</guid>
+      <pubDate>Fri, 17 Apr 2026 00:00:00 GMT</pubDate>
+      <description>Our publish pipeline hit a 2.5 Mbps VPS bandwidth cap. We cut upload time from 20s to 3.4s without changing the pipe — by combining gzip --rsyncable with rsync --fuzzy against versioned tarballs.</description>
+    </item>
+    <item>
+      <title>Onboard Agents as Your Teammates</title>
+      <link>https://shiqimei.github.io/posts/onboard-agents-as-teammates?lang=en</link>
+      <guid isPermaLink="true">https://shiqimei.github.io/posts/onboard-agents-as-teammates?lang=en</guid>
+      <pubDate>Mon, 09 Mar 2026 00:00:00 GMT</pubDate>
+      <description>Current agent systems treat agents as interns — assign task, get result, done. What&apos;s missing is scope: a persistent area of ownership that lets agents generate their own work proactively.</description>
+    </item>
+    <item>
+      <title>The New Engine: The Living Kernel</title>
+      <link>https://shiqimei.github.io/posts/the-living-kernel?lang=en</link>
+      <guid isPermaLink="true">https://shiqimei.github.io/posts/the-living-kernel?lang=en</guid>
+      <pubDate>Tue, 24 Feb 2026 00:00:00 GMT</pubDate>
+      <description>The context protocol described the water. The bootstrap spiral described the motion. Neither exists without the pipe — a versioned, governed, replayable runtime where context is the primary citizen and agents are ephemeral compute. ContextOS is that pipe. And its deepest proof of concept is that it builds itself.</description>
+    </item>
+    <item>
+      <title>The New Engine: The Paradigm Flip</title>
+      <link>https://shiqimei.github.io/posts/end-of-human-bandwidth?lang=en</link>
+      <guid isPermaLink="true">https://shiqimei.github.io/posts/end-of-human-bandwidth?lang=en</guid>
+      <pubDate>Sat, 21 Feb 2026 00:00:00 GMT</pubDate>
+      <description>Meetings, specs, UIs, alignment reviews — none of these are natural law. They&apos;re compensatory structures for human bandwidth. When agents replace humans on the main execution path, those structures don&apos;t get optimized — they evaporate.</description>
+    </item>
+    <item>
+      <title>The New Engine: The Bootstrap Spiral</title>
+      <link>https://shiqimei.github.io/posts/the-bootstrap-spiral?lang=en</link>
+      <guid isPermaLink="true">https://shiqimei.github.io/posts/the-bootstrap-spiral?lang=en</guid>
+      <pubDate>Sat, 21 Feb 2026 00:00:00 GMT</pubDate>
+      <description>Humans build tools for humans. Humans build tools for agents. Agents build tools for agents. Agents build agents that build agents. The bootstrap spiral is the phase transition where agents step on their own output and rise -- left foot on right foot, straight to the sky.</description>
+    </item>
+    <item>
+      <title>The New Engine: The Context Protocol</title>
+      <link>https://shiqimei.github.io/posts/the-context-protocol?lang=en</link>
+      <guid isPermaLink="true">https://shiqimei.github.io/posts/the-context-protocol?lang=en</guid>
+      <pubDate>Sat, 21 Feb 2026 00:00:00 GMT</pubDate>
+      <description>Skills tell agents how. Context tells agents what. But nothing tells agents what happened before. Every agent interaction is a first date -- polite, careful, and completely ignorant of history. The context protocol is the missing infrastructure.</description>
+    </item>
+    <item>
+      <title>Why Our WebSocket Takes 23 Seconds to Connect (React StrictMode + IPv6)</title>
+      <link>https://shiqimei.github.io/posts/websocket-cold-start-react-strictmode?lang=en</link>
+      <guid isPermaLink="true">https://shiqimei.github.io/posts/websocket-cold-start-react-strictmode?lang=en</guid>
+      <pubDate>Sun, 08 Feb 2026 00:00:00 GMT</pubDate>
+      <description>A WebSocket connection that should take 100ms was taking 23 seconds. Debugging it required structured logging on both frontend and backend to isolate the problem to React StrictMode zombie WebSockets and IPv6 fallback delays.</description>
+    </item>
+    <item>
+      <title>The Ralph Wiggum Loop: How a Bash While-True Became an AI Development Pattern</title>
+      <link>https://shiqimei.github.io/posts/ralph-wiggum-loop-claude-code?lang=en</link>
+      <guid isPermaLink="true">https://shiqimei.github.io/posts/ralph-wiggum-loop-claude-code?lang=en</guid>
+      <pubDate>Tue, 03 Feb 2026 00:00:00 GMT</pubDate>
+      <description>Inside the Ralph Wiggum plugin for Claude Code -- the stop hook architecture, completion promises, and the debate over independent context windows vs continuous sessions.</description>
+    </item>
+    <item>
+      <title>Building a Better Remote Terminal: Clipboard, Multiline, and Image Paste in xterm.js</title>
+      <link>https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux?lang=en</link>
+      <guid isPermaLink="true">https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux?lang=en</guid>
+      <pubDate>Thu, 29 Jan 2026 00:00:00 GMT</pubDate>
+      <description>How to implement Shift+Enter multiline input, tmux yank to local clipboard via OSC 52, and Ctrl+V image paste for Claude Code in a web-based terminal.</description>
+    </item>
+    <item>
+      <title>Fixing Unicode Rendering in xterm.js: It&apos;s Not the Frontend</title>
+      <link>https://shiqimei.github.io/posts/xterm-unicode-docker-exec-locale?lang=en</link>
+      <guid isPermaLink="true">https://shiqimei.github.io/posts/xterm-unicode-docker-exec-locale?lang=en</guid>
+      <pubDate>Wed, 28 Jan 2026 00:00:00 GMT</pubDate>
+      <description>Why Unicode characters render as underscores in web terminals, and how the real fix is passing LANG/LC_ALL to docker exec.</description>
+    </item>
+    <item>
+      <title>Mixing High-Quality Data into Large Datasets with Exponential Decay</title>
+      <link>https://shiqimei.github.io/posts/exponential-decay-data-mixing?lang=en</link>
+      <guid isPermaLink="true">https://shiqimei.github.io/posts/exponential-decay-data-mixing?lang=en</guid>
+      <pubDate>Mon, 26 Jan 2026 00:00:00 GMT</pubDate>
+      <description>A practical technique for distributing curated records across large datasets using exponential decay, ensuring quality surfaces early without clustering.</description>
+    </item>
+    <item>
+      <title>Claude Code for Data Analysis: Large Datasets as Codebases is All You Need</title>
+      <link>https://shiqimei.github.io/posts/claude-code-data-analysis-codebases-all-you-need?lang=en</link>
+      <guid isPermaLink="true">https://shiqimei.github.io/posts/claude-code-data-analysis-codebases-all-you-need?lang=en</guid>
+      <pubDate>Sun, 18 Jan 2026 00:00:00 GMT</pubDate>
+      <description>How to use Claude Code for enterprise data analysis by transforming the problem into codebase file editing. Covers embeddings + clustering limitations, the IR workflow pattern, parallel Task agents, and report validation to prevent hallucinations.</description>
+    </item>
+    <item>
+      <title>Why Building a Web Scraper is Harder Than You Think</title>
+      <link>https://shiqimei.github.io/posts/web-scraping-infrastructure-complexity?lang=en</link>
+      <guid isPermaLink="true">https://shiqimei.github.io/posts/web-scraping-infrastructure-complexity?lang=en</guid>
+      <pubDate>Fri, 16 Jan 2026 00:00:00 GMT</pubDate>
+      <description>A breakdown of the infrastructure required for production web scraping - from proxy pools to anti-bot bypass to hosted scrapers - and why SaaS solutions exist.</description>
+    </item>
+    <item>
+      <title>From Chunks to Graphs: An Overview of RAG Architectures</title>
+      <link>https://shiqimei.github.io/posts/rag-architectures-overview?lang=en</link>
+      <guid isPermaLink="true">https://shiqimei.github.io/posts/rag-architectures-overview?lang=en</guid>
+      <pubDate>Tue, 13 Jan 2026 00:00:00 GMT</pubDate>
+      <description>A comprehensive comparison of Traditional RAG, GraphRAG, and LightRAG - their architectures, trade-offs, and when to use each.</description>
+    </item>
+    <item>
+      <title>The Human-AI Production Era: A Forecast</title>
+      <link>https://shiqimei.github.io/posts/human-ai-production-era?lang=en</link>
+      <guid isPermaLink="true">https://shiqimei.github.io/posts/human-ai-production-era?lang=en</guid>
+      <pubDate>Mon, 12 Jan 2026 00:00:00 GMT</pubDate>
+      <description>On the paradigm shift from human-centric to agent-centric tools, the progressive automation of work, and what it means for human society.</description>
+    </item>
+    <item>
+      <title>Claude Code&apos;s Fork and Agent Arguments: Running Skills in Sub-Agents</title>
+      <link>https://shiqimei.github.io/posts/claude-code-fork-agent-subagents?lang=en</link>
+      <guid isPermaLink="true">https://shiqimei.github.io/posts/claude-code-fork-agent-subagents?lang=en</guid>
+      <pubDate>Sun, 11 Jan 2026 00:00:00 GMT</pubDate>
+      <description>The context fork and agent arguments let skills run in isolated sub-agents, keeping intermediate steps out of the main conversation&apos;s context window.</description>
+    </item>
+    <item>
+      <title>Why Agent Skills Beat MCP for Context Efficiency</title>
+      <link>https://shiqimei.github.io/posts/agent-skill-vs-mcp-context-efficiency?lang=en</link>
+      <guid isPermaLink="true">https://shiqimei.github.io/posts/agent-skill-vs-mcp-context-efficiency?lang=en</guid>
+      <pubDate>Wed, 07 Jan 2026 00:00:00 GMT</pubDate>
+      <description>Agent Skills use progressive disclosure and script execution to dramatically reduce context consumption compared to MCP&apos;s upfront tool loading approach.</description>
+    </item>
+    <item>
+      <title>Removing Rounded Corners and Window Borders on macOS</title>
+      <link>https://shiqimei.github.io/posts/macos-square-corners?lang=en</link>
+      <guid isPermaLink="true">https://shiqimei.github.io/posts/macos-square-corners?lang=en</guid>
+      <pubDate>Sat, 03 Jan 2026 00:00:00 GMT</pubDate>
+      <description>A deep dive into modifying macOS system assets to achieve square window corners and remove the 1px window border.</description>
+    </item>
+    <item>
+      <title>Fixing Claude Code &quot;0 Tokens&quot; Hang: macOS Proxy and SSE Streaming</title>
+      <link>https://shiqimei.github.io/posts/claude-code-zero-tokens-hang?lang=en</link>
+      <guid isPermaLink="true">https://shiqimei.github.io/posts/claude-code-zero-tokens-hang?lang=en</guid>
+      <pubDate>Tue, 16 Dec 2025 00:00:00 GMT</pubDate>
+      <description>Why Claude Code hangs at &quot;0 tokens&quot; when macOS has disabled-but-configured proxy settings that interfere with SSE streaming.</description>
+    </item>
+    <item>
+      <title>AI Agents and the New Tool Paradigm: Code as the Universal Interface</title>
+      <link>https://shiqimei.github.io/posts/ai-agents-code-universal-tool?lang=en</link>
+      <guid isPermaLink="true">https://shiqimei.github.io/posts/ai-agents-code-universal-tool?lang=en</guid>
+      <pubDate>Thu, 07 Aug 2025 00:00:00 GMT</pubDate>
+      <description>On knowledge alignment, context engineering, HITL limitations, and why code is becoming the universal tool for machine intelligence.</description>
+    </item>
+    <item>
+      <title>Information Distribution, Deep Thinking, and Building Cognition</title>
+      <link>https://shiqimei.github.io/posts/information-distribution-cognition?lang=en</link>
+      <guid isPermaLink="true">https://shiqimei.github.io/posts/information-distribution-cognition?lang=en</guid>
+      <pubDate>Wed, 29 Nov 2023 00:00:00 GMT</pubDate>
+      <description>Information quality determines decision quality. Your cognition - built from deep thinking about the information you acquire - shapes every decision you make.</description>
+    </item>
+    <item>
+      <title>The Complete Guide to Taking Your Tech Startup Global</title>
+      <link>https://shiqimei.github.io/posts/tech-company-going-global-guide?lang=en</link>
+      <guid isPermaLink="true">https://shiqimei.github.io/posts/tech-company-going-global-guide?lang=en</guid>
+      <pubDate>Sun, 12 Nov 2023 00:00:00 GMT</pubDate>
+      <description>A practical guide covering corporate structure, payment infrastructure, banking, team management, cloud services, and visa options for tech founders expanding to North America.</description>
+    </item>
+    <item>
+      <title>How to Add Karabiner Elements Advanced Mapping Rules</title>
+      <link>https://shiqimei.github.io/posts/karabiner-elements-advanced-rules?lang=en</link>
+      <guid isPermaLink="true">https://shiqimei.github.io/posts/karabiner-elements-advanced-rules?lang=en</guid>
+      <pubDate>Wed, 03 Nov 2021 00:00:00 GMT</pubDate>
+      <description>Create conditional key remapping rules that exclude specific applications using Karabiner Elements&apos; Complex Modifications.</description>
+    </item>
+    <item>
+      <title>Deepin Boot Maker Not Recognizing USB Drive</title>
+      <link>https://shiqimei.github.io/posts/deepin-boot-maker-usb-not-recognized?lang=en</link>
+      <guid isPermaLink="true">https://shiqimei.github.io/posts/deepin-boot-maker-usb-not-recognized?lang=en</guid>
+      <pubDate>Wed, 21 Feb 2018 00:00:00 GMT</pubDate>
+      <description>Why PE tools cause USB drives to be misidentified as local disks, and how to work around it.</description>
+    </item>
+    <item>
+      <title>Fixing Boot Issues: A Deep Dive into MBR, PBR, and BCD</title>
+      <link>https://shiqimei.github.io/posts/fixing-boot-issues-mbr-pbr-bcd?lang=en</link>
+      <guid isPermaLink="true">https://shiqimei.github.io/posts/fixing-boot-issues-mbr-pbr-bcd?lang=en</guid>
+      <pubDate>Wed, 21 Feb 2018 00:00:00 GMT</pubDate>
+      <description>Understanding and repairing Windows boot failures after removing a Linux dual-boot partition.</description>
+    </item>
+  </channel>
+</rss>

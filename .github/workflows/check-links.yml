@@ -16,5 +16,9 @@ jobs:
       - run: npm ci
       # Check the committed site as GitHub Pages serves it (external links are not checked here)
       - run: npm run check-links
+      # Sitemap matches the sitemaps.org schema (with hreflang links); feeds are well-formed XML
+      - run: command -v xmllint || (sudo apt-get update -q && sudo apt-get install -y -q libxml2-utils)
+      - run: xmllint --noout --schema scripts/schemas/sitemap-hreflang.xsd sitemap.xml
+      - run: xmllint --noout feed.xml zh/feed.xml
       # The committed HTML must match the Markdown sources
       - run: node scripts/build.js && git diff --exit-code

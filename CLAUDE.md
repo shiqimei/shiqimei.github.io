@@ -22,7 +22,9 @@ Static blog site for Shiqi Mei hosted at https://shiqimei.github.io
 ├── index.html           # Generated homepage
 ├── gists.html           # Generated gists page
 ├── search-index.json    # Generated search index
-├── sitemap.xml          # Generated sitemap
+├── sitemap.xml          # Generated sitemap (EN/ZH post URLs linked with hreflang)
+├── feed.xml             # Generated RSS, English
+├── zh/feed.xml          # Generated RSS, Chinese
 ├── robots.txt           # Generated robots file
 ├── llms.txt             # Generated AI-friendly description
 ├── css/style.css        # Shared styles (Sketchbook theme)
@@ -73,7 +75,8 @@ This generates:
 - `index.html` with timeline entries
 - `gists.html` with all gists
 - `search-index.json` from all content
-- `sitemap.xml` with all URLs
+- `sitemap.xml` with all URLs; each bilingual post is listed as `?lang=en`, `?lang=zh` and the plain URL (x-default), linked with `xhtml:link hreflang`
+- `feed.xml` (English) and `zh/feed.xml` (Chinese) RSS 2.0 feeds; the Chinese summary is the first prose paragraph of the `lang-zh` block
 - `robots.txt` and `llms.txt`
 
 ## Conventions
@@ -93,6 +96,11 @@ This generates:
 - `npm run build` ends with `scripts/check-links.js` and fails on any broken internal link, anchor, image or asset (also run in CI by `.github/workflows/check-links.yml`). External links: `npm run check-links:external` (report only, not in CI)
 - Post images use root-absolute paths (`/images/...`), never `../images/...`: posts are also served at `/posts/slug/`, where `../` points at `/posts/`
 - A removed or renamed post keeps a redirect stub at `posts/<old>.html` and `posts/<old>/index.html` (meta refresh + canonical)
+
+### Feeds and sitemap
+- Every page's `<head>` links both feeds (`templates/*.html`, plus static `about.html` / `projects.html` by hand)
+- CI validates `sitemap.xml` against `scripts/schemas/sitemap-hreflang.xsd` and checks the feeds are well-formed (xmllint)
+- Feed dates come from post dates, not build time, so the committed output matches a fresh build
 
 ### Slug Conventions
 - Lowercase, hyphenated: `macos-square-corners.md`

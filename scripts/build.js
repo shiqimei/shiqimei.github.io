@@ -298,23 +298,137 @@ function generateSearchIndex(posts, gists) {
   console.log(`Generated search-index.json with ${index.length} entries`);
 }
 
+// Bilingual posts are one page; ?lang=en / ?lang=zh picks the language (js/lang-toggle.js).
+const LANGS = [
+  { code: 'en', hreflang: 'en', rss: 'en', feedPath: '/feed.xml', feedTitle: `${SITE_TITLE} (English)` },
+  { code: 'zh', hreflang: 'zh', rss: 'zh-cn', feedPath: '/zh/feed.xml', feedTitle: `${SITE_TITLE}（中文）` },
+];
+
+function escapeXml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function isoDate(date) {
+  return new Date(date).toISOString().slice(0, 10);
+}
+
+// RFC 822 date for RSS, e.g. "Sat, 29 Nov 2026 00:00:00 GMT"
+function rfc822(date) {
+  return new Date(date).toUTCString();
+}
+
+function isBilingual(post) {
+  return /<div class="lang-en">/.test(post.content) && /<div class="lang-zh">/.test(post.content);
+}
+
+// Plain text of a Markdown paragraph (links, emphasis, code spans and tags removed)
+function markdownToText(md) {
+  return md
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/<[^>]+>/g, '')
+    .replace(/`([^`]*)`/g, '$1')
+    .replace(/(\*\*|__)(.+?)\1/g, '$2')
+    .replace(/(^|[^\w*])[*_]([^*_\n]+)[*_](?=[^\w*]|$)/g, '$1$2')
+    .replace(/&rarr;/g, '→').replace(/&larr;/g, '←').replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// Summary of the Chinese version: its first prose paragraph, cut at a sentence end if long.
+function chineseExcerpt(post) {
+  const blocks = [...post.content.matchAll(/<div class="lang-zh">\s*\n([\s\S]*?)\n\s*<\/div>/g)].map(m => m[1]);
+  for (const block of blocks) {
+    for (const para of block.split(/\n\s*\n/)) {
+      const t = para.trim();
+      if (!t || /^(#|<|```|\||[-*+] |\d+\. |>|!\[)/.test(t)) continue;
+      const text = markdownToText(t);
+      if (!/[一-鿿]/.test(text) || text.length < 15) continue;
+      if (text.length <= 160) return text.replace(/[：:]$/, '…');
+      const cut = text.slice(0, 160);
+      const end = Math.max(cut.lastIndexOf('。'), cut.lastIndexOf('！'), cut.lastIndexOf('？'));
+      return end >= 40 ? cut.slice(0, end + 1) : cut + '…';
+    }
+  }
+  return '';
+}
+
+function postLangUrl(post, lang) {
+  return `${SITE_URL}/posts/${post.slug}?lang=${lang}`;
+}
+
+// Generate one RSS 2.0 feed per language
+function generateFeeds(posts) {
+  for (const lang of LANGS) {
+    const feedUrl = SITE_URL + lang.feedPath;
+    const items = posts.map(post => {
+      const link = isBilingual(post) ? postLangUrl(post, lang.code) : `${SITE_URL}/posts/${post.slug}`;
+      const summary = lang.code === 'zh' ? (chineseExcerpt(post) || post.excerpt) : post.excerpt;
+      return `    <item>
+      <title>${escapeXml(post.title)}</title>
+      <link>${escapeXml(link)}</link>
+      <guid isPermaLink="true">${escapeXml(link)}</guid>
+      <pubDate>${rfc822(post.date)}</pubDate>
+      <description>${escapeXml(summary)}</description>
+    </item>`;
+    }).join('\n');
+
+    // Newest post date, not the build time: the committed feed must match a fresh build (CI).
+    const updated = posts.length ? rfc822(posts[0].date) : rfc822(0);
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>${escapeXml(lang.feedTitle)}</title>
+    <link>${SITE_URL}/</link>
+    <description>${escapeXml(SITE_DESCRIPTION)}</description>
+    <language>${lang.rss}</language>
+    <lastBuildDate>${updated}</lastBuildDate>
+    <atom:link href="${feedUrl}" rel="self" type="application/rss+xml"/>
+${items}
+  </channel>
+</rss>
+`;
+    const out = path.join(ROOT, lang.feedPath.slice(1));
+    fs.mkdirSync(path.dirname(out), { recursive: true });
+    fs.writeFileSync(out, xml);
+  }
+  console.log(`Generated ${LANGS.length} feeds with ${posts.length} posts each`);
+}
+
 // Generate sitemap.xml
-function generateSitemap(posts, gists) {
-  const urls = [
-    SITE_URL + '/',
-    SITE_URL + '/about.html',
-    SITE_URL + '/gists.html',
-    SITE_URL + '/projects.html',
-    ...posts.map(p => `${SITE_URL}/posts/${p.slug}`),
-    ...gists.map(g => `${SITE_URL}/gists.html#${g.slug}`)
-  ];
+// Each bilingual post is listed as the English and Chinese versions plus the
+// language-neutral URL (x-default), all linked to each other with hreflang.
+function generateSitemap(posts) {
+  const entry = (loc, extra = '') => `  <url>
+    <loc>${escapeXml(loc)}</loc>
+${extra}  </url>`;
+
+  const pages = ['/', '/about.html', '/gists.html', '/projects.html'].map(p => entry(SITE_URL + p));
+
+  const postEntries = posts.flatMap(post => {
+    const lastmod = `    <lastmod>${isoDate(post.date)}</lastmod>\n`;
+    const neutral = `${SITE_URL}/posts/${post.slug}`;
+    if (!isBilingual(post)) return [entry(neutral, lastmod)];
+    const alternates = [
+      ...LANGS.map(lang => `    <xhtml:link rel="alternate" hreflang="${lang.hreflang}" href="${escapeXml(postLangUrl(post, lang.code))}"/>\n`),
+      `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(neutral)}"/>\n`,
+    ].join('');
+    return [
+      ...LANGS.map(lang => entry(postLangUrl(post, lang.code), lastmod + alternates)),
+      entry(neutral, lastmod + alternates),
+    ];
+  });
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map(url => `  <url>
-    <loc>${url}</loc>
-  </url>`).join('\n')}
-</urlset>`;
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${[...pages, ...postEntries].join('\n')}
+</urlset>
+`;
 
   fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), xml);
   console.log('Generated sitemap.xml');
@@ -372,7 +486,8 @@ function build() {
   generateIndex(posts);
   generateGists(gists);
   generateSearchIndex(posts, gists);
-  generateSitemap(posts, gists);
+  generateSitemap(posts);
+  generateFeeds(posts);
   generateRobots();
   generateLlmsTxt(posts, gists);
 

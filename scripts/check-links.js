@@ -138,13 +138,13 @@ for (const file of cssFiles) {
   }
 }
 
-// Generated indexes: search palette (root-relative), sitemap, llms.txt.
+// Generated indexes: search palette (root-relative), sitemap, llms.txt, RSS feeds.
 if (files.has('search-index.json')) {
   for (const item of JSON.parse(fs.readFileSync(path.join(ROOT, 'search-index.json'), 'utf-8'))) {
     checkRef(item.url, '/', `search-index.json (${item.title})`);
   }
 }
-for (const f of ['sitemap.xml', 'llms.txt']) {
+for (const f of ['sitemap.xml', 'llms.txt', 'feed.xml', 'zh/feed.xml']) {
   if (!files.has(f)) continue;
   const text = fs.readFileSync(path.join(ROOT, f), 'utf-8');
   for (const m of text.matchAll(/https:\/\/shiqimei\.github\.io[^\s<)"]*/g)) checkRef(m[0], '/', f);
