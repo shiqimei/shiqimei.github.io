@@ -18,6 +18,8 @@ jobs:
       - run: npm run check-links
       # Share-card meta: every post and page has og/twitter/description tags, og:url absolute
       - run: npm run check-meta
+      # Structured data: every post has a BlogPosting JSON-LD that matches its front matter, the home page has WebSite + Person
+      - run: npm run check-jsonld
       # Sitemap matches the sitemaps.org schema (with hreflang links); feeds are well-formed XML
       - run: command -v xmllint || (sudo apt-get update -q && sudo apt-get install -y -q libxml2-utils)
       - run: xmllint --noout --schema scripts/schemas/sitemap-hreflang.xsd sitemap.xml

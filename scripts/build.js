@@ -174,6 +174,69 @@ function socialMetaTags({ title, description, url, type = 'website', publishedTi
   return tags.map(tag => `  ${tag}\n`).join('');
 }
 
+// Structured data (schema.org JSON-LD) for search engines. Only facts the site already states:
+// post fields come from the front matter (title, excerpt, date, ogImage, and `updated` when a post has it);
+// the author is the site owner as named on every page, with the GitHub profile and photo from About.
+// Crawlers see the default (English) rendering, so posts are inLanguage "en"; a bilingual post points
+// to its Chinese version at ?lang=zh via workTranslation.
+const PERSON_ID = `${SITE_URL}/#person`;
+const WEBSITE_ID = `${SITE_URL}/#website`;
+const AUTHOR = { '@type': 'Person', '@id': PERSON_ID, name: SITE_TITLE, url: `${SITE_URL}/` };
+
+function jsonLdTag(data) {
+  // "<" escaped so text can never close the <script> element early
+  const json = JSON.stringify(data).replace(/</g, '\\u003c');
+  return `  <script type="application/ld+json">${json}</script>\n`;
+}
+
+function postJsonLd(post, url) {
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    '@id': `${url}#article`,
+    mainEntityOfPage: url,
+    url,
+    headline: post.title,
+  };
+  if (post.excerpt) data.description = post.excerpt;
+  data.datePublished = isoDate(post.date);
+  if (post.updated) data.dateModified = isoDate(post.updated);
+  data.inLanguage = 'en';
+  data.author = AUTHOR;
+  if (post.ogImage) data.image = new URL(post.ogImage, SITE_URL).href;
+  data.isPartOf = { '@id': WEBSITE_ID };
+  if (isBilingual(post)) {
+    data.workTranslation = { '@type': 'BlogPosting', inLanguage: 'zh-CN', url: postLangUrl(post, 'zh') };
+  }
+  return jsonLdTag(data);
+}
+
+function homeJsonLd(description) {
+  return jsonLdTag({
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        '@id': WEBSITE_ID,
+        url: `${SITE_URL}/`,
+        name: SITE_TITLE,
+        description,
+        inLanguage: 'en',
+        author: { '@id': PERSON_ID },
+        publisher: { '@id': PERSON_ID },
+      },
+      {
+        '@type': 'Person',
+        '@id': PERSON_ID,
+        name: SITE_TITLE,
+        url: `${SITE_URL}/`,
+        image: `${SITE_URL}/avatar.png`,
+        sameAs: ['https://github.com/shiqimei'],
+      },
+    ],
+  });
+}
+
 // Fix CommonMark emphasis edge case: **text ending with punctuation**followed-by-non-whitespace
 // fails because the closing ** doesn't form a valid right-flanking delimiter run.
 // Pre-convert these to <strong> HTML tags so marked passes them through correctly.
@@ -241,6 +304,7 @@ function readMarkdownFiles(dir) {
       date: data.date,
       excerpt: data.excerpt || '',
       ogImage: data.ogImage || '',
+      updated: data.updated || '',
       content: body,
       html: processMarkdown(body)
     });
@@ -278,7 +342,7 @@ function generatePosts(posts) {
       publishedTime: isoDate(post.date),
       bilingual: isBilingual(post),
       image: post.ogImage,
-    });
+    }) + postJsonLd(post, postUrl);
     const html = template
       .replace(/\{\{TITLE\}\}/g, () => title)
       .replace(/\{\{DESCRIPTION\}\}/g, () => description)
@@ -336,11 +400,12 @@ function generateIndex(posts) {
       </a>`;
   }).join('\n');
 
+  const homeDescription = 'I build Runta and Fennec, and write down what I learn about giving work to machines and keeping people in charge.';
   const socialMeta = socialMetaTags({
     title: SITE_TITLE,
-    description: 'I build Runta and Fennec, and write down what I learn about giving work to machines and keeping people in charge.',
+    description: homeDescription,
     url: `${SITE_URL}/`,
-  });
+  }) + homeJsonLd(homeDescription);
   const html = template.replace('{{SOCIAL_META}}', () => socialMeta).replace('{{TIMELINE}}', () => timelineHtml);
   fs.writeFileSync(path.join(ROOT, 'index.html'), html);
   console.log('Generated index.html');

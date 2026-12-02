@@ -48,6 +48,7 @@ Posts (`src/posts/*.md`):
 title: Post Title Here
 date: 2026-01-05
 excerpt: Short description for search and timeline.
+# updated: 2026-02-01   # optional: last real content change, becomes dateModified
 ---
 
 Markdown content...
@@ -107,6 +108,10 @@ This generates:
 - og:url is the absolute plain URL (`https://shiqimei.github.io/posts/slug`). Tags are English: `?lang=zh` serves the same HTML and crawlers do not run JS
 - `scripts/check-meta.js` (`npm run check-meta`, end of `npm run build`, and CI) fails if any page lacks a tag or has a relative og:url; `--show <slug|file>` prints a page's tags
 - Only posts with `ogImage` frontmatter have a preview image (`summary_large_image`); others use `twitter:card summary`
+
+### Structured data (JSON-LD)
+- `postJsonLd()` / `homeJsonLd()` in `scripts/build.js` append a `<script type="application/ld+json">` to `{{SOCIAL_META}}`: posts get a BlogPosting (headline, description, datePublished, inLanguage en, author, url, plus image from `ogImage`, dateModified from an optional `updated:` frontmatter date, and workTranslation to `?lang=zh` when bilingual); the home page gets WebSite + Person
+- Only frontmatter facts: do not add fields the frontmatter does not state. `scripts/check-jsonld.js` (`npm run check-jsonld`, end of `npm run build`, and CI) fails on invalid JSON, a missing BlogPosting, values that differ from the frontmatter, or unknown fields; `--show <slug|index>` prints the JSON
 
 ### Page speed (phones)
 - Fonts are self-hosted in `fonts/` (the same Google Fonts files and subsets) with `@font-face` at the top of `css/style.css`; every `<head>` preloads `source-serif-4-latin` and `inter-latin`. Do not add a Google Fonts `@import`/`<link>` back
