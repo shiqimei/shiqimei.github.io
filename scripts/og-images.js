@@ -26,6 +26,7 @@ import matter from 'gray-matter';
 import UPNG from 'upng-js';
 import { CARD_TINTS, CARD_DOODLES } from './sketch-art.js';
 import { zhFont, zhFontLacks, ZH_FONT_FAMILY } from './og/zh-font.js';
+import { keepWordsTogether, withoutGlue, zhWords } from './og/zh-words.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = path.join(ROOT, 'images/og');
@@ -120,7 +121,9 @@ const underline = `<svg class="underline sketch" viewBox="0 0 340 20" aria-hidde
 // - a Latin run ("gzip --rsyncable：", "WebSocket", "「0 tokens」") stays whole
 // - Chinese text is split into words with Intl.Segmenter (ICU's Chinese dictionary), so 转变 or 作为 is not cut
 // - closing punctuation sticks to the word before it, an opening 「 or （ to the word after it
-const ZH_WORDS = new Intl.Segmenter('zh', { granularity: 'word' });
+// - words ICU splits wrongly (剪|贴|板) and a number with its unit (23 秒) are glued with WORD JOINER in readCards
+//   (scripts/og/zh-words.js), so no line ends inside them
+const ZH_WORDS = zhWords;
 function titleZhHtml(title) {
   const pair = title.match(/^([^\x21-\x7e：]{1,5}：)([^\x21-\x7e：]{1,6})$/);
   if (pair) return `<span class="w">${esc(pair[1])}</span><span class="w">${esc(pair[2])}</span>`;
@@ -191,6 +194,23 @@ const FIT = `(() => {
   return 36;
 })()`;
 
+// The title's lines as drawn, to spot a break inside a word in the build output
+const LINES = `(() => {
+  const lines = [];
+  let top = null;
+  const walk = document.createTreeWalker(document.getElementById('t'), NodeFilter.SHOW_TEXT);
+  for (let node; (node = walk.nextNode());) {
+    for (let i = 0; i < node.data.length; i++) {
+      const r = document.createRange();
+      r.setStart(node, i); r.setEnd(node, i + 1);
+      const box = r.getClientRects()[0];
+      if (box && box.width && (top === null || box.top > top + 5)) { top = box.top; lines.push(''); }
+      if (lines.length) lines[lines.length - 1] += node.data[i];
+    }
+  }
+  return lines.map(l => l.replace(/[\u2060]/g, '').replace(/\u00a0/g, ' ').trim());
+})()`;
+
 function readCards() {
   const cards = [];
   for (const file of fs.readdirSync(path.join(ROOT, 'src/posts')).sort()) {
@@ -203,7 +223,7 @@ function readCards() {
     // A post with its own ogImage (drawn by hand, in English) keeps it on its English page; its Chinese page still
     // gets a Chinese card
     if (!data.ogImage || ONLY) cards.push({ file: `${slug}.png`, slug, title: data.title, date, ...art });
-    if (data.title_zh) cards.push({ file: `zh/${slug}.png`, slug, lang: 'zh', title: data.title_zh, date, ...art });
+    if (data.title_zh) cards.push({ file: `zh/${slug}.png`, slug, lang: 'zh', title: keepWordsTogether(data.title_zh), date, ...art });
   }
   if (!ONLY) cards.unshift({ file: 'site.png', site: true });
   return cards;
@@ -257,9 +277,10 @@ async function render(cards, outDir) {
       await page.evaluate(() => document.fonts.ready);
       const size = await page.evaluate(FIT);
       await page.evaluate(() => document.fonts.ready);
+      const lines = card.lang === 'zh' ? await page.evaluate(LINES) : null;
       const shot = await page.screenshot({ type: 'png', clip: { x: 0, y: 0, width: W, height: H } });
       fs.writeFileSync(path.join(outDir, card.file), shrink(shot));
-      console.log(`  ${card.file} (title ${size}px)`);
+      console.log(`  ${card.file} (title ${size}px)${lines ? ': ' + lines.join(' / ') : ''}`);
     }
   } finally {
     await browser.close();
@@ -269,7 +290,7 @@ async function render(cards, outDir) {
 // Chinese titles may only use characters the Chinese font has (ASCII comes from the Latin fonts)
 function uncovered(cards) {
   return cards.filter(c => c.lang === 'zh')
-    .map(c => [c.file, zhFontLacks(c.title)])
+    .map(c => [c.file, zhFontLacks(withoutGlue(c.title))])
     .filter(([, missing]) => missing.length);
 }
 
