@@ -666,3 +666,15 @@ article + .site-footer { max-width: 700px; margin-left: auto; margin-right: auto
 @media (min-width: 760px) { .post-content img.illustration { width: calc(100% + 80px); max-width: none; margin-left: -40px; } }
 
 .post-content .post-note { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: 0.95em; color: var(--ink-2); }
+
+/* Phones: nothing inside a post may widen the page. Long words and links wrap,
+   embeds shrink to the column, display math scrolls inside its own box. */
+.post-content { overflow-wrap: break-word; }
+.post-content a { overflow-wrap: anywhere; }
+.post-content iframe, .post-content svg, .post-content canvas, .post-content embed, .post-content object { max-width: 100%; }
+.post-content .katex-display, .post-content mjx-container[display="true"], .post-content .math-display {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
