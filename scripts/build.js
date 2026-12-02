@@ -52,6 +52,46 @@ function escapeAttribute(value) {
     .replace(/>/g, '&gt;');
 }
 
+// Share-card metadata (Open Graph + Twitter + meta description) for one page.
+// Crawlers do not run JS and GitHub Pages ignores ?lang=, so every URL of a page gets
+// this one English set; bilingual pages also announce zh_CN as an alternate locale.
+function socialMetaTags({ title, description, url, type = 'website', publishedTime, bilingual = false, image }) {
+  const t = escapeAttribute(title);
+  const d = escapeAttribute(description);
+  const tags = [
+    `<meta name="description" content="${d}">`,
+    `<meta property="og:type" content="${type}">`,
+    `<meta property="og:site_name" content="${SITE_TITLE}">`,
+    `<meta property="og:title" content="${t}">`,
+    `<meta property="og:description" content="${d}">`,
+    `<meta property="og:url" content="${url}">`,
+    `<meta property="og:locale" content="en_US">`,
+  ];
+  if (bilingual) tags.push(`<meta property="og:locale:alternate" content="zh_CN">`);
+  if (publishedTime) tags.push(`<meta property="article:published_time" content="${publishedTime}">`);
+  if (image) {
+    const imageUrl = new URL(image, SITE_URL).href;
+    tags.push(
+      `<meta property="og:image" content="${imageUrl}">`,
+      `<meta property="og:image:secure_url" content="${imageUrl}">`,
+      `<meta property="og:image:type" content="image/png">`,
+      `<meta property="og:image:width" content="1200">`,
+      `<meta property="og:image:height" content="630">`,
+      `<meta property="og:image:alt" content="${t}">`,
+    );
+  }
+  tags.push(
+    `<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}">`,
+    `<meta name="twitter:title" content="${t}">`,
+    `<meta name="twitter:description" content="${d}">`,
+  );
+  if (image) {
+    const imageUrl = new URL(image, SITE_URL).href;
+    tags.push(`<meta name="twitter:image" content="${imageUrl}">`, `<meta name="twitter:image:alt" content="${t}">`);
+  }
+  return tags.map(tag => `  ${tag}\n`).join('');
+}
+
 // Fix CommonMark emphasis edge case: **text ending with punctuation**followed-by-non-whitespace
 // fails because the closing ** doesn't form a valid right-flanking delimiter run.
 // Pre-convert these to <strong> HTML tags so marked passes them through correctly.
@@ -146,28 +186,15 @@ function generatePosts(posts) {
     const postUrl = `${SITE_URL}/posts/${post.slug}`;
     const title = escapeAttribute(post.title);
     const description = escapeAttribute(post.excerpt);
-    const socialMeta = post.ogImage ? (() => {
-      const ogImageUrl = new URL(post.ogImage, SITE_URL).href;
-      return `  <meta name="description" content="${description}">
-  <link rel="canonical" href="${postUrl}">
-  <meta property="og:type" content="article">
-  <meta property="og:site_name" content="Shiqi Mei">
-  <meta property="og:title" content="${title}">
-  <meta property="og:description" content="${description}">
-  <meta property="og:url" content="${postUrl}">
-  <meta property="og:image" content="${ogImageUrl}">
-  <meta property="og:image:secure_url" content="${ogImageUrl}">
-  <meta property="og:image:type" content="image/png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="${title}">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="${title}">
-  <meta name="twitter:description" content="${description}">
-  <meta name="twitter:image" content="${ogImageUrl}">
-  <meta name="twitter:image:alt" content="${title}">
-`;
-    })() : '';
+    const socialMeta = (post.ogImage ? `  <link rel="canonical" href="${postUrl}">\n` : '') + socialMetaTags({
+      title: post.title,
+      description: post.excerpt,
+      url: postUrl,
+      type: 'article',
+      publishedTime: isoDate(post.date),
+      bilingual: isBilingual(post),
+      image: post.ogImage,
+    });
     const html = template
       .replace(/\{\{TITLE\}\}/g, title)
       .replace(/\{\{DESCRIPTION\}\}/g, description)
@@ -225,7 +252,12 @@ function generateIndex(posts) {
       </a>`;
   }).join('\n');
 
-  const html = template.replace('{{TIMELINE}}', timelineHtml);
+  const socialMeta = socialMetaTags({
+    title: SITE_TITLE,
+    description: 'I build Runta and Fennec, and write down what I learn about giving work to machines and keeping people in charge.',
+    url: `${SITE_URL}/`,
+  });
+  const html = template.replace('{{SOCIAL_META}}', socialMeta).replace('{{TIMELINE}}', timelineHtml);
   fs.writeFileSync(path.join(ROOT, 'index.html'), html);
   console.log('Generated index.html');
 }
@@ -244,7 +276,12 @@ function generateGists(gists) {
         </div>
       </article>`).join('\n\n');
 
-  const html = template.replace('{{GISTS}}', gistsHtml);
+  const socialMeta = socialMetaTags({
+    title: `Gists - ${SITE_TITLE}`,
+    description: 'Short tips and snippets by Shiqi Mei.',
+    url: `${SITE_URL}/gists.html`,
+  });
+  const html = template.replace('{{SOCIAL_META}}', socialMeta).replace('{{GISTS}}', gistsHtml);
   fs.writeFileSync(path.join(ROOT, 'gists.html'), html);
   console.log(`Generated gists.html with ${gists.length} gists`);
 }

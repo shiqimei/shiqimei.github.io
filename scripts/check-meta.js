@@ -1,0 +1,87 @@
+// Share-card metadata check: what an Open Graph debugger would read, without running JS.
+// Every post (both generated files: posts/slug.html and posts/slug/index.html), the home page, About, Projects and Gists must carry
+// meta description, og:title/description/url/type/site_name/locale and twitter:card, with an
+// absolute og:url equal to the page's own address. Posts must be og:type=article with
+// article:published_time. Usage: node scripts/check-meta.js [--show slug ...]
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import matter from 'gray-matter';
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SITE_URL = 'https://shiqimei.github.io';
+
+const decode = s => s.replace(/&quot;/g, '"').replace(/&#0?39;|&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+
+// [key, value] pairs of <meta property|name=... content=...> in <head>, in order (keys may repeat)
+export function readMeta(html) {
+  const head = (html.match(/<head>([\s\S]*?)<\/head>/) || [, ''])[1];
+  const out = [];
+  for (const [tag] of head.matchAll(/<meta\b[^>]*>/g)) {
+    const key = (tag.match(/\b(?:property|name)="([^"]*)"/) || [])[1];
+    const content = (tag.match(/\bcontent="([^"]*)"/) || [])[1];
+    if (key && content !== undefined) out.push([key, decode(content)]);
+  }
+  return out;
+}
+
+const COMMON = ['description', 'og:title', 'og:description', 'og:url', 'og:type', 'og:site_name', 'og:locale', 'twitter:card'];
+const LOCALES = new Set(['en_US', 'zh_CN']);
+
+function check(file, expectedUrl, { article, bilingual }) {
+  const html = fs.readFileSync(path.join(ROOT, file), 'utf-8');
+  const meta = readMeta(html);
+  const get = k => meta.filter(([key]) => key === k).map(([, v]) => v);
+  const errors = [];
+  const required = article ? [...COMMON, 'article:published_time'] : COMMON;
+  for (const k of required) {
+    const v = get(k);
+    if (v.length === 0 || !v[0].trim()) errors.push(`missing ${k}`);
+    else if (v.length > 1) errors.push(`${k} appears ${v.length} times`);
+  }
+  const url = get('og:url')[0];
+  if (url && !/^https:\/\/[^/]+\//.test(url)) errors.push(`og:url is not absolute: ${url}`);
+  else if (url && url !== expectedUrl) errors.push(`og:url is ${url}, expected ${expectedUrl}`);
+  const type = get('og:type')[0];
+  if (type && type !== (article ? 'article' : 'website')) errors.push(`og:type is ${type}`);
+  const published = get('article:published_time')[0];
+  if (published && !/^\d{4}-\d{2}-\d{2}/.test(published)) errors.push(`article:published_time is not ISO 8601: ${published}`);
+  const locale = get('og:locale')[0];
+  if (locale && !LOCALES.has(locale)) errors.push(`og:locale is ${locale}`);
+  const alternates = get('og:locale:alternate');
+  if (bilingual && !alternates.includes('zh_CN')) errors.push('bilingual post without og:locale:alternate zh_CN');
+  if (!['summary', 'summary_large_image'].includes(get('twitter:card')[0] || 'summary')) errors.push(`twitter:card is ${get('twitter:card')[0]}`);
+  for (const k of ['og:image', 'twitter:image']) for (const v of get(k)) if (!/^https:\/\//.test(v)) errors.push(`${k} is not absolute: ${v}`);
+  return { file, meta, errors };
+}
+
+function main() {
+  const results = [];
+  const pages = [['index.html', '/'], ['about.html', '/about.html'], ['projects.html', '/projects.html'], ['gists.html', '/gists.html']];
+  for (const [file, p] of pages) results.push(check(file, SITE_URL + p, {}));
+
+  const postsDir = path.join(ROOT, 'src/posts');
+  const slugs = fs.readdirSync(postsDir).filter(f => f.endsWith('.md')).map(f => f.slice(0, -3)).sort();
+  for (const slug of slugs) {
+    const { content } = matter(fs.readFileSync(path.join(postsDir, `${slug}.md`), 'utf-8'));
+    const bilingual = content.includes('<div class="lang-en">') && content.includes('<div class="lang-zh">');
+    for (const file of [`posts/${slug}.html`, `posts/${slug}/index.html`]) {
+      results.push(check(file, `${SITE_URL}/posts/${slug}`, { article: true, bilingual }));
+    }
+  }
+
+  const show = process.argv.includes('--show') ? process.argv.slice(process.argv.indexOf('--show') + 1) : [];
+  for (const r of results) {
+    if (show.some(s => r.file === s || r.file === `posts/${s}.html`)) {
+      console.log(`\n${r.file}`);
+      for (const [k, v] of r.meta) console.log(`  ${k.padEnd(24)} ${v}`);
+    }
+  }
+
+  const bad = results.filter(r => r.errors.length);
+  for (const r of bad) for (const e of r.errors) console.error(`${r.file}: ${e}`);
+  console.log(`\nShare meta: ${results.length - bad.length}/${results.length} pages OK (${slugs.length} posts x 2 files + 4 pages)`);
+  if (bad.length) process.exit(1);
+}
+
+main();

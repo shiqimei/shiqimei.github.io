@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/build.js && node scripts/check-links.js",
+    "build": "node scripts/build.js && node scripts/check-links.js && node scripts/check-meta.js",
+    "check-meta": "node scripts/check-meta.js",
     "check-links": "node scripts/check-links.js",
     "check-links:external": "node scripts/check-links.js --external"
   },
