@@ -986,7 +986,11 @@ article + .site-footer, .post-main + .site-footer { max-width: 700px; margin-lef
 .search-result-title { font-family: var(--serif); font-weight: 600; margin-bottom: 2px; color: var(--ink); }
 .search-result-excerpt { font-size: 0.875rem; color: var(--ink-2); margin-bottom: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .search-result-date { font-size: 0.75rem; color: var(--ink-3-on-oat); }
+.search-result-snippet { font-size: 0.875rem; line-height: 1.5; color: var(--ink-2); margin-bottom: 2px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.search-status { padding: 8px 16px; font-size: 0.8125rem; color: var(--ink-3-text); border-bottom: 1px solid var(--line); }
+.search-status:empty { padding: 0; border-bottom: none; }
 .search-result-item mark { background: #f6e3d8; color: var(--ink); border-radius: 3px; }
+.search-result-item:hover mark, .search-result-item.active mark { background: #ecc7b1; }
 .search-empty { padding: 2rem; text-align: center; color: var(--ink-3-text); }
 
 @media (prefers-reduced-motion: reduce) {

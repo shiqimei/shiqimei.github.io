@@ -162,6 +162,21 @@ for (const file of cssFiles) {
 if (files.has('search-index.json')) {
   for (const item of JSON.parse(fs.readFileSync(path.join(ROOT, 'search-index.json'), 'utf-8'))) {
     checkRef(item.url, '/', `search-index.json (${item.title})`);
+    if (item.zhUrl) checkRef(item.zhUrl, '/', `search-index.json (${item.zhTitle || item.title}, zh)`);
+  }
+  // Post text for the palette (BLO-22): one entry per post and language, keyed by the index url
+  const posts = JSON.parse(fs.readFileSync(path.join(ROOT, 'search-index.json'), 'utf-8')).filter(i => i.type === 'post');
+  for (const lang of ['en', 'zh']) {
+    const f = `search-body-${lang}.json`;
+    if (!files.has(f)) { errors.push(`${f}: missing`); continue; }
+    const body = JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf-8'));
+    for (const key of Object.keys(body)) {
+      if (!posts.some(p => p.url === key)) errors.push(`${f}: ${key} is not a post in search-index.json`);
+      else if (typeof body[key] !== 'string' || body[key].length < 200) errors.push(`${f}: ${key} has (almost) no text`);
+    }
+    for (const p of posts) {
+      if ((lang === 'en' || p.zhUrl) && !(p.url in body)) errors.push(`${f}: no text for ${p.url}`);
+    }
   }
 }
 for (const f of ['sitemap.xml', 'llms.txt', 'feed.xml', 'zh/feed.xml']) {

@@ -6,8 +6,15 @@
   // Search index - will be populated from posts
   const searchIndex = [];
 
+  // Post text in the page's language (search-body-en.json / search-body-zh.json), keyed by the
+  // English url in search-index.json. Fetched only when the palette opens (or the pointer reaches
+  // the search button), so it never slows the first load. Until it is there, or if it fails,
+  // titles and summaries are still searched and a short note says so.
+  let bodies = null;
+  let bodyState = 'idle'; // idle | loading | ready | error
+
   // DOM elements
-  let modal, input, results;
+  let modal, input, results, status;
 
   // Initialize search
   function init() {
@@ -19,8 +26,11 @@
   // Chinese pages (under /zh/) get Chinese wording
   const zhPage = document.documentElement.lang.startsWith('zh');
   const text = zhPage
-    ? { dialog: '搜索', placeholder: '搜索…', input: '搜索文章、小记和项目', empty: '没有找到结果' }
-    : { dialog: 'Search', placeholder: 'Search...', input: 'Search posts, gists and projects', empty: 'No results found' };
+    ? { dialog: '搜索', placeholder: '搜索…', input: '搜索文章、小记和项目', empty: '没有找到结果',
+        loading: '正文还在加载，暂时只搜标题和摘要', error: '正文暂时搜不到，只搜了标题和摘要' }
+    : { dialog: 'Search', placeholder: 'Search...', input: 'Search posts, gists and projects', empty: 'No results found',
+        loading: 'Full text still loading: titles and summaries only for now', error: 'Full text unavailable: searched titles and summaries only' };
+  const bodyLang = zhPage ? 'zh' : 'en';
 
   // Create modal HTML
   function createModal() {
@@ -36,6 +46,7 @@
             <input type="search" class="search-input" id="searchInput" placeholder="${text.placeholder}" aria-label="${text.input}" autocomplete="off">
             <kbd class="search-kbd" aria-hidden="true">ESC</kbd>
           </div>
+          <div class="search-status" id="searchStatus" role="status"></div>
           <div class="search-results" id="searchResults"></div>
         </div>
       </div>
@@ -45,6 +56,29 @@
     modal = document.getElementById('searchModal');
     input = document.getElementById('searchInput');
     results = document.getElementById('searchResults');
+    status = document.getElementById('searchStatus');
+  }
+
+  // Fetch the post text for this page's language (again after a failure, on the next open)
+  function loadBodies() {
+    if (bodyState === 'loading' || bodyState === 'ready') return;
+    bodyState = 'loading';
+    fetch('/search-body-' + bodyLang + '.json')
+      .then(res => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(data => {
+        bodies = data;
+        bodyState = 'ready';
+      })
+      .catch(err => {
+        bodyState = 'error';
+        console.warn('Full-text search unavailable:', err);
+      })
+      .then(() => {
+        if (modal.classList.contains('active')) search();
+      });
   }
 
   // Build search index from global JSON file
@@ -66,6 +100,7 @@
             excerpt: zh && item.zhExcerpt ? item.zhExcerpt : item.excerpt,
             otherExcerpt: zh && item.zhExcerpt ? item.excerpt : (item.zhExcerpt || ''),
             date: item.date,
+            key: item.url,
             url: basePath + (zh && item.zhUrl ? item.zhUrl : item.url)
           });
         });
@@ -102,6 +137,9 @@
         e.preventDefault();
         openModal();
       });
+      // Warm up the full-text file a moment before a click
+      searchBtn.addEventListener('pointerenter', loadBodies, { once: true });
+      searchBtn.addEventListener('focus', loadBodies, { once: true });
     }
   }
 
@@ -110,7 +148,9 @@
     modal.classList.add('active');
     input.value = '';
     input.focus();
+    loadBodies();
     renderResults(searchIndex);
+    setStatus('');
     document.body.style.overflow = 'hidden';
   }
 
@@ -120,23 +160,53 @@
     document.body.style.overflow = '';
   }
 
-  // Search function
+  // Search function: title hits first, then summary hits, then hits in the post text only
+  // (those show a short passage around the hit). Same date order within each group.
   function search() {
-    const query = input.value.toLowerCase().trim();
+    const query = input.value.trim();
 
     if (!query) {
       renderResults(searchIndex);
+      setStatus('');
       return;
     }
 
-    const filtered = searchIndex.filter(item => {
-      return item.title.toLowerCase().includes(query) ||
-             item.otherTitle.toLowerCase().includes(query) ||
-             item.excerpt.toLowerCase().includes(query) ||
-             item.otherExcerpt.toLowerCase().includes(query);
-    });
+    const q = query.toLowerCase();
+    const has = s => s.toLowerCase().includes(q);
+    const groups = [[], [], []];
+    for (const item of searchIndex) {
+      if (has(item.title) || has(item.otherTitle)) groups[0].push({ item, match: 'title' });
+      else if (has(item.excerpt) || has(item.otherExcerpt)) groups[1].push({ item, match: 'summary' });
+      else if (bodies && bodies[item.key] && has(bodies[item.key])) groups[2].push({ item, match: 'text', snippet: snippet(bodies[item.key], query) });
+    }
 
-    renderResults(filtered, query);
+    renderResults(groups.flat(), query);
+    setStatus(bodyState === 'loading' || bodyState === 'idle' ? text.loading : bodyState === 'error' ? text.error : '');
+  }
+
+  function setStatus(message) {
+    if (status.textContent !== message) status.textContent = message;
+  }
+
+  // A short passage of `body` around the first hit of `query`, cut at word boundaries in English
+  function snippet(body, query) {
+    const m = new RegExp(escapeRegex(query), 'i').exec(body);
+    if (!m) return '';
+    const before = zhPage ? 24 : 50;
+    const after = zhPage ? 56 : 110;
+    let start = Math.max(0, m.index - before);
+    let end = Math.min(body.length, m.index + m[0].length + after);
+    if (!zhPage) {
+      if (start > 0) {
+        const space = body.indexOf(' ', start);
+        if (space !== -1 && space < m.index) start = space + 1;
+      }
+      if (end < body.length) {
+        const space = body.lastIndexOf(' ', end);
+        if (space > m.index + m[0].length) end = space;
+      }
+    }
+    return (start > 0 ? '…' : '') + body.slice(start, end) + (end < body.length ? '…' : '');
   }
 
   // Render results with highlighting
@@ -146,20 +216,31 @@
       return;
     }
 
-    results.innerHTML = items.map((item, index) => `
-      <a href="${item.url}" class="search-result-item${index === 0 ? ' active' : ''}">
+    results.innerHTML = items.map((entry, index) => {
+      const item = entry.item || entry;
+      const below = entry.snippet
+        ? `<div class="search-result-snippet">${highlight(entry.snippet, query)}</div>`
+        : `<div class="search-result-excerpt">${highlight(item.excerpt, query)}</div>`;
+      return `
+      <a href="${escapeHtml(item.url)}" class="search-result-item${index === 0 ? ' active' : ''}"${entry.match ? ` data-match="${entry.match}"` : ''}>
         <div class="search-result-title">${highlight(item.title, query)}</div>
-        <div class="search-result-excerpt">${highlight(item.excerpt, query)}</div>
-        <div class="search-result-date">${item.date}</div>
+        ${below}
+        <div class="search-result-date">${escapeHtml(item.date)}</div>
       </a>
-    `).join('');
+    `;
+    }).join('');
   }
 
-  // Highlight matching text
+  // Highlight matching text (text is escaped; only <mark> is added)
   function highlight(text, query) {
-    if (!query) return text;
-    const regex = new RegExp(`(${escapeRegex(query)})`, 'gi');
-    return text.replace(regex, '<mark>$1</mark>');
+    if (!query) return escapeHtml(text);
+    return text.split(new RegExp(`(${escapeRegex(query)})`, 'gi'))
+      .map((part, i) => (i % 2 ? `<mark>${escapeHtml(part)}</mark>` : escapeHtml(part)))
+      .join('');
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   }
 
   // Escape regex special chars

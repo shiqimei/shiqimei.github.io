@@ -35,6 +35,13 @@ const BUDGET = {
   firstImageBytes: 300 * 1024,     // the one eager image (as a phone picks it from srcset)
   imageBytesPerLanguage: 400 * 1024,
   faviconBytes: 16 * 1024,
+  // Search (BLO-22). search-index.json is fetched by every page: titles and summaries only
+  // (20.9 KB, 8.7 KB gzipped when the post text was added). Post text is in search-body-en.json and
+  // search-body-zh.json, fetched only when the palette opens (27 posts: 181 KB / 67 KB gzipped
+  // English, 163 KB / 70 KB Chinese); the budget leaves room for about 10 more posts.
+  searchIndexGzip: 10 * 1024,
+  searchBodyGzip: 95 * 1024,
+  searchBodyBytes: 260 * 1024,
 };
 const PHONE_IMAGE_WIDTH = 700;       // srcset copy a phone downloads: the smallest at least this wide
 const PHOTO_MAX_WIDTH = 1600;        // 2x the 700px column, with room
@@ -118,6 +125,29 @@ function checkSiteWide() {
     }
     if (/shiki/i.test(js)) fail(`js/${f}`, 'mentions shiki: code is highlighted at build time, not in the browser');
   }
+}
+
+// Search files: the per-page index stays small; post text has its own budget and is never
+// referenced by a page (it must not join the first load)
+function checkSearchFiles(pageList) {
+  const results = [];
+  if (exists('search-index.json')) {
+    const n = gz(read('search-index.json'));
+    if (n > BUDGET.searchIndexGzip) fail('search-index.json', `${kb(n)} gzipped, budget ${kb(BUDGET.searchIndexGzip)} (loaded on every page: keep post text out of it)`);
+    results.push(['search-index.json', read('search-index.json').length, n]);
+  }
+  for (const lang of ['en', 'zh']) {
+    const f = `search-body-${lang}.json`;
+    if (!exists(f)) { fail(f, 'missing (scripts/build.js writes it)'); continue; }
+    const raw = read(f).length, n = gz(read(f));
+    if (n > BUDGET.searchBodyGzip) fail(f, `${kb(n)} gzipped, budget ${kb(BUDGET.searchBodyGzip)}`);
+    if (raw > BUDGET.searchBodyBytes) fail(f, `${kb(raw)}, budget ${kb(BUDGET.searchBodyBytes)}`);
+    results.push([f, raw, n]);
+  }
+  for (const page of pageList) {
+    if (/search-body/.test(read(page).toString('utf-8'))) fail(page, 'references search-body-*.json: post text loads only when the search palette opens');
+  }
+  return results;
 }
 
 function checkPage(page) {
@@ -271,15 +301,19 @@ function pages() {
 }
 
 checkSiteWide();
+const searchFiles = checkSearchFiles(pages());
 const results = pages().map(checkPage).filter(Boolean);
 if (REPORT) {
   console.log('page'.padEnd(64), 'requests', 'first load', 'first image', 'images/lang');
   for (const r of results) console.log(r.page.padEnd(64), String(r.requests).padStart(8), kb(r.firstLoadBytes).padStart(10), kb(r.firstImage).padStart(11), kb(r.perLang).padStart(11));
 }
+if (REPORT) for (const [f, raw, n] of searchFiles) console.log(f.padEnd(64), `${kb(raw)} (${kb(n)} gzipped)`);
 for (const e of errors) console.error(e);
 const max = k => Math.max(...results.map(r => r[k]));
 console.log(`\nPage speed: ${results.length} pages, ${errors.length} problem(s). Largest: ${max('requests')} first-load requests ` +
   `(budget ${BUDGET.firstLoadRequests}), ${kb(max('firstLoadBytes'))} first load without images (budget ${kb(BUDGET.firstLoadBytes)}), ` +
   `${kb(max('firstImage'))} first image (budget ${kb(BUDGET.firstImageBytes)}), ` +
-  `${kb(max('perLang'))} images per language (budget ${kb(BUDGET.imageBytesPerLanguage)})`);
+  `${kb(max('perLang'))} images per language (budget ${kb(BUDGET.imageBytesPerLanguage)}). ` +
+  `Search: ${searchFiles.map(([f, , n]) => `${f} ${kb(n)} gzipped`).join(', ')} ` +
+  `(budgets ${kb(BUDGET.searchIndexGzip)} index, ${kb(BUDGET.searchBodyGzip)} each post text file)`);
 if (errors.length) process.exit(1);

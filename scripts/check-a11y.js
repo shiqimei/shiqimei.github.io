@@ -8,11 +8,11 @@
 // Chrome: $CHROME_PATH, else the usual install paths. Without Chrome the check is
 // skipped locally (warning) but fails in CI.
 import fs from 'fs';
-import http from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
 import puppeteer from 'puppeteer-core';
+import { findChrome, serve } from './browser.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -46,16 +46,6 @@ const args = process.argv.slice(2);
 const ALL = args.includes('--all');
 const jsonOut = args.includes('--json') ? args[args.indexOf('--json') + 1] : null;
 
-function findChrome() {
-  const candidates = [
-    process.env.CHROME_PATH,
-    '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser',
-    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    '/Applications/Chromium.app/Contents/MacOS/Chromium',
-  ].filter(Boolean);
-  return candidates.find(p => fs.existsSync(p));
-}
-
 // Pages to check: the top-level pages and every post, in English and (when there is one) Chinese.
 function pages() {
   const top = ['/index.html', '/gists.html', '/about.html', '/projects.html'];
@@ -82,24 +72,6 @@ function oldAddresses() {
   return list;
 }
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml',
-  '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp',
-  '.json': 'application/json', '.woff2': 'font/woff2', '.xml': 'application/xml' };
-
-function serve() {
-  const server = http.createServer((req, res) => {
-    let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-    let file = path.join(ROOT, p);
-    if (!file.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
-    if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
-    else if (!fs.existsSync(file) && fs.existsSync(file + '.html')) file += '.html';
-    if (!fs.existsSync(file)) { res.writeHead(404); return res.end(); }
-    res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
-    fs.createReadStream(file).pipe(res);
-  });
-  return new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(server)));
-}
-
 async function main() {
   const chrome = findChrome();
   if (!chrome) {
@@ -108,7 +80,7 @@ async function main() {
     console.warn(`${msg}; skipped`);
     return;
   }
-  const server = await serve();
+  const server = await serve(ROOT);
   const base = `http://127.0.0.1:${server.address().port}`;
   const browser = await puppeteer.launch({ executablePath: chrome, args: ['--no-sandbox', '--disable-gpu'] });
   const results = [];
@@ -210,4 +182,7 @@ async function main() {
   if (blocking) process.exit(1);
 }
 
-main().catch(err => { console.error(err); process.exit(1); });
+// check-search.js imports BLOCKING; run only when started directly
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch(err => { console.error(err); process.exit(1); });
+}

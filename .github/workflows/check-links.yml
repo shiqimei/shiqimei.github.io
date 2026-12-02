@@ -32,5 +32,7 @@ jobs:
       - run: npm run check-html
       # Screen readers and WCAG AA text contrast: axe-core on every page, English and /zh/, and the old ?lang= links land on the right page (fails only on rules already fixed; see scripts/check-a11y.js)
       - run: npm run check-a11y
+      # Search palette: post text in both languages is found, loads only when the palette opens, title > summary > text order, works without the text file (BLO-22)
+      - run: npm run check-search
       # The committed HTML must match the Markdown sources
       - run: node scripts/build.js && git diff --exit-code

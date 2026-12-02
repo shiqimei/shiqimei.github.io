@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/og-images.js && node scripts/build.js && node scripts/check-links.js && node scripts/check-meta.js && node scripts/check-jsonld.js && node scripts/check-perf.js && npm run check-html && npm run check-a11y",
+    "build": "node scripts/og-images.js && node scripts/build.js && node scripts/check-links.js && node scripts/check-meta.js && node scripts/check-jsonld.js && node scripts/check-perf.js && npm run check-html && npm run check-a11y && npm run check-search",
     "check-perf": "node scripts/check-perf.js",
     "check-og-images": "node scripts/og-images.js --check",
     "check-meta": "node scripts/check-meta.js",
@@ -13,7 +13,8 @@
     "check-links:external": "node scripts/check-links.js --external",
     "check-html": "html-validate .",
     "check-a11y": "node scripts/check-a11y.js",
-    "check-a11y:all": "node scripts/check-a11y.js --all"
+    "check-a11y:all": "node scripts/check-a11y.js --all",
+    "check-search": "node scripts/check-search.js"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",

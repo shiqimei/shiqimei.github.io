@@ -709,6 +709,38 @@ function generateSearchIndex(posts, gists) {
   console.log(`Generated search-index.json with ${index.length} entries`);
 }
 
+// Generate search-body-en.json and search-body-zh.json: the plain text of every post in that
+// language, for the search palette. Kept out of search-index.json (loaded on every page):
+// js/search.js fetches the file for the page's language only when the palette opens.
+// Keyed by the post's English url in search-index.json. Code blocks are left out.
+function generateSearchBody(posts) {
+  for (const lang of ['en', 'zh']) {
+    const body = {};
+    for (const p of posts) {
+      const html = p.htmlByLang ? p.htmlByLang[lang] : lang === 'en' ? p.html : null;
+      if (html) body[`posts/${p.slug}`] = htmlToText(html);
+    }
+    fs.writeFileSync(path.join(ROOT, `search-body-${lang}.json`), JSON.stringify(body));
+    console.log(`Generated search-body-${lang}.json with ${Object.keys(body).length} posts`);
+  }
+}
+
+// Readable text of rendered post HTML: no code blocks, tags, scripts or styles; entities decoded
+function htmlToText(html) {
+  const named = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rarr: '→', larr: '←', mdash: '—', ndash: '–', hellip: '…', times: '×' };
+  return html
+    .replace(/<(pre|script|style|svg)\b[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<button\b[\s\S]*?<\/button>/gi, ' ')
+    .replace(/<\/?(p|div|h[1-6]|li|ul|ol|tr|td|th|table|blockquote|figure|figcaption|br|hr)\b[^>]*>/gi, ' ')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => {
+      if (e[0] === '#') return String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10));
+      return named[e.toLowerCase()] ?? m;
+    })
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 // Feeds: one per language.
 const LANGS = [
   { code: 'en', hreflang: 'en', rss: 'en', feedPath: '/feed.xml', feedTitle: `${SITE_TITLE} (English)` },
@@ -907,6 +939,7 @@ function build() {
   generateGists(gists);
   generateZhStaticPages();
   generateSearchIndex(posts, gists);
+  generateSearchBody(posts);
   generateSitemap(posts);
   generateFeeds(posts);
   generateRobots();
