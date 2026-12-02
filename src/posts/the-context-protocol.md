@@ -4,7 +4,7 @@ date: 2026-02-21
 excerpt: "Skills tell agents how. Context tells agents what. But nothing tells agents what happened before. Every agent interaction is a first date -- polite, careful, and completely ignorant of history. The context protocol is the missing infrastructure."
 ---
 
-<img src="../images/the-context-protocol/context-stack.svg" class="post-hero">
+<img src="../images/the-context-protocol/context-stack.svg" class="post-hero on-paper">
 
 <div class="lang-en">
 
@@ -22,7 +22,7 @@ Remove the plumbing designed for human-speed flow, and you need new plumbing des
 
 Today's agent systems have three layers, in varying states of existence.
 
-<img src="../images/the-context-protocol/three-layers.svg" alt="Skills vs Context vs Memory" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/the-context-protocol/three-layers.svg" alt="Skills vs Context vs Memory" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 **Skills** are procedures. "Here's how to create a blog post: write markdown, add frontmatter, run the build." A skill encodes the steps. It's static, written by humans, triggered on demand. Most agent frameworks have this layer -- Claude Code has `.claude/skills/`, Cursor has rules, Copilot has instructions.
 
@@ -96,7 +96,7 @@ The hardest problem isn't storage or retrieval. It's this: the agent doesn't kno
 
 A database waits for queries. A skill waits for triggers. But an agent about to make a mistake doesn't know to ask "have I made this mistake before?" The context protocol's real job isn't data management. It's closing the gap between what the agent is about to do and what it should know before doing it.
 
-<img src="../images/the-context-protocol/context-loop.svg" alt="The Context Loop" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/the-context-protocol/context-loop.svg" alt="The Context Loop" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 Two loops, not one. **Injection** before action and **extraction** after action. Both must be automatic. If either requires the agent to explicitly decide to do it, it won't happen consistently -- for the same reason developers don't update documentation.
 
@@ -197,7 +197,7 @@ The document evaporates. The state graph remains.
 
 今天的智能体系统有三个层次，处于不同的存在状态。
 
-<img src="../images/the-context-protocol/three-layers.svg" alt="技能 vs 上下文 vs 记忆" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/the-context-protocol/three-layers.svg" alt="技能 vs 上下文 vs 记忆" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 **技能 (Skills)**是程序。「这样创建博客文章：写 Markdown，加 frontmatter，运行构建。」技能编码的是步骤。它是静态的，由人编写，按需触发。大多数智能体框架都有这一层——Claude Code 有 `.claude/skills/`，Cursor 有 rules，Copilot 有 instructions。
 
@@ -271,7 +271,7 @@ Postgres 之于上下文系统，就像文件系统之于 Git。Git 用文件系
 
 数据库等待查询。技能等待触发。但一个即将犯错的智能体不知道要问「我以前犯过这个错误吗？」上下文协议的真正工作不是数据管理，而是弥合智能体即将做的事和它做之前应该知道的事之间的差距。
 
-<img src="../images/the-context-protocol/context-loop.svg" alt="上下文循环" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/the-context-protocol/context-loop.svg" alt="上下文循环" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 两个循环，不是一个。行动前的**注入**和行动后的**提取**。两者都必须是自动的。如果任一个需要智能体明确决定去做，它就不会持续发生——原因和开发者不更新文档一样。
 

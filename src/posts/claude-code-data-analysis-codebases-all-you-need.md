@@ -494,7 +494,7 @@ Claude Code Skills 是封装领域专业知识的可复用指令集。
 
 </div>
 
-<img src="../images/claude-code-data-analysis-architecture.svg" style="width:100%;max-width:700px;margin:1.5rem auto;display:block;">
+<img class="on-paper" src="../images/claude-code-data-analysis-architecture.svg" style="width:100%;max-width:700px;margin:1.5rem auto;display:block;">
 
 <div class="lang-en">
 

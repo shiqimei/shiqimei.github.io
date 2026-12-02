@@ -38,7 +38,7 @@
       </header>
 
       <div class="post-content">
-        <img src="../images/rag-architectures-overview.svg" class="post-hero">
+        <img src="../images/rag-architectures-overview.svg" class="post-hero on-paper">
 
 <div class="lang-en">
 <p>Retrieval-Augmented Generation has become the default architecture for grounding LLM responses in external knowledge. According to Forrester&#39;s 2025 analysis, RAG is now the standard for enterprise knowledge assistants. But RAG is not monolithic - it has evolved significantly.</p>
@@ -64,7 +64,7 @@
 <p>Different RAG architectures make different trade-offs across these dimensions.</p>
 <h2>2. Traditional RAG</h2>
 <p>The original RAG architecture follows a linear pipeline.</p>
-<img src="../images/rag-figures/traditional-rag-pipeline.svg" alt="Traditional RAG Pipeline" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/rag-figures/traditional-rag-pipeline.svg" alt="Traditional RAG Pipeline" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <h3>Processing Pipeline</h3>
 <ol>
@@ -132,7 +132,7 @@
 <p>Ask &quot;What are the main themes in this dataset?&quot; and traditional RAG has no good answer - it can only return the most similar chunks, not synthesize across all of them.</p>
 <h2>3. Solution 1: GraphRAG</h2>
 <p>Microsoft Research released GraphRAG in 2024 to address these limitations. The core insight: knowledge graphs preserve relational structure that chunking destroys.</p>
-<img src="../images/rag-figures/graphrag-pipeline.svg" alt="GraphRAG Pipeline" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/rag-figures/graphrag-pipeline.svg" alt="GraphRAG Pipeline" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <h3>Processing Pipeline</h3>
 <p><strong>Stage 1: Chunking</strong>
@@ -146,7 +146,7 @@ LLM generates summary reports for each community at multiple levels, from fine-g
 <p><strong>Stage 5: Query Processing</strong>
 Two distinct modes based on query type.</p>
 <h3>Query Modes</h3>
-<img src="../images/rag-figures/graphrag-query-modes.svg" alt="GraphRAG Query Modes" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/rag-figures/graphrag-query-modes.svg" alt="GraphRAG Query Modes" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <p><strong>Global Search</strong> handles holistic questions about the entire dataset:</p>
 <ol>
@@ -200,7 +200,7 @@ GraphRAG can operate in hybrid mode, combining graph traversal with vector simil
 Communities are summarized at multiple levels (e.g., 3-5 levels). Higher levels capture broader themes, lower levels preserve detail. Query routing determines which level to access based on question scope.</p>
 <h2>4. Solution 2: LightRAG</h2>
 <p>In October 2024, researchers from Hong Kong University released LightRAG specifically to address GraphRAG&#39;s cost and update limitations.</p>
-<img src="../images/rag-figures/lightrag-pipeline.svg" alt="LightRAG Pipeline" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/rag-figures/lightrag-pipeline.svg" alt="LightRAG Pipeline" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <h3>Core Approach</h3>
 <p>LightRAG combines knowledge graphs with vector retrieval using dual-level key-value pairs. This enables fast, cost-effective retrieval without expensive community clustering.</p>
@@ -225,7 +225,7 @@ Entity and relationship descriptions are embedded and stored in a lightweight ve
 <p><strong>Stage 4: Query Processing</strong>
 Vector search retrieves relevant entities/relationships. <strong>No LLM needed for retrieval.</strong> Single LLM call for final answer generation.</p>
 <h3>Dual-Level Retrieval</h3>
-<img src="../images/rag-figures/lightrag-dual-level.svg" alt="LightRAG Dual-Level Retrieval" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/rag-figures/lightrag-dual-level.svg" alt="LightRAG Dual-Level Retrieval" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <p><strong>Low-Level Retrieval (Precision)</strong></p>
 <table>
@@ -477,10 +477,10 @@ LightRAG:  Query → [LLM keywords] → Vector search → [LLM generate]</code><
 </ul>
 <p>The trade-off: LightRAG cannot answer &quot;what patterns exist across this entire corpus?&quot; as effectively, but handles 99% of queries at 0.01% of the cost.</p>
 <h2>6. Comparative Analysis</h2>
-<img src="../images/rag-figures/architecture-comparison.svg" alt="RAG Architecture Comparison" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/rag-figures/architecture-comparison.svg" alt="RAG Architecture Comparison" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <h3>LLM Usage Comparison</h3>
-<img src="../images/rag-figures/llm-usage-comparison.svg" alt="LLM Usage Comparison" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/rag-figures/llm-usage-comparison.svg" alt="LLM Usage Comparison" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <table>
 <thead>
@@ -513,7 +513,7 @@ LightRAG:  Query → [LLM keywords] → Vector search → [LLM generate]</code><
 </tbody></table>
 <p>At 1000 queries/day, that&#39;s $600 vs $0.10 in token costs.</p>
 <h3>Performance Metrics</h3>
-<img src="../images/rag-figures/performance-comparison.svg" alt="Performance Comparison" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/rag-figures/performance-comparison.svg" alt="Performance Comparison" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <table>
 <thead>
@@ -609,7 +609,7 @@ LightRAG:  Query → [LLM keywords] → Vector search → [LLM generate]</code><
 </tr>
 </tbody></table>
 <h2>7. Decision Framework</h2>
-<img src="../images/rag-figures/decision-flowchart.svg" alt="RAG Selection Flowchart" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/rag-figures/decision-flowchart.svg" alt="RAG Selection Flowchart" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <h3>When to Choose GraphRAG</h3>
 <p><strong>Choose when:</strong></p>
@@ -798,7 +798,7 @@ RAG as a tool within an agent framework. Agent decides when to retrieve, which R
 <p>不同的RAG架构在这些维度上做出不同的权衡。</p>
 <h2>2. 传统RAG</h2>
 <p>原始RAG架构遵循线性流水线。</p>
-<img src="../images/rag-figures/traditional-rag-pipeline.svg" alt="传统RAG流水线" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/rag-figures/traditional-rag-pipeline.svg" alt="传统RAG流水线" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <h3>处理流程</h3>
 <ol>
@@ -866,7 +866,7 @@ RAG as a tool within an agent framework. Agent decides when to retrieve, which R
 <p>问&quot;这个数据集的主要主题是什么？&quot;传统RAG无法给出好的答案——它只能返回最相似的块，而不能跨所有块进行综合。</p>
 <h2>3. 方案一：GraphRAG</h2>
 <p>微软研究院于2024年发布GraphRAG来解决这些局限。核心洞察：知识图谱保留了分块所破坏的关系结构。</p>
-<img src="../images/rag-figures/graphrag-pipeline.svg" alt="GraphRAG流水线" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/rag-figures/graphrag-pipeline.svg" alt="GraphRAG流水线" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <h3>处理流程</h3>
 <p><strong>阶段1：分块</strong>
@@ -880,7 +880,7 @@ LLM为每个社区生成多层次的摘要报告，从细粒度到高层主题�
 <p><strong>阶段5：查询处理</strong>
 根据查询类型有两种不同模式。</p>
 <h3>查询模式</h3>
-<img src="../images/rag-figures/graphrag-query-modes.svg" alt="GraphRAG查询模式" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/rag-figures/graphrag-query-modes.svg" alt="GraphRAG查询模式" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <p><strong>全局搜索</strong>处理关于整个数据集的整体性问题：</p>
 <ol>
@@ -918,7 +918,7 @@ LLM为每个社区生成多层次的摘要报告，从细粒度到高层主题�
 </ul>
 <h2>4. 方案二：LightRAG</h2>
 <p>2024年10月，香港大学的研究人员发布了LightRAG，专门解决GraphRAG的成本和更新局限。</p>
-<img src="../images/rag-figures/lightrag-pipeline.svg" alt="LightRAG流水线" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/rag-figures/lightrag-pipeline.svg" alt="LightRAG流水线" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <h3>核心方法</h3>
 <p>LightRAG使用双层键值对将知识图谱与向量检索相结合。这实现了快速、低成本的检索，无需昂贵的社区聚类。</p>
@@ -943,7 +943,7 @@ LLM为每个实体/关系生成键：</p>
 <p><strong>阶段4：查询处理</strong>
 向量搜索检索相关实体/关系。检索阶段不需要LLM，最终答案生成仅需一次LLM调用。</p>
 <h3>双层检索</h3>
-<img src="../images/rag-figures/lightrag-dual-level.svg" alt="LightRAG双层检索" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/rag-figures/lightrag-dual-level.svg" alt="LightRAG双层检索" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <p><strong>低层检索（精确）</strong></p>
 <table>
@@ -1179,10 +1179,10 @@ LightRAG:  查询 → [LLM提取关键词] → 向量搜索 → [LLM生成]</cod
 </ul>
 <p>权衡：LightRAG无法像GraphRAG那样有效回答&quot;整个语料库中存在什么模式？&quot;，但以0.01%的成本处理99%的查询。</p>
 <h2>6. 对比分析</h2>
-<img src="../images/rag-figures/architecture-comparison.svg" alt="RAG架构对比" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/rag-figures/architecture-comparison.svg" alt="RAG架构对比" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <h3>LLM使用对比</h3>
-<img src="../images/rag-figures/llm-usage-comparison.svg" alt="LLM使用对比" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/rag-figures/llm-usage-comparison.svg" alt="LLM使用对比" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <table>
 <thead>
@@ -1215,7 +1215,7 @@ LightRAG:  查询 → [LLM提取关键词] → 向量搜索 → [LLM生成]</cod
 </tbody></table>
 <p>每天1000次查询，token成本是$600 vs $0.10。</p>
 <h3>性能指标</h3>
-<img src="../images/rag-figures/performance-comparison.svg" alt="性能对比" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/rag-figures/performance-comparison.svg" alt="性能对比" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <table>
 <thead>
@@ -1311,7 +1311,7 @@ LightRAG:  查询 → [LLM提取关键词] → 向量搜索 → [LLM生成]</cod
 </tr>
 </tbody></table>
 <h2>7. 决策框架</h2>
-<img src="../images/rag-figures/decision-flowchart.svg" alt="RAG选择流程图" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/rag-figures/decision-flowchart.svg" alt="RAG选择流程图" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <h3>何时选择GraphRAG</h3>
 <ul>

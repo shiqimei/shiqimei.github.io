@@ -484,13 +484,6 @@ article { max-width: 700px; margin: 0 auto; }
   border-radius: 14px;
 }
 
-/* Older figures are drawn on black: flip them onto paper, keep their hues.
-   .on-paper figures already have this baked into their colors (no runtime filter, sharp on phones). */
-.post-content img[src$=".svg"]:not(.illustration):not(.on-paper) {
-  filter: invert(1) hue-rotate(180deg) saturate(.85);
-  mix-blend-mode: multiply;
-}
-
 .post-content img.post-hero { width: 100%; margin: 0 0 1.5rem; }
 
 .post-content .series-nav { font-family: var(--sans); font-size: 0.875rem; color: var(--ink-2); background: var(--oat); padding: 12px 16px; border-radius: 14px; }

@@ -1,142 +1,118 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 700">
   <defs>
-    <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" style="stop-color:#3B82F6;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#1D4ED8;stop-opacity:1" />
-    </linearGradient>
-    <linearGradient id="grad2" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" style="stop-color:#8B5CF6;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#6D28D9;stop-opacity:1" />
-    </linearGradient>
-    <linearGradient id="grad3" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" style="stop-color:#F59E0B;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#D97706;stop-opacity:1" />
-    </linearGradient>
-    <linearGradient id="grad4" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" style="stop-color:#10B981;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#059669;stop-opacity:1" />
-    </linearGradient>
-    <linearGradient id="grad5" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" style="stop-color:#06B6D4;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#0891B2;stop-opacity:1" />
-    </linearGradient>
-    <linearGradient id="grad6" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" style="stop-color:#EC4899;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#DB2777;stop-opacity:1" />
-    </linearGradient>
-    <linearGradient id="grad7" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" style="stop-color:#EF4444;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#DC2626;stop-opacity:1" />
-    </linearGradient>
-    <linearGradient id="grad8" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" style="stop-color:#10B981;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#059669;stop-opacity:1" />
-    </linearGradient>
+    <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#4c85de"/><stop offset="3.125%" stop-color="#4e87df"/><stop offset="6.25%" stop-color="#4f88df"/><stop offset="9.375%" stop-color="#5189df"/><stop offset="12.5%" stop-color="#528adf"/><stop offset="15.62%" stop-color="#548be0"/><stop offset="18.75%" stop-color="#578de0"/><stop offset="21.88%" stop-color="#588ee0"/><stop offset="25%" stop-color="#5a8fe0"/><stop offset="28.12%" stop-color="#5c90e0"/><stop offset="31.25%" stop-color="#5d91e0"/><stop offset="34.38%" stop-color="#6092e1"/><stop offset="37.5%" stop-color="#6294e1"/><stop offset="40.62%" stop-color="#6395e1"/><stop offset="43.75%" stop-color="#6596e1"/><stop offset="46.88%" stop-color="#6697e1"/><stop offset="50%" stop-color="#6898e2"/><stop offset="53.12%" stop-color="#6b9ae2"/><stop offset="56.25%" stop-color="#6c9be2"/><stop offset="59.38%" stop-color="#6e9ce2"/><stop offset="62.5%" stop-color="#6f9de2"/><stop offset="65.62%" stop-color="#719fe2"/><stop offset="68.75%" stop-color="#73a0e3"/><stop offset="71.88%" stop-color="#74a1e3"/><stop offset="75%" stop-color="#76a2e3"/><stop offset="78.12%" stop-color="#79a3e3"/><stop offset="81.25%" stop-color="#7aa4e3"/><stop offset="84.38%" stop-color="#7ca6e4"/><stop offset="87.5%" stop-color="#7fa7e4"/><stop offset="90.62%" stop-color="#7fa8e4"/><stop offset="93.75%" stop-color="#82a9e4"/><stop offset="96.88%" stop-color="#83aae4"/><stop offset="100%" stop-color="#85ace4"/></linearGradient>
+    <linearGradient id="grad2" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#a078e0"/><stop offset="3.125%" stop-color="#a379e0"/><stop offset="6.25%" stop-color="#a47ae0"/><stop offset="9.375%" stop-color="#a67ce0"/><stop offset="12.5%" stop-color="#a77de1"/><stop offset="15.62%" stop-color="#a97ee1"/><stop offset="18.75%" stop-color="#ab7fe1"/><stop offset="21.88%" stop-color="#ac80e1"/><stop offset="25%" stop-color="#af81e1"/><stop offset="28.12%" stop-color="#b183e1"/><stop offset="31.25%" stop-color="#b284e2"/><stop offset="34.38%" stop-color="#b485e2"/><stop offset="37.5%" stop-color="#b786e2"/><stop offset="40.62%" stop-color="#b887e2"/><stop offset="43.75%" stop-color="#ba89e2"/><stop offset="46.88%" stop-color="#bb8ae3"/><stop offset="50%" stop-color="#bd8be3"/><stop offset="53.12%" stop-color="#bf8ce3"/><stop offset="56.25%" stop-color="#c08de3"/><stop offset="59.38%" stop-color="#c28fe3"/><stop offset="62.5%" stop-color="#c390e3"/><stop offset="65.62%" stop-color="#c691e4"/><stop offset="68.75%" stop-color="#c892e4"/><stop offset="71.88%" stop-color="#c993e4"/><stop offset="75%" stop-color="#cb95e4"/><stop offset="78.12%" stop-color="#ce96e4"/><stop offset="81.25%" stop-color="#cf97e5"/><stop offset="84.38%" stop-color="#d198e5"/><stop offset="87.5%" stop-color="#d39ae5"/><stop offset="90.62%" stop-color="#d49ae5"/><stop offset="93.75%" stop-color="#d69ce5"/><stop offset="96.88%" stop-color="#d79de5"/><stop offset="100%" stop-color="#da9ee6"/></linearGradient>
+    <linearGradient id="grad3" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#9a500d"/><stop offset="3.125%" stop-color="#9b510d"/><stop offset="6.25%" stop-color="#9c520d"/><stop offset="9.375%" stop-color="#9e530e"/><stop offset="12.5%" stop-color="#9f540e"/><stop offset="15.62%" stop-color="#a0550e"/><stop offset="18.75%" stop-color="#a1560e"/><stop offset="21.88%" stop-color="#a3570e"/><stop offset="25%" stop-color="#a4580e"/><stop offset="28.12%" stop-color="#a5580e"/><stop offset="31.25%" stop-color="#a5590f"/><stop offset="34.38%" stop-color="#a65a0f"/><stop offset="37.5%" stop-color="#a85b0f"/><stop offset="40.62%" stop-color="#aa5c0f"/><stop offset="43.75%" stop-color="#ab5d0f"/><stop offset="46.88%" stop-color="#ab5e0f"/><stop offset="50%" stop-color="#ae5f0f"/><stop offset="53.12%" stop-color="#ae600f"/><stop offset="56.25%" stop-color="#af6110"/><stop offset="59.38%" stop-color="#b06110"/><stop offset="62.5%" stop-color="#b16210"/><stop offset="65.62%" stop-color="#b36310"/><stop offset="68.75%" stop-color="#b46410"/><stop offset="71.88%" stop-color="#b56510"/><stop offset="75%" stop-color="#b66610"/><stop offset="78.12%" stop-color="#b76710"/><stop offset="81.25%" stop-color="#b96811"/><stop offset="84.38%" stop-color="#ba6911"/><stop offset="87.5%" stop-color="#bb6911"/><stop offset="90.62%" stop-color="#bc6a11"/><stop offset="93.75%" stop-color="#be6b11"/><stop offset="96.88%" stop-color="#bf6c11"/><stop offset="100%" stop-color="#c06d11"/></linearGradient>
+    <linearGradient id="grad4" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#118c5b"/><stop offset="3.125%" stop-color="#118d5c"/><stop offset="6.25%" stop-color="#118d5d"/><stop offset="9.375%" stop-color="#118e5e"/><stop offset="12.5%" stop-color="#118f5f"/><stop offset="15.62%" stop-color="#118f5f"/><stop offset="18.75%" stop-color="#119061"/><stop offset="21.88%" stop-color="#119162"/><stop offset="25%" stop-color="#129263"/><stop offset="28.12%" stop-color="#129264"/><stop offset="31.25%" stop-color="#129365"/><stop offset="34.38%" stop-color="#129466"/><stop offset="37.5%" stop-color="#129466"/><stop offset="40.62%" stop-color="#129567"/><stop offset="43.75%" stop-color="#139668"/><stop offset="46.88%" stop-color="#149669"/><stop offset="50%" stop-color="#15976a"/><stop offset="53.12%" stop-color="#18986c"/><stop offset="56.25%" stop-color="#19996d"/><stop offset="59.38%" stop-color="#1a9a6e"/><stop offset="62.5%" stop-color="#1c9a6f"/><stop offset="65.62%" stop-color="#1d9b6f"/><stop offset="68.75%" stop-color="#1e9c70"/><stop offset="71.88%" stop-color="#1f9c71"/><stop offset="75%" stop-color="#219d72"/><stop offset="78.12%" stop-color="#229e73"/><stop offset="81.25%" stop-color="#239e74"/><stop offset="84.38%" stop-color="#269f76"/><stop offset="87.5%" stop-color="#27a077"/><stop offset="90.62%" stop-color="#28a177"/><stop offset="93.75%" stop-color="#2aa178"/><stop offset="96.88%" stop-color="#2ba27a"/><stop offset="100%" stop-color="#2ca37a"/></linearGradient>
+    <linearGradient id="grad5" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#11879b"/><stop offset="3.125%" stop-color="#11889c"/><stop offset="6.25%" stop-color="#11889c"/><stop offset="9.375%" stop-color="#11899d"/><stop offset="12.5%" stop-color="#118a9e"/><stop offset="15.62%" stop-color="#118a9f"/><stop offset="18.75%" stop-color="#118ba0"/><stop offset="21.88%" stop-color="#118ba0"/><stop offset="25%" stop-color="#128ca1"/><stop offset="28.12%" stop-color="#128ca0"/><stop offset="31.25%" stop-color="#128da2"/><stop offset="34.38%" stop-color="#128da2"/><stop offset="37.5%" stop-color="#128ea3"/><stop offset="40.62%" stop-color="#128fa3"/><stop offset="43.75%" stop-color="#128fa4"/><stop offset="46.88%" stop-color="#1290a4"/><stop offset="50%" stop-color="#1290a5"/><stop offset="53.12%" stop-color="#1291a7"/><stop offset="56.25%" stop-color="#1392a7"/><stop offset="59.38%" stop-color="#1592a8"/><stop offset="62.5%" stop-color="#1693a8"/><stop offset="65.62%" stop-color="#1793a9"/><stop offset="68.75%" stop-color="#1994a9"/><stop offset="71.88%" stop-color="#1c95ab"/><stop offset="75%" stop-color="#1e95ab"/><stop offset="78.12%" stop-color="#1f96ab"/><stop offset="81.25%" stop-color="#2097ac"/><stop offset="84.38%" stop-color="#2297ad"/><stop offset="87.5%" stop-color="#2398ad"/><stop offset="90.62%" stop-color="#2699af"/><stop offset="93.75%" stop-color="#2799af"/><stop offset="96.88%" stop-color="#299ab0"/><stop offset="100%" stop-color="#2a9bb1"/></linearGradient>
+    <linearGradient id="grad6" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#e968a6"/><stop offset="3.125%" stop-color="#e969a7"/><stop offset="6.25%" stop-color="#e969a7"/><stop offset="9.375%" stop-color="#e96aa8"/><stop offset="12.5%" stop-color="#e96ba9"/><stop offset="15.62%" stop-color="#ea6caa"/><stop offset="18.75%" stop-color="#ea6caa"/><stop offset="21.88%" stop-color="#ea6dab"/><stop offset="25%" stop-color="#ea6eab"/><stop offset="28.12%" stop-color="#ea6fac"/><stop offset="31.25%" stop-color="#ea6fac"/><stop offset="34.38%" stop-color="#ea70ad"/><stop offset="37.5%" stop-color="#ea71ae"/><stop offset="40.62%" stop-color="#ea72af"/><stop offset="43.75%" stop-color="#ea72af"/><stop offset="46.88%" stop-color="#ea73b0"/><stop offset="50%" stop-color="#eb74b1"/><stop offset="53.12%" stop-color="#eb75b3"/><stop offset="56.25%" stop-color="#eb76b4"/><stop offset="59.38%" stop-color="#eb77b4"/><stop offset="62.5%" stop-color="#eb78b5"/><stop offset="65.62%" stop-color="#eb78b6"/><stop offset="68.75%" stop-color="#eb79b6"/><stop offset="71.88%" stop-color="#eb7ab7"/><stop offset="75%" stop-color="#eb7bb8"/><stop offset="78.12%" stop-color="#eb7bb8"/><stop offset="81.25%" stop-color="#ec7cb9"/><stop offset="84.38%" stop-color="#ec7db9"/><stop offset="87.5%" stop-color="#ec7eba"/><stop offset="90.62%" stop-color="#ec7ebb"/><stop offset="93.75%" stop-color="#ec7fbb"/><stop offset="96.88%" stop-color="#ec80bc"/><stop offset="100%" stop-color="#ec81bd"/></linearGradient>
+    <linearGradient id="grad7" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ea7370"/><stop offset="3.125%" stop-color="#ea7471"/><stop offset="6.25%" stop-color="#ea7471"/><stop offset="9.375%" stop-color="#ea7572"/><stop offset="12.5%" stop-color="#ea7673"/><stop offset="15.62%" stop-color="#ea7773"/><stop offset="18.75%" stop-color="#ea7874"/><stop offset="21.88%" stop-color="#ea7875"/><stop offset="25%" stop-color="#ea7976"/><stop offset="28.12%" stop-color="#ea7976"/><stop offset="31.25%" stop-color="#eb7a77"/><stop offset="34.38%" stop-color="#eb7b78"/><stop offset="37.5%" stop-color="#eb7c78"/><stop offset="40.62%" stop-color="#eb7d79"/><stop offset="43.75%" stop-color="#eb7d7a"/><stop offset="46.88%" stop-color="#eb7e7a"/><stop offset="50%" stop-color="#eb7f7b"/><stop offset="53.12%" stop-color="#eb807c"/><stop offset="56.25%" stop-color="#eb807d"/><stop offset="59.38%" stop-color="#eb817d"/><stop offset="62.5%" stop-color="#ec827e"/><stop offset="65.62%" stop-color="#ec827f"/><stop offset="68.75%" stop-color="#ec8380"/><stop offset="71.88%" stop-color="#ec8481"/><stop offset="75%" stop-color="#ec8481"/><stop offset="78.12%" stop-color="#ec8582"/><stop offset="81.25%" stop-color="#ec8682"/><stop offset="84.38%" stop-color="#ec8783"/><stop offset="87.5%" stop-color="#ec8884"/><stop offset="90.62%" stop-color="#ec8884"/><stop offset="93.75%" stop-color="#ec8985"/><stop offset="96.88%" stop-color="#ed8a86"/><stop offset="100%" stop-color="#ed8b87"/></linearGradient>
+    <linearGradient id="grad8" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#118c5b"/><stop offset="3.125%" stop-color="#118d5c"/><stop offset="6.25%" stop-color="#118d5d"/><stop offset="9.375%" stop-color="#118e5e"/><stop offset="12.5%" stop-color="#118f5f"/><stop offset="15.62%" stop-color="#118f5f"/><stop offset="18.75%" stop-color="#119061"/><stop offset="21.88%" stop-color="#119162"/><stop offset="25%" stop-color="#129263"/><stop offset="28.12%" stop-color="#129264"/><stop offset="31.25%" stop-color="#129365"/><stop offset="34.38%" stop-color="#129466"/><stop offset="37.5%" stop-color="#129466"/><stop offset="40.62%" stop-color="#129567"/><stop offset="43.75%" stop-color="#139668"/><stop offset="46.88%" stop-color="#149669"/><stop offset="50%" stop-color="#15976a"/><stop offset="53.12%" stop-color="#18986c"/><stop offset="56.25%" stop-color="#19996d"/><stop offset="59.38%" stop-color="#1a9a6e"/><stop offset="62.5%" stop-color="#1c9a6f"/><stop offset="65.62%" stop-color="#1d9b6f"/><stop offset="68.75%" stop-color="#1e9c70"/><stop offset="71.88%" stop-color="#1f9c71"/><stop offset="75%" stop-color="#219d72"/><stop offset="78.12%" stop-color="#229e73"/><stop offset="81.25%" stop-color="#239e74"/><stop offset="84.38%" stop-color="#269f76"/><stop offset="87.5%" stop-color="#27a077"/><stop offset="90.62%" stop-color="#28a177"/><stop offset="93.75%" stop-color="#2aa178"/><stop offset="96.88%" stop-color="#2ba27a"/><stop offset="100%" stop-color="#2ca37a"/></linearGradient>
     <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-      <polygon points="0 0, 10 3.5, 0 7" fill="#6B7280"/>
+      <polygon points="0 0, 10 3.5, 0 7" fill="#858991"/>
     </marker>
   </defs>
 
   <!-- Background -->
-  <rect width="800" height="700" fill="#000"/>
+  <rect width="800" height="700" fill="#faf7f0"/>
 
   <!-- Title -->
-  <text x="400" y="35" font-family="SF Mono, JetBrains Mono, monospace" font-size="18" font-weight="bold" fill="#FFF" text-anchor="middle">Complete Architecture</text>
+  <text x="400" y="35" font-family="SF Mono, JetBrains Mono, monospace" font-size="18" font-weight="bold" fill="#000000" text-anchor="middle">Complete Architecture</text>
 
   <!-- LEFT COLUMN -->
 
   <!-- Box 1: Raw Data Sources -->
   <g transform="translate(30, 60)">
     <rect x="0" y="0" width="340" height="90" rx="0" fill="url(#grad1)"/>
-    <text x="170" y="30" font-family="SF Mono, JetBrains Mono, monospace" font-size="13" font-weight="bold" fill="#FFF" text-anchor="middle">Raw Data Sources</text>
-    <text x="170" y="55" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(255,255,255,0.9)" text-anchor="middle">datasets/*.json (25K+ articles)</text>
-    <text x="170" y="75" font-family="SF Mono, JetBrains Mono, monospace" font-size="9" fill="rgba(255,255,255,0.7)" text-anchor="middle">JSON format with metadata</text>
+    <text x="170" y="30" font-family="SF Mono, JetBrains Mono, monospace" font-size="13" font-weight="bold" fill="#000000" text-anchor="middle">Raw Data Sources</text>
+    <text x="170" y="55" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(0,0,0,0.9)" text-anchor="middle">datasets/*.json (25K+ articles)</text>
+    <text x="170" y="75" font-family="SF Mono, JetBrains Mono, monospace" font-size="9" fill="rgba(0,0,0,0.7)" text-anchor="middle">JSON format with metadata</text>
   </g>
 
   <!-- Arrow 1 -->
-  <path d="M 200 150 L 200 175" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  <path d="M 200 150 L 200 175" stroke="#858991" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
 
   <!-- Box 2: Preprocessing Scripts -->
   <g transform="translate(30, 185)">
     <rect x="0" y="0" width="340" height="110" rx="0" fill="url(#grad2)"/>
-    <text x="170" y="28" font-family="SF Mono, JetBrains Mono, monospace" font-size="13" font-weight="bold" fill="#FFF" text-anchor="middle">Preprocessing Scripts</text>
-    <text x="170" y="52" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(255,255,255,0.9)" text-anchor="middle">Normalize IDs</text>
-    <text x="170" y="70" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(255,255,255,0.9)" text-anchor="middle">Remove whitespace</text>
-    <text x="170" y="88" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(255,255,255,0.9)" text-anchor="middle">Split into CSV chunks</text>
+    <text x="170" y="28" font-family="SF Mono, JetBrains Mono, monospace" font-size="13" font-weight="bold" fill="#000000" text-anchor="middle">Preprocessing Scripts</text>
+    <text x="170" y="52" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(0,0,0,0.9)" text-anchor="middle">Normalize IDs</text>
+    <text x="170" y="70" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(0,0,0,0.9)" text-anchor="middle">Remove whitespace</text>
+    <text x="170" y="88" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(0,0,0,0.9)" text-anchor="middle">Split into CSV chunks</text>
   </g>
 
   <!-- Arrow 2 -->
-  <path d="M 200 295 L 200 320" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  <path d="M 200 295 L 200 320" stroke="#858991" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
 
   <!-- Box 3: Parallel Task Agents -->
   <g transform="translate(30, 330)">
     <rect x="0" y="0" width="340" height="110" rx="0" fill="url(#grad3)"/>
-    <text x="170" y="28" font-family="SF Mono, JetBrains Mono, monospace" font-size="13" font-weight="bold" fill="#FFF" text-anchor="middle">Parallel Task Agents (x10)</text>
-    <text x="170" y="52" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(255,255,255,0.9)" text-anchor="middle">tag-summaries skill</text>
-    <text x="170" y="70" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(255,255,255,0.9)" text-anchor="middle">Multi-label classification</text>
-    <text x="170" y="88" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(255,255,255,0.9)" text-anchor="middle">Edit CSV files in place</text>
+    <text x="170" y="28" font-family="SF Mono, JetBrains Mono, monospace" font-size="13" font-weight="bold" fill="#000000" text-anchor="middle">Parallel Task Agents (x10)</text>
+    <text x="170" y="52" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(0,0,0,0.9)" text-anchor="middle">tag-summaries skill</text>
+    <text x="170" y="70" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(0,0,0,0.9)" text-anchor="middle">Multi-label classification</text>
+    <text x="170" y="88" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(0,0,0,0.9)" text-anchor="middle">Edit CSV files in place</text>
   </g>
 
   <!-- Arrow 3 -->
-  <path d="M 200 440 L 200 465" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  <path d="M 200 440 L 200 465" stroke="#858991" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
 
   <!-- Box 4: PostgreSQL Database -->
   <g transform="translate(30, 475)">
     <rect x="0" y="0" width="340" height="100" rx="0" fill="url(#grad4)"/>
-    <text x="170" y="28" font-family="SF Mono, JetBrains Mono, monospace" font-size="13" font-weight="bold" fill="#FFF" text-anchor="middle">PostgreSQL Database</text>
-    <text x="170" y="52" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(255,255,255,0.9)" text-anchor="middle">Tagged articles with metadata</text>
-    <text x="170" y="70" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(255,255,255,0.9)" text-anchor="middle">Queryable by tag, date, source</text>
-    <text x="170" y="88" font-family="SF Mono, JetBrains Mono, monospace" font-size="9" fill="rgba(255,255,255,0.7)" text-anchor="middle">Structured storage layer</text>
+    <text x="170" y="28" font-family="SF Mono, JetBrains Mono, monospace" font-size="13" font-weight="bold" fill="#000000" text-anchor="middle">PostgreSQL Database</text>
+    <text x="170" y="52" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(0,0,0,0.9)" text-anchor="middle">Tagged articles with metadata</text>
+    <text x="170" y="70" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(0,0,0,0.9)" text-anchor="middle">Queryable by tag, date, source</text>
+    <text x="170" y="88" font-family="SF Mono, JetBrains Mono, monospace" font-size="9" fill="rgba(0,0,0,0.7)" text-anchor="middle">Structured storage layer</text>
   </g>
 
   <!-- RIGHT COLUMN -->
 
   <!-- Dashed connector from Box 4 to Box 5 -->
-  <path d="M 370 525 L 400 525 L 400 105 L 430 105" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#arrowhead)" stroke-dasharray="5,5"/>
+  <path d="M 370 525 L 400 525 L 400 105 L 430 105" stroke="#858991" stroke-width="2" fill="none" marker-end="url(#arrowhead)" stroke-dasharray="5,5"/>
 
   <!-- Box 5: IR Generation -->
   <g transform="translate(430, 60)">
     <rect x="0" y="0" width="340" height="110" rx="0" fill="url(#grad5)"/>
-    <text x="170" y="28" font-family="SF Mono, JetBrains Mono, monospace" font-size="13" font-weight="bold" fill="#FFF" text-anchor="middle">IR Generation (Two-Phase)</text>
-    <text x="170" y="55" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(255,255,255,0.9)" text-anchor="middle">Phase 1: Query -> Raw IR (JSON)</text>
-    <text x="170" y="75" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(255,255,255,0.9)" text-anchor="middle">Phase 2: Normalize -> Deduplicated IR</text>
-    <text x="170" y="95" font-family="SF Mono, JetBrains Mono, monospace" font-size="9" fill="rgba(255,255,255,0.7)" text-anchor="middle">Intermediate Representation</text>
+    <text x="170" y="28" font-family="SF Mono, JetBrains Mono, monospace" font-size="13" font-weight="bold" fill="#000000" text-anchor="middle">IR Generation (Two-Phase)</text>
+    <text x="170" y="55" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(0,0,0,0.9)" text-anchor="middle">Phase 1: Query -> Raw IR (JSON)</text>
+    <text x="170" y="75" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(0,0,0,0.9)" text-anchor="middle">Phase 2: Normalize -> Deduplicated IR</text>
+    <text x="170" y="95" font-family="SF Mono, JetBrains Mono, monospace" font-size="9" fill="rgba(0,0,0,0.7)" text-anchor="middle">Intermediate Representation</text>
   </g>
 
   <!-- Arrow 5 -->
-  <path d="M 600 170 L 600 195" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  <path d="M 600 170 L 600 195" stroke="#858991" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
 
   <!-- Box 6: Report Generation -->
   <g transform="translate(430, 205)">
     <rect x="0" y="0" width="340" height="110" rx="0" fill="url(#grad6)"/>
-    <text x="170" y="28" font-family="SF Mono, JetBrains Mono, monospace" font-size="13" font-weight="bold" fill="#FFF" text-anchor="middle">Report Generation</text>
-    <text x="170" y="52" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(255,255,255,0.9)" text-anchor="middle">generate-report skill</text>
-    <text x="170" y="70" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(255,255,255,0.9)" text-anchor="middle">Markdown -> xlsx skill -> Excel</text>
-    <text x="170" y="88" font-family="SF Mono, JetBrains Mono, monospace" font-size="9" fill="rgba(255,255,255,0.7)" text-anchor="middle">Multi-format output</text>
+    <text x="170" y="28" font-family="SF Mono, JetBrains Mono, monospace" font-size="13" font-weight="bold" fill="#000000" text-anchor="middle">Report Generation</text>
+    <text x="170" y="52" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(0,0,0,0.9)" text-anchor="middle">generate-report skill</text>
+    <text x="170" y="70" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(0,0,0,0.9)" text-anchor="middle">Markdown -> xlsx skill -> Excel</text>
+    <text x="170" y="88" font-family="SF Mono, JetBrains Mono, monospace" font-size="9" fill="rgba(0,0,0,0.7)" text-anchor="middle">Multi-format output</text>
   </g>
 
   <!-- Arrow 6 -->
-  <path d="M 600 315 L 600 340" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  <path d="M 600 315 L 600 340" stroke="#858991" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
 
   <!-- Box 7: Report Validation -->
   <g transform="translate(430, 350)">
     <rect x="0" y="0" width="340" height="120" rx="0" fill="url(#grad7)"/>
-    <text x="170" y="28" font-family="SF Mono, JetBrains Mono, monospace" font-size="13" font-weight="bold" fill="#FFF" text-anchor="middle">Report Validation</text>
-    <text x="170" y="52" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(255,255,255,0.9)" text-anchor="middle">report-validator skill</text>
-    <text x="170" y="70" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(255,255,255,0.9)" text-anchor="middle">Extract facts -> Search sources -> Verify</text>
-    <text x="170" y="88" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(255,255,255,0.9)" text-anchor="middle">Zero NOT_FOUND tolerance</text>
-    <text x="170" y="106" font-family="SF Mono, JetBrains Mono, monospace" font-size="9" fill="rgba(255,255,255,0.7)" text-anchor="middle">Anti-hallucination layer</text>
+    <text x="170" y="28" font-family="SF Mono, JetBrains Mono, monospace" font-size="13" font-weight="bold" fill="#000000" text-anchor="middle">Report Validation</text>
+    <text x="170" y="52" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(0,0,0,0.9)" text-anchor="middle">report-validator skill</text>
+    <text x="170" y="70" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(0,0,0,0.9)" text-anchor="middle">Extract facts -> Search sources -> Verify</text>
+    <text x="170" y="88" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(0,0,0,0.9)" text-anchor="middle">Zero NOT_FOUND tolerance</text>
+    <text x="170" y="106" font-family="SF Mono, JetBrains Mono, monospace" font-size="9" fill="rgba(0,0,0,0.7)" text-anchor="middle">Anti-hallucination layer</text>
   </g>
 
   <!-- Arrow 7 -->
-  <path d="M 600 470 L 600 495" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  <path d="M 600 470 L 600 495" stroke="#858991" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
 
   <!-- Box 8: Final Deliverables -->
   <g transform="translate(430, 505)">
     <rect x="0" y="0" width="340" height="90" rx="0" fill="url(#grad8)"/>
-    <text x="170" y="30" font-family="SF Mono, JetBrains Mono, monospace" font-size="13" font-weight="bold" fill="#FFF" text-anchor="middle">Final Deliverables</text>
-    <text x="170" y="55" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(255,255,255,0.9)" text-anchor="middle">Excel reports with 8 sheets</text>
-    <text x="170" y="75" font-family="SF Mono, JetBrains Mono, monospace" font-size="9" fill="rgba(255,255,255,0.7)" text-anchor="middle">Verified, traceable, enterprise-ready</text>
+    <text x="170" y="30" font-family="SF Mono, JetBrains Mono, monospace" font-size="13" font-weight="bold" fill="#000000" text-anchor="middle">Final Deliverables</text>
+    <text x="170" y="55" font-family="SF Mono, JetBrains Mono, monospace" font-size="10" fill="rgba(0,0,0,0.9)" text-anchor="middle">Excel reports with 8 sheets</text>
+    <text x="170" y="75" font-family="SF Mono, JetBrains Mono, monospace" font-size="9" fill="rgba(0,0,0,0.7)" text-anchor="middle">Verified, traceable, enterprise-ready</text>
   </g>
 
 </svg>

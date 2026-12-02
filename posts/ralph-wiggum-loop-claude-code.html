@@ -38,7 +38,7 @@
       </header>
 
       <div class="post-content">
-        <img src="../images/ralph-wiggum/stop-hook-flow.svg" class="post-hero">
+        <img src="../images/ralph-wiggum/stop-hook-flow.svg" class="post-hero on-paper">
 
 <div class="lang-en">
 <p>In July 2025, developer Geoffrey Huntley published a post titled &quot;Ralph Wiggum as a software engineer&quot; that would change how people use Claude Code. The core idea was a one-liner: wrap Claude Code in a bash loop, pipe in a prompt file, and let it run. When one session finishes, another starts immediately -- reading the same codebase, the same instructions, picking up where the last left off through files on disk.</p>
@@ -54,7 +54,7 @@
 <p>Anthropic engineers Daisy Hollman and Boris Cherny formalized the pattern into a Claude Code plugin. Instead of an external bash loop restarting the process, the plugin uses Claude Code&#39;s stop hook mechanism to prevent the session from ending.</p>
 <p>The flow works like this: a user invokes <code>/ralph-loop</code> with a task description and an optional <code>--max-iterations</code> flag. The command runs a setup script that creates a state file at <code>.claude/ralph-loop.local.md</code> containing the prompt, iteration count, and maximum iterations in YAML frontmatter. Claude then begins working on the task.</p>
 <p>When Claude finishes what it thinks is a complete unit of work and attempts to exit, the stop hook intercepts the exit. The hook reads Claude&#39;s transcript from stdin and checks for a <code>&lt;promise&gt;</code> tag -- a signal that Claude believes all work is genuinely done. If no promise is found and the iteration limit hasn&#39;t been reached, the hook returns exit code 2, which blocks the exit and re-feeds the prompt. Claude wakes up, re-reads the state file, and continues.</p>
-<img src="../images/ralph-wiggum/stop-hook-flow.svg" alt="Stop Hook Loop Lifecycle" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/ralph-wiggum/stop-hook-flow.svg" alt="Stop Hook Loop Lifecycle" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <p>A typical invocation:</p>
 <pre><code class="language-text">/ralph-loop Build a REST API with CRUD endpoints for a user model.
@@ -69,7 +69,7 @@ Run the test suite after each change. --max-iterations 20</code></pre><p>The <co
 ├── hooks/
 │   └── stop-hook.sh        # intercepts session exit
 └── scripts/
-    └── setup-ralph-loop.sh # creates state file</code></pre><img src="../images/ralph-wiggum/component-map.svg" alt="Plugin File Structure" style="width:100%;max-width:700px;margin:1.5rem 0;">
+    └── setup-ralph-loop.sh # creates state file</code></pre><img class="on-paper" src="../images/ralph-wiggum/component-map.svg" alt="Plugin File Structure" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <p>The state file at <code>.claude/ralph-loop.local.md</code> uses YAML frontmatter to track loop state:</p>
 <pre><code class="language-yaml">---
@@ -80,7 +80,7 @@ promise: null
 ---</code></pre><p>Three slash commands control the loop: <code>/ralph-loop</code> starts it, <code>/cancel-ralph</code> removes the state file to let the next exit succeed, and <code>/help</code> shows usage documentation.</p>
 <h2>The Stop Hook Decision Logic</h2>
 <p>The stop hook script (<code>stop-hook.sh</code>) receives Claude&#39;s transcript on stdin every time Claude attempts to exit. Its decision tree is straightforward:</p>
-<img src="../images/ralph-wiggum/decision-flowchart.svg" alt="Stop Hook Decision Flowchart" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/ralph-wiggum/decision-flowchart.svg" alt="Stop Hook Decision Flowchart" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <ol>
 <li><p><strong>State file exists?</strong> If no <code>.claude/ralph-loop.local.md</code> file is found, the loop isn&#39;t active. Allow exit normally (code 0).</p>
@@ -95,7 +95,7 @@ promise: null
 <p>The elegance is in the exit codes. Claude Code&#39;s hook system uses a simple convention: 0 means proceed, 2 means block. No IPC, no sockets, no daemon process. Just a shell script reading stdin and returning an integer.</p>
 <h2>The Context Window Debate</h2>
 <p>Here&#39;s where the original bash loop and the official plugin diverge architecturally, and where the community disagrees.</p>
-<img src="../images/ralph-wiggum/original-vs-plugin.svg" alt="Bash Loop vs Stop Hook Plugin" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/ralph-wiggum/original-vs-plugin.svg" alt="Bash Loop vs Stop Hook Plugin" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <p>The original <code>while :;</code> loop starts a <strong>new process</strong> each iteration. Each Claude Code invocation gets a fresh context window. It sees the codebase, the git history, and the prompt file -- nothing else. No memory of what it tried before, no accumulated conversation. If the previous iteration wrote buggy code, this iteration discovers it the same way a new developer would: by reading the files and running the tests.</p>
 <p>The plugin keeps a <strong>single session</strong> alive. Conversation history accumulates across iterations. Claude remembers what it tried, what failed, what it decided. The context window fills up over time.</p>
@@ -214,7 +214,7 @@ promise: null
 <p>The project&#39;s stated success criterion: ending up in the Stack Overflow developer survey as either the most loved or most hated language. The next goal is bootstrapping -- rewriting the CURSED compiler in CURSED itself.</p>
 <h2>Writing Effective Ralph Prompts</h2>
 <p>The loop is only as good as the prompt driving it. The best prompts share common traits: they define measurable completion criteria, break work into phases, and include verification commands.</p>
-<img src="../images/ralph-wiggum/best-practices.svg" alt="Use Case Matrix" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/ralph-wiggum/best-practices.svg" alt="Use Case Matrix" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <p><strong>Bad prompt:</strong></p>
 <pre><code class="language-text">Make the app better. Fix any bugs you find
@@ -255,7 +255,7 @@ When all tests pass for all 3 phases, output &lt;promise&gt;done&lt;/promise&gt;
 <p>Anthropic 工程师 Daisy Hollman 和 Boris Cherny 将这个模式正式化为 Claude Code 插件。插件不使用外部 bash 循环重启进程，而是利用 Claude Code 的 stop hook 机制来阻止会话结束。</p>
 <p>流程如下：用户使用 <code>/ralph-loop</code> 命令加上任务描述和可选的 <code>--max-iterations</code> 标志。命令运行一个设置脚本，在 <code>.claude/ralph-loop.local.md</code> 创建包含提示、迭代计数和最大迭代次数的 YAML 状态文件。然后 Claude 开始处理任务。</p>
 <p>当 Claude 完成一个工作单元并尝试退出时，stop hook 拦截退出。Hook 从 stdin 读取 Claude 的输出，检查是否有 <code>&lt;promise&gt;</code> 标签——这是 Claude 表示所有工作已完成的信号。如果没有找到 promise 且迭代限制未达到，hook 返回退出码 2，阻止退出并重新传入提示。Claude 被唤醒，重新读取状态文件，继续工作。</p>
-<img src="../images/ralph-wiggum/stop-hook-flow.svg" alt="Stop Hook 循环生命周期" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/ralph-wiggum/stop-hook-flow.svg" alt="Stop Hook 循环生命周期" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <p>典型调用方式：</p>
 <pre><code class="language-text">/ralph-loop Build a REST API with CRUD endpoints for a user model.
@@ -270,7 +270,7 @@ Run the test suite after each change. --max-iterations 20</code></pre><p><code>&
 ├── hooks/
 │   └── stop-hook.sh        # 拦截会话退出
 └── scripts/
-    └── setup-ralph-loop.sh # 创建状态文件</code></pre><img src="../images/ralph-wiggum/component-map.svg" alt="插件文件结构" style="width:100%;max-width:700px;margin:1.5rem 0;">
+    └── setup-ralph-loop.sh # 创建状态文件</code></pre><img class="on-paper" src="../images/ralph-wiggum/component-map.svg" alt="插件文件结构" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <p><code>.claude/ralph-loop.local.md</code> 状态文件使用 YAML frontmatter 跟踪循环状态：</p>
 <pre><code class="language-yaml">---
@@ -281,7 +281,7 @@ promise: null
 ---</code></pre><p>三个斜杠命令控制循环：<code>/ralph-loop</code> 启动循环，<code>/cancel-ralph</code> 删除状态文件让下次退出成功，<code>/help</code> 显示使用文档。</p>
 <h2>Stop Hook 决策逻辑</h2>
 <p>stop hook 脚本（<code>stop-hook.sh</code>）在 Claude 每次尝试退出时从 stdin 接收输出。其决策树非常直观：</p>
-<img src="../images/ralph-wiggum/decision-flowchart.svg" alt="Stop Hook 决策流程图" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/ralph-wiggum/decision-flowchart.svg" alt="Stop Hook 决策流程图" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <ol>
 <li><p><strong>状态文件是否存在？</strong> 如果未找到 <code>.claude/ralph-loop.local.md</code>，循环未激活，正常允许退出（代码 0）。</p>
@@ -296,7 +296,7 @@ promise: null
 <p>优雅之处在于退出码的使用。Claude Code 的 hook 系统采用简单的约定：0 表示继续，2 表示阻止。没有 IPC，没有 socket，没有守护进程。只是一个读取 stdin 并返回整数的 shell 脚本。</p>
 <h2>上下文窗口之争</h2>
 <p>这是原始 bash 循环与官方插件在架构上分歧的地方，也是社区存在争议的地方。</p>
-<img src="../images/ralph-wiggum/original-vs-plugin.svg" alt="Bash 循环与 Stop Hook 插件对比" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/ralph-wiggum/original-vs-plugin.svg" alt="Bash 循环与 Stop Hook 插件对比" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <p>原始 <code>while :;</code> 循环每次迭代启动一个<strong>新进程</strong>。每次 Claude Code 调用获得全新的上下文窗口。它只能看到代码库、git 历史和提示文件——没有其他内容。不记得之前尝试过什么，没有累积的对话。如果上一次迭代写了有问题的代码，这次迭代会像新开发者一样发现它：通过阅读文件和运行测试。</p>
 <p>插件保持<strong>单一会话</strong>存活。对话历史在迭代间累积。Claude 记得它尝试过什么、什么失败了、做了什么决定。上下文窗口随时间填满。</p>
@@ -415,7 +415,7 @@ promise: null
 <p>项目的成功标准：出现在 Stack Overflow 开发者调查中，成为最受欢迎或最受厌恶的语言。下一个目标是自举——用 CURSED 重写 CURSED 编译器本身。</p>
 <h2>编写有效的 Ralph 提示</h2>
 <p>循环的效果取决于驱动它的提示质量。好的提示有共同特征：定义可衡量的完成标准、将工作分解为阶段、包含验证命令。</p>
-<img src="../images/ralph-wiggum/best-practices.svg" alt="用例矩阵" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/ralph-wiggum/best-practices.svg" alt="用例矩阵" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <p><strong>差的提示：</strong></p>
 <pre><code class="language-text">Make the app better. Fix any bugs you find

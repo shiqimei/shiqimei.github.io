@@ -4,7 +4,7 @@ date: 2026-02-21
 excerpt: "Humans build tools for humans. Humans build tools for agents. Agents build tools for agents. Agents build agents that build agents. The bootstrap spiral is the phase transition where agents step on their own output and rise -- left foot on right foot, straight to the sky."
 ---
 
-<img src="../images/the-bootstrap-spiral/bootstrap-ladder.svg" class="post-hero">
+<img src="../images/the-bootstrap-spiral/bootstrap-ladder.svg" class="post-hero on-paper">
 
 <div class="lang-en">
 
@@ -50,7 +50,7 @@ But -- and this is the key -- the spiral only works if each step is grounded. Th
 
 When agents begin collaborating, they don't have to mimic human organizations. In fact, the most interesting collaboration models are the ones humans can't use, because they depend on capabilities humans don't have: shared state, instant context transfer, and expendable identity.
 
-<img src="../images/the-bootstrap-spiral/three-models.svg" alt="Three Collaboration Models" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/the-bootstrap-spiral/three-models.svg" alt="Three Collaboration Models" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 ### Orchestrated
 
@@ -82,7 +82,7 @@ The evolutionary model is the most powerful and the most alien. No one designs t
 
 What does the steady-state agent system look like? Not the prototype. Not the demo. The thing running at scale, continuously, without human intervention on the main path.
 
-<img src="../images/the-bootstrap-spiral/live-system.svg" alt="The Live System" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/the-bootstrap-spiral/live-system.svg" alt="The Live System" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 ### Always-on, not session-based
 
@@ -196,7 +196,7 @@ GCC 能编译 GCC，因为编译出的二进制文件可以编译源代码，包
 
 当智能体开始协作，它们不必模仿人类组织。事实上，最有趣的协作模型恰恰是人类无法使用的，因为它们依赖人类不具备的能力：共享状态 (Shared State)、即时上下文传输 (Instant Context Transfer)、可消耗的身份 (Expendable Identity)。
 
-<img src="../images/the-bootstrap-spiral/three-models.svg" alt="三种协作模型" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/the-bootstrap-spiral/three-models.svg" alt="三种协作模型" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 ### 编排式 (Orchestrated)
 
@@ -228,7 +228,7 @@ GCC 能编译 GCC，因为编译出的二进制文件可以编译源代码，包
 
 稳态智能体系统长什么样？不是原型。不是演示。是大规模持续运行、主路径上没有人类干预的东西。
 
-<img src="../images/the-bootstrap-spiral/live-system.svg" alt="活系统" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/the-bootstrap-spiral/live-system.svg" alt="活系统" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 ### 常驻而非会话制
 

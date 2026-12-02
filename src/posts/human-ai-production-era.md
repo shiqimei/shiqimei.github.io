@@ -24,13 +24,13 @@ When your primary user doesn't need visual feedback, doesn't get confused by com
 
 AI will consume jobs progressively. The pattern:
 
-<img src="../images/job-progression.svg" alt="Job Progression Stages" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/job-progression.svg" alt="Job Progression Stages" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 The key insight: autonomy increases where error tolerance is high and reversibility is easy. Coding came early because `git revert` exists. Surgery comes late because you can't undo a cut.
 
 As AI consumes more job categories, society's overall autonomy rate rises:
 
-<img src="../images/autonomy-chart.svg" alt="Autonomy vs Jobs Automated Chart" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/autonomy-chart.svg" alt="Autonomy vs Jobs Automated Chart" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 In the near future, 90% or even 95% of work won't require human involvement. People won't need to engage in low-level tasks.
 
@@ -137,13 +137,13 @@ The question isn't whether this happens. It's how we navigate the transition.
 
 AI将逐步吞噬工作岗位。模式如下：
 
-<img src="../images/job-progression.svg" alt="工作演进阶段" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/job-progression.svg" alt="工作演进阶段" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 关键洞察：容错率高、可逆性强的领域，AI自主性增长最快。编程率先被颠覆，因为有 `git revert`。手术则来得晚，因为切口无法撤销。
 
 随着AI消化更多工作类别，社会整体自主率上升：
 
-<img src="../images/autonomy-chart.svg" alt="自主率与工作自动化图表" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/autonomy-chart.svg" alt="自主率与工作自动化图表" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 在不久的将来，90%甚至95%的工作将不需要人类参与。人们不需要从事低层次的任务。
 

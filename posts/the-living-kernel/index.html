@@ -38,7 +38,7 @@
       </header>
 
       <div class="post-content">
-        <img src="../images/the-living-kernel/kernel-architecture.svg" class="post-hero">
+        <img src="../images/the-living-kernel/kernel-architecture.svg" class="post-hero on-paper">
 
 <div class="lang-en">
 <p class="series-nav"><em><a href="/posts/end-of-human-bandwidth">&larr; Part I: The Paradigm Flip</a> | <a href="/posts/the-context-protocol">Part II: The Context Protocol</a> | <a href="/posts/the-bootstrap-spiral">Part III: The Bootstrap Spiral</a></em></p>
@@ -66,7 +66,7 @@
 <li>If valid: kernel commits to DAG</li>
 <li>If conflict: kernel creates a resolution node — a first-class record that a conflict occurred and how it was resolved</li>
 </ol>
-<img src="../images/the-living-kernel/governance-gate.svg" alt="The Governance Gate" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/the-living-kernel/governance-gate.svg" alt="The Governance Gate" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <p>The gate enforces a minimum set of invariants. These are not suggestions. They are load-bearing walls. Remove any one and the system collapses from &quot;autonomous&quot; to &quot;hallucinating&quot;:</p>
 <p><strong>No direct write.</strong> Agents can only propose. The kernel commits. This is separation of concerns applied to mutation: the entity that generates changes is not the entity that accepts them. Every commit has an audit trail.</p>
@@ -113,7 +113,7 @@
 <p>Each goal decomposes into sub-goals. Each sub-goal is assigned to builder agents. Each builder agent proposes patches — new tables, new invariants, new API endpoints, new skill definitions — through the governance gate. The governance gate validates them. The kernel commits them. The version DAG records the system&#39;s own evolution.</p>
 <p>This is self-hosting. GCC compiles GCC. Git tracks Git&#39;s repository. ContextOS governs its own development through its own governance engine. The system&#39;s backlog is its own context graph. The system&#39;s CI is its own governance gate. The system&#39;s commit history is its own version DAG.</p>
 <p>But self-hosting requires a bootstrap sequence. You can&#39;t compile GCC with GCC before GCC exists. The bootstrap has three phases:</p>
-<img src="../images/the-living-kernel/bootstrap-phases.svg" alt="The Self-Bootstrap" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/the-living-kernel/bootstrap-phases.svg" alt="The Self-Bootstrap" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <p><strong>Phase 1: The Skeleton.</strong> Build G0 (kernel) + G1 (runtime) + minimal G2 (injection). This is enough to run one loop: spawn an agent, inject a view, collect a patch, commit. No governance yet — the skeleton trusts its builders. This is the embryonic stage. Fragile, but alive.</p>
 <p><strong>Phase 2: The Immune System.</strong> Add G4 (governance) + G5 (experience extraction). Now the system can reject bad patches and learn from its runs. Governance prevents pollution. Experience extraction closes the feedback loop. Every run makes the next run better. This is where the skeleton becomes an organism.</p>
@@ -180,7 +180,7 @@
 <li>若通过：内核提交到 DAG</li>
 <li>若冲突：内核创建决议节点 (Resolution Node)——一条冲突发生及其解决方式的一等记录</li>
 </ol>
-<img src="../images/the-living-kernel/governance-gate.svg" alt="治理之门" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/the-living-kernel/governance-gate.svg" alt="治理之门" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <p>治理之门执行一组最低限度的不变量。它们不是建议，是承重墙。移除任何一条，系统就从「自主」坍塌为「幻觉」：</p>
 <p><strong>禁止直接写入。</strong> 智能体只能提案，内核负责提交。这是关注点分离应用于变更：产生变化的实体不是接受变化的实体。每次提交都有审计追踪。</p>
@@ -227,7 +227,7 @@
 <p>每个目标分解为子目标。每个子目标分配给构建者智能体。每个构建者智能体提出补丁——新表、新不变量、新 API 端点、新技能定义——通过治理之门。治理之门验证。内核提交。版本 DAG 记录系统自身的演化。</p>
 <p>这是自举托管 (Self-hosting)。GCC 编译 GCC。Git 追踪 Git 的仓库。ContextOS 通过自己的治理引擎治理自己的开发。系统的待办事项 (Backlog) 就是它自己的上下文图。系统的持续集成就是它自己的治理之门。系统的提交历史就是它自己的版本 DAG。</p>
 <p>但自举托管需要引导序列。在 GCC 存在之前你无法用 GCC 编译 GCC。引导分三个阶段：</p>
-<img src="../images/the-living-kernel/bootstrap-phases.svg" alt="自举阶段" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/the-living-kernel/bootstrap-phases.svg" alt="自举阶段" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <p><strong>第一阶段：骨架。</strong> 构建 G0（内核）+ G1（运行时）+ 最小 G2（注入）。这足以跑通一次循环：生成智能体、注入视图、收集补丁、提交。还没有治理——骨架信任它的构建者。这是胚胎阶段。脆弱，但活着。</p>
 <p><strong>第二阶段：免疫系统。</strong> 加入 G4（治理）+ G5（经验提取）。现在系统能拒绝坏补丁、从运行中学习。治理防止污染。经验提取闭合反馈回路。每次运行让下次运行更好。骨架到这里才变成有机体。</p>

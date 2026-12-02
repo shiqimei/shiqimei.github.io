@@ -38,7 +38,7 @@
       </header>
 
       <div class="post-content">
-        <img src="../images/the-context-protocol/context-stack.svg" class="post-hero">
+        <img src="../images/the-context-protocol/context-stack.svg" class="post-hero on-paper">
 
 <div class="lang-en">
 <p class="series-nav"><em><a href="/posts/end-of-human-bandwidth">&larr; Part I: The Paradigm Flip</a> | <a href="/posts/the-bootstrap-spiral">Part III: The Bootstrap Spiral &rarr;</a> | <a href="/posts/the-living-kernel">Part IV: The Living Kernel &rarr;</a></em></p>
@@ -49,7 +49,7 @@
 <p>Remove the plumbing designed for human-speed flow, and you need new plumbing designed for agent-speed flow. That&#39;s the context protocol.</p>
 <h2>The Three Layers</h2>
 <p>Today&#39;s agent systems have three layers, in varying states of existence.</p>
-<img src="../images/the-context-protocol/three-layers.svg" alt="Skills vs Context vs Memory" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/the-context-protocol/three-layers.svg" alt="Skills vs Context vs Memory" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <p><strong>Skills</strong> are procedures. &quot;Here&#39;s how to create a blog post: write markdown, add frontmatter, run the build.&quot; A skill encodes the steps. It&#39;s static, written by humans, triggered on demand. Most agent frameworks have this layer -- Claude Code has <code>.claude/skills/</code>, Cursor has rules, Copilot has instructions.</p>
 <p><strong>Context</strong> is facts. &quot;This project uses monospace fonts, no emojis, the date format is YYYY-MM-DD.&quot; Context encodes what is true about the environment. It&#39;s partially implemented today -- <code>CLAUDE.md</code> files, <code>.cursorrules</code>, system prompts. But these are static, manually maintained, loaded at session start and never updated.</p>
@@ -87,7 +87,7 @@
 <h2>Proactive Context: The Missing Loop</h2>
 <p>The hardest problem isn&#39;t storage or retrieval. It&#39;s this: the agent doesn&#39;t know what it doesn&#39;t know.</p>
 <p>A database waits for queries. A skill waits for triggers. But an agent about to make a mistake doesn&#39;t know to ask &quot;have I made this mistake before?&quot; The context protocol&#39;s real job isn&#39;t data management. It&#39;s closing the gap between what the agent is about to do and what it should know before doing it.</p>
-<img src="../images/the-context-protocol/context-loop.svg" alt="The Context Loop" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/the-context-protocol/context-loop.svg" alt="The Context Loop" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <p>Two loops, not one. <strong>Injection</strong> before action and <strong>extraction</strong> after action. Both must be automatic. If either requires the agent to explicitly decide to do it, it won&#39;t happen consistently -- for the same reason developers don&#39;t update documentation.</p>
 <p><strong>Injection</strong> works by intercepting intent. Before the agent edits <code>package.json</code>, the system asks: &quot;given what this agent is about to do, what context should it know?&quot; It encodes the intent as an embedding, retrieves semantically similar past experiences, checks standing subscriptions, evaluates confidence and staleness, and injects the relevant context. The agent now knows that the last marked upgrade broke heading IDs -- not because someone told it, but because the protocol surfaced a relevant experience.</p>
@@ -143,7 +143,7 @@
 <p>拆除为人类速度设计的管道，你需要为智能体速度设计的新管道。这就是上下文协议 (Context Protocol)。</p>
 <h2>三个层次</h2>
 <p>今天的智能体系统有三个层次，处于不同的存在状态。</p>
-<img src="../images/the-context-protocol/three-layers.svg" alt="技能 vs 上下文 vs 记忆" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/the-context-protocol/three-layers.svg" alt="技能 vs 上下文 vs 记忆" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <p><strong>技能 (Skills)</strong>是程序。「这样创建博客文章：写 Markdown，加 frontmatter，运行构建。」技能编码的是步骤。它是静态的，由人编写，按需触发。大多数智能体框架都有这一层——Claude Code 有 <code>.claude/skills/</code>，Cursor 有 rules，Copilot 有 instructions。</p>
 <p><strong>上下文 (Context)</strong>是事实。「这个项目使用等宽字体，不用 emoji，日期格式是 YYYY-MM-DD。」上下文编码的是关于环境的真相。今天部分实现了——<code>CLAUDE.md</code> 文件、<code>.cursorrules</code>、系统提示词。但这些是静态的、手动维护的、在会话开始时加载后再也不更新的。</p>
@@ -181,7 +181,7 @@
 <h2>主动上下文：缺失的循环</h2>
 <p>最难的问题不是存储或检索。而是：智能体不知道自己不知道什么。</p>
 <p>数据库等待查询。技能等待触发。但一个即将犯错的智能体不知道要问「我以前犯过这个错误吗？」上下文协议的真正工作不是数据管理，而是弥合智能体即将做的事和它做之前应该知道的事之间的差距。</p>
-<img src="../images/the-context-protocol/context-loop.svg" alt="上下文循环" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/the-context-protocol/context-loop.svg" alt="上下文循环" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <p>两个循环，不是一个。行动前的<strong>注入</strong>和行动后的<strong>提取</strong>。两者都必须是自动的。如果任一个需要智能体明确决定去做，它就不会持续发生——原因和开发者不更新文档一样。</p>
 <p><strong>注入</strong>通过拦截意图来工作。在智能体编辑 <code>package.json</code> 之前，系统问：「鉴于这个智能体即将做的事，它应该知道什么上下文？」它将意图编码为嵌入向量 (Embedding)，检索语义相似的过往经验，检查持续订阅，评估置信度和新鲜度，并注入相关上下文。智能体现在知道上次 marked 升级破坏了标题 ID——不是因为有人告诉它，而是因为协议浮现了相关经验。</p>

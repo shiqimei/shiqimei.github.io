@@ -4,7 +4,7 @@ date: 2026-02-21
 excerpt: Meetings, specs, UIs, alignment reviews — none of these are natural law. They're compensatory structures for human bandwidth. When agents replace humans on the main execution path, those structures don't get optimized — they evaporate.
 ---
 
-<img src="../images/end-of-human-bandwidth/paradigm-flip.svg" class="post-hero">
+<img src="../images/end-of-human-bandwidth/paradigm-flip.svg" class="post-hero on-paper">
 
 <div class="lang-en">
 
@@ -30,7 +30,7 @@ This explains why most AI products feel subtly conservative. They compress chang
 
 A stronger engine on the old transmission shaft produces smoother old motions, not new ones.
 
-<img src="../images/end-of-human-bandwidth/compensatory-structures.svg" alt="What Evaporates" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/end-of-human-bandwidth/compensatory-structures.svg" alt="What Evaporates" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 ## The Faster Horse-Carriage and the Red Flag
 
@@ -141,7 +141,7 @@ Ivan Zhao 最近写了蒸汽机进入纺织工厂的[那段历史](https://www.n
 
 更强的引擎接在旧传动轴上，得到的往往只是更顺滑的旧动作。
 
-<img src="../images/end-of-human-bandwidth/compensatory-structures.svg" alt="What Evaporates" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="../images/end-of-human-bandwidth/compensatory-structures.svg" alt="What Evaporates" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 ## 更快的马车与红旗
 
