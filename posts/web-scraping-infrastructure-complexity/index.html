@@ -16,7 +16,9 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Why Building a Web Scraper is Harder Than You Think">
   <meta name="twitter:description" content="A breakdown of the infrastructure required for production web scraping - from proxy pools to anti-bot bypass to hosted scrapers - and why SaaS solutions exist.">
-  <link rel="icon" type="image/png" href="/avatar.png">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="alternate" type="application/rss+xml" hreflang="en" title="Shiqi Mei (English)" href="/feed.xml">
   <link rel="alternate" type="application/rss+xml" hreflang="zh" title="Shiqi Mei（中文）" href="/zh/feed.xml">
@@ -79,19 +81,19 @@
 <td><strong>Residential IPs</strong></td>
 <td>IPs from real ISP customers</td>
 <td>Medium</td>
-<td>$</td>
+<td>$$</td>
 </tr>
 <tr>
 <td><strong>ISP/Static Residential</strong></td>
 <td>Static IPs from ISPs, residential-like</td>
 <td>Low</td>
-<td>$$</td>
+<td>$$$</td>
 </tr>
 <tr>
 <td><strong>Mobile IPs</strong></td>
 <td>IPs from cellular networks (4G/5G)</td>
 <td>Very Low</td>
-<td>$$</td>
+<td>$$$$</td>
 </tr>
 </tbody></table>
 <p><strong>Data Center IPs</strong> are cheap but essentially useless for any serious scraping. Websites maintain blocklists of known data center IP ranges. One request and you&#39;re flagged.</p>
@@ -341,19 +343,19 @@
 <td><strong>住宅IP</strong></td>
 <td>来自真实ISP客户的IP</td>
 <td>中等</td>
-<td>$</td>
+<td>$$</td>
 </tr>
 <tr>
 <td><strong>ISP/静态住宅</strong></td>
 <td>来自ISP的静态IP，类住宅性质</td>
 <td>低</td>
-<td>$$</td>
+<td>$$$</td>
 </tr>
 <tr>
 <td><strong>移动IP</strong></td>
 <td>来自蜂窝网络的IP（4G/5G）</td>
 <td>极低</td>
-<td>$$</td>
+<td>$$$$</td>
 </tr>
 </tbody></table>
 <p><strong>数据中心IP</strong>便宜但对任何认真的爬取基本无用。网站维护着已知数据中心IP段的黑名单。一个请求就被标记。</p>
@@ -584,7 +586,7 @@
       <p>&copy; 2026 Shiqi Mei</p>
     </footer>
   </div>
-  <script type="module" src="/js/highlight.js"></script>
+  <script src="/js/copy-code.js" defer></script>
   <script src="/js/lang-toggle.js"></script>
   <script src="/js/search.js"></script>
   <script>

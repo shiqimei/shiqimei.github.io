@@ -16,7 +16,9 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="How to Add Karabiner Elements Advanced Mapping Rules">
   <meta name="twitter:description" content="Create conditional key remapping rules that exclude specific applications using Karabiner Elements' Complex Modifications.">
-  <link rel="icon" type="image/png" href="/avatar.png">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="alternate" type="application/rss+xml" hreflang="en" title="Shiqi Mei (English)" href="/feed.xml">
   <link rel="alternate" type="application/rss+xml" hreflang="zh" title="Shiqi Mei（中文）" href="/zh/feed.xml">
@@ -64,58 +66,66 @@
 <p>Karabiner Elements solves this with Complex Modifications - JSON configuration files that define advanced remapping rules with conditions.</p>
 <h2>Creating Complex Modifications</h2>
 <p>You can use the online editor <a href="https://genesy.github.io/karabiner-complex-rules-generator/">Karabiner Complex Modification Generator</a> to create complex configurations. Here&#39;s an example that swaps left-command and left-control, but excludes specific applications:</p>
-<pre><code class="language-json">{
-  &quot;title&quot;: &quot;basic key-remapping&quot;,
-  &quot;rules&quot;: [
-    {
-      &quot;description&quot;: &quot;Exchange Left-Command Left-Control&quot;,
-      &quot;manipulators&quot;: [
-        {
-          &quot;type&quot;: &quot;basic&quot;,
-          &quot;from&quot;: {
-            &quot;key_code&quot;: &quot;left_gui&quot;
-          },
-          &quot;conditions&quot;: [
-            {
-              &quot;type&quot;: &quot;frontmost_application_unless&quot;,
-              &quot;bundle_identifiers&quot;: [
-                &quot;^com\\.adobe\\.AfterEffects{{CONTENT}}quot;
-              ]
-            }
-          ],
-          &quot;to&quot;: [
-            {
-              &quot;repeat&quot;: true,
-              &quot;modifiers&quot;: [],
-              &quot;key_code&quot;: &quot;left_control&quot;
-            }
-          ]
-        },
-        {
-          &quot;type&quot;: &quot;basic&quot;,
-          &quot;from&quot;: {
-            &quot;key_code&quot;: &quot;left_control&quot;
-          },
-          &quot;conditions&quot;: [
-            {
-              &quot;type&quot;: &quot;frontmost_application_unless&quot;,
-              &quot;bundle_identifiers&quot;: [
-                &quot;^com\\.adobe\\.AfterEffects{{CONTENT}}quot;
-              ]
-            }
-          ],
-          &quot;to&quot;: [
-            {
-              &quot;repeat&quot;: true,
-              &quot;modifiers&quot;: [],
-              &quot;key_code&quot;: &quot;left_gui&quot;
-            }
-          ]
-        }
-      ]
-    }
-  ]
-}</code></pre><h2>Understanding the Configuration</h2>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">{</span></span>
+<span class="line"><span style="color:#005CC5">  "title"</span><span style="color:#24292E">: </span><span style="color:#032F62">"basic key-remapping"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#005CC5">  "rules"</span><span style="color:#24292E">: [</span></span>
+<span class="line"><span style="color:#24292E">    {</span></span>
+<span class="line"><span style="color:#005CC5">      "description"</span><span style="color:#24292E">: </span><span style="color:#032F62">"Exchange Left-Command Left-Control"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#005CC5">      "manipulators"</span><span style="color:#24292E">: [</span></span>
+<span class="line"><span style="color:#24292E">        {</span></span>
+<span class="line"><span style="color:#005CC5">          "type"</span><span style="color:#24292E">: </span><span style="color:#032F62">"basic"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#005CC5">          "from"</span><span style="color:#24292E">: {</span></span>
+<span class="line"><span style="color:#005CC5">            "key_code"</span><span style="color:#24292E">: </span><span style="color:#032F62">"left_gui"</span></span>
+<span class="line"><span style="color:#24292E">          },</span></span>
+<span class="line"><span style="color:#005CC5">          "conditions"</span><span style="color:#24292E">: [</span></span>
+<span class="line"><span style="color:#24292E">            {</span></span>
+<span class="line"><span style="color:#005CC5">              "type"</span><span style="color:#24292E">: </span><span style="color:#032F62">"frontmost_application_unless"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#005CC5">              "bundle_identifiers"</span><span style="color:#24292E">: [</span></span>
+<span class="line"><span style="color:#032F62">                "^com</span><span style="color:#005CC5">\\</span><span style="color:#032F62">.adobe</span><span style="color:#005CC5">\\</span><span style="color:#032F62">.AfterEffects$"</span></span>
+<span class="line"><span style="color:#24292E">              ]</span></span>
+<span class="line"><span style="color:#24292E">            }</span></span>
+<span class="line"><span style="color:#24292E">          ],</span></span>
+<span class="line"><span style="color:#005CC5">          "to"</span><span style="color:#24292E">: [</span></span>
+<span class="line"><span style="color:#24292E">            {</span></span>
+<span class="line"><span style="color:#005CC5">              "repeat"</span><span style="color:#24292E">: </span><span style="color:#005CC5">true</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#005CC5">              "modifiers"</span><span style="color:#24292E">: [],</span></span>
+<span class="line"><span style="color:#005CC5">              "key_code"</span><span style="color:#24292E">: </span><span style="color:#032F62">"left_control"</span></span>
+<span class="line"><span style="color:#24292E">            }</span></span>
+<span class="line"><span style="color:#24292E">          ]</span></span>
+<span class="line"><span style="color:#24292E">        },</span></span>
+<span class="line"><span style="color:#24292E">        {</span></span>
+<span class="line"><span style="color:#005CC5">          "type"</span><span style="color:#24292E">: </span><span style="color:#032F62">"basic"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#005CC5">          "from"</span><span style="color:#24292E">: {</span></span>
+<span class="line"><span style="color:#005CC5">            "key_code"</span><span style="color:#24292E">: </span><span style="color:#032F62">"left_control"</span></span>
+<span class="line"><span style="color:#24292E">          },</span></span>
+<span class="line"><span style="color:#005CC5">          "conditions"</span><span style="color:#24292E">: [</span></span>
+<span class="line"><span style="color:#24292E">            {</span></span>
+<span class="line"><span style="color:#005CC5">              "type"</span><span style="color:#24292E">: </span><span style="color:#032F62">"frontmost_application_unless"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#005CC5">              "bundle_identifiers"</span><span style="color:#24292E">: [</span></span>
+<span class="line"><span style="color:#032F62">                "^com</span><span style="color:#005CC5">\\</span><span style="color:#032F62">.adobe</span><span style="color:#005CC5">\\</span><span style="color:#032F62">.AfterEffects$"</span></span>
+<span class="line"><span style="color:#24292E">              ]</span></span>
+<span class="line"><span style="color:#24292E">            }</span></span>
+<span class="line"><span style="color:#24292E">          ],</span></span>
+<span class="line"><span style="color:#005CC5">          "to"</span><span style="color:#24292E">: [</span></span>
+<span class="line"><span style="color:#24292E">            {</span></span>
+<span class="line"><span style="color:#005CC5">              "repeat"</span><span style="color:#24292E">: </span><span style="color:#005CC5">true</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#005CC5">              "modifiers"</span><span style="color:#24292E">: [],</span></span>
+<span class="line"><span style="color:#005CC5">              "key_code"</span><span style="color:#24292E">: </span><span style="color:#032F62">"left_gui"</span></span>
+<span class="line"><span style="color:#24292E">            }</span></span>
+<span class="line"><span style="color:#24292E">          ]</span></span>
+<span class="line"><span style="color:#24292E">        }</span></span>
+<span class="line"><span style="color:#24292E">      ]</span></span>
+<span class="line"><span style="color:#24292E">    }</span></span>
+<span class="line"><span style="color:#24292E">  ]</span></span>
+<span class="line"><span style="color:#24292E">}</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><h2>Understanding the Configuration</h2>
 <p>Key elements of this configuration:</p>
 <ul>
 <li><code>from.key_code</code>: The key to remap (<code>left_gui</code> is Command, <code>left_control</code> is Control)</li>
@@ -126,8 +136,16 @@
 </ul>
 <h2>Finding an App&#39;s Bundle Identifier</h2>
 <p>To get any application&#39;s bundle identifier, use this script:</p>
-<pre><code class="language-bash">osascript -e &#039;id of app &quot;After Effects&quot;&#039;
-# Output: com.adobe.AfterEffects</code></pre><p>Some common bundle identifiers:</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">osascript</span><span style="color:#005CC5"> -e</span><span style="color:#032F62"> 'id of app "After Effects"'</span></span>
+<span class="line"><span style="color:#6A737D"># Output: com.adobe.AfterEffects</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>Some common bundle identifiers:</p>
 <table>
 <thead>
 <tr>
@@ -181,58 +199,66 @@
 <p>Karabiner Elements 通过复杂修改（Complex Modifications）解决了这个问题——这是定义带条件的高级映射规则的 JSON 配置文件。</p>
 <h2>创建复杂修改</h2>
 <p>你可以使用在线编辑器 <a href="https://genesy.github.io/karabiner-complex-rules-generator/">Karabiner Complex Modification Generator</a> 来创建复杂配置。这是一个交换左 Command 和左 Control 但排除特定应用的示例：</p>
-<pre><code class="language-json">{
-  &quot;title&quot;: &quot;basic key-remapping&quot;,
-  &quot;rules&quot;: [
-    {
-      &quot;description&quot;: &quot;Exchange Left-Command Left-Control&quot;,
-      &quot;manipulators&quot;: [
-        {
-          &quot;type&quot;: &quot;basic&quot;,
-          &quot;from&quot;: {
-            &quot;key_code&quot;: &quot;left_gui&quot;
-          },
-          &quot;conditions&quot;: [
-            {
-              &quot;type&quot;: &quot;frontmost_application_unless&quot;,
-              &quot;bundle_identifiers&quot;: [
-                &quot;^com\\.adobe\\.AfterEffects{{CONTENT}}quot;
-              ]
-            }
-          ],
-          &quot;to&quot;: [
-            {
-              &quot;repeat&quot;: true,
-              &quot;modifiers&quot;: [],
-              &quot;key_code&quot;: &quot;left_control&quot;
-            }
-          ]
-        },
-        {
-          &quot;type&quot;: &quot;basic&quot;,
-          &quot;from&quot;: {
-            &quot;key_code&quot;: &quot;left_control&quot;
-          },
-          &quot;conditions&quot;: [
-            {
-              &quot;type&quot;: &quot;frontmost_application_unless&quot;,
-              &quot;bundle_identifiers&quot;: [
-                &quot;^com\\.adobe\\.AfterEffects{{CONTENT}}quot;
-              ]
-            }
-          ],
-          &quot;to&quot;: [
-            {
-              &quot;repeat&quot;: true,
-              &quot;modifiers&quot;: [],
-              &quot;key_code&quot;: &quot;left_gui&quot;
-            }
-          ]
-        }
-      ]
-    }
-  ]
-}</code></pre><h2>理解配置</h2>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">{</span></span>
+<span class="line"><span style="color:#005CC5">  "title"</span><span style="color:#24292E">: </span><span style="color:#032F62">"basic key-remapping"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#005CC5">  "rules"</span><span style="color:#24292E">: [</span></span>
+<span class="line"><span style="color:#24292E">    {</span></span>
+<span class="line"><span style="color:#005CC5">      "description"</span><span style="color:#24292E">: </span><span style="color:#032F62">"Exchange Left-Command Left-Control"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#005CC5">      "manipulators"</span><span style="color:#24292E">: [</span></span>
+<span class="line"><span style="color:#24292E">        {</span></span>
+<span class="line"><span style="color:#005CC5">          "type"</span><span style="color:#24292E">: </span><span style="color:#032F62">"basic"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#005CC5">          "from"</span><span style="color:#24292E">: {</span></span>
+<span class="line"><span style="color:#005CC5">            "key_code"</span><span style="color:#24292E">: </span><span style="color:#032F62">"left_gui"</span></span>
+<span class="line"><span style="color:#24292E">          },</span></span>
+<span class="line"><span style="color:#005CC5">          "conditions"</span><span style="color:#24292E">: [</span></span>
+<span class="line"><span style="color:#24292E">            {</span></span>
+<span class="line"><span style="color:#005CC5">              "type"</span><span style="color:#24292E">: </span><span style="color:#032F62">"frontmost_application_unless"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#005CC5">              "bundle_identifiers"</span><span style="color:#24292E">: [</span></span>
+<span class="line"><span style="color:#032F62">                "^com</span><span style="color:#005CC5">\\</span><span style="color:#032F62">.adobe</span><span style="color:#005CC5">\\</span><span style="color:#032F62">.AfterEffects$"</span></span>
+<span class="line"><span style="color:#24292E">              ]</span></span>
+<span class="line"><span style="color:#24292E">            }</span></span>
+<span class="line"><span style="color:#24292E">          ],</span></span>
+<span class="line"><span style="color:#005CC5">          "to"</span><span style="color:#24292E">: [</span></span>
+<span class="line"><span style="color:#24292E">            {</span></span>
+<span class="line"><span style="color:#005CC5">              "repeat"</span><span style="color:#24292E">: </span><span style="color:#005CC5">true</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#005CC5">              "modifiers"</span><span style="color:#24292E">: [],</span></span>
+<span class="line"><span style="color:#005CC5">              "key_code"</span><span style="color:#24292E">: </span><span style="color:#032F62">"left_control"</span></span>
+<span class="line"><span style="color:#24292E">            }</span></span>
+<span class="line"><span style="color:#24292E">          ]</span></span>
+<span class="line"><span style="color:#24292E">        },</span></span>
+<span class="line"><span style="color:#24292E">        {</span></span>
+<span class="line"><span style="color:#005CC5">          "type"</span><span style="color:#24292E">: </span><span style="color:#032F62">"basic"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#005CC5">          "from"</span><span style="color:#24292E">: {</span></span>
+<span class="line"><span style="color:#005CC5">            "key_code"</span><span style="color:#24292E">: </span><span style="color:#032F62">"left_control"</span></span>
+<span class="line"><span style="color:#24292E">          },</span></span>
+<span class="line"><span style="color:#005CC5">          "conditions"</span><span style="color:#24292E">: [</span></span>
+<span class="line"><span style="color:#24292E">            {</span></span>
+<span class="line"><span style="color:#005CC5">              "type"</span><span style="color:#24292E">: </span><span style="color:#032F62">"frontmost_application_unless"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#005CC5">              "bundle_identifiers"</span><span style="color:#24292E">: [</span></span>
+<span class="line"><span style="color:#032F62">                "^com</span><span style="color:#005CC5">\\</span><span style="color:#032F62">.adobe</span><span style="color:#005CC5">\\</span><span style="color:#032F62">.AfterEffects$"</span></span>
+<span class="line"><span style="color:#24292E">              ]</span></span>
+<span class="line"><span style="color:#24292E">            }</span></span>
+<span class="line"><span style="color:#24292E">          ],</span></span>
+<span class="line"><span style="color:#005CC5">          "to"</span><span style="color:#24292E">: [</span></span>
+<span class="line"><span style="color:#24292E">            {</span></span>
+<span class="line"><span style="color:#005CC5">              "repeat"</span><span style="color:#24292E">: </span><span style="color:#005CC5">true</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#005CC5">              "modifiers"</span><span style="color:#24292E">: [],</span></span>
+<span class="line"><span style="color:#005CC5">              "key_code"</span><span style="color:#24292E">: </span><span style="color:#032F62">"left_gui"</span></span>
+<span class="line"><span style="color:#24292E">            }</span></span>
+<span class="line"><span style="color:#24292E">          ]</span></span>
+<span class="line"><span style="color:#24292E">        }</span></span>
+<span class="line"><span style="color:#24292E">      ]</span></span>
+<span class="line"><span style="color:#24292E">    }</span></span>
+<span class="line"><span style="color:#24292E">  ]</span></span>
+<span class="line"><span style="color:#24292E">}</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><h2>理解配置</h2>
 <p>此配置的关键元素：</p>
 <ul>
 <li><code>from.key_code</code>：要重映射的按键（<code>left_gui</code> 是 Command，<code>left_control</code> 是 Control）</li>
@@ -243,8 +269,16 @@
 </ul>
 <h2>查找应用的 Bundle Identifier</h2>
 <p>要获取任何应用的 bundle identifier，使用此脚本：</p>
-<pre><code class="language-bash">osascript -e &#039;id of app &quot;After Effects&quot;&#039;
-# 输出: com.adobe.AfterEffects</code></pre><p>一些常见的 bundle identifier：</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">osascript</span><span style="color:#005CC5"> -e</span><span style="color:#032F62"> 'id of app "After Effects"'</span></span>
+<span class="line"><span style="color:#6A737D"># 输出: com.adobe.AfterEffects</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>一些常见的 bundle identifier：</p>
 <table>
 <thead>
 <tr>
@@ -294,7 +328,7 @@
       <p>&copy; 2026 Shiqi Mei</p>
     </footer>
   </div>
-  <script type="module" src="/js/highlight.js"></script>
+  <script src="/js/copy-code.js" defer></script>
   <script src="/js/lang-toggle.js"></script>
   <script src="/js/search.js"></script>
   <script>

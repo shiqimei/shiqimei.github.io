@@ -14,7 +14,9 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Gists - Shiqi Mei">
   <meta name="twitter:description" content="Short tips and snippets by Shiqi Mei.">
-  <link rel="icon" type="image/png" href="avatar.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
   <link rel="alternate" type="application/rss+xml" hreflang="en" title="Shiqi Mei (English)" href="/feed.xml">
   <link rel="alternate" type="application/rss+xml" hreflang="zh" title="Shiqi Mei（中文）" href="/zh/feed.xml">
@@ -48,7 +50,15 @@
         </header>
         <div class="gist-content">
           <p>Disable the slow input source popup on macOS Sonoma+:</p>
-<pre><code class="language-bash">defaults write kCFPreferencesAnyApplication TSMLanguageIndicatorEnabled 0</code></pre><p>Restart to apply. To revert, delete the key or set to 1.</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">defaults</span><span style="color:#032F62"> write</span><span style="color:#032F62"> kCFPreferencesAnyApplication</span><span style="color:#032F62"> TSMLanguageIndicatorEnabled</span><span style="color:#005CC5"> 0</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>Restart to apply. To revert, delete the key or set to 1.</p>
 
         </div>
       </article>
@@ -60,9 +70,17 @@
         </header>
         <div class="gist-content">
           <p>Stop tmux from showing hostname as pane title:</p>
-<pre><code class="language-bash">set-hook -g session-created &#039;select-pane -T &quot;tmux&quot;&#039;
-set-hook -g after-new-window &#039;select-pane -T &quot;tmux&quot;&#039;
-set-hook -g after-split-window &#039;select-pane -T &quot;tmux&quot;&#039;</code></pre>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">set-hook</span><span style="color:#005CC5"> -g</span><span style="color:#032F62"> session-created</span><span style="color:#032F62"> 'select-pane -T "tmux"'</span></span>
+<span class="line"><span style="color:#6F42C1">set-hook</span><span style="color:#005CC5"> -g</span><span style="color:#032F62"> after-new-window</span><span style="color:#032F62"> 'select-pane -T "tmux"'</span></span>
+<span class="line"><span style="color:#6F42C1">set-hook</span><span style="color:#005CC5"> -g</span><span style="color:#032F62"> after-split-window</span><span style="color:#032F62"> 'select-pane -T "tmux"'</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div>
         </div>
       </article>
 
@@ -73,7 +91,15 @@ set-hook -g after-split-window &#039;select-pane -T &quot;tmux&quot;&#039;</code
         </header>
         <div class="gist-content">
           <p>Keep your Mac awake (display, disk, system):</p>
-<pre><code class="language-bash">caffeinate -dimsu &amp;</code></pre>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">caffeinate</span><span style="color:#005CC5"> -dimsu</span><span style="color:#24292E"> &#x26;</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div>
         </div>
       </article>
 
@@ -84,8 +110,24 @@ set-hook -g after-split-window &#039;select-pane -T &quot;tmux&quot;&#039;</code
         </header>
         <div class="gist-content">
           <p>When using an iPhone as a hotspot, get the gateway IP:</p>
-<pre><code class="language-bash">route -n get default | grep gateway</code></pre><p>Output:</p>
-<pre><code class="language-text">    gateway: 192.168.3.37</code></pre>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">route</span><span style="color:#005CC5"> -n</span><span style="color:#032F62"> get</span><span style="color:#032F62"> default</span><span style="color:#D73A49"> |</span><span style="color:#6F42C1"> grep</span><span style="color:#032F62"> gateway</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>Output:</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>    gateway: 192.168.3.37</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div>
         </div>
       </article>
     </main>
@@ -95,6 +137,6 @@ set-hook -g after-split-window &#039;select-pane -T &quot;tmux&quot;&#039;</code
     </footer>
   </div>
   <script src="js/search.js"></script>
-  <script type="module" src="js/highlight.js"></script>
+  <script src="js/copy-code.js" defer></script>
 </body>
 </html>

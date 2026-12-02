@@ -16,7 +16,9 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="rsync --fuzzy + gzip --rsyncable: Cutting Release Uploads 6× at the Same Bandwidth">
   <meta name="twitter:description" content="Our publish pipeline hit a 2.5 Mbps VPS bandwidth cap. We cut upload time from 20s to 3.4s without changing the pipe — by combining gzip --rsyncable with rsync --fuzzy against versioned tarballs.">
-  <link rel="icon" type="image/png" href="/avatar.png">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="alternate" type="application/rss+xml" hreflang="en" title="Shiqi Mei (English)" href="/feed.xml">
   <link rel="alternate" type="application/rss+xml" hreflang="zh" title="Shiqi Mei（中文）" href="/zh/feed.xml">
@@ -112,102 +114,96 @@
 <h3>1. Compress with <code>--rsyncable</code></h3>
 <p>Pipe <code>tar</code> into a rsync-aware compressor. All three of <code>gzip</code>, <code>pigz</code>, and <code>zstd</code> support <code>--rsyncable</code>:</p>
 
-</div><pre><code class="language-bash">tar -c -C dist/ . | gzip -9 --rsyncable &gt; ouro-app-$VERSION.tar.gz
-# or, faster:
-tar -c -C dist/ . | pigz -9 --rsyncable &gt; ouro-app-$VERSION.tar.gz
-# or, smaller files:
-tar -c -C dist/ . | zstd -19 --rsyncable &gt; ouro-app-$VERSION.tar.zst</code></pre><div class="lang-en">
+</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">tar</span><span style="color:#005CC5"> -c</span><span style="color:#005CC5"> -C</span><span style="color:#032F62"> dist/</span><span style="color:#032F62"> .</span><span style="color:#D73A49"> |</span><span style="color:#6F42C1"> gzip</span><span style="color:#005CC5"> -9</span><span style="color:#005CC5"> --rsyncable</span><span style="color:#D73A49"> ></span><span style="color:#032F62"> ouro-app-</span><span style="color:#24292E">$VERSION</span><span style="color:#032F62">.tar.gz</span></span>
+<span class="line"><span style="color:#6A737D"># or, faster:</span></span>
+<span class="line"><span style="color:#6F42C1">tar</span><span style="color:#005CC5"> -c</span><span style="color:#005CC5"> -C</span><span style="color:#032F62"> dist/</span><span style="color:#032F62"> .</span><span style="color:#D73A49"> |</span><span style="color:#6F42C1"> pigz</span><span style="color:#005CC5"> -9</span><span style="color:#005CC5"> --rsyncable</span><span style="color:#D73A49"> ></span><span style="color:#032F62"> ouro-app-</span><span style="color:#24292E">$VERSION</span><span style="color:#032F62">.tar.gz</span></span>
+<span class="line"><span style="color:#6A737D"># or, smaller files:</span></span>
+<span class="line"><span style="color:#6F42C1">tar</span><span style="color:#005CC5"> -c</span><span style="color:#005CC5"> -C</span><span style="color:#032F62"> dist/</span><span style="color:#032F62"> .</span><span style="color:#D73A49"> |</span><span style="color:#6F42C1"> zstd</span><span style="color:#005CC5"> -19</span><span style="color:#005CC5"> --rsyncable</span><span style="color:#D73A49"> ></span><span style="color:#032F62"> ouro-app-</span><span style="color:#24292E">$VERSION</span><span style="color:#032F62">.tar.zst</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><div class="lang-en">
 <p>If you use Apple&#39;s <code>/usr/bin/gzip</code> or BusyBox gzip, you don&#39;t get this flag. On macOS, install GNU gzip:</p>
 
-</div><pre><code class="language-bash">brew install gzip</code></pre><div class="lang-en">
+</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">brew</span><span style="color:#032F62"> install</span><span style="color:#032F62"> gzip</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><div class="lang-en">
 <h3>2. Upload with <code>rsync --fuzzy --fuzzy --inplace --partial</code></h3>
 <p><code>--inplace</code> is required so the delta lands in the destination file directly instead of a temp file. <code>--partial</code> keeps partially-transferred files so an interrupted upload resumes:</p>
 
-</div><pre><code class="language-bash">rsync -a --fuzzy --fuzzy --inplace --partial --stats \
-  dist/ouro-app-$VERSION.tar.gz \
-  dell:~/releases/ouro/</code></pre><div class="lang-en">
+</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">rsync</span><span style="color:#005CC5"> -a</span><span style="color:#005CC5"> --fuzzy</span><span style="color:#005CC5"> --fuzzy</span><span style="color:#005CC5"> --inplace</span><span style="color:#005CC5"> --partial</span><span style="color:#005CC5"> --stats</span><span style="color:#005CC5"> \</span></span>
+<span class="line"><span style="color:#032F62">  dist/ouro-app-</span><span style="color:#24292E">$VERSION</span><span style="color:#032F62">.tar.gz</span><span style="color:#005CC5"> \</span></span>
+<span class="line"><span style="color:#032F62">  dell:~/releases/ouro/</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><div class="lang-en">
 <p>macOS ships <code>openrsync</code>, a BSD rewrite that claims rsync 2.6.9 compatibility but is missing <code>--fuzzy</code>. Install GNU rsync:</p>
 
-</div><pre><code class="language-bash">brew install rsync</code></pre><div class="lang-en">
+</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">brew</span><span style="color:#032F62"> install</span><span style="color:#032F62"> rsync</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><div class="lang-en">
 <h3>3. Prune old versions AFTER upload, not before</h3>
 <p>If your pipeline deletes old tarballs before pushing the new one, rsync has no basis to match against and you pay full price. Keep at least the previous version on the destination until after the upload succeeds.</p>
 <h2>The Bun Implementation</h2>
 <p>Our <code>publish.ts</code> used Bun shell templates. The swap from <code>scp</code> to <code>rsync</code> looked like this:</p>
 
-</div><pre><code class="language-typescript">const SSH_OPTS = [
-  &quot;-o&quot;, &quot;ControlMaster=auto&quot;,
-  &quot;-o&quot;, &quot;ControlPath=/tmp/op/%C&quot;,
-  &quot;-o&quot;, &quot;ControlPersist=60&quot;,
-];
-const RSYNC_SSH = `ssh ${SSH_OPTS.join(&quot; &quot;)}`;
-
-const out = await <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>rsync --fuzzy + gzip --rsyncable: Cutting Release Uploads 6× at the Same Bandwidth - Shiqi Mei</title>
-  <meta name="description" content="Our publish pipeline hit a 2.5 Mbps VPS bandwidth cap. We cut upload time from 20s to 3.4s without changing the pipe — by combining gzip --rsyncable with rsync --fuzzy against versioned tarballs.">
-  <meta property="og:type" content="article">
-  <meta property="og:site_name" content="Shiqi Mei">
-  <meta property="og:title" content="rsync --fuzzy + gzip --rsyncable: Cutting Release Uploads 6× at the Same Bandwidth">
-  <meta property="og:description" content="Our publish pipeline hit a 2.5 Mbps VPS bandwidth cap. We cut upload time from 20s to 3.4s without changing the pipe — by combining gzip --rsyncable with rsync --fuzzy against versioned tarballs.">
-  <meta property="og:url" content="https://shiqimei.github.io/posts/rsync-fuzzy-gzip-rsyncable">
-  <meta property="og:locale" content="en_US">
-  <meta property="og:locale:alternate" content="zh_CN">
-  <meta property="article:published_time" content="2026-04-17">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="rsync --fuzzy + gzip --rsyncable: Cutting Release Uploads 6× at the Same Bandwidth">
-  <meta name="twitter:description" content="Our publish pipeline hit a 2.5 Mbps VPS bandwidth cap. We cut upload time from 20s to 3.4s without changing the pipe — by combining gzip --rsyncable with rsync --fuzzy against versioned tarballs.">
-  <link rel="icon" type="image/png" href="/avatar.png">
-  <link rel="stylesheet" href="/css/style.css">
-  <link rel="alternate" type="application/rss+xml" hreflang="en" title="Shiqi Mei (English)" href="/feed.xml">
-  <link rel="alternate" type="application/rss+xml" hreflang="zh" title="Shiqi Mei（中文）" href="/zh/feed.xml">
-</head>
-<body>
-  <div class="container">
-    <header class="site-header">
-      <a class="brand" href="/">
-        <svg class="brand-mark sketch" viewBox="0 0 32 32" aria-hidden="true"><path class="clay" d="M28.3 16.1l-.5 2.5 -1 2.5 -1.3 2.1 -1.7 1.9 -2 1.5 -2.2 1.2 -2.3 .8 -2.1 .1 -2.2-.4 -2.1-1 -1.9-1.3 -1.8-1.7 -1.5-2.1 -1.1-2.3 -.6-2.6 -.2-2.4 .4-2.5 .8-2.4 1.4-2.2 1.9-2 2.2-1.4 2.4-.9 2.5-.2 2.4 .3 2.6 .8 2.2 1.3 2.1 1.6 1.7 1.9 1.2 2.1 .6 2.4z"/><path d="M9.7 18.3l.2-.5 .3-.5 .2-.5 .3-.4 .3-.5 .4-.4 .4-.4 .4-.4 .5-.3 .5-.3 .5-.3 .6-.2 .5-.1 .6-.1 .6-.1 .6 0 .5 .1 .6 .2 .6 .2 .5 .3 .5 .3 .4 .3 .5 .4 .4 .4 .3 .4 .3 .5 .3 .4 .3 .5 .2 .5 .2 .5"/></svg>
-        <span>Shiqi Mei</span>
-      </a>
-      <nav class="site-nav">
-        <a href="/" class="nav-link active">Writing</a>
-        <a href="/gists.html" class="nav-link">Gists</a>
-        <a href="/projects.html" class="nav-link">Projects</a>
-        <a href="/about.html" class="nav-link">About</a>
-      </nav>
-      <button class="search-btn" id="searchBtn" aria-label="Search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
-        <span class="search-label">Search</span>
-        <kbd>⌘K</kbd>
-      </button>
-    </header>
-
-    <article>
-      <header class="post-header">
-        <p class="post-meta"><span>Apr 17, 2026</span></p>
-        <h1 class="post-title">rsync --fuzzy + gzip --rsyncable: Cutting Release Uploads 6× at the Same Bandwidth</h1>
-        <div class="lang-toggle" id="langToggle">
-          <button data-lang="en" class="active">English</button>
-          <button data-lang="zh">中文</button>
-        </div>
-      </header>
-
-      <div class="post-content">
-        rsync -a --fuzzy --fuzzy --inplace --partial --stats \
-  -e ${RSYNC_SSH} ${localPath} ${sshHost}:${remoteDir}/`.text();
-
-// Parse &quot;Total bytes sent: 1,234,567&quot; from --stats output
-const m = out.match(/Total bytes sent:\s*([\d,]+)/);
-const sent = m ? Number(m[1].replace(/,/g, &quot;&quot;)) : size;
-const deltaPct = ((sent / size) * 100).toFixed(1);
-
-console.log(`${name}: ${elapsed}ms, sent ${sent} / ${size} (${deltaPct}%)`);</code></pre><div class="lang-en">
+</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> SSH_OPTS</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> [</span></span>
+<span class="line"><span style="color:#032F62">  "-o"</span><span style="color:#24292E">, </span><span style="color:#032F62">"ControlMaster=auto"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#032F62">  "-o"</span><span style="color:#24292E">, </span><span style="color:#032F62">"ControlPath=/tmp/op/%C"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#032F62">  "-o"</span><span style="color:#24292E">, </span><span style="color:#032F62">"ControlPersist=60"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#24292E">];</span></span>
+<span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> RSYNC_SSH</span><span style="color:#D73A49"> =</span><span style="color:#032F62"> `ssh ${</span><span style="color:#005CC5">SSH_OPTS</span><span style="color:#032F62">.</span><span style="color:#6F42C1">join</span><span style="color:#032F62">(</span><span style="color:#032F62">" "</span><span style="color:#032F62">)</span><span style="color:#032F62">}`</span><span style="color:#24292E">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> out</span><span style="color:#D73A49"> =</span><span style="color:#D73A49"> await</span><span style="color:#6F42C1"> $</span><span style="color:#032F62">`rsync -a --fuzzy --fuzzy --inplace --partial --stats </span><span style="color:#005CC5">\</span></span>
+<span class="line"><span style="color:#032F62">  -e ${</span><span style="color:#005CC5">RSYNC_SSH</span><span style="color:#032F62">} ${</span><span style="color:#24292E">localPath</span><span style="color:#032F62">} ${</span><span style="color:#24292E">sshHost</span><span style="color:#032F62">}:${</span><span style="color:#24292E">remoteDir</span><span style="color:#032F62">}/`</span><span style="color:#24292E">.</span><span style="color:#6F42C1">text</span><span style="color:#24292E">();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">// Parse "Total bytes sent: 1,234,567" from --stats output</span></span>
+<span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> m</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> out.</span><span style="color:#6F42C1">match</span><span style="color:#24292E">(</span><span style="color:#032F62">/Total bytes sent:</span><span style="color:#005CC5">\s</span><span style="color:#D73A49">*</span><span style="color:#032F62">(</span><span style="color:#005CC5">[\d,]</span><span style="color:#D73A49">+</span><span style="color:#032F62">)/</span><span style="color:#24292E">);</span></span>
+<span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> sent</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> m </span><span style="color:#D73A49">?</span><span style="color:#6F42C1"> Number</span><span style="color:#24292E">(m[</span><span style="color:#005CC5">1</span><span style="color:#24292E">].</span><span style="color:#6F42C1">replace</span><span style="color:#24292E">(</span><span style="color:#032F62">/,/</span><span style="color:#D73A49">g</span><span style="color:#24292E">, </span><span style="color:#032F62">""</span><span style="color:#24292E">)) </span><span style="color:#D73A49">:</span><span style="color:#24292E"> size;</span></span>
+<span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> deltaPct</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> ((sent </span><span style="color:#D73A49">/</span><span style="color:#24292E"> size) </span><span style="color:#D73A49">*</span><span style="color:#005CC5"> 100</span><span style="color:#24292E">).</span><span style="color:#6F42C1">toFixed</span><span style="color:#24292E">(</span><span style="color:#005CC5">1</span><span style="color:#24292E">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E">console.</span><span style="color:#6F42C1">log</span><span style="color:#24292E">(</span><span style="color:#032F62">`${</span><span style="color:#24292E">name</span><span style="color:#032F62">}: ${</span><span style="color:#24292E">elapsed</span><span style="color:#032F62">}ms, sent ${</span><span style="color:#24292E">sent</span><span style="color:#032F62">} / ${</span><span style="color:#24292E">size</span><span style="color:#032F62">} (${</span><span style="color:#24292E">deltaPct</span><span style="color:#032F62">}%)`</span><span style="color:#24292E">);</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><div class="lang-en">
 <p>Parsing <code>--stats</code> output lets us print a real measurement on every publish:</p>
 
-</div><pre><code class="language-text">[ OK ]  ouro-app-0.1.2.tar.gz: 3.38s, sent 1.02 MB / 6.71 MB (15.2%, 0.30 MB/s)
-[ OK ]  Published app v0.1.2 in 45s</code></pre><div class="lang-en">
+</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>[ OK ]  ouro-app-0.1.2.tar.gz: 3.38s, sent 1.02 MB / 6.71 MB (15.2%, 0.30 MB/s)</span></span>
+<span class="line"><span>[ OK ]  Published app v0.1.2 in 45s</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><div class="lang-en">
 <h2>When This Doesn&#39;t Help</h2>
 <ul>
 <li><strong>First publish of a release lineage.</strong> No prior version to diff against — first publish pays full price, subsequent ones are cheap.</li>
@@ -304,7 +300,7 @@ console.log(`${name}: ${elapsed}ms, sent ${sent} / ${size} (${deltaPct}%)`);</co
       <p>&copy; 2026 Shiqi Mei</p>
     </footer>
   </div>
-  <script type="module" src="/js/highlight.js"></script>
+  <script src="/js/copy-code.js" defer></script>
   <script src="/js/lang-toggle.js"></script>
   <script src="/js/search.js"></script>
   <script>

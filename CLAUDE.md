@@ -108,6 +108,14 @@ This generates:
 - `scripts/check-meta.js` (`npm run check-meta`, end of `npm run build`, and CI) fails if any page lacks a tag or has a relative og:url; `--show <slug|file>` prints a page's tags
 - Only posts with `ogImage` frontmatter have a preview image (`summary_large_image`); others use `twitter:card summary`
 
+### Page speed (phones)
+- Fonts are self-hosted in `fonts/` (the same Google Fonts files and subsets) with `@font-face` at the top of `css/style.css`; every `<head>` preloads `source-serif-4-latin` and `inter-latin`. Do not add a Google Fonts `@import`/`<link>` back
+- Code blocks are highlighted at build time (Shiki 3.0.0, `github-light`, in the marked `code` renderer); `js/copy-code.js` only wires the copy buttons. No highlighting JS runs in the browser
+- The build gives every post `<img>` `width`/`height` from the file (SVG viewBox or pixel size) and `decoding="async"`; the first image gets `fetchpriority="high"`, the rest `loading="lazy"`. Draw figures at least 700 wide (the column width) so those attributes never change their size
+- Large photos: add a smaller copy with the same aspect ratio and a `srcset` (see `human-ai-production-era`)
+- Insert content into templates with a function (`.replace(x, () => html)`): a string replacement treats `$&`, `$$` and `` $` `` in posts as patterns
+- Favicon is `favicon.png` (64px), not `avatar.png`
+
 ### Slug Conventions
 - Lowercase, hyphenated: `macos-square-corners.md`
 - Becomes: `posts/macos-square-corners.html`

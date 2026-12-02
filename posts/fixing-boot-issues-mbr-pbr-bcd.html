@@ -16,7 +16,9 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Fixing Boot Issues: A Deep Dive into MBR, PBR, and BCD">
   <meta name="twitter:description" content="Understanding and repairing Windows boot failures after removing a Linux dual-boot partition.">
-  <link rel="icon" type="image/png" href="/avatar.png">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="alternate" type="application/rss+xml" hreflang="en" title="Shiqi Mei (English)" href="/feed.xml">
   <link rel="alternate" type="application/rss+xml" hreflang="zh" title="Shiqi Mei（中文）" href="/zh/feed.xml">
@@ -70,25 +72,57 @@
 <p><strong>BCD (Boot Configuration Data)</strong></p>
 <p>Windows boot configuration file, replacing the old <code>boot.ini</code>. Located at <code>\boot\bcd</code> on the system partition.</p>
 <h3>Windows Boot Sequence</h3>
-<pre><code class="language-text">BIOS → MBR → PBR → bootmgr → BCD → winload.exe → Windows Kernel</code></pre><h3>Linux Boot Sequence</h3>
-<pre><code class="language-text">BIOS → MBR (GRUB Stage 1) → PBR → GRUB Stage 2 → grub.cfg → Linux Kernel</code></pre><h3>How GRUB Boots Windows</h3>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>BIOS → MBR → PBR → bootmgr → BCD → winload.exe → Windows Kernel</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><h3>Linux Boot Sequence</h3>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>BIOS → MBR (GRUB Stage 1) → PBR → GRUB Stage 2 → grub.cfg → Linux Kernel</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><h3>How GRUB Boots Windows</h3>
 <p>When dual-booting, GRUB chainloads Windows by handing control to <code>bootmgr</code>:</p>
-<pre><code class="language-text">BIOS → MBR (GRUB) → PBR → bootmgr → BCD → Windows</code></pre><h2>Attempting Recovery from grub rescue</h2>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>BIOS → MBR (GRUB) → PBR → bootmgr → BCD → Windows</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><h2>Attempting Recovery from grub rescue</h2>
 <p>First, I tried recovering from the <code>grub rescue&gt;</code> prompt:</p>
-<pre><code class="language-bash"># List all partitions
-ls
-# Output: (hd0)(hd0,msdos1)(hd1)(hd1,msdos3)(hd1,msdos2)(hd1,msdos1)
-
-# Find the partition with GRUB files
-ls (hd0,msdos1)/boot/grub
-ls (hd1,msdos1)/boot/grub
-# Looking for a partition that doesn&#039;t return &quot;error:unknown filesystem&quot;
-
-# If found, set root and boot
-set root=(hd1,msdos1)/boot/grub
-set prefix=(hd1,msdos1)/boot/grub
-insmod normal
-normal</code></pre><p>This didn&#39;t work for me - all partitions returned <code>error:unknown filesystem</code> because the Linux partition was gone.</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># List all partitions</span></span>
+<span class="line"><span style="color:#6F42C1">ls</span></span>
+<span class="line"><span style="color:#6A737D"># Output: (hd0)(hd0,msdos1)(hd1)(hd1,msdos3)(hd1,msdos2)(hd1,msdos1)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Find the partition with GRUB files</span></span>
+<span class="line"><span style="color:#6F42C1">ls</span><span style="color:#24292E"> (hd0,msdos1)/boot/grub</span></span>
+<span class="line"><span style="color:#6F42C1">ls</span><span style="color:#24292E"> (hd1,msdos1)/boot/grub</span></span>
+<span class="line"><span style="color:#6A737D"># Looking for a partition that doesn't return "error:unknown filesystem"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># If found, set root and boot</span></span>
+<span class="line"><span style="color:#005CC5">set</span><span style="color:#032F62"> root=</span><span style="color:#24292E">(</span><span style="color:#6F42C1">hd1,msdos1</span><span style="color:#24292E">)</span><span style="color:#032F62">/boot/grub</span></span>
+<span class="line"><span style="color:#005CC5">set</span><span style="color:#032F62"> prefix=</span><span style="color:#24292E">(</span><span style="color:#6F42C1">hd1,msdos1</span><span style="color:#24292E">)</span><span style="color:#032F62">/boot/grub</span></span>
+<span class="line"><span style="color:#6F42C1">insmod</span><span style="color:#032F62"> normal</span></span>
+<span class="line"><span style="color:#6F42C1">normal</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>This didn&#39;t work for me - all partitions returned <code>error:unknown filesystem</code> because the Linux partition was gone.</p>
 <h2>The Solution: Rebuild the Boot Chain</h2>
 <p>I booted into Windows PE and used these tools (commonly included in PE environments):</p>
 <ul>
@@ -149,25 +183,57 @@ normal</code></pre><p>This didn&#39;t work for me - all partitions returned <cod
 <p><strong>BCD（引导配置数据）</strong></p>
 <p>Windows 引导配置文件，替代旧的 <code>boot.ini</code>。位于系统分区的 <code>\boot\bcd</code>。</p>
 <h3>Windows 引导序列</h3>
-<pre><code class="language-text">BIOS → MBR → PBR → bootmgr → BCD → winload.exe → Windows 内核</code></pre><h3>Linux 引导序列</h3>
-<pre><code class="language-text">BIOS → MBR (GRUB Stage 1) → PBR → GRUB Stage 2 → grub.cfg → Linux 内核</code></pre><h3>GRUB 如何引导 Windows</h3>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>BIOS → MBR → PBR → bootmgr → BCD → winload.exe → Windows 内核</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><h3>Linux 引导序列</h3>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>BIOS → MBR (GRUB Stage 1) → PBR → GRUB Stage 2 → grub.cfg → Linux 内核</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><h3>GRUB 如何引导 Windows</h3>
 <p>双启动时，GRUB 通过将控制权交给 <code>bootmgr</code> 来链式加载 Windows：</p>
-<pre><code class="language-text">BIOS → MBR (GRUB) → PBR → bootmgr → BCD → Windows</code></pre><h2>尝试从 grub rescue 恢复</h2>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>BIOS → MBR (GRUB) → PBR → bootmgr → BCD → Windows</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><h2>尝试从 grub rescue 恢复</h2>
 <p>首先，我尝试从 <code>grub rescue&gt;</code> 提示符恢复：</p>
-<pre><code class="language-bash"># 列出所有分区
-ls
-# 输出: (hd0)(hd0,msdos1)(hd1)(hd1,msdos3)(hd1,msdos2)(hd1,msdos1)
-
-# 查找包含 GRUB 文件的分区
-ls (hd0,msdos1)/boot/grub
-ls (hd1,msdos1)/boot/grub
-# 寻找不返回 &quot;error:unknown filesystem&quot; 的分区
-
-# 如果找到，设置 root 并引导
-set root=(hd1,msdos1)/boot/grub
-set prefix=(hd1,msdos1)/boot/grub
-insmod normal
-normal</code></pre><p>这对我不起作用——所有分区都返回 <code>error:unknown filesystem</code>，因为 Linux 分区已经不存在了。</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># 列出所有分区</span></span>
+<span class="line"><span style="color:#6F42C1">ls</span></span>
+<span class="line"><span style="color:#6A737D"># 输出: (hd0)(hd0,msdos1)(hd1)(hd1,msdos3)(hd1,msdos2)(hd1,msdos1)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 查找包含 GRUB 文件的分区</span></span>
+<span class="line"><span style="color:#6F42C1">ls</span><span style="color:#24292E"> (hd0,msdos1)/boot/grub</span></span>
+<span class="line"><span style="color:#6F42C1">ls</span><span style="color:#24292E"> (hd1,msdos1)/boot/grub</span></span>
+<span class="line"><span style="color:#6A737D"># 寻找不返回 "error:unknown filesystem" 的分区</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 如果找到，设置 root 并引导</span></span>
+<span class="line"><span style="color:#005CC5">set</span><span style="color:#032F62"> root=</span><span style="color:#24292E">(</span><span style="color:#6F42C1">hd1,msdos1</span><span style="color:#24292E">)</span><span style="color:#032F62">/boot/grub</span></span>
+<span class="line"><span style="color:#005CC5">set</span><span style="color:#032F62"> prefix=</span><span style="color:#24292E">(</span><span style="color:#6F42C1">hd1,msdos1</span><span style="color:#24292E">)</span><span style="color:#032F62">/boot/grub</span></span>
+<span class="line"><span style="color:#6F42C1">insmod</span><span style="color:#032F62"> normal</span></span>
+<span class="line"><span style="color:#6F42C1">normal</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>这对我不起作用——所有分区都返回 <code>error:unknown filesystem</code>，因为 Linux 分区已经不存在了。</p>
 <h2>解决方案：重建引导链</h2>
 <p>我启动进入 Windows PE 并使用这些工具（通常包含在 PE 环境中）：</p>
 <ul>
@@ -218,7 +284,7 @@ normal</code></pre><p>这对我不起作用——所有分区都返回 <code>err
       <p>&copy; 2026 Shiqi Mei</p>
     </footer>
   </div>
-  <script type="module" src="/js/highlight.js"></script>
+  <script src="/js/copy-code.js" defer></script>
   <script src="/js/lang-toggle.js"></script>
   <script src="/js/search.js"></script>
   <script>

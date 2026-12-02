@@ -3,6 +3,8 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import matter from 'gray-matter';
 import { marked } from 'marked';
+import { createHighlighter, bundledLanguages } from 'shiki';
+import imageSize from 'image-size';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -18,10 +20,45 @@ marked.setOptions({
   breaks: false
 });
 
-// Custom renderer to add language classes to code blocks
+// Syntax highlighting happens here at build time (it used to download Shiki in the
+// browser on every page). The markup is what js/highlight.js produced at runtime:
+// Shiki's <pre class="shiki"> plus the copy button, inside div.code-block.
+// js/copy-code.js wires up the button.
+const SHIKI_THEME = 'github-light';
+const PLAIN_LANGS = new Set(['text', 'txt', 'plain', 'plaintext']);
+function fenceLanguages() {
+  const langs = new Set();
+  for (const dir of ['src/posts', 'src/gists']) {
+    const dirPath = path.join(ROOT, dir);
+    if (!fs.existsSync(dirPath)) continue;
+    for (const file of fs.readdirSync(dirPath)) {
+      if (!file.endsWith('.md')) continue;
+      const md = fs.readFileSync(path.join(dirPath, file), 'utf-8');
+      for (const m of md.matchAll(/^\s*(?:```|~~~)\s*([\w+#-]+)/gm)) langs.add(m[1]);
+    }
+  }
+  return [...langs].filter(l => l in bundledLanguages);
+}
+const highlighter = await createHighlighter({ themes: [SHIKI_THEME], langs: fenceLanguages() });
+
+const COPY_BUTTON = `
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      `;
+
 const renderer = {
   code({ text, lang }) {
     const language = lang || 'text';
+    if (language in bundledLanguages || PLAIN_LANGS.has(language)) {
+      const html = highlighter.codeToHtml(text, { lang: language, theme: SHIKI_THEME });
+      return `<div class="code-block">${html}${COPY_BUTTON}</div>`;
+    }
+    // Unknown language: plain block, as before
     const escaped = text
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
@@ -32,6 +69,51 @@ const renderer = {
   }
 };
 marked.use({ renderer });
+
+// Images: reserve their space before they load (width/height from the file, so the
+// page does not jump), and only fetch the first one up front. The rest load as the
+// reader scrolls; images in the hidden language block are never fetched.
+// Every image already renders at the column width (all are >= 700px wide, the column
+// is at most 700px), so these attributes do not change the layout.
+const imageSizeCache = new Map();
+function intrinsicSize(src) {
+  if (!src.startsWith('/') || src.startsWith('//')) return null;
+  const file = path.join(ROOT, decodeURI(src.split(/[?#]/)[0]));
+  if (imageSizeCache.has(file)) return imageSizeCache.get(file);
+  let size = null;
+  if (fs.existsSync(file)) {
+    if (file.endsWith('.svg')) {
+      const root = (fs.readFileSync(file, 'utf-8').match(/<svg\b[^>]*>/) || [''])[0];
+      const attr = name => (root.match(new RegExp(`\\s${name}="([\\d.]+)(?:px)?"`)) || [])[1];
+      const viewBox = (root.match(/\sviewBox="([^"]+)"/) || [])[1];
+      let [w, h] = [attr('width'), attr('height')];
+      if ((!w || !h) && viewBox) [, , w, h] = viewBox.trim().split(/[\s,]+/);
+      if (w && h) size = { width: Math.round(+w), height: Math.round(+h) };
+    } else {
+      const { width, height } = imageSize(fs.readFileSync(file));
+      size = { width, height };
+    }
+  }
+  imageSizeCache.set(file, size);
+  return size;
+}
+
+function optimizeImages(html) {
+  let first = true;
+  return html.replace(/<img\b[^>]*>/g, tag => {
+    const isFirst = first;
+    first = false;
+    const src = (tag.match(/\ssrc="([^"]+)"/) || [])[1];
+    const extra = [];
+    if (src && !/\swidth=/.test(tag) && !/\sheight=/.test(tag)) {
+      const size = intrinsicSize(src);
+      if (size) extra.push(`width="${size.width}"`, `height="${size.height}"`);
+    }
+    if (!/\sloading=/.test(tag)) extra.push(isFirst ? 'fetchpriority="high"' : 'loading="lazy"');
+    if (!/\sdecoding=/.test(tag)) extra.push('decoding="async"');
+    return extra.length ? tag.replace(/\s*\/?>$/, m => ` ${extra.join(' ')}${m.trim() === '/>' ? ' />' : '>'}`) : tag;
+  });
+}
 
 // Date formatting: "Mon D, YYYY"
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -201,7 +283,7 @@ function generatePosts(posts) {
       .replace(/\{\{URL\}\}/g, postUrl)
       .replace(/\{\{SOCIAL_META\}\}/g, socialMeta)
       .replace(/\{\{DATE\}\}/g, formatDate(post.date))
-      .replace(/\{\{CONTENT\}\}/g, post.html);
+      .replace(/\{\{CONTENT\}\}/g, () => optimizeImages(post.html));
 
     // Generate /posts/slug.html (traditional)
     fs.writeFileSync(path.join(postsDir, `${post.slug}.html`), html);
@@ -257,7 +339,7 @@ function generateIndex(posts) {
     description: 'I build Runta and Fennec, and write down what I learn about giving work to machines and keeping people in charge.',
     url: `${SITE_URL}/`,
   });
-  const html = template.replace('{{SOCIAL_META}}', socialMeta).replace('{{TIMELINE}}', timelineHtml);
+  const html = template.replace('{{SOCIAL_META}}', socialMeta).replace('{{TIMELINE}}', () => timelineHtml);
   fs.writeFileSync(path.join(ROOT, 'index.html'), html);
   console.log('Generated index.html');
 }
@@ -281,7 +363,7 @@ function generateGists(gists) {
     description: 'Short tips and snippets by Shiqi Mei.',
     url: `${SITE_URL}/gists.html`,
   });
-  const html = template.replace('{{SOCIAL_META}}', socialMeta).replace('{{GISTS}}', gistsHtml);
+  const html = template.replace('{{SOCIAL_META}}', socialMeta).replace('{{GISTS}}', () => gistsHtml);
   fs.writeFileSync(path.join(ROOT, 'gists.html'), html);
   console.log(`Generated gists.html with ${gists.length} gists`);
 }

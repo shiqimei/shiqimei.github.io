@@ -16,7 +16,9 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Why Agent Skills Beat MCP for Context Efficiency">
   <meta name="twitter:description" content="Agent Skills use progressive disclosure and script execution to dramatically reduce context consumption compared to MCP's upfront tool loading approach.">
-  <link rel="icon" type="image/png" href="/avatar.png">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="alternate" type="application/rss+xml" hreflang="en" title="Shiqi Mei (English)" href="/feed.xml">
   <link rel="alternate" type="application/rss+xml" hreflang="zh" title="Shiqi Mei（中文）" href="/zh/feed.xml">
@@ -62,10 +64,18 @@
 <h2>Progressive Disclosure: Load What You Need</h2>
 <p>Agent Skills take a different approach: progressive disclosure.</p>
 <p>At startup, only the frontmatter of each skill gets loaded - just the name and a one-line description. A single skill&#39;s frontmatter is roughly 10-20 tokens.</p>
-<pre><code class="language-yaml">---
-name: git-commit
-description: Stage and commit changes with conventional commit messages
----</code></pre><p>The math changes dramatically:</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">---</span></span>
+<span class="line"><span style="color:#22863A">name</span><span style="color:#24292E">: </span><span style="color:#032F62">git-commit</span></span>
+<span class="line"><span style="color:#22863A">description</span><span style="color:#24292E">: </span><span style="color:#032F62">Stage and commit changes with conventional commit messages</span></span>
+<span class="line"><span style="color:#6F42C1">---</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>The math changes dramatically:</p>
 <table>
 <thead>
 <tr>
@@ -95,15 +105,23 @@ description: Stage and commit changes with conventional commit messages
 <p>Many agent operations are idempotent - they produce the same result every time. Reading a config file. Checking directory structure. Installing dependencies. Running a build.</p>
 <p>MCP treats each tool call as a context event. Every input, every output, every intermediate step gets recorded in the conversation history. A 20-step task means 20 tool calls polluting your context.</p>
 <p>Agent Skills can encapsulate stable operations into bash scripts. The script runs outside the context window. Only the final result returns to the model.</p>
-<pre><code class="language-bash"># This entire script executes without touching context
-#!/bin/bash
-npm install
-npm run lint
-npm run test
-npm run build
-
-# Only this summary enters context
-echo &quot;Build completed: 0 errors, 0 warnings&quot;</code></pre><p>For complex workflows, this difference compounds. A deployment pipeline might have 50 steps internally but only report &quot;Deployment successful&quot; back to the model.</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># This entire script executes without touching context</span></span>
+<span class="line"><span style="color:#6A737D">#!/bin/bash</span></span>
+<span class="line"><span style="color:#6F42C1">npm</span><span style="color:#032F62"> install</span></span>
+<span class="line"><span style="color:#6F42C1">npm</span><span style="color:#032F62"> run</span><span style="color:#032F62"> lint</span></span>
+<span class="line"><span style="color:#6F42C1">npm</span><span style="color:#032F62"> run</span><span style="color:#032F62"> test</span></span>
+<span class="line"><span style="color:#6F42C1">npm</span><span style="color:#032F62"> run</span><span style="color:#032F62"> build</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Only this summary enters context</span></span>
+<span class="line"><span style="color:#005CC5">echo</span><span style="color:#032F62"> "Build completed: 0 errors, 0 warnings"</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>For complex workflows, this difference compounds. A deployment pipeline might have 50 steps internally but only report &quot;Deployment successful&quot; back to the model.</p>
 <h2>Unix: The Native Language of LLMs</h2>
 <p>There&#39;s a deeper reason why Skills work well: they&#39;re built on bash and the filesystem.</p>
 <p>Unix has existed since the 1970s. The internet is saturated with shell scripts, command-line tutorials, man pages, and pipeline examples. All of this was consumed during LLM pretraining.</p>
@@ -182,10 +200,18 @@ echo &quot;Build completed: 0 errors, 0 warnings&quot;</code></pre><p>For comple
 <h2>渐进式披露：按需加载</h2>
 <p>Agent Skills 采用不同的方法：渐进式披露。</p>
 <p>启动时，只加载每个技能的 frontmatter——仅名称和一行描述。单个技能的 frontmatter 大约 10-20 tokens。</p>
-<pre><code class="language-yaml">---
-name: git-commit
-description: Stage and commit changes with conventional commit messages
----</code></pre><p>数学计算发生了巨大变化：</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">---</span></span>
+<span class="line"><span style="color:#22863A">name</span><span style="color:#24292E">: </span><span style="color:#032F62">git-commit</span></span>
+<span class="line"><span style="color:#22863A">description</span><span style="color:#24292E">: </span><span style="color:#032F62">Stage and commit changes with conventional commit messages</span></span>
+<span class="line"><span style="color:#6F42C1">---</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>数学计算发生了巨大变化：</p>
 <table>
 <thead>
 <tr>
@@ -215,15 +241,23 @@ description: Stage and commit changes with conventional commit messages
 <p>许多智能体操作是幂等的——每次产生相同的结果。读取配置文件。检查目录结构。安装依赖。运行构建。</p>
 <p>MCP 将每个工具调用视为上下文事件。每个输入、每个输出、每个中间步骤都记录在对话历史中。一个 20 步任务意味着 20 个工具调用污染你的上下文。</p>
 <p>Agent Skills 可以将稳定操作封装到 bash 脚本中。脚本在上下文窗口之外运行。只有最终结果返回给模型。</p>
-<pre><code class="language-bash"># 整个脚本执行不触及上下文
-#!/bin/bash
-npm install
-npm run lint
-npm run test
-npm run build
-
-# 只有这个摘要进入上下文
-echo &quot;Build completed: 0 errors, 0 warnings&quot;</code></pre><p>对于复杂工作流，这种差异会累积。一个部署流水线内部可能有 50 个步骤，但只向模型报告&quot;部署成功&quot;。</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># 整个脚本执行不触及上下文</span></span>
+<span class="line"><span style="color:#6A737D">#!/bin/bash</span></span>
+<span class="line"><span style="color:#6F42C1">npm</span><span style="color:#032F62"> install</span></span>
+<span class="line"><span style="color:#6F42C1">npm</span><span style="color:#032F62"> run</span><span style="color:#032F62"> lint</span></span>
+<span class="line"><span style="color:#6F42C1">npm</span><span style="color:#032F62"> run</span><span style="color:#032F62"> test</span></span>
+<span class="line"><span style="color:#6F42C1">npm</span><span style="color:#032F62"> run</span><span style="color:#032F62"> build</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 只有这个摘要进入上下文</span></span>
+<span class="line"><span style="color:#005CC5">echo</span><span style="color:#032F62"> "Build completed: 0 errors, 0 warnings"</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>对于复杂工作流，这种差异会累积。一个部署流水线内部可能有 50 个步骤，但只向模型报告&quot;部署成功&quot;。</p>
 <h2>Unix：LLM 的原生语言</h2>
 <p>Skills 工作良好有一个更深层的原因：它们建立在 bash 和文件系统之上。</p>
 <p>Unix 自 1970 年代就存在。互联网上充满了 shell 脚本、命令行教程、man 页面和管道示例。所有这些都在 LLM 预训练期间被消费。</p>
@@ -300,7 +334,7 @@ echo &quot;Build completed: 0 errors, 0 warnings&quot;</code></pre><p>对于复�
       <p>&copy; 2026 Shiqi Mei</p>
     </footer>
   </div>
-  <script type="module" src="/js/highlight.js"></script>
+  <script src="/js/copy-code.js" defer></script>
   <script src="/js/lang-toggle.js"></script>
   <script src="/js/search.js"></script>
   <script>

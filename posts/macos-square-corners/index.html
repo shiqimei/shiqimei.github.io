@@ -16,7 +16,9 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Removing Rounded Corners and Window Borders on macOS">
   <meta name="twitter:description" content="A deep dive into modifying macOS system assets to achieve square window corners and remove the 1px window border.">
-  <link rel="icon" type="image/png" href="/avatar.png">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="alternate" type="application/rss+xml" hreflang="en" title="Shiqi Mei (English)" href="/feed.xml">
   <link rel="alternate" type="application/rss+xml" hreflang="zh" title="Shiqi Mei（中文）" href="/zh/feed.xml">
@@ -52,7 +54,7 @@
       </header>
 
       <div class="post-content">
-        <img src="/images/macos-square-corners.webp" alt="macOS window with square corners" class="post-hero">
+        <img src="/images/macos-square-corners.webp" alt="macOS window with square corners" class="post-hero" width="1325" height="834" fetchpriority="high" decoding="async">
 
 <div class="lang-en">
 <p>macOS has a distinctive look with its rounded window corners and subtle 1px window border. While aesthetically pleasing for most users, some prefer a sharper, more utilitarian appearance—especially when using terminal emulators like WezTerm with dark themes.</p>
@@ -73,7 +75,15 @@
 </ul>
 <h2>Understanding the Asset Structure</h2>
 <p>Window appearance is controlled by assets in:</p>
-<pre><code class="language-text">/System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car</code></pre><p>The key assets for window corners are:</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>/System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>The key assets for window corners are:</p>
 <table>
 <thead>
 <tr>
@@ -96,7 +106,15 @@
 </tbody></table>
 <h2>Extracting and Modifying Assets</h2>
 <h3>Step 1: Backup the Original</h3>
-<pre><code class="language-bash">cp /System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car ~/Downloads/Aqua.car</code></pre><h3>Step 2: Open in ThemeEngine</h3>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">cp</span><span style="color:#032F62"> /System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car</span><span style="color:#032F62"> ~/Downloads/Aqua.car</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><h3>Step 2: Open in ThemeEngine</h3>
 <p>Open <code>~/Downloads/Aqua.car</code> in ThemeEngine and navigate to the WindowFrame_WindowShapeEdges assets.</p>
 <h3>Step 3: Export and Edit Images</h3>
 <p>Export each WindowShapeEdges image. The original images have:</p>
@@ -105,42 +123,74 @@
 <li>Semi-opaque corners (creating the rounded effect)</li>
 </ul>
 <p>To create square corners, fill the entire image with the corner color. Using ImageMagick:</p>
-<pre><code class="language-bash"># For shape images (fill with corner color)
-magick -size 54x54 xc:&#039;graya(255,0.54902)&#039; output.png
-
-# For base images (make fully transparent)
-magick -size 54x54 xc:&#039;rgba(0,0,0,0)&#039; output.png</code></pre><h3>Step 4: Import Back to ThemeEngine</h3>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># For shape images (fill with corner color)</span></span>
+<span class="line"><span style="color:#6F42C1">magick</span><span style="color:#005CC5"> -size</span><span style="color:#032F62"> 54x54</span><span style="color:#032F62"> xc:'graya(255,0.54902)'</span><span style="color:#032F62"> output.png</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># For base images (make fully transparent)</span></span>
+<span class="line"><span style="color:#6F42C1">magick</span><span style="color:#005CC5"> -size</span><span style="color:#032F62"> 54x54</span><span style="color:#032F62"> xc:'rgba(0,0,0,0)'</span><span style="color:#032F62"> output.png</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><h3>Step 4: Import Back to ThemeEngine</h3>
 <p>Drag the edited PNGs back into ThemeEngine on their corresponding asset slots and save (Cmd+Shift+S).</p>
 <h2>Applying the Modified Assets</h2>
 <p>With SIP and Authenticated Root disabled:</p>
-<pre><code class="language-bash"># 1. Backup current system file
-sudo cp /System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car ~/Documents/Aqua.car.backup
-
-# 2. Find and mount the root disk
-ROOT_DISK=$(df / | tail -1 | awk &#039;{print $1}&#039;)
-BASE_DISK=$(echo $ROOT_DISK | sed &#039;s/s[0-9]*$//&#039;)
-mkdir -p ~/live_disk_mnt
-sudo mount -o nobrowse -t apfs $BASE_DISK ~/live_disk_mnt
-
-# 3. Copy modified Aqua.car
-sudo cp ~/Downloads/Aqua.car ~/live_disk_mnt/System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car
-
-# 4. Create bootable snapshot
-sudo bless --mount ~/live_disk_mnt --bootefi --create-snapshot
-
-# 5. Restart
-sudo shutdown -r now</code></pre><h2>Reverting Changes</h2>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># 1. Backup current system file</span></span>
+<span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> cp</span><span style="color:#032F62"> /System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car</span><span style="color:#032F62"> ~/Documents/Aqua.car.backup</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 2. Find and mount the root disk</span></span>
+<span class="line"><span style="color:#24292E">ROOT_DISK</span><span style="color:#D73A49">=</span><span style="color:#24292E">$(</span><span style="color:#6F42C1">df</span><span style="color:#032F62"> /</span><span style="color:#D73A49"> |</span><span style="color:#6F42C1"> tail</span><span style="color:#005CC5"> -1</span><span style="color:#D73A49"> |</span><span style="color:#6F42C1"> awk</span><span style="color:#032F62"> '{print $1}'</span><span style="color:#24292E">)</span></span>
+<span class="line"><span style="color:#24292E">BASE_DISK</span><span style="color:#D73A49">=</span><span style="color:#24292E">$(</span><span style="color:#005CC5">echo</span><span style="color:#24292E"> $ROOT_DISK </span><span style="color:#D73A49">|</span><span style="color:#6F42C1"> sed</span><span style="color:#032F62"> 's/s[0-9]*$//'</span><span style="color:#24292E">)</span></span>
+<span class="line"><span style="color:#6F42C1">mkdir</span><span style="color:#005CC5"> -p</span><span style="color:#032F62"> ~/live_disk_mnt</span></span>
+<span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> mount</span><span style="color:#005CC5"> -o</span><span style="color:#032F62"> nobrowse</span><span style="color:#005CC5"> -t</span><span style="color:#032F62"> apfs</span><span style="color:#24292E"> $BASE_DISK </span><span style="color:#032F62">~/live_disk_mnt</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 3. Copy modified Aqua.car</span></span>
+<span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> cp</span><span style="color:#032F62"> ~/Downloads/Aqua.car</span><span style="color:#032F62"> ~/live_disk_mnt/System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 4. Create bootable snapshot</span></span>
+<span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> bless</span><span style="color:#005CC5"> --mount</span><span style="color:#032F62"> ~/live_disk_mnt</span><span style="color:#005CC5"> --bootefi</span><span style="color:#005CC5"> --create-snapshot</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 5. Restart</span></span>
+<span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> shutdown</span><span style="color:#005CC5"> -r</span><span style="color:#032F62"> now</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><h2>Reverting Changes</h2>
 <p>To restore the original appearance:</p>
-<pre><code class="language-bash"># Copy backup back
-sudo cp ~/Documents/Aqua.car.backup ~/live_disk_mnt/System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car
-
-# Re-bless and restart
-sudo bless --mount ~/live_disk_mnt --bootefi --create-snapshot
-sudo shutdown -r now</code></pre><p>Or re-enable SIP and Authenticated Root in Recovery Mode to restore system integrity.</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># Copy backup back</span></span>
+<span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> cp</span><span style="color:#032F62"> ~/Documents/Aqua.car.backup</span><span style="color:#032F62"> ~/live_disk_mnt/System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Re-bless and restart</span></span>
+<span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> bless</span><span style="color:#005CC5"> --mount</span><span style="color:#032F62"> ~/live_disk_mnt</span><span style="color:#005CC5"> --bootefi</span><span style="color:#005CC5"> --create-snapshot</span></span>
+<span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> shutdown</span><span style="color:#005CC5"> -r</span><span style="color:#032F62"> now</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>Or re-enable SIP and Authenticated Root in Recovery Mode to restore system integrity.</p>
 <h2>Alternative: JankyBorders</h2>
 <p>For a less invasive approach, <a href="https://github.com/FelixKratz/JankyBorders">JankyBorders</a> can add custom window borders (but cannot remove the native border):</p>
-<pre><code class="language-bash">brew install FelixKratz/formulae/borders
-borders style=square active_color=0xff000000 width=2.0</code></pre><h2>References</h2>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">brew</span><span style="color:#032F62"> install</span><span style="color:#032F62"> FelixKratz/formulae/borders</span></span>
+<span class="line"><span style="color:#6F42C1">borders</span><span style="color:#032F62"> style=square</span><span style="color:#032F62"> active_color=</span><span style="color:#005CC5">0xff000000</span><span style="color:#032F62"> width=</span><span style="color:#005CC5">2.0</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><h2>References</h2>
 <ul>
 <li><a href="https://github.com/ZimengXiong/osx-square-window-corners">osx-square-window-corners</a></li>
 <li><a href="https://github.com/andres1138/macOS_DisableRoundedWindowCorners">macOS_DisableRoundedWindowCorners</a></li>
@@ -166,7 +216,15 @@ borders style=square active_color=0xff000000 width=2.0</code></pre><h2>Reference
 </ul>
 <h2>理解资源结构</h2>
 <p>窗口外观由以下位置的资源控制：</p>
-<pre><code class="language-text">/System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car</code></pre><p>窗口圆角相关的关键资源：</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>/System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>窗口圆角相关的关键资源：</p>
 <table>
 <thead>
 <tr>
@@ -189,7 +247,15 @@ borders style=square active_color=0xff000000 width=2.0</code></pre><h2>Reference
 </tbody></table>
 <h2>提取和修改资源</h2>
 <h3>步骤 1：备份原始文件</h3>
-<pre><code class="language-bash">cp /System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car ~/Downloads/Aqua.car</code></pre><h3>步骤 2：在 ThemeEngine 中打开</h3>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">cp</span><span style="color:#032F62"> /System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car</span><span style="color:#032F62"> ~/Downloads/Aqua.car</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><h3>步骤 2：在 ThemeEngine 中打开</h3>
 <p>在 ThemeEngine 中打开 <code>~/Downloads/Aqua.car</code>，找到 WindowFrame_WindowShapeEdges 资源。</p>
 <h3>步骤 3：导出并编辑图片</h3>
 <p>导出每个 WindowShapeEdges 图片。原始图片包含：</p>
@@ -198,42 +264,74 @@ borders style=square active_color=0xff000000 width=2.0</code></pre><h2>Reference
 <li>半透明的角落（产生圆角效果）</li>
 </ul>
 <p>要创建方角，用角落颜色填充整个图片。使用 ImageMagick：</p>
-<pre><code class="language-bash"># 形状图片（用角落颜色填充）
-magick -size 54x54 xc:&#039;graya(255,0.54902)&#039; output.png
-
-# 基础图片（完全透明）
-magick -size 54x54 xc:&#039;rgba(0,0,0,0)&#039; output.png</code></pre><h3>步骤 4：导入回 ThemeEngine</h3>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># 形状图片（用角落颜色填充）</span></span>
+<span class="line"><span style="color:#6F42C1">magick</span><span style="color:#005CC5"> -size</span><span style="color:#032F62"> 54x54</span><span style="color:#032F62"> xc:'graya(255,0.54902)'</span><span style="color:#032F62"> output.png</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 基础图片（完全透明）</span></span>
+<span class="line"><span style="color:#6F42C1">magick</span><span style="color:#005CC5"> -size</span><span style="color:#032F62"> 54x54</span><span style="color:#032F62"> xc:'rgba(0,0,0,0)'</span><span style="color:#032F62"> output.png</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><h3>步骤 4：导入回 ThemeEngine</h3>
 <p>将编辑后的 PNG 拖回 ThemeEngine 对应的资源槽位，保存（Cmd+Shift+S）。</p>
 <h2>应用修改后的资源</h2>
 <p>在禁用 SIP 和 Authenticated Root 的情况下：</p>
-<pre><code class="language-bash"># 1. 备份当前系统文件
-sudo cp /System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car ~/Documents/Aqua.car.backup
-
-# 2. 查找并挂载根磁盘
-ROOT_DISK=$(df / | tail -1 | awk &#039;{print $1}&#039;)
-BASE_DISK=$(echo $ROOT_DISK | sed &#039;s/s[0-9]*$//&#039;)
-mkdir -p ~/live_disk_mnt
-sudo mount -o nobrowse -t apfs $BASE_DISK ~/live_disk_mnt
-
-# 3. 复制修改后的 Aqua.car
-sudo cp ~/Downloads/Aqua.car ~/live_disk_mnt/System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car
-
-# 4. 创建可启动快照
-sudo bless --mount ~/live_disk_mnt --bootefi --create-snapshot
-
-# 5. 重启
-sudo shutdown -r now</code></pre><h2>还原修改</h2>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># 1. 备份当前系统文件</span></span>
+<span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> cp</span><span style="color:#032F62"> /System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car</span><span style="color:#032F62"> ~/Documents/Aqua.car.backup</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 2. 查找并挂载根磁盘</span></span>
+<span class="line"><span style="color:#24292E">ROOT_DISK</span><span style="color:#D73A49">=</span><span style="color:#24292E">$(</span><span style="color:#6F42C1">df</span><span style="color:#032F62"> /</span><span style="color:#D73A49"> |</span><span style="color:#6F42C1"> tail</span><span style="color:#005CC5"> -1</span><span style="color:#D73A49"> |</span><span style="color:#6F42C1"> awk</span><span style="color:#032F62"> '{print $1}'</span><span style="color:#24292E">)</span></span>
+<span class="line"><span style="color:#24292E">BASE_DISK</span><span style="color:#D73A49">=</span><span style="color:#24292E">$(</span><span style="color:#005CC5">echo</span><span style="color:#24292E"> $ROOT_DISK </span><span style="color:#D73A49">|</span><span style="color:#6F42C1"> sed</span><span style="color:#032F62"> 's/s[0-9]*$//'</span><span style="color:#24292E">)</span></span>
+<span class="line"><span style="color:#6F42C1">mkdir</span><span style="color:#005CC5"> -p</span><span style="color:#032F62"> ~/live_disk_mnt</span></span>
+<span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> mount</span><span style="color:#005CC5"> -o</span><span style="color:#032F62"> nobrowse</span><span style="color:#005CC5"> -t</span><span style="color:#032F62"> apfs</span><span style="color:#24292E"> $BASE_DISK </span><span style="color:#032F62">~/live_disk_mnt</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 3. 复制修改后的 Aqua.car</span></span>
+<span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> cp</span><span style="color:#032F62"> ~/Downloads/Aqua.car</span><span style="color:#032F62"> ~/live_disk_mnt/System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 4. 创建可启动快照</span></span>
+<span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> bless</span><span style="color:#005CC5"> --mount</span><span style="color:#032F62"> ~/live_disk_mnt</span><span style="color:#005CC5"> --bootefi</span><span style="color:#005CC5"> --create-snapshot</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 5. 重启</span></span>
+<span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> shutdown</span><span style="color:#005CC5"> -r</span><span style="color:#032F62"> now</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><h2>还原修改</h2>
 <p>要恢复原始外观：</p>
-<pre><code class="language-bash"># 复制备份
-sudo cp ~/Documents/Aqua.car.backup ~/live_disk_mnt/System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car
-
-# 重新 bless 并重启
-sudo bless --mount ~/live_disk_mnt --bootefi --create-snapshot
-sudo shutdown -r now</code></pre><p>或者在恢复模式中重新启用 SIP 和 Authenticated Root 来恢复系统完整性。</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># 复制备份</span></span>
+<span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> cp</span><span style="color:#032F62"> ~/Documents/Aqua.car.backup</span><span style="color:#032F62"> ~/live_disk_mnt/System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 重新 bless 并重启</span></span>
+<span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> bless</span><span style="color:#005CC5"> --mount</span><span style="color:#032F62"> ~/live_disk_mnt</span><span style="color:#005CC5"> --bootefi</span><span style="color:#005CC5"> --create-snapshot</span></span>
+<span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> shutdown</span><span style="color:#005CC5"> -r</span><span style="color:#032F62"> now</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>或者在恢复模式中重新启用 SIP 和 Authenticated Root 来恢复系统完整性。</p>
 <h2>替代方案：JankyBorders</h2>
 <p>如果想要侵入性更小的方法，<a href="https://github.com/FelixKratz/JankyBorders">JankyBorders</a> 可以添加自定义窗口边框（但无法移除原生边框）：</p>
-<pre><code class="language-bash">brew install FelixKratz/formulae/borders
-borders style=square active_color=0xff000000 width=2.0</code></pre><h2>参考资料</h2>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">brew</span><span style="color:#032F62"> install</span><span style="color:#032F62"> FelixKratz/formulae/borders</span></span>
+<span class="line"><span style="color:#6F42C1">borders</span><span style="color:#032F62"> style=square</span><span style="color:#032F62"> active_color=</span><span style="color:#005CC5">0xff000000</span><span style="color:#032F62"> width=</span><span style="color:#005CC5">2.0</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><h2>参考资料</h2>
 <ul>
 <li><a href="https://github.com/ZimengXiong/osx-square-window-corners">osx-square-window-corners</a></li>
 <li><a href="https://github.com/andres1138/macOS_DisableRoundedWindowCorners">macOS_DisableRoundedWindowCorners</a></li>
@@ -248,7 +346,7 @@ borders style=square active_color=0xff000000 width=2.0</code></pre><h2>参考资
       <p>&copy; 2026 Shiqi Mei</p>
     </footer>
   </div>
-  <script type="module" src="/js/highlight.js"></script>
+  <script src="/js/copy-code.js" defer></script>
   <script src="/js/lang-toggle.js"></script>
   <script src="/js/search.js"></script>
   <script>

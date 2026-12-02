@@ -16,7 +16,9 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Why Our WebSocket Takes 23 Seconds to Connect (React StrictMode + IPv6)">
   <meta name="twitter:description" content="A WebSocket connection that should take 100ms was taking 23 seconds. Debugging it required structured logging on both frontend and backend to isolate the problem to React StrictMode zombie WebSockets and IPv6 fallback delays.">
-  <link rel="icon" type="image/png" href="/avatar.png">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="alternate" type="application/rss+xml" hreflang="en" title="Shiqi Mei (English)" href="/feed.xml">
   <link rel="alternate" type="application/rss+xml" hreflang="zh" title="Shiqi Mei（中文）" href="/zh/feed.xml">
@@ -67,23 +69,39 @@
 <p>The trap with WebSocket latency is that the problem can live on either side. We started by adding logs to the server — and saw nothing wrong. Connections appeared instantly from the server&#39;s perspective. That was the clue: the bottleneck was entirely client-side.</p>
 <h3>Step 1: Structured Backend Logging</h3>
 <p>We replaced all hand-rolled <code>console.log</code> calls with <a href="https://github.com/pinojs/pino">pino</a> structured logging. Every WebSocket lifecycle event got a structured log with timing fields:</p>
-<pre><code class="language-typescript">// Before: string interpolation scattered through business logic
-console.log(`[ws] open client=${clientId} path=${path} ${Date.now()}ms`);
-
-// After: structured fields, automatic timestamps, separate from business logic
-log.info({ client: clientId, path, boot: bootMs() }, &quot;ws: open&quot;);</code></pre><p>This gave us clean, filterable server logs with <code>boot</code> (ms since server start), <code>durationMs</code> on every operation, and <code>session</code> IDs for correlation. We could immediately see that the server-side connection handling took &lt;1ms. The problem wasn&#39;t here.</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// Before: string interpolation scattered through business logic</span></span>
+<span class="line"><span style="color:#24292E">console.</span><span style="color:#6F42C1">log</span><span style="color:#24292E">(</span><span style="color:#032F62">`[ws] open client=${</span><span style="color:#24292E">clientId</span><span style="color:#032F62">} path=${</span><span style="color:#24292E">path</span><span style="color:#032F62">} ${</span><span style="color:#24292E">Date</span><span style="color:#032F62">.</span><span style="color:#6F42C1">now</span><span style="color:#032F62">()</span><span style="color:#032F62">}ms`</span><span style="color:#24292E">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">// After: structured fields, automatic timestamps, separate from business logic</span></span>
+<span class="line"><span style="color:#24292E">log.</span><span style="color:#6F42C1">info</span><span style="color:#24292E">({ client: clientId, path, boot: </span><span style="color:#6F42C1">bootMs</span><span style="color:#24292E">() }, </span><span style="color:#032F62">"ws: open"</span><span style="color:#24292E">);</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>This gave us clean, filterable server logs with <code>boot</code> (ms since server start), <code>durationMs</code> on every operation, and <code>session</code> IDs for correlation. We could immediately see that the server-side connection handling took &lt;1ms. The problem wasn&#39;t here.</p>
 <h3>Step 2: Client-Side Profiling Timestamps</h3>
 <p>We added <code>performance.now()</code> timestamps at every WebSocket lifecycle point in the React component, measured relative to page navigation start:</p>
-<pre><code class="language-typescript">function pageMs(): string {
-  return performance.now().toFixed(0) + &quot;ms&quot;;
-}
-
-// Every lifecycle point gets a timestamp
-console.log(`[${pageMs()}] ws new WebSocket(${wsUrl})`);
-// ...
-console.log(`[${pageMs()}] ws OPEN (handshake=${handshakeMs}ms)`);
-// ...
-console.log(`[${pageMs()}] ws CLOSED code=${ev.code}`);</code></pre><p>The key points instrumented:</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">function</span><span style="color:#6F42C1"> pageMs</span><span style="color:#24292E">()</span><span style="color:#D73A49">:</span><span style="color:#005CC5"> string</span><span style="color:#24292E"> {</span></span>
+<span class="line"><span style="color:#D73A49">  return</span><span style="color:#24292E"> performance.</span><span style="color:#6F42C1">now</span><span style="color:#24292E">().</span><span style="color:#6F42C1">toFixed</span><span style="color:#24292E">(</span><span style="color:#005CC5">0</span><span style="color:#24292E">) </span><span style="color:#D73A49">+</span><span style="color:#032F62"> "ms"</span><span style="color:#24292E">;</span></span>
+<span class="line"><span style="color:#24292E">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">// Every lifecycle point gets a timestamp</span></span>
+<span class="line"><span style="color:#24292E">console.</span><span style="color:#6F42C1">log</span><span style="color:#24292E">(</span><span style="color:#032F62">`[${</span><span style="color:#6F42C1">pageMs</span><span style="color:#032F62">()</span><span style="color:#032F62">}] ws new WebSocket(${</span><span style="color:#24292E">wsUrl</span><span style="color:#032F62">})`</span><span style="color:#24292E">);</span></span>
+<span class="line"><span style="color:#6A737D">// ...</span></span>
+<span class="line"><span style="color:#24292E">console.</span><span style="color:#6F42C1">log</span><span style="color:#24292E">(</span><span style="color:#032F62">`[${</span><span style="color:#6F42C1">pageMs</span><span style="color:#032F62">()</span><span style="color:#032F62">}] ws OPEN (handshake=${</span><span style="color:#24292E">handshakeMs</span><span style="color:#032F62">}ms)`</span><span style="color:#24292E">);</span></span>
+<span class="line"><span style="color:#6A737D">// ...</span></span>
+<span class="line"><span style="color:#24292E">console.</span><span style="color:#6F42C1">log</span><span style="color:#24292E">(</span><span style="color:#032F62">`[${</span><span style="color:#6F42C1">pageMs</span><span style="color:#032F62">()</span><span style="color:#032F62">}] ws CLOSED code=${</span><span style="color:#24292E">ev</span><span style="color:#032F62">.</span><span style="color:#24292E">code</span><span style="color:#032F62">}`</span><span style="color:#24292E">);</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>The key points instrumented:</p>
 <ul>
 <li><strong><code>useEffect</code> mount/cleanup</strong> — when React runs the effect</li>
 <li><strong><code>new WebSocket()</code> constructor</strong> — when the connection attempt starts</li>
@@ -94,14 +112,22 @@ console.log(`[${pageMs()}] ws CLOSED code=${ev.code}`);</code></pre><p>The key p
 </ul>
 <h3>Step 3: Read the Timeline</h3>
 <p>With both sides instrumented, we could read the full story:</p>
-<pre><code class="language-text">[970ms]  useEffect mount → new WebSocket(ws://localhost:5689/ws)
-[971ms]  useEffect cleanup → close(readyState=CONNECTING)
-[972ms]  useEffect mount → new WebSocket(ws://localhost:5689/ws)
-[10981ms] ERROR (10 seconds later!)
-[11981ms] retry → new WebSocket
-[21983ms] ERROR (another 10 seconds!)
-[22984ms] retry → new WebSocket
-[23300ms] OPEN (316ms handshake)</code></pre><p>Three patterns jumped out:</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>[970ms]  useEffect mount → new WebSocket(ws://localhost:5689/ws)</span></span>
+<span class="line"><span>[971ms]  useEffect cleanup → close(readyState=CONNECTING)</span></span>
+<span class="line"><span>[972ms]  useEffect mount → new WebSocket(ws://localhost:5689/ws)</span></span>
+<span class="line"><span>[10981ms] ERROR (10 seconds later!)</span></span>
+<span class="line"><span>[11981ms] retry → new WebSocket</span></span>
+<span class="line"><span>[21983ms] ERROR (another 10 seconds!)</span></span>
+<span class="line"><span>[22984ms] retry → new WebSocket</span></span>
+<span class="line"><span>[23300ms] OPEN (316ms handshake)</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>Three patterns jumped out:</p>
 <ol>
 <li><strong>mount → cleanup → mount</strong> within 2ms — React StrictMode double-mount</li>
 <li><strong>Exactly 10s gaps</strong> — our connection timeout, not a network issue</li>
@@ -119,43 +145,91 @@ console.log(`[${pageMs()}] ws CLOSED code=${ev.code}`);</code></pre><p>The key p
 <p>The result: WebSocket #2 can&#39;t connect until WebSocket #1&#39;s TCP close fully completes, which is gated by our 10-second connection timeout.</p>
 <h2>Root Cause 2: 10-Second Connection Timeout</h2>
 <p>We had a &quot;safety&quot; timeout that killed WebSocket connections after 10 seconds:</p>
-<pre><code class="language-javascript">connectTimeout = setTimeout(() =&gt; {
-  if (ws.readyState === WebSocket.CONNECTING) {
-    ws.close(); // kill it, try again
-    reconnectTimer = setTimeout(connect, 1000);
-  }
-}, 10_000); // 10 seconds!</code></pre><p>For a localhost connection that should complete in &lt;100ms, 10 seconds is absurd. Each failed attempt burned the full 10 seconds before retrying.</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">connectTimeout </span><span style="color:#D73A49">=</span><span style="color:#6F42C1"> setTimeout</span><span style="color:#24292E">(() </span><span style="color:#D73A49">=></span><span style="color:#24292E"> {</span></span>
+<span class="line"><span style="color:#D73A49">  if</span><span style="color:#24292E"> (ws.readyState </span><span style="color:#D73A49">===</span><span style="color:#24292E"> WebSocket.</span><span style="color:#005CC5">CONNECTING</span><span style="color:#24292E">) {</span></span>
+<span class="line"><span style="color:#24292E">    ws.</span><span style="color:#6F42C1">close</span><span style="color:#24292E">(); </span><span style="color:#6A737D">// kill it, try again</span></span>
+<span class="line"><span style="color:#24292E">    reconnectTimer </span><span style="color:#D73A49">=</span><span style="color:#6F42C1"> setTimeout</span><span style="color:#24292E">(connect, </span><span style="color:#005CC5">1000</span><span style="color:#24292E">);</span></span>
+<span class="line"><span style="color:#24292E">  }</span></span>
+<span class="line"><span style="color:#24292E">}, </span><span style="color:#005CC5">10_000</span><span style="color:#24292E">); </span><span style="color:#6A737D">// 10 seconds!</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>For a localhost connection that should complete in &lt;100ms, 10 seconds is absurd. Each failed attempt burned the full 10 seconds before retrying.</p>
 <h2>Root Cause 3: <code>localhost</code> Triggers IPv6 Fallback</h2>
 <p>The WebSocket URL used <code>localhost</code>:</p>
-<pre><code class="language-javascript">const wsUrl = `ws://localhost:5689/ws`;</code></pre><p>Chrome resolves <code>localhost</code> and tries IPv6 (<code>::1</code>) first. Our Bun server listens on <code>0.0.0.0</code> (IPv4 only). Chrome&#39;s IPv6 attempt fails, then it falls back to IPv4 <code>127.0.0.1</code>. This added hundreds of milliseconds to every successful connection — the &quot;316ms handshake&quot; for what should be a &lt;10ms localhost connection.</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> wsUrl</span><span style="color:#D73A49"> =</span><span style="color:#032F62"> `ws://localhost:5689/ws`</span><span style="color:#24292E">;</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>Chrome resolves <code>localhost</code> and tries IPv6 (<code>::1</code>) first. Our Bun server listens on <code>0.0.0.0</code> (IPv4 only). Chrome&#39;s IPv6 attempt fails, then it falls back to IPv4 <code>127.0.0.1</code>. This added hundreds of milliseconds to every successful connection — the &quot;316ms handshake&quot; for what should be a &lt;10ms localhost connection.</p>
 <h2>The Fix</h2>
 <p><strong>1. Remove StrictMode.</strong> This is a dev tool, not a production app. No zombie WebSockets, no queued connections.</p>
-<pre><code class="language-jsx">// Before
-createRoot(root).render(&lt;StrictMode&gt;&lt;App /&gt;&lt;/StrictMode&gt;);
-
-// After
-createRoot(root).render(&lt;App /&gt;);</code></pre><p><strong>2. Reduce connection timeout to 1 second</strong> with 100ms retry.</p>
-<pre><code class="language-javascript">connectTimeout = setTimeout(() =&gt; {
-  if (ws.readyState === WebSocket.CONNECTING) {
-    ws.close();
-    setTimeout(connect, 100);
-  }
-}, 1000);</code></pre><p><strong>3. Use <code>127.0.0.1</code> instead of <code>localhost</code></strong> to skip IPv6 resolution entirely.</p>
-<pre><code class="language-javascript">const wsHost = location.port === &quot;5688&quot;
-  ? &quot;127.0.0.1:5689&quot;
-  : location.host;</code></pre><h2>Result</h2>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// Before</span></span>
+<span class="line"><span style="color:#6F42C1">createRoot</span><span style="color:#24292E">(root).</span><span style="color:#6F42C1">render</span><span style="color:#24292E">(&#x3C;</span><span style="color:#005CC5">StrictMode</span><span style="color:#24292E">>&#x3C;</span><span style="color:#005CC5">App</span><span style="color:#24292E"> />&#x3C;/</span><span style="color:#005CC5">StrictMode</span><span style="color:#24292E">>);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">// After</span></span>
+<span class="line"><span style="color:#6F42C1">createRoot</span><span style="color:#24292E">(root).</span><span style="color:#6F42C1">render</span><span style="color:#24292E">(&#x3C;</span><span style="color:#005CC5">App</span><span style="color:#24292E"> />);</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p><strong>2. Reduce connection timeout to 1 second</strong> with 100ms retry.</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">connectTimeout </span><span style="color:#D73A49">=</span><span style="color:#6F42C1"> setTimeout</span><span style="color:#24292E">(() </span><span style="color:#D73A49">=></span><span style="color:#24292E"> {</span></span>
+<span class="line"><span style="color:#D73A49">  if</span><span style="color:#24292E"> (ws.readyState </span><span style="color:#D73A49">===</span><span style="color:#24292E"> WebSocket.</span><span style="color:#005CC5">CONNECTING</span><span style="color:#24292E">) {</span></span>
+<span class="line"><span style="color:#24292E">    ws.</span><span style="color:#6F42C1">close</span><span style="color:#24292E">();</span></span>
+<span class="line"><span style="color:#6F42C1">    setTimeout</span><span style="color:#24292E">(connect, </span><span style="color:#005CC5">100</span><span style="color:#24292E">);</span></span>
+<span class="line"><span style="color:#24292E">  }</span></span>
+<span class="line"><span style="color:#24292E">}, </span><span style="color:#005CC5">1000</span><span style="color:#24292E">);</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p><strong>3. Use <code>127.0.0.1</code> instead of <code>localhost</code></strong> to skip IPv6 resolution entirely.</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> wsHost</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> location.port </span><span style="color:#D73A49">===</span><span style="color:#032F62"> "5688"</span></span>
+<span class="line"><span style="color:#D73A49">  ?</span><span style="color:#032F62"> "127.0.0.1:5689"</span></span>
+<span class="line"><span style="color:#D73A49">  :</span><span style="color:#24292E"> location.host;</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><h2>Result</h2>
 <p>Before: 23 seconds. After: under 500ms. Matching what our Playwright pressure test always showed.</p>
 <h3>Validating with a Pressure Test</h3>
 <p>We wrote a Playwright-based pressure test that measures real cold-start latency — spawning the server and connecting immediately without waiting for warmup, just like a real user:</p>
-<pre><code class="language-typescript">// Phase 1: Cold start — connect immediately, retry until server is ready
-const coldResult = await measureTab(context, &quot;cold-1&quot;, &quot;cold&quot;,
-  `ws://127.0.0.1:${port}/ws`);
-
-// Phase 2: Warm — open N tabs simultaneously
-const warmResults = await Promise.all(
-  Array.from({ length: 20 }, (_, i) =&gt;
-    measureTab(context, `warm-${i+1}`, &quot;warm&quot;,
-      `ws://127.0.0.1:${port}/ws`)));</code></pre><p>Results after the fix: cold start p99 &lt; 200ms, warm p99 &lt; 500ms for 20 simultaneous tabs.</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// Phase 1: Cold start — connect immediately, retry until server is ready</span></span>
+<span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> coldResult</span><span style="color:#D73A49"> =</span><span style="color:#D73A49"> await</span><span style="color:#6F42C1"> measureTab</span><span style="color:#24292E">(context, </span><span style="color:#032F62">"cold-1"</span><span style="color:#24292E">, </span><span style="color:#032F62">"cold"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#032F62">  `ws://127.0.0.1:${</span><span style="color:#24292E">port</span><span style="color:#032F62">}/ws`</span><span style="color:#24292E">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">// Phase 2: Warm — open N tabs simultaneously</span></span>
+<span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> warmResults</span><span style="color:#D73A49"> =</span><span style="color:#D73A49"> await</span><span style="color:#005CC5"> Promise</span><span style="color:#24292E">.</span><span style="color:#6F42C1">all</span><span style="color:#24292E">(</span></span>
+<span class="line"><span style="color:#24292E">  Array.</span><span style="color:#6F42C1">from</span><span style="color:#24292E">({ length: </span><span style="color:#005CC5">20</span><span style="color:#24292E"> }, (</span><span style="color:#E36209">_</span><span style="color:#24292E">, </span><span style="color:#E36209">i</span><span style="color:#24292E">) </span><span style="color:#D73A49">=></span></span>
+<span class="line"><span style="color:#6F42C1">    measureTab</span><span style="color:#24292E">(context, </span><span style="color:#032F62">`warm-${</span><span style="color:#24292E">i</span><span style="color:#D73A49">+</span><span style="color:#005CC5">1</span><span style="color:#032F62">}`</span><span style="color:#24292E">, </span><span style="color:#032F62">"warm"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#032F62">      `ws://127.0.0.1:${</span><span style="color:#24292E">port</span><span style="color:#032F62">}/ws`</span><span style="color:#24292E">)));</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>Results after the fix: cold start p99 &lt; 200ms, warm p99 &lt; 500ms for 20 simultaneous tabs.</p>
 <h2>Key Takeaway</h2>
 <p>The connection was fast. The infrastructure around it — React StrictMode, aggressive timeouts, DNS resolution — made it slow. None of these would show up in a server-side profiling session.</p>
 <p>The debugging strategy that worked:</p>
@@ -182,23 +256,39 @@ const warmResults = await Promise.all(
 <p>WebSocket 延迟问题的陷阱在于：瓶颈可能在任何一端。我们先在服务端加了日志——结果一切正常。连接在服务端看来几乎是瞬间完成的。这本身就是线索：瓶颈完全在客户端。</p>
 <h3>第一步：后端结构化日志</h3>
 <p>我们把所有手写的 <code>console.log</code> 替换为 <a href="https://github.com/pinojs/pino">pino</a> 结构化日志。每个 WebSocket 生命周期事件都有带时间字段的结构化记录：</p>
-<pre><code class="language-typescript">// 改造前：字符串拼接散落在业务逻辑中
-console.log(`[ws] open client=${clientId} path=${path} ${Date.now()}ms`);
-
-// 改造后：结构化字段，自动时间戳，与业务逻辑分离
-log.info({ client: clientId, path, boot: bootMs() }, &quot;ws: open&quot;);</code></pre><p>这样我们得到了干净、可过滤的服务端日志，每个操作都有 <code>boot</code>（服务启动后毫秒数）、<code>durationMs</code> 和 <code>session</code> ID 用于关联。我们立刻看到服务端连接处理耗时不到 1ms。问题不在这里。</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// 改造前：字符串拼接散落在业务逻辑中</span></span>
+<span class="line"><span style="color:#24292E">console.</span><span style="color:#6F42C1">log</span><span style="color:#24292E">(</span><span style="color:#032F62">`[ws] open client=${</span><span style="color:#24292E">clientId</span><span style="color:#032F62">} path=${</span><span style="color:#24292E">path</span><span style="color:#032F62">} ${</span><span style="color:#24292E">Date</span><span style="color:#032F62">.</span><span style="color:#6F42C1">now</span><span style="color:#032F62">()</span><span style="color:#032F62">}ms`</span><span style="color:#24292E">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">// 改造后：结构化字段，自动时间戳，与业务逻辑分离</span></span>
+<span class="line"><span style="color:#24292E">log.</span><span style="color:#6F42C1">info</span><span style="color:#24292E">({ client: clientId, path, boot: </span><span style="color:#6F42C1">bootMs</span><span style="color:#24292E">() }, </span><span style="color:#032F62">"ws: open"</span><span style="color:#24292E">);</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>这样我们得到了干净、可过滤的服务端日志，每个操作都有 <code>boot</code>（服务启动后毫秒数）、<code>durationMs</code> 和 <code>session</code> ID 用于关联。我们立刻看到服务端连接处理耗时不到 1ms。问题不在这里。</p>
 <h3>第二步：客户端精确打点</h3>
 <p>我们在 React 组件的每个 WebSocket 生命周期节点添加了 <code>performance.now()</code> 时间戳，相对于页面加载起点：</p>
-<pre><code class="language-typescript">function pageMs(): string {
-  return performance.now().toFixed(0) + &quot;ms&quot;;
-}
-
-// 每个生命周期节点都有时间戳
-console.log(`[${pageMs()}] ws new WebSocket(${wsUrl})`);
-// ...
-console.log(`[${pageMs()}] ws OPEN (handshake=${handshakeMs}ms)`);
-// ...
-console.log(`[${pageMs()}] ws CLOSED code=${ev.code}`);</code></pre><p>关键埋点位置：</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">function</span><span style="color:#6F42C1"> pageMs</span><span style="color:#24292E">()</span><span style="color:#D73A49">:</span><span style="color:#005CC5"> string</span><span style="color:#24292E"> {</span></span>
+<span class="line"><span style="color:#D73A49">  return</span><span style="color:#24292E"> performance.</span><span style="color:#6F42C1">now</span><span style="color:#24292E">().</span><span style="color:#6F42C1">toFixed</span><span style="color:#24292E">(</span><span style="color:#005CC5">0</span><span style="color:#24292E">) </span><span style="color:#D73A49">+</span><span style="color:#032F62"> "ms"</span><span style="color:#24292E">;</span></span>
+<span class="line"><span style="color:#24292E">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">// 每个生命周期节点都有时间戳</span></span>
+<span class="line"><span style="color:#24292E">console.</span><span style="color:#6F42C1">log</span><span style="color:#24292E">(</span><span style="color:#032F62">`[${</span><span style="color:#6F42C1">pageMs</span><span style="color:#032F62">()</span><span style="color:#032F62">}] ws new WebSocket(${</span><span style="color:#24292E">wsUrl</span><span style="color:#032F62">})`</span><span style="color:#24292E">);</span></span>
+<span class="line"><span style="color:#6A737D">// ...</span></span>
+<span class="line"><span style="color:#24292E">console.</span><span style="color:#6F42C1">log</span><span style="color:#24292E">(</span><span style="color:#032F62">`[${</span><span style="color:#6F42C1">pageMs</span><span style="color:#032F62">()</span><span style="color:#032F62">}] ws OPEN (handshake=${</span><span style="color:#24292E">handshakeMs</span><span style="color:#032F62">}ms)`</span><span style="color:#24292E">);</span></span>
+<span class="line"><span style="color:#6A737D">// ...</span></span>
+<span class="line"><span style="color:#24292E">console.</span><span style="color:#6F42C1">log</span><span style="color:#24292E">(</span><span style="color:#032F62">`[${</span><span style="color:#6F42C1">pageMs</span><span style="color:#032F62">()</span><span style="color:#032F62">}] ws CLOSED code=${</span><span style="color:#24292E">ev</span><span style="color:#032F62">.</span><span style="color:#24292E">code</span><span style="color:#032F62">}`</span><span style="color:#24292E">);</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>关键埋点位置：</p>
 <ul>
 <li><strong><code>useEffect</code> 挂载/清理</strong> — React 执行 effect 的时机</li>
 <li><strong><code>new WebSocket()</code> 构造</strong> — 连接尝试开始</li>
@@ -209,14 +299,22 @@ console.log(`[${pageMs()}] ws CLOSED code=${ev.code}`);</code></pre><p>关键埋
 </ul>
 <h3>第三步：读懂时间线</h3>
 <p>前后端都埋好点后，完整的故事浮出水面：</p>
-<pre><code class="language-text">[970ms]  useEffect 挂载 → new WebSocket(ws://localhost:5689/ws)
-[971ms]  useEffect 清理 → close(readyState=CONNECTING)
-[972ms]  useEffect 挂载 → new WebSocket(ws://localhost:5689/ws)
-[10981ms] ERROR（整整 10 秒后！）
-[11981ms] 重试 → new WebSocket
-[21983ms] ERROR（又是 10 秒！）
-[22984ms] 重试 → new WebSocket
-[23300ms] OPEN（316ms 握手）</code></pre><p>三个规律一目了然：</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>[970ms]  useEffect 挂载 → new WebSocket(ws://localhost:5689/ws)</span></span>
+<span class="line"><span>[971ms]  useEffect 清理 → close(readyState=CONNECTING)</span></span>
+<span class="line"><span>[972ms]  useEffect 挂载 → new WebSocket(ws://localhost:5689/ws)</span></span>
+<span class="line"><span>[10981ms] ERROR（整整 10 秒后！）</span></span>
+<span class="line"><span>[11981ms] 重试 → new WebSocket</span></span>
+<span class="line"><span>[21983ms] ERROR（又是 10 秒！）</span></span>
+<span class="line"><span>[22984ms] 重试 → new WebSocket</span></span>
+<span class="line"><span>[23300ms] OPEN（316ms 握手）</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>三个规律一目了然：</p>
 <ol>
 <li><strong>mount → cleanup → mount</strong> 在 2ms 内完成 — React StrictMode 双重挂载</li>
 <li><strong>精确的 10 秒间隔</strong> — 是我们的超时设定，不是网络问题</li>
@@ -234,43 +332,91 @@ console.log(`[${pageMs()}] ws CLOSED code=${ev.code}`);</code></pre><p>关键埋
 <p>结果：WebSocket #2 必须等 #1 的 TCP 关闭彻底完成才能连接，而这受制于我们 10 秒的超时设定。</p>
 <h2>根因二：10 秒连接超时</h2>
 <p>我们设了一个&quot;安全&quot;超时，10 秒后强制断开连接：</p>
-<pre><code class="language-javascript">connectTimeout = setTimeout(() =&gt; {
-  if (ws.readyState === WebSocket.CONNECTING) {
-    ws.close();
-    reconnectTimer = setTimeout(connect, 1000);
-  }
-}, 10_000); // 10 秒！</code></pre><p>对于本该在 100ms 内完成的 localhost 连接来说，10 秒荒谬至极。每次失败都要白白耗尽整整 10 秒才会重试。</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">connectTimeout </span><span style="color:#D73A49">=</span><span style="color:#6F42C1"> setTimeout</span><span style="color:#24292E">(() </span><span style="color:#D73A49">=></span><span style="color:#24292E"> {</span></span>
+<span class="line"><span style="color:#D73A49">  if</span><span style="color:#24292E"> (ws.readyState </span><span style="color:#D73A49">===</span><span style="color:#24292E"> WebSocket.</span><span style="color:#005CC5">CONNECTING</span><span style="color:#24292E">) {</span></span>
+<span class="line"><span style="color:#24292E">    ws.</span><span style="color:#6F42C1">close</span><span style="color:#24292E">();</span></span>
+<span class="line"><span style="color:#24292E">    reconnectTimer </span><span style="color:#D73A49">=</span><span style="color:#6F42C1"> setTimeout</span><span style="color:#24292E">(connect, </span><span style="color:#005CC5">1000</span><span style="color:#24292E">);</span></span>
+<span class="line"><span style="color:#24292E">  }</span></span>
+<span class="line"><span style="color:#24292E">}, </span><span style="color:#005CC5">10_000</span><span style="color:#24292E">); </span><span style="color:#6A737D">// 10 秒！</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>对于本该在 100ms 内完成的 localhost 连接来说，10 秒荒谬至极。每次失败都要白白耗尽整整 10 秒才会重试。</p>
 <h2>根因三：<code>localhost</code> 触发 IPv6 回退</h2>
 <p>WebSocket URL 使用了 <code>localhost</code>：</p>
-<pre><code class="language-javascript">const wsUrl = `ws://localhost:5689/ws`;</code></pre><p>Chrome 解析 <code>localhost</code> 时优先尝试 IPv6（<code>::1</code>）。但我们的 Bun 服务器监听在 <code>0.0.0.0</code>（仅 IPv4）。Chrome 的 IPv6 尝试失败后才回退到 IPv4 的 <code>127.0.0.1</code>。这给每次成功连接多加了数百毫秒——本该 10ms 以内完成的 localhost 握手变成了 316ms。</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> wsUrl</span><span style="color:#D73A49"> =</span><span style="color:#032F62"> `ws://localhost:5689/ws`</span><span style="color:#24292E">;</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>Chrome 解析 <code>localhost</code> 时优先尝试 IPv6（<code>::1</code>）。但我们的 Bun 服务器监听在 <code>0.0.0.0</code>（仅 IPv4）。Chrome 的 IPv6 尝试失败后才回退到 IPv4 的 <code>127.0.0.1</code>。这给每次成功连接多加了数百毫秒——本该 10ms 以内完成的 localhost 握手变成了 316ms。</p>
 <h2>修复</h2>
 <p><strong>1. 移除 StrictMode。</strong> 这是开发工具，不是生产应用。没有僵尸 WebSocket，就没有排队阻塞。</p>
-<pre><code class="language-jsx">// 修改前
-createRoot(root).render(&lt;StrictMode&gt;&lt;App /&gt;&lt;/StrictMode&gt;);
-
-// 修改后
-createRoot(root).render(&lt;App /&gt;);</code></pre><p><strong>2. 连接超时从 10 秒降到 1 秒</strong>，重试间隔 100ms。</p>
-<pre><code class="language-javascript">connectTimeout = setTimeout(() =&gt; {
-  if (ws.readyState === WebSocket.CONNECTING) {
-    ws.close();
-    setTimeout(connect, 100);
-  }
-}, 1000);</code></pre><p><strong>3. 用 <code>127.0.0.1</code> 替代 <code>localhost</code></strong>，彻底跳过 IPv6 解析。</p>
-<pre><code class="language-javascript">const wsHost = location.port === &quot;5688&quot;
-  ? &quot;127.0.0.1:5689&quot;
-  : location.host;</code></pre><h2>效果</h2>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// 修改前</span></span>
+<span class="line"><span style="color:#6F42C1">createRoot</span><span style="color:#24292E">(root).</span><span style="color:#6F42C1">render</span><span style="color:#24292E">(&#x3C;</span><span style="color:#005CC5">StrictMode</span><span style="color:#24292E">>&#x3C;</span><span style="color:#005CC5">App</span><span style="color:#24292E"> />&#x3C;/</span><span style="color:#005CC5">StrictMode</span><span style="color:#24292E">>);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">// 修改后</span></span>
+<span class="line"><span style="color:#6F42C1">createRoot</span><span style="color:#24292E">(root).</span><span style="color:#6F42C1">render</span><span style="color:#24292E">(&#x3C;</span><span style="color:#005CC5">App</span><span style="color:#24292E"> />);</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p><strong>2. 连接超时从 10 秒降到 1 秒</strong>，重试间隔 100ms。</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">connectTimeout </span><span style="color:#D73A49">=</span><span style="color:#6F42C1"> setTimeout</span><span style="color:#24292E">(() </span><span style="color:#D73A49">=></span><span style="color:#24292E"> {</span></span>
+<span class="line"><span style="color:#D73A49">  if</span><span style="color:#24292E"> (ws.readyState </span><span style="color:#D73A49">===</span><span style="color:#24292E"> WebSocket.</span><span style="color:#005CC5">CONNECTING</span><span style="color:#24292E">) {</span></span>
+<span class="line"><span style="color:#24292E">    ws.</span><span style="color:#6F42C1">close</span><span style="color:#24292E">();</span></span>
+<span class="line"><span style="color:#6F42C1">    setTimeout</span><span style="color:#24292E">(connect, </span><span style="color:#005CC5">100</span><span style="color:#24292E">);</span></span>
+<span class="line"><span style="color:#24292E">  }</span></span>
+<span class="line"><span style="color:#24292E">}, </span><span style="color:#005CC5">1000</span><span style="color:#24292E">);</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p><strong>3. 用 <code>127.0.0.1</code> 替代 <code>localhost</code></strong>，彻底跳过 IPv6 解析。</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> wsHost</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> location.port </span><span style="color:#D73A49">===</span><span style="color:#032F62"> "5688"</span></span>
+<span class="line"><span style="color:#D73A49">  ?</span><span style="color:#032F62"> "127.0.0.1:5689"</span></span>
+<span class="line"><span style="color:#D73A49">  :</span><span style="color:#24292E"> location.host;</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><h2>效果</h2>
 <p>修复前：23 秒。修复后：500ms 以内。与 Playwright 压力测试的结果完全一致。</p>
 <h3>用压力测试验证</h3>
 <p>我们编写了基于 Playwright 的压力测试，测量真实的冷启动延迟——启动服务器后立即连接，不等预热，和真实用户的行为完全一致：</p>
-<pre><code class="language-typescript">// 阶段 1：冷启动 — 立即连接，重试直到服务器就绪
-const coldResult = await measureTab(context, &quot;cold-1&quot;, &quot;cold&quot;,
-  `ws://127.0.0.1:${port}/ws`);
-
-// 阶段 2：热连接 — 同时打开 N 个标签页
-const warmResults = await Promise.all(
-  Array.from({ length: 20 }, (_, i) =&gt;
-    measureTab(context, `warm-${i+1}`, &quot;warm&quot;,
-      `ws://127.0.0.1:${port}/ws`)));</code></pre><p>修复后的结果：冷启动 p99 &lt; 200ms，20 个同时连接的标签页热连接 p99 &lt; 500ms。</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// 阶段 1：冷启动 — 立即连接，重试直到服务器就绪</span></span>
+<span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> coldResult</span><span style="color:#D73A49"> =</span><span style="color:#D73A49"> await</span><span style="color:#6F42C1"> measureTab</span><span style="color:#24292E">(context, </span><span style="color:#032F62">"cold-1"</span><span style="color:#24292E">, </span><span style="color:#032F62">"cold"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#032F62">  `ws://127.0.0.1:${</span><span style="color:#24292E">port</span><span style="color:#032F62">}/ws`</span><span style="color:#24292E">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">// 阶段 2：热连接 — 同时打开 N 个标签页</span></span>
+<span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> warmResults</span><span style="color:#D73A49"> =</span><span style="color:#D73A49"> await</span><span style="color:#005CC5"> Promise</span><span style="color:#24292E">.</span><span style="color:#6F42C1">all</span><span style="color:#24292E">(</span></span>
+<span class="line"><span style="color:#24292E">  Array.</span><span style="color:#6F42C1">from</span><span style="color:#24292E">({ length: </span><span style="color:#005CC5">20</span><span style="color:#24292E"> }, (</span><span style="color:#E36209">_</span><span style="color:#24292E">, </span><span style="color:#E36209">i</span><span style="color:#24292E">) </span><span style="color:#D73A49">=></span></span>
+<span class="line"><span style="color:#6F42C1">    measureTab</span><span style="color:#24292E">(context, </span><span style="color:#032F62">`warm-${</span><span style="color:#24292E">i</span><span style="color:#D73A49">+</span><span style="color:#005CC5">1</span><span style="color:#032F62">}`</span><span style="color:#24292E">, </span><span style="color:#032F62">"warm"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#032F62">      `ws://127.0.0.1:${</span><span style="color:#24292E">port</span><span style="color:#032F62">}/ws`</span><span style="color:#24292E">)));</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>修复后的结果：冷启动 p99 &lt; 200ms，20 个同时连接的标签页热连接 p99 &lt; 500ms。</p>
 <h2>核心启示</h2>
 <p>连接本身是快的。是外围的基础设施——React StrictMode、激进的超时策略、DNS 解析——把它拖慢了。这些问题在服务端性能分析中完全看不到。</p>
 <p>有效的排查策略：</p>
@@ -290,7 +436,7 @@ const warmResults = await Promise.all(
       <p>&copy; 2026 Shiqi Mei</p>
     </footer>
   </div>
-  <script type="module" src="/js/highlight.js"></script>
+  <script src="/js/copy-code.js" defer></script>
   <script src="/js/lang-toggle.js"></script>
   <script src="/js/search.js"></script>
   <script>

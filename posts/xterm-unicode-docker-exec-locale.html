@@ -16,7 +16,9 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Fixing Unicode Rendering in xterm.js: It's Not the Frontend">
   <meta name="twitter:description" content="Why Unicode characters render as underscores in web terminals, and how the real fix is passing LANG/LC_ALL to docker exec.">
-  <link rel="icon" type="image/png" href="/avatar.png">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="alternate" type="application/rss+xml" hreflang="en" title="Shiqi Mei (English)" href="/feed.xml">
   <link rel="alternate" type="application/rss+xml" hreflang="zh" title="Shiqi Mei（中文）" href="/zh/feed.xml">
@@ -66,58 +68,130 @@
 <h2>The Wrong Direction: Frontend Debugging</h2>
 <p>I spent hours trying to fix this on the frontend:</p>
 <p><strong>1. Font loading attempts:</strong></p>
-<pre><code class="language-javascript">// Tried loading multiple fonts
-fontFamily: &#039;&quot;JetBrains Mono&quot;, &quot;Noto Sans Mono&quot;, &quot;PingFang SC&quot;, monospace&#039;
-
-// Waited for fonts to load
-await document.fonts.load(&#039;13px &quot;JetBrains Mono&quot;&#039;);
-await document.fonts.ready;</code></pre><p><strong>2. WebGL renderer suspicion:</strong></p>
-<pre><code class="language-javascript">// Disabled WebGL thinking it was the issue
-// const webglAddon = new WebglAddon();
-// terminal.loadAddon(webglAddon);</code></pre><p><strong>3. CSS @font-face with unicode-range:</strong></p>
-<pre><code class="language-css">@font-face {
-  font-family: &#039;TerminalFont&#039;;
-  src: local(&#039;PingFang SC&#039;), local(&#039;Microsoft YaHei&#039;);
-  unicode-range: U+4E00-9FFF; /* CJK characters */
-}</code></pre><p><strong>4. Unicode11 addon:</strong></p>
-<pre><code class="language-javascript">const unicode11Addon = new Unicode11Addon();
-terminal.loadAddon(unicode11Addon);
-terminal.unicode.activeVersion = &#039;11&#039;;</code></pre><p>None of these worked.</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// Tried loading multiple fonts</span></span>
+<span class="line"><span style="color:#6F42C1">fontFamily</span><span style="color:#24292E">: </span><span style="color:#032F62">'"JetBrains Mono", "Noto Sans Mono", "PingFang SC", monospace'</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">// Waited for fonts to load</span></span>
+<span class="line"><span style="color:#D73A49">await</span><span style="color:#24292E"> document.fonts.</span><span style="color:#6F42C1">load</span><span style="color:#24292E">(</span><span style="color:#032F62">'13px "JetBrains Mono"'</span><span style="color:#24292E">);</span></span>
+<span class="line"><span style="color:#D73A49">await</span><span style="color:#24292E"> document.fonts.ready;</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p><strong>2. WebGL renderer suspicion:</strong></p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// Disabled WebGL thinking it was the issue</span></span>
+<span class="line"><span style="color:#6A737D">// const webglAddon = new WebglAddon();</span></span>
+<span class="line"><span style="color:#6A737D">// terminal.loadAddon(webglAddon);</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p><strong>3. CSS @font-face with unicode-range:</strong></p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">@font-face</span><span style="color:#24292E"> {</span></span>
+<span class="line"><span style="color:#005CC5">  font-family</span><span style="color:#24292E">: </span><span style="color:#032F62">'TerminalFont'</span><span style="color:#24292E">;</span></span>
+<span class="line"><span style="color:#005CC5">  src</span><span style="color:#24292E">: </span><span style="color:#005CC5">local</span><span style="color:#24292E">(</span><span style="color:#032F62">'PingFang SC'</span><span style="color:#24292E">), </span><span style="color:#005CC5">local</span><span style="color:#24292E">(</span><span style="color:#032F62">'Microsoft YaHei'</span><span style="color:#24292E">);</span></span>
+<span class="line"><span style="color:#005CC5">  unicode-range</span><span style="color:#24292E">: </span><span style="color:#005CC5">U+4E00-9FFF</span><span style="color:#24292E">; </span><span style="color:#6A737D">/* CJK characters */</span></span>
+<span class="line"><span style="color:#24292E">}</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p><strong>4. Unicode11 addon:</strong></p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> unicode11Addon</span><span style="color:#D73A49"> =</span><span style="color:#D73A49"> new</span><span style="color:#6F42C1"> Unicode11Addon</span><span style="color:#24292E">();</span></span>
+<span class="line"><span style="color:#24292E">terminal.</span><span style="color:#6F42C1">loadAddon</span><span style="color:#24292E">(unicode11Addon);</span></span>
+<span class="line"><span style="color:#24292E">terminal.unicode.activeVersion </span><span style="color:#D73A49">=</span><span style="color:#032F62"> '11'</span><span style="color:#24292E">;</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>None of these worked.</p>
 <h2>The Breakthrough: A Self-Contained Test</h2>
 <p>I created a standalone xterm.js demo that wrote Unicode directly to the terminal:</p>
-<pre><code class="language-javascript">terminal.writeln(&#039;Chinese: 你好世界 中文测试&#039;);
-terminal.writeln(&#039;Unicode: » « → ← ↑ ↓&#039;);</code></pre><p><strong>Result: Everything rendered perfectly.</strong></p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">terminal.</span><span style="color:#6F42C1">writeln</span><span style="color:#24292E">(</span><span style="color:#032F62">'Chinese: 你好世界 中文测试'</span><span style="color:#24292E">);</span></span>
+<span class="line"><span style="color:#24292E">terminal.</span><span style="color:#6F42C1">writeln</span><span style="color:#24292E">(</span><span style="color:#032F62">'Unicode: » « → ← ↑ ↓'</span><span style="color:#24292E">);</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p><strong>Result: Everything rendered perfectly.</strong></p>
 <p>This proved xterm.js and WebGL were not the problem. The issue was somewhere in the data pipeline from the Docker container to the browser.</p>
 <h2>Finding the Real Cause</h2>
 <p>I tested the Docker container directly:</p>
-<pre><code class="language-bash">docker run --rm --entrypoint /bin/sh worker:latest -c &#039;
-  echo &quot;Direct: » 你好&quot;
-  tmux new-session -d -s test
-  tmux send-keys &quot;echo » 你好&quot; Enter
-  tmux capture-pane -p
-&#039;</code></pre><p>Output showed Unicode correctly. But the container&#39;s locale was set:</p>
-<pre><code class="language-text">LANG=C.UTF-8
-LC_ALL=C.UTF-8</code></pre><p>Then I checked how the shell was being spawned. The <code>docker exec</code> command was:</p>
-<pre><code class="language-javascript">const dockerCmd = [
-  &quot;/usr/bin/docker&quot;,
-  &quot;exec&quot;,
-  &quot;-it&quot;,
-  &quot;-e&quot;, &quot;TERM=xterm-256color&quot;,
-  containerName,
-  &quot;/bin/sh&quot;, &quot;-c&quot;, tmuxCmd,
-];</code></pre><p><strong>The problem:</strong> <code>TERM</code> was set, but <code>LANG</code> and <code>LC_ALL</code> were not passed to the exec environment. Even though the container had these set in the Dockerfile, <code>docker exec</code> creates a new environment that doesn&#39;t inherit all container environment variables.</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">docker</span><span style="color:#032F62"> run</span><span style="color:#005CC5"> --rm</span><span style="color:#005CC5"> --entrypoint</span><span style="color:#032F62"> /bin/sh</span><span style="color:#032F62"> worker:latest</span><span style="color:#005CC5"> -c</span><span style="color:#032F62"> '</span></span>
+<span class="line"><span style="color:#032F62">  echo "Direct: » 你好"</span></span>
+<span class="line"><span style="color:#032F62">  tmux new-session -d -s test</span></span>
+<span class="line"><span style="color:#032F62">  tmux send-keys "echo » 你好" Enter</span></span>
+<span class="line"><span style="color:#032F62">  tmux capture-pane -p</span></span>
+<span class="line"><span style="color:#032F62">'</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>Output showed Unicode correctly. But the container&#39;s locale was set:</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>LANG=C.UTF-8</span></span>
+<span class="line"><span>LC_ALL=C.UTF-8</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>Then I checked how the shell was being spawned. The <code>docker exec</code> command was:</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> dockerCmd</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> [</span></span>
+<span class="line"><span style="color:#032F62">  "/usr/bin/docker"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#032F62">  "exec"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#032F62">  "-it"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#032F62">  "-e"</span><span style="color:#24292E">, </span><span style="color:#032F62">"TERM=xterm-256color"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#24292E">  containerName,</span></span>
+<span class="line"><span style="color:#032F62">  "/bin/sh"</span><span style="color:#24292E">, </span><span style="color:#032F62">"-c"</span><span style="color:#24292E">, tmuxCmd,</span></span>
+<span class="line"><span style="color:#24292E">];</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p><strong>The problem:</strong> <code>TERM</code> was set, but <code>LANG</code> and <code>LC_ALL</code> were not passed to the exec environment. Even though the container had these set in the Dockerfile, <code>docker exec</code> creates a new environment that doesn&#39;t inherit all container environment variables.</p>
 <h2>The Fix</h2>
 <p>Add <code>LANG</code> and <code>LC_ALL</code> to the docker exec command:</p>
-<pre><code class="language-javascript">const dockerCmd = [
-  &quot;/usr/bin/docker&quot;,
-  &quot;exec&quot;,
-  &quot;-it&quot;,
-  &quot;-e&quot;, &quot;TERM=xterm-256color&quot;,
-  &quot;-e&quot;, &quot;LANG=C.UTF-8&quot;,
-  &quot;-e&quot;, &quot;LC_ALL=C.UTF-8&quot;,
-  containerName,
-  &quot;/bin/sh&quot;, &quot;-c&quot;, tmuxCmd,
-];</code></pre><p><strong>That&#39;s it.</strong> Unicode rendering worked immediately.</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> dockerCmd</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> [</span></span>
+<span class="line"><span style="color:#032F62">  "/usr/bin/docker"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#032F62">  "exec"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#032F62">  "-it"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#032F62">  "-e"</span><span style="color:#24292E">, </span><span style="color:#032F62">"TERM=xterm-256color"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#032F62">  "-e"</span><span style="color:#24292E">, </span><span style="color:#032F62">"LANG=C.UTF-8"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#032F62">  "-e"</span><span style="color:#24292E">, </span><span style="color:#032F62">"LC_ALL=C.UTF-8"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#24292E">  containerName,</span></span>
+<span class="line"><span style="color:#032F62">  "/bin/sh"</span><span style="color:#24292E">, </span><span style="color:#032F62">"-c"</span><span style="color:#24292E">, tmuxCmd,</span></span>
+<span class="line"><span style="color:#24292E">];</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p><strong>That&#39;s it.</strong> Unicode rendering worked immediately.</p>
 <h2>Why This Happens</h2>
 <ol>
 <li><p><strong>Container environment ≠ exec environment</strong>: Setting <code>ENV LANG=C.UTF-8</code> in Dockerfile sets the variable for processes started by the container&#39;s entrypoint. But <code>docker exec</code> creates a new process with a minimal environment.</p>
@@ -162,58 +236,130 @@ LC_ALL=C.UTF-8</code></pre><p>Then I checked how the shell was being spawned. Th
 <h2>错误的方向：前端调试</h2>
 <p>我花了数小时试图在前端修复这个问题：</p>
 <p><strong>1. 字体加载尝试：</strong></p>
-<pre><code class="language-javascript">// 尝试加载多种字体
-fontFamily: &#039;&quot;JetBrains Mono&quot;, &quot;Noto Sans Mono&quot;, &quot;PingFang SC&quot;, monospace&#039;
-
-// 等待字体加载
-await document.fonts.load(&#039;13px &quot;JetBrains Mono&quot;&#039;);
-await document.fonts.ready;</code></pre><p><strong>2. 怀疑 WebGL 渲染器：</strong></p>
-<pre><code class="language-javascript">// 禁用 WebGL，以为是它的问题
-// const webglAddon = new WebglAddon();
-// terminal.loadAddon(webglAddon);</code></pre><p><strong>3. 使用 unicode-range 的 CSS @font-face：</strong></p>
-<pre><code class="language-css">@font-face {
-  font-family: &#039;TerminalFont&#039;;
-  src: local(&#039;PingFang SC&#039;), local(&#039;Microsoft YaHei&#039;);
-  unicode-range: U+4E00-9FFF; /* CJK 字符 */
-}</code></pre><p><strong>4. Unicode11 插件：</strong></p>
-<pre><code class="language-javascript">const unicode11Addon = new Unicode11Addon();
-terminal.loadAddon(unicode11Addon);
-terminal.unicode.activeVersion = &#039;11&#039;;</code></pre><p>这些都没有用。</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// 尝试加载多种字体</span></span>
+<span class="line"><span style="color:#6F42C1">fontFamily</span><span style="color:#24292E">: </span><span style="color:#032F62">'"JetBrains Mono", "Noto Sans Mono", "PingFang SC", monospace'</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">// 等待字体加载</span></span>
+<span class="line"><span style="color:#D73A49">await</span><span style="color:#24292E"> document.fonts.</span><span style="color:#6F42C1">load</span><span style="color:#24292E">(</span><span style="color:#032F62">'13px "JetBrains Mono"'</span><span style="color:#24292E">);</span></span>
+<span class="line"><span style="color:#D73A49">await</span><span style="color:#24292E"> document.fonts.ready;</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p><strong>2. 怀疑 WebGL 渲染器：</strong></p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// 禁用 WebGL，以为是它的问题</span></span>
+<span class="line"><span style="color:#6A737D">// const webglAddon = new WebglAddon();</span></span>
+<span class="line"><span style="color:#6A737D">// terminal.loadAddon(webglAddon);</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p><strong>3. 使用 unicode-range 的 CSS @font-face：</strong></p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">@font-face</span><span style="color:#24292E"> {</span></span>
+<span class="line"><span style="color:#005CC5">  font-family</span><span style="color:#24292E">: </span><span style="color:#032F62">'TerminalFont'</span><span style="color:#24292E">;</span></span>
+<span class="line"><span style="color:#005CC5">  src</span><span style="color:#24292E">: </span><span style="color:#005CC5">local</span><span style="color:#24292E">(</span><span style="color:#032F62">'PingFang SC'</span><span style="color:#24292E">), </span><span style="color:#005CC5">local</span><span style="color:#24292E">(</span><span style="color:#032F62">'Microsoft YaHei'</span><span style="color:#24292E">);</span></span>
+<span class="line"><span style="color:#005CC5">  unicode-range</span><span style="color:#24292E">: </span><span style="color:#005CC5">U+4E00-9FFF</span><span style="color:#24292E">; </span><span style="color:#6A737D">/* CJK 字符 */</span></span>
+<span class="line"><span style="color:#24292E">}</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p><strong>4. Unicode11 插件：</strong></p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> unicode11Addon</span><span style="color:#D73A49"> =</span><span style="color:#D73A49"> new</span><span style="color:#6F42C1"> Unicode11Addon</span><span style="color:#24292E">();</span></span>
+<span class="line"><span style="color:#24292E">terminal.</span><span style="color:#6F42C1">loadAddon</span><span style="color:#24292E">(unicode11Addon);</span></span>
+<span class="line"><span style="color:#24292E">terminal.unicode.activeVersion </span><span style="color:#D73A49">=</span><span style="color:#032F62"> '11'</span><span style="color:#24292E">;</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>这些都没有用。</p>
 <h2>突破口：独立测试</h2>
 <p>我创建了一个独立的 xterm.js 演示，直接向终端写入 Unicode：</p>
-<pre><code class="language-javascript">terminal.writeln(&#039;Chinese: 你好世界 中文测试&#039;);
-terminal.writeln(&#039;Unicode: » « → ← ↑ ↓&#039;);</code></pre><p><strong>结果：一切渲染完美。</strong></p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">terminal.</span><span style="color:#6F42C1">writeln</span><span style="color:#24292E">(</span><span style="color:#032F62">'Chinese: 你好世界 中文测试'</span><span style="color:#24292E">);</span></span>
+<span class="line"><span style="color:#24292E">terminal.</span><span style="color:#6F42C1">writeln</span><span style="color:#24292E">(</span><span style="color:#032F62">'Unicode: » « → ← ↑ ↓'</span><span style="color:#24292E">);</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p><strong>结果：一切渲染完美。</strong></p>
 <p>这证明了 xterm.js 和 WebGL 不是问题所在。问题在于从 Docker 容器到浏览器的数据传输管道中的某个环节。</p>
 <h2>找到真正的原因</h2>
 <p>我直接测试了 Docker 容器：</p>
-<pre><code class="language-bash">docker run --rm --entrypoint /bin/sh worker:latest -c &#039;
-  echo &quot;Direct: » 你好&quot;
-  tmux new-session -d -s test
-  tmux send-keys &quot;echo » 你好&quot; Enter
-  tmux capture-pane -p
-&#039;</code></pre><p>输出正确显示了 Unicode。容器的 locale 设置如下：</p>
-<pre><code class="language-text">LANG=C.UTF-8
-LC_ALL=C.UTF-8</code></pre><p>然后我检查了 shell 是如何启动的。<code>docker exec</code> 命令是：</p>
-<pre><code class="language-javascript">const dockerCmd = [
-  &quot;/usr/bin/docker&quot;,
-  &quot;exec&quot;,
-  &quot;-it&quot;,
-  &quot;-e&quot;, &quot;TERM=xterm-256color&quot;,
-  containerName,
-  &quot;/bin/sh&quot;, &quot;-c&quot;, tmuxCmd,
-];</code></pre><p><strong>问题所在：</strong> 设置了 <code>TERM</code>，但没有传递 <code>LANG</code> 和 <code>LC_ALL</code> 到 exec 环境。尽管容器在 Dockerfile 中设置了这些变量，<code>docker exec</code> 会创建一个新环境，不会继承所有容器环境变量。</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">docker</span><span style="color:#032F62"> run</span><span style="color:#005CC5"> --rm</span><span style="color:#005CC5"> --entrypoint</span><span style="color:#032F62"> /bin/sh</span><span style="color:#032F62"> worker:latest</span><span style="color:#005CC5"> -c</span><span style="color:#032F62"> '</span></span>
+<span class="line"><span style="color:#032F62">  echo "Direct: » 你好"</span></span>
+<span class="line"><span style="color:#032F62">  tmux new-session -d -s test</span></span>
+<span class="line"><span style="color:#032F62">  tmux send-keys "echo » 你好" Enter</span></span>
+<span class="line"><span style="color:#032F62">  tmux capture-pane -p</span></span>
+<span class="line"><span style="color:#032F62">'</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>输出正确显示了 Unicode。容器的 locale 设置如下：</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>LANG=C.UTF-8</span></span>
+<span class="line"><span>LC_ALL=C.UTF-8</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>然后我检查了 shell 是如何启动的。<code>docker exec</code> 命令是：</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> dockerCmd</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> [</span></span>
+<span class="line"><span style="color:#032F62">  "/usr/bin/docker"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#032F62">  "exec"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#032F62">  "-it"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#032F62">  "-e"</span><span style="color:#24292E">, </span><span style="color:#032F62">"TERM=xterm-256color"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#24292E">  containerName,</span></span>
+<span class="line"><span style="color:#032F62">  "/bin/sh"</span><span style="color:#24292E">, </span><span style="color:#032F62">"-c"</span><span style="color:#24292E">, tmuxCmd,</span></span>
+<span class="line"><span style="color:#24292E">];</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p><strong>问题所在：</strong> 设置了 <code>TERM</code>，但没有传递 <code>LANG</code> 和 <code>LC_ALL</code> 到 exec 环境。尽管容器在 Dockerfile 中设置了这些变量，<code>docker exec</code> 会创建一个新环境，不会继承所有容器环境变量。</p>
 <h2>修复方法</h2>
 <p>在 docker exec 命令中添加 <code>LANG</code> 和 <code>LC_ALL</code>：</p>
-<pre><code class="language-javascript">const dockerCmd = [
-  &quot;/usr/bin/docker&quot;,
-  &quot;exec&quot;,
-  &quot;-it&quot;,
-  &quot;-e&quot;, &quot;TERM=xterm-256color&quot;,
-  &quot;-e&quot;, &quot;LANG=C.UTF-8&quot;,
-  &quot;-e&quot;, &quot;LC_ALL=C.UTF-8&quot;,
-  containerName,
-  &quot;/bin/sh&quot;, &quot;-c&quot;, tmuxCmd,
-];</code></pre><p><strong>就这样。</strong> Unicode 渲染立即正常了。</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> dockerCmd</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> [</span></span>
+<span class="line"><span style="color:#032F62">  "/usr/bin/docker"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#032F62">  "exec"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#032F62">  "-it"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#032F62">  "-e"</span><span style="color:#24292E">, </span><span style="color:#032F62">"TERM=xterm-256color"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#032F62">  "-e"</span><span style="color:#24292E">, </span><span style="color:#032F62">"LANG=C.UTF-8"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#032F62">  "-e"</span><span style="color:#24292E">, </span><span style="color:#032F62">"LC_ALL=C.UTF-8"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#24292E">  containerName,</span></span>
+<span class="line"><span style="color:#032F62">  "/bin/sh"</span><span style="color:#24292E">, </span><span style="color:#032F62">"-c"</span><span style="color:#24292E">, tmuxCmd,</span></span>
+<span class="line"><span style="color:#24292E">];</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p><strong>就这样。</strong> Unicode 渲染立即正常了。</p>
 <h2>为什么会这样</h2>
 <ol>
 <li><p><strong>容器环境 ≠ exec 环境</strong>：在 Dockerfile 中设置 <code>ENV LANG=C.UTF-8</code> 只对容器入口点启动的进程生效。但 <code>docker exec</code> 会创建一个带有最小环境的新进程。</p>
@@ -252,7 +398,7 @@ LC_ALL=C.UTF-8</code></pre><p>然后我检查了 shell 是如何启动的。<cod
       <p>&copy; 2026 Shiqi Mei</p>
     </footer>
   </div>
-  <script type="module" src="/js/highlight.js"></script>
+  <script src="/js/copy-code.js" defer></script>
   <script src="/js/lang-toggle.js"></script>
   <script src="/js/search.js"></script>
   <script>

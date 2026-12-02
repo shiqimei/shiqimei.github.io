@@ -16,7 +16,9 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Onboard Agents as Your Teammates">
   <meta name="twitter:description" content="Current agent systems treat agents as interns — assign task, get result, done. What's missing is scope: a persistent area of ownership that lets agents generate their own work proactively.">
-  <link rel="icon" type="image/png" href="/avatar.png">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="alternate" type="application/rss+xml" hreflang="en" title="Shiqi Mei (English)" href="/feed.xml">
   <link rel="alternate" type="application/rss+xml" hreflang="zh" title="Shiqi Mei（中文）" href="/zh/feed.xml">
@@ -81,11 +83,19 @@
 <li><strong>What authority the agent has</strong> — the infra agent can push to staging without asking; production requires approval</li>
 </ul>
 <p>The hierarchy is clean:</p>
-<pre><code class="language-text">Agent (persistent teammate)
-  └── Scope (what they own)
-       └── Intent generation
-            ├── Task (small — just do it)
-            └── Mission (big — plan, break down, execute)</code></pre><p>Scope is the generative source. Tasks and missions are just intents of different sizes that flow from it. The agent itself decides whether something is a quick fix (task) or needs planning (mission).</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Agent (persistent teammate)</span></span>
+<span class="line"><span>  └── Scope (what they own)</span></span>
+<span class="line"><span>       └── Intent generation</span></span>
+<span class="line"><span>            ├── Task (small — just do it)</span></span>
+<span class="line"><span>            └── Mission (big — plan, break down, execute)</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>Scope is the generative source. Tasks and missions are just intents of different sizes that flow from it. The agent itself decides whether something is a quick fix (task) or needs planning (mission).</p>
 <p>This inverts the current architecture. Instead of missions creating agents, agents create missions from their scope.</p>
 <h2>The Agent Loop</h2>
 <p>A teammate doesn&#39;t poll a task queue. They respond to what happens in their domain. The agent loop is event-driven:</p>
@@ -139,21 +149,37 @@
 <p><strong>Contracts</strong> define interface agreements. The shape of inputs and outputs. &quot;This API endpoint accepts a JSON body with <code>{ userId: string }</code> and returns <code>{ status: &#39;active&#39; | &#39;suspended&#39; }</code>.&quot; Contracts are verifiable through type checks, schema validation, and API conformance tests.</p>
 <p><strong>Constraints</strong> define invariants and boundaries. Things that must remain true regardless of what changes. &quot;No breaking changes to the public API.&quot; &quot;Response latency under 200ms at p99.&quot; &quot;All user data encrypted at rest.&quot; Constraints are verifiable through property-based tests, benchmark assertions, and invariant checks.</p>
 <p><strong>Transformations</strong> define the before-and-after delta. The actual state change the work should produce. &quot;Given the current deployment takes 12 minutes, after this work it should take under 4 minutes.&quot; Transformations are verifiable through integration tests, diff checks, and measurable benchmarks.</p>
-<pre><code class="language-text">CCT Dimension   →  Deterministic Verification
-─────────────────────────────────────────────
-Contracts       →  Type checks, schema validation, API conformance
-Constraints     →  Property tests, invariant assertions, boundary checks
-Transformations →  Input→output tests, integration tests, before/after diffs</code></pre><p>The key insight: each CCT dimension maps directly to a class of deterministic tests. &quot;Done&quot; is not a human judgment call. It&#39;s a test suite passing. The agent defines what correct looks like <em>before</em> the work begins, generates tests from that definition, and uses test results to decide whether to continue or mark complete.</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>CCT Dimension   →  Deterministic Verification</span></span>
+<span class="line"><span>─────────────────────────────────────────────</span></span>
+<span class="line"><span>Contracts       →  Type checks, schema validation, API conformance</span></span>
+<span class="line"><span>Constraints     →  Property tests, invariant assertions, boundary checks</span></span>
+<span class="line"><span>Transformations →  Input→output tests, integration tests, before/after diffs</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>The key insight: each CCT dimension maps directly to a class of deterministic tests. &quot;Done&quot; is not a human judgment call. It&#39;s a test suite passing. The agent defines what correct looks like <em>before</em> the work begins, generates tests from that definition, and uses test results to decide whether to continue or mark complete.</p>
 <p>This closes the loop:</p>
-<pre><code class="language-text">Agent wakes (event)
-  → Reviews scope + context
-  → Generates intent (task or mission)
-  → Defines acceptance criteria (CCT)
-  → Work executes
-  → Tests generated from criteria
-  → Tests run
-  → Pass? → TaskComplete event → Agent wakes
-  → Fail? → TaskFailed event → Agent wakes, adjusts approach</code></pre><p>No human in the verification loop. The acceptance criteria <em>are</em> the governance.</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Agent wakes (event)</span></span>
+<span class="line"><span>  → Reviews scope + context</span></span>
+<span class="line"><span>  → Generates intent (task or mission)</span></span>
+<span class="line"><span>  → Defines acceptance criteria (CCT)</span></span>
+<span class="line"><span>  → Work executes</span></span>
+<span class="line"><span>  → Tests generated from criteria</span></span>
+<span class="line"><span>  → Tests run</span></span>
+<span class="line"><span>  → Pass? → TaskComplete event → Agent wakes</span></span>
+<span class="line"><span>  → Fail? → TaskFailed event → Agent wakes, adjusts approach</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>No human in the verification loop. The acceptance criteria <em>are</em> the governance.</p>
 <h2>What Changes</h2>
 <p>This isn&#39;t a feature addition to existing agent frameworks. It&#39;s a structural shift in what an agent <em>is</em>.</p>
 <p><strong>From ephemeral to persistent.</strong> Agents don&#39;t spin up for a task and vanish. They exist as long as their scope exists. They accumulate experience, build skills, develop judgment specific to their domain.</p>
@@ -203,11 +229,19 @@ Transformations →  Input→output tests, integration tests, before/after diffs
 <li><strong>智能体拥有什么权限</strong>——基础设施智能体可以直接推送到预发布环境；生产环境则需要审批</li>
 </ul>
 <p>层级关系很清晰：</p>
-<pre><code class="language-text">Agent（持久化的队友）
-  └── Scope（负责的领域）
-       └── 意图生成
-            ├── Task（小事——直接做）
-            └── Mission（大事——规划、拆解、执行）</code></pre><p>Scope 是生成源。Task 和 Mission 只是从中流出的不同规模的意图。智能体自己决定某件事是快速修复（Task）还是需要规划（Mission）。</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Agent（持久化的队友）</span></span>
+<span class="line"><span>  └── Scope（负责的领域）</span></span>
+<span class="line"><span>       └── 意图生成</span></span>
+<span class="line"><span>            ├── Task（小事——直接做）</span></span>
+<span class="line"><span>            └── Mission（大事——规划、拆解、执行）</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>Scope 是生成源。Task 和 Mission 只是从中流出的不同规模的意图。智能体自己决定某件事是快速修复（Task）还是需要规划（Mission）。</p>
 <p>这颠倒了现有的架构。不再是任务创建智能体，而是智能体从自己的 Scope 中创建任务。</p>
 <h2>智能体循环</h2>
 <p>队友不会轮询任务队列。他们对自己领域内发生的事情做出响应。智能体的循环是事件驱动的：</p>
@@ -261,21 +295,37 @@ Transformations →  Input→output tests, integration tests, before/after diffs
 <p><strong>契约（Contracts）</strong> 定义接口约定。输入输出的形状。&quot;这个 API 端点接受 <code>{ userId: string }</code> 的 JSON 请求体，返回 <code>{ status: &#39;active&#39; | &#39;suspended&#39; }</code>。&quot;契约通过类型检查、Schema 验证和 API 一致性测试来验证。</p>
 <p><strong>约束（Constraints）</strong> 定义不变量和边界。无论发生什么变更都必须保持为真的条件。&quot;不能有公共 API 的破坏性变更。&quot;&quot;p99 响应延迟低于 200ms。&quot;&quot;所有用户数据静态加密。&quot;约束通过属性测试、基准断言和不变量检查来验证。</p>
 <p><strong>变换（Transformations）</strong> 定义前后状态差异。工作应该产生的实际状态变化。&quot;当前部署耗时 12 分钟，经过这次优化后应低于 4 分钟。&quot;变换通过集成测试、差异比对和可测量的基准来验证。</p>
-<pre><code class="language-text">CCT 维度     →  确定性验证方式
-─────────────────────────────────────────────
-Contracts    →  类型检查、Schema 验证、API 一致性
-Constraints  →  属性测试、不变量断言、边界检查
-Transformations →  输入→输出测试、集成测试、前后差异对比</code></pre><p>关键洞察：CCT 的每个维度都直接映射到一类确定性测试。&quot;完成&quot;不是人类的主观判断，而是测试套件通过。智能体在工作开始前定义&quot;正确&quot;的样子，根据这个定义生成测试，然后用测试结果决定是继续还是标记完成。</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>CCT 维度     →  确定性验证方式</span></span>
+<span class="line"><span>─────────────────────────────────────────────</span></span>
+<span class="line"><span>Contracts    →  类型检查、Schema 验证、API 一致性</span></span>
+<span class="line"><span>Constraints  →  属性测试、不变量断言、边界检查</span></span>
+<span class="line"><span>Transformations →  输入→输出测试、集成测试、前后差异对比</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>关键洞察：CCT 的每个维度都直接映射到一类确定性测试。&quot;完成&quot;不是人类的主观判断，而是测试套件通过。智能体在工作开始前定义&quot;正确&quot;的样子，根据这个定义生成测试，然后用测试结果决定是继续还是标记完成。</p>
 <p>这形成了闭环：</p>
-<pre><code class="language-text">智能体被唤醒（事件）
-  → 审视 Scope + 上下文
-  → 生成意图（Task 或 Mission）
-  → 定义验收标准（CCT）
-  → 工作执行
-  → 根据标准生成测试
-  → 运行测试
-  → 通过？ → TaskComplete 事件 → 智能体被唤醒
-  → 失败？ → TaskFailed 事件 → 智能体被唤醒，调整方案</code></pre><p>验证环节中没有人类。验收标准本身就是治理机制。</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>智能体被唤醒（事件）</span></span>
+<span class="line"><span>  → 审视 Scope + 上下文</span></span>
+<span class="line"><span>  → 生成意图（Task 或 Mission）</span></span>
+<span class="line"><span>  → 定义验收标准（CCT）</span></span>
+<span class="line"><span>  → 工作执行</span></span>
+<span class="line"><span>  → 根据标准生成测试</span></span>
+<span class="line"><span>  → 运行测试</span></span>
+<span class="line"><span>  → 通过？ → TaskComplete 事件 → 智能体被唤醒</span></span>
+<span class="line"><span>  → 失败？ → TaskFailed 事件 → 智能体被唤醒，调整方案</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>验证环节中没有人类。验收标准本身就是治理机制。</p>
 <h2>什么会改变</h2>
 <p>这不是给现有智能体框架加一个功能。这是对智能体本质的结构性转变。</p>
 <p><strong>从短暂到持久。</strong> 智能体不再为一个任务启动然后消失。只要 Scope 存在，它们就存在。它们积累经验，构建技能，培养针对特定领域的判断力。</p>
@@ -304,7 +354,7 @@ Transformations →  输入→输出测试、集成测试、前后差异对比</
       <p>&copy; 2026 Shiqi Mei</p>
     </footer>
   </div>
-  <script type="module" src="/js/highlight.js"></script>
+  <script src="/js/copy-code.js" defer></script>
   <script src="/js/lang-toggle.js"></script>
   <script src="/js/search.js"></script>
   <script>

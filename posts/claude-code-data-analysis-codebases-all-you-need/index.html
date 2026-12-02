@@ -16,7 +16,9 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Claude Code for Data Analysis: Large Datasets as Codebases is All You Need">
   <meta name="twitter:description" content="How to use Claude Code for enterprise data analysis by transforming the problem into codebase file editing. Covers embeddings + clustering limitations, the IR workflow pattern, parallel Task agents, and report validation to prevent hallucinations.">
-  <link rel="icon" type="image/png" href="/avatar.png">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="alternate" type="application/rss+xml" hreflang="en" title="Shiqi Mei (English)" href="/feed.xml">
   <link rel="alternate" type="application/rss+xml" hreflang="zh" title="Shiqi Mei（中文）" href="/zh/feed.xml">
@@ -52,7 +54,7 @@
       </header>
 
       <div class="post-content">
-        <img src="/images/claude-code-data-analysis-pipeline.svg" class="post-hero on-paper">
+        <img src="/images/claude-code-data-analysis-pipeline.svg" class="post-hero on-paper" width="1400" height="1150" fetchpriority="high" decoding="async">
 
 <div class="lang-en">
 <p>Working with large datasets (100K-1M records) for consulting and analysis presents unique challenges. Traditional approaches often fall short when you need to extract the top 100 themes, generate insights, and produce enterprise-quality reports.</p>
@@ -98,15 +100,23 @@
 <li>使用小模型生成簇摘要</li>
 </ol>
 
-</div><pre><code class="language-text">Raw JSON Data (25K articles)
-    ↓ [Qwen3-Embedding-0.6B, 1024 dims]
-Embedding Vectors
-    ↓ [HDBSCAN, conservative params]
-L1 Clusters (30-150 clusters)
-    ↓ [Recursive if &gt; 10K tokens]
-L2/L3 Sub-clusters
-    ↓ [Qwen3-30B summaries]
-Cluster Summaries</code></pre><div class="lang-en">
+</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Raw JSON Data (25K articles)</span></span>
+<span class="line"><span>    ↓ [Qwen3-Embedding-0.6B, 1024 dims]</span></span>
+<span class="line"><span>Embedding Vectors</span></span>
+<span class="line"><span>    ↓ [HDBSCAN, conservative params]</span></span>
+<span class="line"><span>L1 Clusters (30-150 clusters)</span></span>
+<span class="line"><span>    ↓ [Recursive if > 10K tokens]</span></span>
+<span class="line"><span>L2/L3 Sub-clusters</span></span>
+<span class="line"><span>    ↓ [Qwen3-30B summaries]</span></span>
+<span class="line"><span>Cluster Summaries</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><div class="lang-en">
 <p><strong>Why it fails:</strong> News data is sparse, not dense. HDBSCAN works well when data naturally forms clusters. But news articles cover diverse topics with weak semantic connections.</p>
 <p>Results:</p>
 <ul>
@@ -192,13 +202,21 @@ Cluster Summaries</code></pre><div class="lang-en">
 </ul>
 <p>重新定义问题：将数据集问题转换为代码库问题。</p>
 
-</div><pre><code class="language-text">Excel/JSON Data
-    ↓ [Preprocessing scripts]
-CSV Files (row-based, compact format)
-    ↓ [Split into chunks]
-200 lines per file × N files
-    ↓ [Claude Code operates on files]
-Tagged/Labeled/Merged CSV Files</code></pre><div class="lang-en">
+</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Excel/JSON Data</span></span>
+<span class="line"><span>    ↓ [Preprocessing scripts]</span></span>
+<span class="line"><span>CSV Files (row-based, compact format)</span></span>
+<span class="line"><span>    ↓ [Split into chunks]</span></span>
+<span class="line"><span>200 lines per file × N files</span></span>
+<span class="line"><span>    ↓ [Claude Code operates on files]</span></span>
+<span class="line"><span>Tagged/Labeled/Merged CSV Files</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><div class="lang-en">
 <h3>The Conversion</h3>
 <ol>
 <li><strong>Dump data to CSV</strong>: Export from Excel/JSON to row-based CSV</li>
@@ -220,8 +238,16 @@ Tagged/Labeled/Merged CSV Files</code></pre><div class="lang-en">
 <p>一个20万条记录的数据集变成约1000个 CSV 文件。这是正常的代码库规模。Claude Code 自然地处理这些。</p>
 <h3>示例：大规模标注</h3>
 
-</div><pre><code class="language-diff">- Column A|Column B|...
-+ Tag1,Tag2,Tag3|Column A|Column B|...</code></pre><div class="lang-en">
+</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#B31D28">- Column A|Column B|...</span></span>
+<span class="line"><span style="color:#22863A">+ Tag1,Tag2,Tag3|Column A|Column B|...</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><div class="lang-en">
 <p>Claude Code edits each CSV file, adding classification tags to each row. The operation is familiar - it&#39;s just file editing.</p>
 <h2>Parallel Task Agents</h2>
 <p>Claude Code can run up to 10 Task agents simultaneously. For labeling tasks, assign one agent per CSV chunk:</p>
@@ -231,27 +257,35 @@ Tagged/Labeled/Merged CSV Files</code></pre><div class="lang-en">
 <h2>并行 Task 智能体</h2>
 <p>Claude Code 可以同时运行最多10个 Task 智能体。对于标注任务，为每个 CSV 块分配一个智能体：</p>
 
-</div><pre><code class="language-text">Running 10 Task agents... (ctrl+o to expand)
-   ├─ Tag batch 1 summaries · 12 tool uses
-   │  ⎿  Processing summary_01.csv...
-   ├─ Tag batch 2 summaries · 8 tool uses
-   │  ⎿  Processing summary_02.csv...
-   ├─ Tag batch 3 summaries · 15 tool uses
-   │  ⎿  Processing summary_03.csv...
-   ├─ Tag batch 4 summaries · 11 tool uses
-   │  ⎿  Processing summary_04.csv...
-   ├─ Tag batch 5 summaries · 9 tool uses
-   │  ⎿  Processing summary_05.csv...
-   ├─ Tag batch 6 summaries · 14 tool uses
-   │  ⎿  Processing summary_06.csv...
-   ├─ Tag batch 7 summaries · 7 tool uses
-   │  ⎿  Processing summary_07.csv...
-   ├─ Tag batch 8 summaries · 13 tool uses
-   │  ⎿  Processing summary_08.csv...
-   ├─ Tag batch 9 summaries · 10 tool uses
-   │  ⎿  Processing summary_09.csv...
-   └─ Tag batch 10 summaries · 6 tool uses
-      ⎿  Processing summary_10.csv...</code></pre><div class="lang-en">
+</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Running 10 Task agents... (ctrl+o to expand)</span></span>
+<span class="line"><span>   ├─ Tag batch 1 summaries · 12 tool uses</span></span>
+<span class="line"><span>   │  ⎿  Processing summary_01.csv...</span></span>
+<span class="line"><span>   ├─ Tag batch 2 summaries · 8 tool uses</span></span>
+<span class="line"><span>   │  ⎿  Processing summary_02.csv...</span></span>
+<span class="line"><span>   ├─ Tag batch 3 summaries · 15 tool uses</span></span>
+<span class="line"><span>   │  ⎿  Processing summary_03.csv...</span></span>
+<span class="line"><span>   ├─ Tag batch 4 summaries · 11 tool uses</span></span>
+<span class="line"><span>   │  ⎿  Processing summary_04.csv...</span></span>
+<span class="line"><span>   ├─ Tag batch 5 summaries · 9 tool uses</span></span>
+<span class="line"><span>   │  ⎿  Processing summary_05.csv...</span></span>
+<span class="line"><span>   ├─ Tag batch 6 summaries · 14 tool uses</span></span>
+<span class="line"><span>   │  ⎿  Processing summary_06.csv...</span></span>
+<span class="line"><span>   ├─ Tag batch 7 summaries · 7 tool uses</span></span>
+<span class="line"><span>   │  ⎿  Processing summary_07.csv...</span></span>
+<span class="line"><span>   ├─ Tag batch 8 summaries · 13 tool uses</span></span>
+<span class="line"><span>   │  ⎿  Processing summary_08.csv...</span></span>
+<span class="line"><span>   ├─ Tag batch 9 summaries · 10 tool uses</span></span>
+<span class="line"><span>   │  ⎿  Processing summary_09.csv...</span></span>
+<span class="line"><span>   └─ Tag batch 10 summaries · 6 tool uses</span></span>
+<span class="line"><span>      ⎿  Processing summary_10.csv...</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><div class="lang-en">
 <p>This is 10x parallelism for data processing tasks. The Task tool is one of Claude Code&#39;s most powerful features for consulting work.</p>
 <h2>The IR Workflow Pattern</h2>
 <p>IR = Intermediate Representation. This is the key architectural pattern for reliable report generation.</p>
@@ -261,15 +295,23 @@ Tagged/Labeled/Merged CSV Files</code></pre><div class="lang-en">
 <h2>IR 工作流模式</h2>
 <p>IR = 中间表示。这是可靠报告生成的关键架构模式。</p>
 
-</div><pre><code class="language-text">Raw CSV Data
-    ↓ [Labeling, merging, re-ranking, scoring]
-PostgreSQL Database (with tags)
-    ↓ [Query and filter]
-IR (Intermediate Representation - JSON)
-    ↓ [Normalization Task agents]
-Normalized IR (deduplicated, translated)
-    ↓ [Report generation scripts]
-Final Reports (Markdown → XLSX/PPT/PDF)</code></pre><div class="lang-en">
+</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Raw CSV Data</span></span>
+<span class="line"><span>    ↓ [Labeling, merging, re-ranking, scoring]</span></span>
+<span class="line"><span>PostgreSQL Database (with tags)</span></span>
+<span class="line"><span>    ↓ [Query and filter]</span></span>
+<span class="line"><span>IR (Intermediate Representation - JSON)</span></span>
+<span class="line"><span>    ↓ [Normalization Task agents]</span></span>
+<span class="line"><span>Normalized IR (deduplicated, translated)</span></span>
+<span class="line"><span>    ↓ [Report generation scripts]</span></span>
+<span class="line"><span>Final Reports (Markdown → XLSX/PPT/PDF)</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><div class="lang-en">
 <h3>Why IR Matters</h3>
 <p>IR provides a checkpoint between data processing and report generation:</p>
 <ol>
@@ -319,13 +361,21 @@ Final Reports (Markdown → XLSX/PPT/PDF)</code></pre><div class="lang-en">
 <h2>报告验证：防止幻觉</h2>
 <p>关键创新：<strong>验证报告中的每个事实都有来源引用。</strong></p>
 
-</div><pre><code class="language-text">Report Markdown
-    ↓ [Extract facts script]
-.validation.json (dates, numbers, claims)
-    ↓ [Parallel Task agents search sources]
-Source references added
-    ↓ [Verification script]
-Check for NOT_FOUND entries</code></pre><div class="lang-en">
+</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Report Markdown</span></span>
+<span class="line"><span>    ↓ [Extract facts script]</span></span>
+<span class="line"><span>.validation.json (dates, numbers, claims)</span></span>
+<span class="line"><span>    ↓ [Parallel Task agents search sources]</span></span>
+<span class="line"><span>Source references added</span></span>
+<span class="line"><span>    ↓ [Verification script]</span></span>
+<span class="line"><span>Check for NOT_FOUND entries</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><div class="lang-en">
 <h3>The report-validator Skill</h3>
 <p>A 3-step workflow:</p>
 <ol>
@@ -375,12 +425,20 @@ Check for NOT_FOUND entries</code></pre><div class="lang-en">
 <h2>Agent Skills：封装专业知识</h2>
 <p>Claude Code Skills 是封装领域专业知识的可复用指令集。</p>
 
-</div><pre><code class="language-text">.claude/skills/
-├── generate-report/     # Two-phase IR → Report workflow
-├── tag-summaries/       # Multi-tag classification
-├── report-validator/    # Fact verification
-├── xlsx/                # Excel generation with formulas
-└── analyze-cluster/     # Cluster metadata extraction</code></pre><div class="lang-en">
+</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>.claude/skills/</span></span>
+<span class="line"><span>├── generate-report/     # Two-phase IR → Report workflow</span></span>
+<span class="line"><span>├── tag-summaries/       # Multi-tag classification</span></span>
+<span class="line"><span>├── report-validator/    # Fact verification</span></span>
+<span class="line"><span>├── xlsx/                # Excel generation with formulas</span></span>
+<span class="line"><span>└── analyze-cluster/     # Cluster metadata extraction</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><div class="lang-en">
 <h3>Key Skills for Data Analysis</h3>
 <p><strong>generate-report</strong>: Orchestrates the full pipeline</p>
 <ul>
@@ -428,7 +486,7 @@ Check for NOT_FOUND entries</code></pre><div class="lang-en">
 </ul>
 <h2>完整架构</h2>
 
-</div><img class="on-paper" src="/images/claude-code-data-analysis-architecture.svg" style="width:100%;max-width:700px;margin:1.5rem auto;display:block;">
+</div><img class="on-paper" src="/images/claude-code-data-analysis-architecture.svg" style="width:100%;max-width:700px;margin:1.5rem auto;display:block;" width="800" height="700" loading="lazy" decoding="async">
 
 <div class="lang-en">
 <h2>Key Takeaways</h2>
@@ -476,7 +534,7 @@ Check for NOT_FOUND entries</code></pre><div class="lang-en">
       <p>&copy; 2026 Shiqi Mei</p>
     </footer>
   </div>
-  <script type="module" src="/js/highlight.js"></script>
+  <script src="/js/copy-code.js" defer></script>
   <script src="/js/lang-toggle.js"></script>
   <script src="/js/search.js"></script>
   <script>

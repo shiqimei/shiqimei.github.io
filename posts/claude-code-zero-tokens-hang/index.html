@@ -16,7 +16,9 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Fixing Claude Code &quot;0 Tokens&quot; Hang: macOS Proxy and SSE Streaming">
   <meta name="twitter:description" content="Why Claude Code hangs at &quot;0 tokens&quot; when macOS has disabled-but-configured proxy settings that interfere with SSE streaming.">
-  <link rel="icon" type="image/png" href="/avatar.png">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="alternate" type="application/rss+xml" hreflang="en" title="Shiqi Mei (English)" href="/feed.xml">
   <link rel="alternate" type="application/rss+xml" hreflang="zh" title="Shiqi Mei（中文）" href="/zh/feed.xml">
@@ -59,12 +61,28 @@
 <p>The issue stemmed from macOS network proxy settings combined with Clash proxy injection.</p>
 <h3>The Problem Chain</h3>
 <p><strong>1. macOS had proxy settings configured but disabled:</strong></p>
-<pre><code class="language-bash">networksetup -getwebproxy Wi-Fi
-Enabled: No          # Proxy is &quot;disabled&quot;
-Server: 127.0.0.1    # But server address still configured
-Port: 7897</code></pre><p><strong>2. Clash was reading this config</strong> and injecting proxy environment variables into terminal sessions:</p>
-<pre><code class="language-bash">HTTP_PROXY=http://127.0.0.1:7897
-HTTPS_PROXY=http://127.0.0.1:7897</code></pre><p><strong>3. Claude Code respects these proxy env vars</strong> and routes API requests through the proxy.</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">networksetup</span><span style="color:#005CC5"> -getwebproxy</span><span style="color:#032F62"> Wi-Fi</span></span>
+<span class="line"><span style="color:#6F42C1">Enabled:</span><span style="color:#032F62"> No</span><span style="color:#6A737D">          # Proxy is "disabled"</span></span>
+<span class="line"><span style="color:#6F42C1">Server:</span><span style="color:#005CC5"> 127.0.0.1</span><span style="color:#6A737D">    # But server address still configured</span></span>
+<span class="line"><span style="color:#6F42C1">Port:</span><span style="color:#005CC5"> 7897</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p><strong>2. Clash was reading this config</strong> and injecting proxy environment variables into terminal sessions:</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">HTTP_PROXY</span><span style="color:#D73A49">=</span><span style="color:#032F62">http://127.0.0.1:7897</span></span>
+<span class="line"><span style="color:#24292E">HTTPS_PROXY</span><span style="color:#D73A49">=</span><span style="color:#032F62">http://127.0.0.1:7897</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p><strong>3. Claude Code respects these proxy env vars</strong> and routes API requests through the proxy.</p>
 <p><strong>4. The proxy wasn&#39;t properly handling SSE (Server-Sent Events) streaming:</strong></p>
 <ul>
 <li>Claude Code uses SSE for real-time token streaming</li>
@@ -74,28 +92,60 @@ HTTPS_PROXY=http://127.0.0.1:7897</code></pre><p><strong>3. Claude Code respects
 <h2>Solutions</h2>
 <h3>Solution 1: Clear macOS Proxy Config Entirely</h3>
 <p>Remove the proxy server settings completely, not just disable them:</p>
-<pre><code class="language-bash">networksetup -setwebproxy Wi-Fi &quot;&quot; &quot;&quot; off
-networksetup -setsecurewebproxy Wi-Fi &quot;&quot; &quot;&quot; off</code></pre><h3>Solution 2: Bypass Proxy for Anthropic Domains</h3>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">networksetup</span><span style="color:#005CC5"> -setwebproxy</span><span style="color:#032F62"> Wi-Fi</span><span style="color:#032F62"> ""</span><span style="color:#032F62"> ""</span><span style="color:#032F62"> off</span></span>
+<span class="line"><span style="color:#6F42C1">networksetup</span><span style="color:#005CC5"> -setsecurewebproxy</span><span style="color:#032F62"> Wi-Fi</span><span style="color:#032F62"> ""</span><span style="color:#032F62"> ""</span><span style="color:#032F62"> off</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><h3>Solution 2: Bypass Proxy for Anthropic Domains</h3>
 <p>Add to <code>~/.zshrc</code> or <code>~/.zshenv</code>:</p>
-<pre><code class="language-bash">export NO_PROXY=&quot;api.anthropic.com,claude.ai,statsig.anthropic.com,sentry.io,localhost,127.0.0.1&quot;
-export no_proxy=&quot;$NO_PROXY&quot;</code></pre><p>Then reload:</p>
-<pre><code class="language-bash">source ~/.zshrc</code></pre><h2>Diagnostic Commands</h2>
-<pre><code class="language-bash"># Check proxy env vars
-echo $HTTP_PROXY $HTTPS_PROXY
-
-# Check macOS network proxy config
-networksetup -getwebproxy Wi-Fi
-networksetup -getsecurewebproxy Wi-Fi
-
-# Test direct connection to Anthropic
-curl -4 -v --connect-timeout 5 https://api.anthropic.com
-
-# Test connection bypassing proxy
-unset HTTP_PROXY HTTPS_PROXY
-curl -v --connect-timeout 5 https://api.anthropic.com
-
-# Run Claude with debug
-claude --debug</code></pre><h2>Key Takeaway</h2>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">export</span><span style="color:#24292E"> NO_PROXY</span><span style="color:#D73A49">=</span><span style="color:#032F62">"api.anthropic.com,claude.ai,statsig.anthropic.com,sentry.io,localhost,127.0.0.1"</span></span>
+<span class="line"><span style="color:#D73A49">export</span><span style="color:#24292E"> no_proxy</span><span style="color:#D73A49">=</span><span style="color:#032F62">"</span><span style="color:#24292E">$NO_PROXY</span><span style="color:#032F62">"</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>Then reload:</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#005CC5">source</span><span style="color:#032F62"> ~/.zshrc</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><h2>Diagnostic Commands</h2>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># Check proxy env vars</span></span>
+<span class="line"><span style="color:#005CC5">echo</span><span style="color:#24292E"> $HTTP_PROXY $HTTPS_PROXY</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Check macOS network proxy config</span></span>
+<span class="line"><span style="color:#6F42C1">networksetup</span><span style="color:#005CC5"> -getwebproxy</span><span style="color:#032F62"> Wi-Fi</span></span>
+<span class="line"><span style="color:#6F42C1">networksetup</span><span style="color:#005CC5"> -getsecurewebproxy</span><span style="color:#032F62"> Wi-Fi</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Test direct connection to Anthropic</span></span>
+<span class="line"><span style="color:#6F42C1">curl</span><span style="color:#005CC5"> -4</span><span style="color:#005CC5"> -v</span><span style="color:#005CC5"> --connect-timeout</span><span style="color:#005CC5"> 5</span><span style="color:#032F62"> https://api.anthropic.com</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Test connection bypassing proxy</span></span>
+<span class="line"><span style="color:#005CC5">unset</span><span style="color:#032F62"> HTTP_PROXY</span><span style="color:#032F62"> HTTPS_PROXY</span></span>
+<span class="line"><span style="color:#6F42C1">curl</span><span style="color:#005CC5"> -v</span><span style="color:#005CC5"> --connect-timeout</span><span style="color:#005CC5"> 5</span><span style="color:#032F62"> https://api.anthropic.com</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Run Claude with debug</span></span>
+<span class="line"><span style="color:#6F42C1">claude</span><span style="color:#005CC5"> --debug</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><h2>Key Takeaway</h2>
 <p>The proxy was &quot;disabled&quot; in macOS UI but the server address remained configured. Clash read this config and injected proxy env vars into terminal sessions. Claude Code tried to route through a proxy that wasn&#39;t handling streaming connections properly, causing the &quot;0 tokens&quot; hang.</p>
 <p>When debugging similar issues, check both the macOS system proxy settings and any proxy environment variables in your shell. A &quot;disabled&quot; proxy with residual configuration can still affect CLI tools.</p>
 
@@ -106,12 +156,28 @@ claude --debug</code></pre><h2>Key Takeaway</h2>
 <p>问题源于 macOS 网络代理设置与 Clash 代理注入的结合。</p>
 <h3>问题链</h3>
 <p><strong>1. macOS 代理设置已配置但被禁用：</strong></p>
-<pre><code class="language-bash">networksetup -getwebproxy Wi-Fi
-Enabled: No          # 代理已&quot;禁用&quot;
-Server: 127.0.0.1    # 但服务器地址仍然配置着
-Port: 7897</code></pre><p><strong>2. Clash 读取了这个配置</strong>并将代理环境变量注入到终端会话中：</p>
-<pre><code class="language-bash">HTTP_PROXY=http://127.0.0.1:7897
-HTTPS_PROXY=http://127.0.0.1:7897</code></pre><p><strong>3. Claude Code 遵守这些代理环境变量</strong>并通过代理路由 API 请求。</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">networksetup</span><span style="color:#005CC5"> -getwebproxy</span><span style="color:#032F62"> Wi-Fi</span></span>
+<span class="line"><span style="color:#6F42C1">Enabled:</span><span style="color:#032F62"> No</span><span style="color:#6A737D">          # 代理已"禁用"</span></span>
+<span class="line"><span style="color:#6F42C1">Server:</span><span style="color:#005CC5"> 127.0.0.1</span><span style="color:#6A737D">    # 但服务器地址仍然配置着</span></span>
+<span class="line"><span style="color:#6F42C1">Port:</span><span style="color:#005CC5"> 7897</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p><strong>2. Clash 读取了这个配置</strong>并将代理环境变量注入到终端会话中：</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">HTTP_PROXY</span><span style="color:#D73A49">=</span><span style="color:#032F62">http://127.0.0.1:7897</span></span>
+<span class="line"><span style="color:#24292E">HTTPS_PROXY</span><span style="color:#D73A49">=</span><span style="color:#032F62">http://127.0.0.1:7897</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p><strong>3. Claude Code 遵守这些代理环境变量</strong>并通过代理路由 API 请求。</p>
 <p><strong>4. 代理没有正确处理 SSE（Server-Sent Events）流：</strong></p>
 <ul>
 <li>Claude Code 使用 SSE 进行实时 token 流式传输</li>
@@ -121,28 +187,60 @@ HTTPS_PROXY=http://127.0.0.1:7897</code></pre><p><strong>3. Claude Code 遵守�
 <h2>解决方案</h2>
 <h3>方案 1：完全清除 macOS 代理配置</h3>
 <p>完全移除代理服务器设置，而不仅仅是禁用它们：</p>
-<pre><code class="language-bash">networksetup -setwebproxy Wi-Fi &quot;&quot; &quot;&quot; off
-networksetup -setsecurewebproxy Wi-Fi &quot;&quot; &quot;&quot; off</code></pre><h3>方案 2：为 Anthropic 域名绕过代理</h3>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">networksetup</span><span style="color:#005CC5"> -setwebproxy</span><span style="color:#032F62"> Wi-Fi</span><span style="color:#032F62"> ""</span><span style="color:#032F62"> ""</span><span style="color:#032F62"> off</span></span>
+<span class="line"><span style="color:#6F42C1">networksetup</span><span style="color:#005CC5"> -setsecurewebproxy</span><span style="color:#032F62"> Wi-Fi</span><span style="color:#032F62"> ""</span><span style="color:#032F62"> ""</span><span style="color:#032F62"> off</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><h3>方案 2：为 Anthropic 域名绕过代理</h3>
 <p>添加到 <code>~/.zshrc</code> 或 <code>~/.zshenv</code>：</p>
-<pre><code class="language-bash">export NO_PROXY=&quot;api.anthropic.com,claude.ai,statsig.anthropic.com,sentry.io,localhost,127.0.0.1&quot;
-export no_proxy=&quot;$NO_PROXY&quot;</code></pre><p>然后重新加载：</p>
-<pre><code class="language-bash">source ~/.zshrc</code></pre><h2>诊断命令</h2>
-<pre><code class="language-bash"># 检查代理环境变量
-echo $HTTP_PROXY $HTTPS_PROXY
-
-# 检查 macOS 网络代理配置
-networksetup -getwebproxy Wi-Fi
-networksetup -getsecurewebproxy Wi-Fi
-
-# 测试到 Anthropic 的直接连接
-curl -4 -v --connect-timeout 5 https://api.anthropic.com
-
-# 测试绕过代理的连接
-unset HTTP_PROXY HTTPS_PROXY
-curl -v --connect-timeout 5 https://api.anthropic.com
-
-# 使用调试模式运行 Claude
-claude --debug</code></pre><h2>关键要点</h2>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">export</span><span style="color:#24292E"> NO_PROXY</span><span style="color:#D73A49">=</span><span style="color:#032F62">"api.anthropic.com,claude.ai,statsig.anthropic.com,sentry.io,localhost,127.0.0.1"</span></span>
+<span class="line"><span style="color:#D73A49">export</span><span style="color:#24292E"> no_proxy</span><span style="color:#D73A49">=</span><span style="color:#032F62">"</span><span style="color:#24292E">$NO_PROXY</span><span style="color:#032F62">"</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>然后重新加载：</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#005CC5">source</span><span style="color:#032F62"> ~/.zshrc</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><h2>诊断命令</h2>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># 检查代理环境变量</span></span>
+<span class="line"><span style="color:#005CC5">echo</span><span style="color:#24292E"> $HTTP_PROXY $HTTPS_PROXY</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 检查 macOS 网络代理配置</span></span>
+<span class="line"><span style="color:#6F42C1">networksetup</span><span style="color:#005CC5"> -getwebproxy</span><span style="color:#032F62"> Wi-Fi</span></span>
+<span class="line"><span style="color:#6F42C1">networksetup</span><span style="color:#005CC5"> -getsecurewebproxy</span><span style="color:#032F62"> Wi-Fi</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 测试到 Anthropic 的直接连接</span></span>
+<span class="line"><span style="color:#6F42C1">curl</span><span style="color:#005CC5"> -4</span><span style="color:#005CC5"> -v</span><span style="color:#005CC5"> --connect-timeout</span><span style="color:#005CC5"> 5</span><span style="color:#032F62"> https://api.anthropic.com</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 测试绕过代理的连接</span></span>
+<span class="line"><span style="color:#005CC5">unset</span><span style="color:#032F62"> HTTP_PROXY</span><span style="color:#032F62"> HTTPS_PROXY</span></span>
+<span class="line"><span style="color:#6F42C1">curl</span><span style="color:#005CC5"> -v</span><span style="color:#005CC5"> --connect-timeout</span><span style="color:#005CC5"> 5</span><span style="color:#032F62"> https://api.anthropic.com</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 使用调试模式运行 Claude</span></span>
+<span class="line"><span style="color:#6F42C1">claude</span><span style="color:#005CC5"> --debug</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><h2>关键要点</h2>
 <p>代理在 macOS UI 中是&quot;禁用&quot;的，但服务器地址仍然配置着。Clash 读取了这个配置并将代理环境变量注入到终端会话中。Claude Code 尝试通过一个没有正确处理流式连接的代理进行路由，导致 &quot;0 tokens&quot; 挂起。</p>
 <p>调试类似问题时，检查 macOS 系统代理设置和 shell 中的任何代理环境变量。带有残留配置的&quot;禁用&quot;代理仍然会影响 CLI 工具。</p>
 
@@ -154,7 +252,7 @@ claude --debug</code></pre><h2>关键要点</h2>
       <p>&copy; 2026 Shiqi Mei</p>
     </footer>
   </div>
-  <script type="module" src="/js/highlight.js"></script>
+  <script src="/js/copy-code.js" defer></script>
   <script src="/js/lang-toggle.js"></script>
   <script src="/js/search.js"></script>
   <script>

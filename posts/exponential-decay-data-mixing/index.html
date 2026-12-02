@@ -16,7 +16,9 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Mixing High-Quality Data into Large Datasets with Exponential Decay">
   <meta name="twitter:description" content="A practical technique for distributing curated records across large datasets using exponential decay, ensuring quality surfaces early without clustering.">
-  <link rel="icon" type="image/png" href="/avatar.png">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="alternate" type="application/rss+xml" hreflang="en" title="Shiqi Mei (English)" href="/feed.xml">
   <link rel="alternate" type="application/rss+xml" hreflang="zh" title="Shiqi Mei（中文）" href="/zh/feed.xml">
@@ -76,14 +78,30 @@
 </ul>
 <h2>The Math</h2>
 <p>Exponential decay follows the formula:</p>
-<pre><code class="language-text">count(bucket_i) = initial_count × decay_factor^i</code></pre><p>For our case with 1,000 quality records across 10,000 positions (10 buckets of 1,000 each):</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>count(bucket_i) = initial_count × decay_factor^i</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>For our case with 1,000 quality records across 10,000 positions (10 buckets of 1,000 each):</p>
 <ul>
 <li>We want ~300 in the first bucket (30% density)</li>
 <li>We need to find a decay factor that distributes the remaining 700 across buckets 2-10</li>
 </ul>
 <p>Solving for decay factor <code>k</code>:</p>
-<pre><code class="language-text">300 × (1 + k + k² + ... + k⁹) = 1000
-300 × (1 - k¹⁰) / (1 - k) = 1000</code></pre><p>This gives us <code>k ≈ 0.72</code>.</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>300 × (1 + k + k² + ... + k⁹) = 1000</span></span>
+<span class="line"><span>300 × (1 - k¹⁰) / (1 - k) = 1000</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>This gives us <code>k ≈ 0.72</code>.</p>
 <h2>The Distribution</h2>
 <p>With initial count = 300 and decay factor = 0.72:</p>
 <table>
@@ -172,73 +190,97 @@
 <h2>Implementation</h2>
 <p>The algorithm has three steps:</p>
 <p><strong>Step 1: Calculate bucket targets</strong></p>
-<pre><code class="language-typescript">function calculateBucketTargets(
-  totalPositions: number,
-  totalQuality: number,
-  firstBucketCount: number,
-  decayFactor: number,
-  bucketSize: number
-): number[] {
-  const numBuckets = Math.ceil(totalPositions / bucketSize);
-  const targets: number[] = [];
-
-  let count = firstBucketCount;
-  for (let i = 0; i &lt; numBuckets; i++) {
-    targets.push(Math.round(count));
-    count *= decayFactor;
-  }
-
-  // Scale to match total
-  const sum = targets.reduce((a, b) =&gt; a + b, 0);
-  const scale = totalQuality / sum;
-  return targets.map(t =&gt; Math.round(t * scale));
-}</code></pre><p><strong>Step 2: Randomly assign positions within each bucket</strong></p>
-<pre><code class="language-typescript">function randomPositions(
-  start: number,
-  end: number,
-  count: number
-): number[] {
-  const available = Array.from(
-    { length: end - start },
-    (_, i) =&gt; start + i
-  );
-  const selected: number[] = [];
-
-  for (let i = 0; i &lt; count &amp;&amp; available.length &gt; 0; i++) {
-    const idx = Math.floor(Math.random() * available.length);
-    selected.push(available[idx]);
-    available.splice(idx, 1);
-  }
-
-  return selected;
-}</code></pre><p><strong>Step 3: Build the final dataset</strong></p>
-<pre><code class="language-typescript">// Assign quality records to positions
-const qualityPositions = new Set&lt;number&gt;();
-let qualityIdx = 0;
-
-for (let bucket = 0; bucket &lt; bucketTargets.length; bucket++) {
-  const start = bucket * BUCKET_SIZE;
-  const end = Math.min((bucket + 1) * BUCKET_SIZE, totalPositions);
-  const count = bucketTargets[bucket];
-
-  const positions = randomPositions(start, end, count);
-  positions.forEach(p =&gt; qualityPositions.add(p));
-}
-
-// Place records
-const result = new Array(totalPositions);
-const shuffledQuality = shuffle(qualityRecords);
-
-let qIdx = 0;
-let nIdx = 0;
-
-for (let i = 0; i &lt; totalPositions; i++) {
-  if (qualityPositions.has(i)) {
-    result[i] = shuffledQuality[qIdx++];
-  } else {
-    result[i] = noiseRecords[nIdx++];
-  }
-}</code></pre><h2>Tuning the Parameters</h2>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">function</span><span style="color:#6F42C1"> calculateBucketTargets</span><span style="color:#24292E">(</span></span>
+<span class="line"><span style="color:#E36209">  totalPositions</span><span style="color:#D73A49">:</span><span style="color:#005CC5"> number</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#E36209">  totalQuality</span><span style="color:#D73A49">:</span><span style="color:#005CC5"> number</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#E36209">  firstBucketCount</span><span style="color:#D73A49">:</span><span style="color:#005CC5"> number</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#E36209">  decayFactor</span><span style="color:#D73A49">:</span><span style="color:#005CC5"> number</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#E36209">  bucketSize</span><span style="color:#D73A49">:</span><span style="color:#005CC5"> number</span></span>
+<span class="line"><span style="color:#24292E">)</span><span style="color:#D73A49">:</span><span style="color:#005CC5"> number</span><span style="color:#24292E">[] {</span></span>
+<span class="line"><span style="color:#D73A49">  const</span><span style="color:#005CC5"> numBuckets</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> Math.</span><span style="color:#6F42C1">ceil</span><span style="color:#24292E">(totalPositions </span><span style="color:#D73A49">/</span><span style="color:#24292E"> bucketSize);</span></span>
+<span class="line"><span style="color:#D73A49">  const</span><span style="color:#005CC5"> targets</span><span style="color:#D73A49">:</span><span style="color:#005CC5"> number</span><span style="color:#24292E">[] </span><span style="color:#D73A49">=</span><span style="color:#24292E"> [];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49">  let</span><span style="color:#24292E"> count </span><span style="color:#D73A49">=</span><span style="color:#24292E"> firstBucketCount;</span></span>
+<span class="line"><span style="color:#D73A49">  for</span><span style="color:#24292E"> (</span><span style="color:#D73A49">let</span><span style="color:#24292E"> i </span><span style="color:#D73A49">=</span><span style="color:#005CC5"> 0</span><span style="color:#24292E">; i </span><span style="color:#D73A49">&#x3C;</span><span style="color:#24292E"> numBuckets; i</span><span style="color:#D73A49">++</span><span style="color:#24292E">) {</span></span>
+<span class="line"><span style="color:#24292E">    targets.</span><span style="color:#6F42C1">push</span><span style="color:#24292E">(Math.</span><span style="color:#6F42C1">round</span><span style="color:#24292E">(count));</span></span>
+<span class="line"><span style="color:#24292E">    count </span><span style="color:#D73A49">*=</span><span style="color:#24292E"> decayFactor;</span></span>
+<span class="line"><span style="color:#24292E">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">  // Scale to match total</span></span>
+<span class="line"><span style="color:#D73A49">  const</span><span style="color:#005CC5"> sum</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> targets.</span><span style="color:#6F42C1">reduce</span><span style="color:#24292E">((</span><span style="color:#E36209">a</span><span style="color:#24292E">, </span><span style="color:#E36209">b</span><span style="color:#24292E">) </span><span style="color:#D73A49">=></span><span style="color:#24292E"> a </span><span style="color:#D73A49">+</span><span style="color:#24292E"> b, </span><span style="color:#005CC5">0</span><span style="color:#24292E">);</span></span>
+<span class="line"><span style="color:#D73A49">  const</span><span style="color:#005CC5"> scale</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> totalQuality </span><span style="color:#D73A49">/</span><span style="color:#24292E"> sum;</span></span>
+<span class="line"><span style="color:#D73A49">  return</span><span style="color:#24292E"> targets.</span><span style="color:#6F42C1">map</span><span style="color:#24292E">(</span><span style="color:#E36209">t</span><span style="color:#D73A49"> =></span><span style="color:#24292E"> Math.</span><span style="color:#6F42C1">round</span><span style="color:#24292E">(t </span><span style="color:#D73A49">*</span><span style="color:#24292E"> scale));</span></span>
+<span class="line"><span style="color:#24292E">}</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p><strong>Step 2: Randomly assign positions within each bucket</strong></p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">function</span><span style="color:#6F42C1"> randomPositions</span><span style="color:#24292E">(</span></span>
+<span class="line"><span style="color:#E36209">  start</span><span style="color:#D73A49">:</span><span style="color:#005CC5"> number</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#E36209">  end</span><span style="color:#D73A49">:</span><span style="color:#005CC5"> number</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#E36209">  count</span><span style="color:#D73A49">:</span><span style="color:#005CC5"> number</span></span>
+<span class="line"><span style="color:#24292E">)</span><span style="color:#D73A49">:</span><span style="color:#005CC5"> number</span><span style="color:#24292E">[] {</span></span>
+<span class="line"><span style="color:#D73A49">  const</span><span style="color:#005CC5"> available</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> Array.</span><span style="color:#6F42C1">from</span><span style="color:#24292E">(</span></span>
+<span class="line"><span style="color:#24292E">    { length: end </span><span style="color:#D73A49">-</span><span style="color:#24292E"> start },</span></span>
+<span class="line"><span style="color:#24292E">    (</span><span style="color:#E36209">_</span><span style="color:#24292E">, </span><span style="color:#E36209">i</span><span style="color:#24292E">) </span><span style="color:#D73A49">=></span><span style="color:#24292E"> start </span><span style="color:#D73A49">+</span><span style="color:#24292E"> i</span></span>
+<span class="line"><span style="color:#24292E">  );</span></span>
+<span class="line"><span style="color:#D73A49">  const</span><span style="color:#005CC5"> selected</span><span style="color:#D73A49">:</span><span style="color:#005CC5"> number</span><span style="color:#24292E">[] </span><span style="color:#D73A49">=</span><span style="color:#24292E"> [];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49">  for</span><span style="color:#24292E"> (</span><span style="color:#D73A49">let</span><span style="color:#24292E"> i </span><span style="color:#D73A49">=</span><span style="color:#005CC5"> 0</span><span style="color:#24292E">; i </span><span style="color:#D73A49">&#x3C;</span><span style="color:#24292E"> count </span><span style="color:#D73A49">&#x26;&#x26;</span><span style="color:#24292E"> available.</span><span style="color:#005CC5">length</span><span style="color:#D73A49"> ></span><span style="color:#005CC5"> 0</span><span style="color:#24292E">; i</span><span style="color:#D73A49">++</span><span style="color:#24292E">) {</span></span>
+<span class="line"><span style="color:#D73A49">    const</span><span style="color:#005CC5"> idx</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> Math.</span><span style="color:#6F42C1">floor</span><span style="color:#24292E">(Math.</span><span style="color:#6F42C1">random</span><span style="color:#24292E">() </span><span style="color:#D73A49">*</span><span style="color:#24292E"> available.</span><span style="color:#005CC5">length</span><span style="color:#24292E">);</span></span>
+<span class="line"><span style="color:#24292E">    selected.</span><span style="color:#6F42C1">push</span><span style="color:#24292E">(available[idx]);</span></span>
+<span class="line"><span style="color:#24292E">    available.</span><span style="color:#6F42C1">splice</span><span style="color:#24292E">(idx, </span><span style="color:#005CC5">1</span><span style="color:#24292E">);</span></span>
+<span class="line"><span style="color:#24292E">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49">  return</span><span style="color:#24292E"> selected;</span></span>
+<span class="line"><span style="color:#24292E">}</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p><strong>Step 3: Build the final dataset</strong></p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// Assign quality records to positions</span></span>
+<span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> qualityPositions</span><span style="color:#D73A49"> =</span><span style="color:#D73A49"> new</span><span style="color:#6F42C1"> Set</span><span style="color:#24292E">&#x3C;</span><span style="color:#005CC5">number</span><span style="color:#24292E">>();</span></span>
+<span class="line"><span style="color:#D73A49">let</span><span style="color:#24292E"> qualityIdx </span><span style="color:#D73A49">=</span><span style="color:#005CC5"> 0</span><span style="color:#24292E">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49">for</span><span style="color:#24292E"> (</span><span style="color:#D73A49">let</span><span style="color:#24292E"> bucket </span><span style="color:#D73A49">=</span><span style="color:#005CC5"> 0</span><span style="color:#24292E">; bucket </span><span style="color:#D73A49">&#x3C;</span><span style="color:#24292E"> bucketTargets.</span><span style="color:#005CC5">length</span><span style="color:#24292E">; bucket</span><span style="color:#D73A49">++</span><span style="color:#24292E">) {</span></span>
+<span class="line"><span style="color:#D73A49">  const</span><span style="color:#005CC5"> start</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> bucket </span><span style="color:#D73A49">*</span><span style="color:#005CC5"> BUCKET_SIZE</span><span style="color:#24292E">;</span></span>
+<span class="line"><span style="color:#D73A49">  const</span><span style="color:#005CC5"> end</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> Math.</span><span style="color:#6F42C1">min</span><span style="color:#24292E">((bucket </span><span style="color:#D73A49">+</span><span style="color:#005CC5"> 1</span><span style="color:#24292E">) </span><span style="color:#D73A49">*</span><span style="color:#005CC5"> BUCKET_SIZE</span><span style="color:#24292E">, totalPositions);</span></span>
+<span class="line"><span style="color:#D73A49">  const</span><span style="color:#005CC5"> count</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> bucketTargets[bucket];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49">  const</span><span style="color:#005CC5"> positions</span><span style="color:#D73A49"> =</span><span style="color:#6F42C1"> randomPositions</span><span style="color:#24292E">(start, end, count);</span></span>
+<span class="line"><span style="color:#24292E">  positions.</span><span style="color:#6F42C1">forEach</span><span style="color:#24292E">(</span><span style="color:#E36209">p</span><span style="color:#D73A49"> =></span><span style="color:#24292E"> qualityPositions.</span><span style="color:#6F42C1">add</span><span style="color:#24292E">(p));</span></span>
+<span class="line"><span style="color:#24292E">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">// Place records</span></span>
+<span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> result</span><span style="color:#D73A49"> =</span><span style="color:#D73A49"> new</span><span style="color:#6F42C1"> Array</span><span style="color:#24292E">(totalPositions);</span></span>
+<span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> shuffledQuality</span><span style="color:#D73A49"> =</span><span style="color:#6F42C1"> shuffle</span><span style="color:#24292E">(qualityRecords);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49">let</span><span style="color:#24292E"> qIdx </span><span style="color:#D73A49">=</span><span style="color:#005CC5"> 0</span><span style="color:#24292E">;</span></span>
+<span class="line"><span style="color:#D73A49">let</span><span style="color:#24292E"> nIdx </span><span style="color:#D73A49">=</span><span style="color:#005CC5"> 0</span><span style="color:#24292E">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49">for</span><span style="color:#24292E"> (</span><span style="color:#D73A49">let</span><span style="color:#24292E"> i </span><span style="color:#D73A49">=</span><span style="color:#005CC5"> 0</span><span style="color:#24292E">; i </span><span style="color:#D73A49">&#x3C;</span><span style="color:#24292E"> totalPositions; i</span><span style="color:#D73A49">++</span><span style="color:#24292E">) {</span></span>
+<span class="line"><span style="color:#D73A49">  if</span><span style="color:#24292E"> (qualityPositions.</span><span style="color:#6F42C1">has</span><span style="color:#24292E">(i)) {</span></span>
+<span class="line"><span style="color:#24292E">    result[i] </span><span style="color:#D73A49">=</span><span style="color:#24292E"> shuffledQuality[qIdx</span><span style="color:#D73A49">++</span><span style="color:#24292E">];</span></span>
+<span class="line"><span style="color:#24292E">  } </span><span style="color:#D73A49">else</span><span style="color:#24292E"> {</span></span>
+<span class="line"><span style="color:#24292E">    result[i] </span><span style="color:#D73A49">=</span><span style="color:#24292E"> noiseRecords[nIdx</span><span style="color:#D73A49">++</span><span style="color:#24292E">];</span></span>
+<span class="line"><span style="color:#24292E">  }</span></span>
+<span class="line"><span style="color:#24292E">}</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><h2>Tuning the Parameters</h2>
 <p><strong>Decay factor controls the curve steepness:</strong></p>
 <table>
 <thead>
@@ -336,14 +378,30 @@ for (let i = 0; i &lt; totalPositions; i++) {
 </ul>
 <h2>数学原理</h2>
 <p>指数衰减遵循公式：</p>
-<pre><code class="language-text">count(bucket_i) = initial_count × decay_factor^i</code></pre><p>对于我们的案例，1000条高质量记录分布在10000个位置（10个各1000的桶）：</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>count(bucket_i) = initial_count × decay_factor^i</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>对于我们的案例，1000条高质量记录分布在10000个位置（10个各1000的桶）：</p>
 <ul>
 <li>我们希望第一个桶有约300条（30%密度）</li>
 <li>我们需要找到一个衰减因子，将剩余700条分布在第2-10个桶</li>
 </ul>
 <p>求解衰减因子<code>k</code>：</p>
-<pre><code class="language-text">300 × (1 + k + k² + ... + k⁹) = 1000
-300 × (1 - k¹⁰) / (1 - k) = 1000</code></pre><p>得到<code>k ≈ 0.72</code>。</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>300 × (1 + k + k² + ... + k⁹) = 1000</span></span>
+<span class="line"><span>300 × (1 - k¹⁰) / (1 - k) = 1000</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>得到<code>k ≈ 0.72</code>。</p>
 <h2>分布结果</h2>
 <p>初始数量 = 300，衰减因子 = 0.72：</p>
 <table>
@@ -432,73 +490,97 @@ for (let i = 0; i &lt; totalPositions; i++) {
 <h2>实现</h2>
 <p>算法分三步：</p>
 <p><strong>步骤1：计算各桶目标数量</strong></p>
-<pre><code class="language-typescript">function calculateBucketTargets(
-  totalPositions: number,
-  totalQuality: number,
-  firstBucketCount: number,
-  decayFactor: number,
-  bucketSize: number
-): number[] {
-  const numBuckets = Math.ceil(totalPositions / bucketSize);
-  const targets: number[] = [];
-
-  let count = firstBucketCount;
-  for (let i = 0; i &lt; numBuckets; i++) {
-    targets.push(Math.round(count));
-    count *= decayFactor;
-  }
-
-  // 缩放以匹配总数
-  const sum = targets.reduce((a, b) =&gt; a + b, 0);
-  const scale = totalQuality / sum;
-  return targets.map(t =&gt; Math.round(t * scale));
-}</code></pre><p><strong>步骤2：在每个桶内随机分配位置</strong></p>
-<pre><code class="language-typescript">function randomPositions(
-  start: number,
-  end: number,
-  count: number
-): number[] {
-  const available = Array.from(
-    { length: end - start },
-    (_, i) =&gt; start + i
-  );
-  const selected: number[] = [];
-
-  for (let i = 0; i &lt; count &amp;&amp; available.length &gt; 0; i++) {
-    const idx = Math.floor(Math.random() * available.length);
-    selected.push(available[idx]);
-    available.splice(idx, 1);
-  }
-
-  return selected;
-}</code></pre><p><strong>步骤3：构建最终数据集</strong></p>
-<pre><code class="language-typescript">// 将高质量记录分配到位置
-const qualityPositions = new Set&lt;number&gt;();
-let qualityIdx = 0;
-
-for (let bucket = 0; bucket &lt; bucketTargets.length; bucket++) {
-  const start = bucket * BUCKET_SIZE;
-  const end = Math.min((bucket + 1) * BUCKET_SIZE, totalPositions);
-  const count = bucketTargets[bucket];
-
-  const positions = randomPositions(start, end, count);
-  positions.forEach(p =&gt; qualityPositions.add(p));
-}
-
-// 放置记录
-const result = new Array(totalPositions);
-const shuffledQuality = shuffle(qualityRecords);
-
-let qIdx = 0;
-let nIdx = 0;
-
-for (let i = 0; i &lt; totalPositions; i++) {
-  if (qualityPositions.has(i)) {
-    result[i] = shuffledQuality[qIdx++];
-  } else {
-    result[i] = noiseRecords[nIdx++];
-  }
-}</code></pre><h2>参数调优</h2>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">function</span><span style="color:#6F42C1"> calculateBucketTargets</span><span style="color:#24292E">(</span></span>
+<span class="line"><span style="color:#E36209">  totalPositions</span><span style="color:#D73A49">:</span><span style="color:#005CC5"> number</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#E36209">  totalQuality</span><span style="color:#D73A49">:</span><span style="color:#005CC5"> number</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#E36209">  firstBucketCount</span><span style="color:#D73A49">:</span><span style="color:#005CC5"> number</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#E36209">  decayFactor</span><span style="color:#D73A49">:</span><span style="color:#005CC5"> number</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#E36209">  bucketSize</span><span style="color:#D73A49">:</span><span style="color:#005CC5"> number</span></span>
+<span class="line"><span style="color:#24292E">)</span><span style="color:#D73A49">:</span><span style="color:#005CC5"> number</span><span style="color:#24292E">[] {</span></span>
+<span class="line"><span style="color:#D73A49">  const</span><span style="color:#005CC5"> numBuckets</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> Math.</span><span style="color:#6F42C1">ceil</span><span style="color:#24292E">(totalPositions </span><span style="color:#D73A49">/</span><span style="color:#24292E"> bucketSize);</span></span>
+<span class="line"><span style="color:#D73A49">  const</span><span style="color:#005CC5"> targets</span><span style="color:#D73A49">:</span><span style="color:#005CC5"> number</span><span style="color:#24292E">[] </span><span style="color:#D73A49">=</span><span style="color:#24292E"> [];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49">  let</span><span style="color:#24292E"> count </span><span style="color:#D73A49">=</span><span style="color:#24292E"> firstBucketCount;</span></span>
+<span class="line"><span style="color:#D73A49">  for</span><span style="color:#24292E"> (</span><span style="color:#D73A49">let</span><span style="color:#24292E"> i </span><span style="color:#D73A49">=</span><span style="color:#005CC5"> 0</span><span style="color:#24292E">; i </span><span style="color:#D73A49">&#x3C;</span><span style="color:#24292E"> numBuckets; i</span><span style="color:#D73A49">++</span><span style="color:#24292E">) {</span></span>
+<span class="line"><span style="color:#24292E">    targets.</span><span style="color:#6F42C1">push</span><span style="color:#24292E">(Math.</span><span style="color:#6F42C1">round</span><span style="color:#24292E">(count));</span></span>
+<span class="line"><span style="color:#24292E">    count </span><span style="color:#D73A49">*=</span><span style="color:#24292E"> decayFactor;</span></span>
+<span class="line"><span style="color:#24292E">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">  // 缩放以匹配总数</span></span>
+<span class="line"><span style="color:#D73A49">  const</span><span style="color:#005CC5"> sum</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> targets.</span><span style="color:#6F42C1">reduce</span><span style="color:#24292E">((</span><span style="color:#E36209">a</span><span style="color:#24292E">, </span><span style="color:#E36209">b</span><span style="color:#24292E">) </span><span style="color:#D73A49">=></span><span style="color:#24292E"> a </span><span style="color:#D73A49">+</span><span style="color:#24292E"> b, </span><span style="color:#005CC5">0</span><span style="color:#24292E">);</span></span>
+<span class="line"><span style="color:#D73A49">  const</span><span style="color:#005CC5"> scale</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> totalQuality </span><span style="color:#D73A49">/</span><span style="color:#24292E"> sum;</span></span>
+<span class="line"><span style="color:#D73A49">  return</span><span style="color:#24292E"> targets.</span><span style="color:#6F42C1">map</span><span style="color:#24292E">(</span><span style="color:#E36209">t</span><span style="color:#D73A49"> =></span><span style="color:#24292E"> Math.</span><span style="color:#6F42C1">round</span><span style="color:#24292E">(t </span><span style="color:#D73A49">*</span><span style="color:#24292E"> scale));</span></span>
+<span class="line"><span style="color:#24292E">}</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p><strong>步骤2：在每个桶内随机分配位置</strong></p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">function</span><span style="color:#6F42C1"> randomPositions</span><span style="color:#24292E">(</span></span>
+<span class="line"><span style="color:#E36209">  start</span><span style="color:#D73A49">:</span><span style="color:#005CC5"> number</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#E36209">  end</span><span style="color:#D73A49">:</span><span style="color:#005CC5"> number</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#E36209">  count</span><span style="color:#D73A49">:</span><span style="color:#005CC5"> number</span></span>
+<span class="line"><span style="color:#24292E">)</span><span style="color:#D73A49">:</span><span style="color:#005CC5"> number</span><span style="color:#24292E">[] {</span></span>
+<span class="line"><span style="color:#D73A49">  const</span><span style="color:#005CC5"> available</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> Array.</span><span style="color:#6F42C1">from</span><span style="color:#24292E">(</span></span>
+<span class="line"><span style="color:#24292E">    { length: end </span><span style="color:#D73A49">-</span><span style="color:#24292E"> start },</span></span>
+<span class="line"><span style="color:#24292E">    (</span><span style="color:#E36209">_</span><span style="color:#24292E">, </span><span style="color:#E36209">i</span><span style="color:#24292E">) </span><span style="color:#D73A49">=></span><span style="color:#24292E"> start </span><span style="color:#D73A49">+</span><span style="color:#24292E"> i</span></span>
+<span class="line"><span style="color:#24292E">  );</span></span>
+<span class="line"><span style="color:#D73A49">  const</span><span style="color:#005CC5"> selected</span><span style="color:#D73A49">:</span><span style="color:#005CC5"> number</span><span style="color:#24292E">[] </span><span style="color:#D73A49">=</span><span style="color:#24292E"> [];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49">  for</span><span style="color:#24292E"> (</span><span style="color:#D73A49">let</span><span style="color:#24292E"> i </span><span style="color:#D73A49">=</span><span style="color:#005CC5"> 0</span><span style="color:#24292E">; i </span><span style="color:#D73A49">&#x3C;</span><span style="color:#24292E"> count </span><span style="color:#D73A49">&#x26;&#x26;</span><span style="color:#24292E"> available.</span><span style="color:#005CC5">length</span><span style="color:#D73A49"> ></span><span style="color:#005CC5"> 0</span><span style="color:#24292E">; i</span><span style="color:#D73A49">++</span><span style="color:#24292E">) {</span></span>
+<span class="line"><span style="color:#D73A49">    const</span><span style="color:#005CC5"> idx</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> Math.</span><span style="color:#6F42C1">floor</span><span style="color:#24292E">(Math.</span><span style="color:#6F42C1">random</span><span style="color:#24292E">() </span><span style="color:#D73A49">*</span><span style="color:#24292E"> available.</span><span style="color:#005CC5">length</span><span style="color:#24292E">);</span></span>
+<span class="line"><span style="color:#24292E">    selected.</span><span style="color:#6F42C1">push</span><span style="color:#24292E">(available[idx]);</span></span>
+<span class="line"><span style="color:#24292E">    available.</span><span style="color:#6F42C1">splice</span><span style="color:#24292E">(idx, </span><span style="color:#005CC5">1</span><span style="color:#24292E">);</span></span>
+<span class="line"><span style="color:#24292E">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49">  return</span><span style="color:#24292E"> selected;</span></span>
+<span class="line"><span style="color:#24292E">}</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p><strong>步骤3：构建最终数据集</strong></p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// 将高质量记录分配到位置</span></span>
+<span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> qualityPositions</span><span style="color:#D73A49"> =</span><span style="color:#D73A49"> new</span><span style="color:#6F42C1"> Set</span><span style="color:#24292E">&#x3C;</span><span style="color:#005CC5">number</span><span style="color:#24292E">>();</span></span>
+<span class="line"><span style="color:#D73A49">let</span><span style="color:#24292E"> qualityIdx </span><span style="color:#D73A49">=</span><span style="color:#005CC5"> 0</span><span style="color:#24292E">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49">for</span><span style="color:#24292E"> (</span><span style="color:#D73A49">let</span><span style="color:#24292E"> bucket </span><span style="color:#D73A49">=</span><span style="color:#005CC5"> 0</span><span style="color:#24292E">; bucket </span><span style="color:#D73A49">&#x3C;</span><span style="color:#24292E"> bucketTargets.</span><span style="color:#005CC5">length</span><span style="color:#24292E">; bucket</span><span style="color:#D73A49">++</span><span style="color:#24292E">) {</span></span>
+<span class="line"><span style="color:#D73A49">  const</span><span style="color:#005CC5"> start</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> bucket </span><span style="color:#D73A49">*</span><span style="color:#005CC5"> BUCKET_SIZE</span><span style="color:#24292E">;</span></span>
+<span class="line"><span style="color:#D73A49">  const</span><span style="color:#005CC5"> end</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> Math.</span><span style="color:#6F42C1">min</span><span style="color:#24292E">((bucket </span><span style="color:#D73A49">+</span><span style="color:#005CC5"> 1</span><span style="color:#24292E">) </span><span style="color:#D73A49">*</span><span style="color:#005CC5"> BUCKET_SIZE</span><span style="color:#24292E">, totalPositions);</span></span>
+<span class="line"><span style="color:#D73A49">  const</span><span style="color:#005CC5"> count</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> bucketTargets[bucket];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49">  const</span><span style="color:#005CC5"> positions</span><span style="color:#D73A49"> =</span><span style="color:#6F42C1"> randomPositions</span><span style="color:#24292E">(start, end, count);</span></span>
+<span class="line"><span style="color:#24292E">  positions.</span><span style="color:#6F42C1">forEach</span><span style="color:#24292E">(</span><span style="color:#E36209">p</span><span style="color:#D73A49"> =></span><span style="color:#24292E"> qualityPositions.</span><span style="color:#6F42C1">add</span><span style="color:#24292E">(p));</span></span>
+<span class="line"><span style="color:#24292E">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">// 放置记录</span></span>
+<span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> result</span><span style="color:#D73A49"> =</span><span style="color:#D73A49"> new</span><span style="color:#6F42C1"> Array</span><span style="color:#24292E">(totalPositions);</span></span>
+<span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> shuffledQuality</span><span style="color:#D73A49"> =</span><span style="color:#6F42C1"> shuffle</span><span style="color:#24292E">(qualityRecords);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49">let</span><span style="color:#24292E"> qIdx </span><span style="color:#D73A49">=</span><span style="color:#005CC5"> 0</span><span style="color:#24292E">;</span></span>
+<span class="line"><span style="color:#D73A49">let</span><span style="color:#24292E"> nIdx </span><span style="color:#D73A49">=</span><span style="color:#005CC5"> 0</span><span style="color:#24292E">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49">for</span><span style="color:#24292E"> (</span><span style="color:#D73A49">let</span><span style="color:#24292E"> i </span><span style="color:#D73A49">=</span><span style="color:#005CC5"> 0</span><span style="color:#24292E">; i </span><span style="color:#D73A49">&#x3C;</span><span style="color:#24292E"> totalPositions; i</span><span style="color:#D73A49">++</span><span style="color:#24292E">) {</span></span>
+<span class="line"><span style="color:#D73A49">  if</span><span style="color:#24292E"> (qualityPositions.</span><span style="color:#6F42C1">has</span><span style="color:#24292E">(i)) {</span></span>
+<span class="line"><span style="color:#24292E">    result[i] </span><span style="color:#D73A49">=</span><span style="color:#24292E"> shuffledQuality[qIdx</span><span style="color:#D73A49">++</span><span style="color:#24292E">];</span></span>
+<span class="line"><span style="color:#24292E">  } </span><span style="color:#D73A49">else</span><span style="color:#24292E"> {</span></span>
+<span class="line"><span style="color:#24292E">    result[i] </span><span style="color:#D73A49">=</span><span style="color:#24292E"> noiseRecords[nIdx</span><span style="color:#D73A49">++</span><span style="color:#24292E">];</span></span>
+<span class="line"><span style="color:#24292E">  }</span></span>
+<span class="line"><span style="color:#24292E">}</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><h2>参数调优</h2>
 <p><strong>衰减因子控制曲线陡峭程度：</strong></p>
 <table>
 <thead>
@@ -580,7 +662,7 @@ for (let i = 0; i &lt; totalPositions; i++) {
       <p>&copy; 2026 Shiqi Mei</p>
     </footer>
   </div>
-  <script type="module" src="/js/highlight.js"></script>
+  <script src="/js/copy-code.js" defer></script>
   <script src="/js/lang-toggle.js"></script>
   <script src="/js/search.js"></script>
   <script>

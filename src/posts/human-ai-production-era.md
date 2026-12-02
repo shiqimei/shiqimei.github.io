@@ -4,7 +4,7 @@ date: 2026-01-12
 excerpt: On the paradigm shift from human-centric to agent-centric tools, the progressive automation of work, and what it means for human society.
 ---
 
-<img src="/images/human-ai-production-era.jpg" class="post-hero">
+<img src="/images/human-ai-production-era.jpg" srcset="/images/human-ai-production-era-1408.jpg 1408w, /images/human-ai-production-era.jpg 3840w" sizes="(min-width: 740px) 700px, calc(100vw - 40px)" class="post-hero">
 
 <div class="lang-en">
 

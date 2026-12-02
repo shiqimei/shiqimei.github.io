@@ -16,7 +16,9 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Deepin Boot Maker Not Recognizing USB Drive">
   <meta name="twitter:description" content="Why PE tools cause USB drives to be misidentified as local disks, and how to work around it.">
-  <link rel="icon" type="image/png" href="/avatar.png">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="alternate" type="application/rss+xml" hreflang="en" title="Shiqi Mei (English)" href="/feed.xml">
   <link rel="alternate" type="application/rss+xml" hreflang="zh" title="Shiqi Mei（中文）" href="/zh/feed.xml">
@@ -81,14 +83,22 @@
 </ul>
 <h2>Alternative: Reset USB to Removable Mode</h2>
 <p>On some USB drives, you can reset to removable mode using the <code>diskpart</code> command, though this doesn&#39;t work on all drives:</p>
-<pre><code class="language-bash"># Run as Administrator
-diskpart
-list disk
-select disk X    # Replace X with your USB disk number
-clean
-create partition primary
-format fs=fat32 quick
-exit</code></pre><p>If the drive still shows as &quot;Basic&quot; instead of &quot;Removable&quot; after this, the PE environment workaround is your best option.</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># Run as Administrator</span></span>
+<span class="line"><span style="color:#6F42C1">diskpart</span></span>
+<span class="line"><span style="color:#6F42C1">list</span><span style="color:#032F62"> disk</span></span>
+<span class="line"><span style="color:#D73A49">select</span><span style="color:#24292E"> disk X    </span><span style="color:#6A737D"># Replace X with your USB disk number</span></span>
+<span class="line"><span style="color:#6F42C1">clean</span></span>
+<span class="line"><span style="color:#6F42C1">create</span><span style="color:#032F62"> partition</span><span style="color:#032F62"> primary</span></span>
+<span class="line"><span style="color:#6F42C1">format</span><span style="color:#032F62"> fs=fat32</span><span style="color:#032F62"> quick</span></span>
+<span class="line"><span style="color:#005CC5">exit</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>If the drive still shows as &quot;Basic&quot; instead of &quot;Removable&quot; after this, the PE environment workaround is your best option.</p>
 
 </div><div class="lang-zh">
 <p>使用 Windows PE 工具创建可启动 USB 驱动器后，我发现 Deepin 启动盘制作工具无法再检测到我的 USB 驱动器。格式化驱动器、重启电脑——都没用。以下是发生的情况以及如何修复。</p>
@@ -119,14 +129,22 @@ exit</code></pre><p>If the drive still shows as &quot;Basic&quot; instead of &qu
 </ul>
 <h2>替代方案：将 USB 重置为可移动模式</h2>
 <p>在某些 USB 驱动器上，你可以使用 <code>diskpart</code> 命令重置为可移动模式，但这并非对所有驱动器都有效：</p>
-<pre><code class="language-bash"># 以管理员身份运行
-diskpart
-list disk
-select disk X    # 将 X 替换为你的 USB 磁盘编号
-clean
-create partition primary
-format fs=fat32 quick
-exit</code></pre><p>如果驱动器在此之后仍显示为&quot;基本&quot;而不是&quot;可移动&quot;，PE 环境解决方法是你的最佳选择。</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># 以管理员身份运行</span></span>
+<span class="line"><span style="color:#6F42C1">diskpart</span></span>
+<span class="line"><span style="color:#6F42C1">list</span><span style="color:#032F62"> disk</span></span>
+<span class="line"><span style="color:#D73A49">select</span><span style="color:#24292E"> disk X    </span><span style="color:#6A737D"># 将 X 替换为你的 USB 磁盘编号</span></span>
+<span class="line"><span style="color:#6F42C1">clean</span></span>
+<span class="line"><span style="color:#6F42C1">create</span><span style="color:#032F62"> partition</span><span style="color:#032F62"> primary</span></span>
+<span class="line"><span style="color:#6F42C1">format</span><span style="color:#032F62"> fs=fat32</span><span style="color:#032F62"> quick</span></span>
+<span class="line"><span style="color:#005CC5">exit</span></span></code></pre>
+        <button class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>如果驱动器在此之后仍显示为&quot;基本&quot;而不是&quot;可移动&quot;，PE 环境解决方法是你的最佳选择。</p>
 
 </div>
       </div>
@@ -136,7 +154,7 @@ exit</code></pre><p>如果驱动器在此之后仍显示为&quot;基本&quot;而
       <p>&copy; 2026 Shiqi Mei</p>
     </footer>
   </div>
-  <script type="module" src="/js/highlight.js"></script>
+  <script src="/js/copy-code.js" defer></script>
   <script src="/js/lang-toggle.js"></script>
   <script src="/js/search.js"></script>
   <script>
