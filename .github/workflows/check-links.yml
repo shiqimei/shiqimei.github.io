@@ -18,6 +18,8 @@ jobs:
       - run: npm run check-links
       # Share-card meta: every post and page has og/twitter/description tags, og:url absolute
       - run: npm run check-meta
+      # Share preview images (images/og/) match the current titles and card design; checks hashes only, renders nothing
+      - run: npm run check-og-images
       # Structured data: every post has a BlogPosting JSON-LD that matches its front matter, the home page has WebSite + Person
       - run: npm run check-jsonld
       # Page speed guard: image sizes and lazy loading, no third-party fonts/scripts, size budgets

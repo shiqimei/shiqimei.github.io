@@ -16,7 +16,8 @@ Static blog site for Shiqi Mei hosted at https://shiqimei.github.io
 │   ├── index.html       # Homepage template
 │   └── gists.html       # Gists page template
 ├── scripts/
-│   └── build.js         # Build script
+│   ├── build.js         # Build script
+│   └── og-images.js     # Share preview images (images/og/)
 ├── package.json         # Dependencies
 ├── posts/               # Generated HTML posts
 ├── index.html           # Generated homepage
@@ -107,7 +108,9 @@ This generates:
 - `socialMetaTags()` in `scripts/build.js` writes meta description, og:title/description/url/type/site_name/locale, twitter:card (and article:published_time + og:locale:alternate zh_CN on posts) into posts, `index.html` and `gists.html` via `{{SOCIAL_META}}`; `about.html` / `projects.html` carry the same tags by hand
 - og:url is the absolute plain URL (`https://shiqimei.github.io/posts/slug`). Tags are English: `?lang=zh` serves the same HTML and crawlers do not run JS
 - `scripts/check-meta.js` (`npm run check-meta`, end of `npm run build`, and CI) fails if any page lacks a tag or has a relative og:url; `--show <slug|file>` prints a page's tags
-- Only posts with `ogImage` frontmatter have a preview image (`summary_large_image`); others use `twitter:card summary`
+- Every page has a 1200x630 preview image (`summary_large_image`). `scripts/og-images.js` (first step of `npm run build`) draws `images/og/<slug>.png` for each post (title, doodle, byline, date) and `images/og/site.png` (home, gists, about, projects) in headless Chrome with the site fonts, no network. A post's own `ogImage` front matter wins
+- The PNGs are committed with `images/og/manifest.json` (a hash of each card's inputs), so a build only redraws cards whose title, date or design changed; CI runs `npm run check-og-images`, which compares hashes without Chrome. After changing a title, run `npm run build` and commit `images/og/`
+- Card layout rules: WeChat crops the middle 630x630 square (keep the doodle frame inside x 285-915), X lays the title over the bottom-left (keep the bottom ~80px free of text). English cards only for now
 
 ### Structured data (JSON-LD)
 - `postJsonLd()` / `homeJsonLd()` in `scripts/build.js` append a `<script type="application/ld+json">` to `{{SOCIAL_META}}`: posts get a BlogPosting (headline, description, datePublished, inLanguage en, author, url, plus image from `ogImage`, dateModified from an optional `updated:` frontmatter date, and workTranslation to `?lang=zh` when bilingual); the home page gets WebSite + Person

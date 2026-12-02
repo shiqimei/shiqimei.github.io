@@ -2,11 +2,14 @@
 // Every post (both generated files: posts/slug.html and posts/slug/index.html), the home page, About, Projects and Gists must carry
 // meta description, og:title/description/url/type/site_name/locale and twitter:card, with an
 // absolute og:url equal to the page's own address. Posts must be og:type=article with
-// article:published_time. Usage: node scripts/check-meta.js [--show slug ...]
+// article:published_time. Every page has a preview image (og:image + twitter:image, summary_large_image):
+// a site image must exist in the repo as a PNG of the declared 1200x630 size and stay under 1 MB.
+// Usage: node scripts/check-meta.js [--show slug ...]
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import matter from 'gray-matter';
+import imageSize from 'image-size';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_URL = 'https://shiqimei.github.io';
@@ -52,7 +55,28 @@ function check(file, expectedUrl, { article, bilingual }) {
   if (bilingual && !alternates.includes('zh_CN')) errors.push('bilingual post without og:locale:alternate zh_CN');
   if (!['summary', 'summary_large_image'].includes(get('twitter:card')[0] || 'summary')) errors.push(`twitter:card is ${get('twitter:card')[0]}`);
   for (const k of ['og:image', 'twitter:image']) for (const v of get(k)) if (!/^https:\/\//.test(v)) errors.push(`${k} is not absolute: ${v}`);
+  errors.push(...checkImage(get));
   return { file, meta, errors };
+}
+
+const MAX_IMAGE_BYTES = 1024 * 1024;
+function checkImage(get) {
+  const errors = [];
+  const image = get('og:image')[0];
+  if (!image) return ['missing og:image'];
+  if (get('twitter:image')[0] !== image) errors.push('twitter:image differs from og:image');
+  if (get('twitter:card')[0] !== 'summary_large_image') errors.push('page with an image should use twitter:card summary_large_image');
+  if (!get('og:image:alt')[0]) errors.push('missing og:image:alt');
+  if (!image.startsWith(SITE_URL + '/')) return errors;
+  const file = path.join(ROOT, decodeURIComponent(new URL(image).pathname));
+  if (!fs.existsSync(file)) return [...errors, `og:image file missing: ${path.relative(ROOT, file)}`];
+  const { width, height, type } = imageSize(fs.readFileSync(file));
+  if (type !== 'png' || get('og:image:type')[0] !== 'image/png') errors.push(`og:image is ${type}, declared ${get('og:image:type')[0]}`);
+  if (String(width) !== get('og:image:width')[0] || String(height) !== get('og:image:height')[0]) {
+    errors.push(`og:image is ${width}x${height}, declared ${get('og:image:width')[0]}x${get('og:image:height')[0]}`);
+  }
+  if (fs.statSync(file).size > MAX_IMAGE_BYTES) errors.push(`og:image is over 1 MB: ${path.relative(ROOT, file)}`);
+  return errors;
 }
 
 function main() {
