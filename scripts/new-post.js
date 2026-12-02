@@ -5,13 +5,15 @@
 //
 // Usage: npm run new-post -- <slug> [--title "English title"] [--title-zh "中文标题"]
 //                                   [--date YYYY-MM-DD] [--topics a,b] [--excerpt "One or two sentences"]
+//        npm run new-post -- --topics   lists the topics to pick from (scripts/topics.js)
 // Anything not given is left as a TODO; CI (npm run check-posts) fails until no TODO is left.
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { DEFAULT_ROOT, SLUG_RE, isValidDate, checkPost, topicCounts, report } from './check-posts.js';
+import { TOPICS, TOPIC_IDS, MERGED_TOPICS } from './topics.js';
 
-const USAGE = 'Usage: npm run new-post -- <slug> [--title "English title"] [--title-zh "中文标题"] [--date YYYY-MM-DD] [--topics a,b] [--excerpt "…"]';
+const USAGE = 'Usage: npm run new-post -- <slug> [--title "English title"] [--title-zh "中文标题"] [--date YYYY-MM-DD] [--topics a,b] [--excerpt "…"]\n       npm run new-post -- --topics    (list the topics)';
 
 function parseArgs(argv) {
   const opts = {}, rest = [];
@@ -20,7 +22,9 @@ function parseArgs(argv) {
     const [flag, inline] = argv[i].split(/=(.*)/s);
     if (flag === '-h' || flag === '--help') opts.help = true;
     else if (names[flag]) {
-      const value = inline !== undefined ? inline : argv[++i];
+      let value = inline !== undefined ? inline : argv[++i];
+      // `--topics` alone lists the topics
+      if (flag === '--topics' && inline === undefined && (value === undefined || value.startsWith('-'))) { if (value !== undefined) i--; value = true; }
       if (value === undefined) throw new Error(`${flag} needs a value`);
       opts[names[flag]] = value;
     } else if (flag.startsWith('-')) throw new Error(`unknown option ${flag}`);
@@ -51,8 +55,15 @@ export function slugProblem(slug, root = DEFAULT_ROOT) {
 
 const q = s => JSON.stringify(s); // a JSON string is a valid double-quoted YAML string
 
-export function template({ slug, title, titleZh, date, topics, excerpt, inUse = [] }) {
-  const topicLine = topics && topics.length ? `topics: [${topics.join(', ')}]` : `topics: []  # TODO 1-3, reuse existing: ${inUse.join(', ')}`;
+// The topics to pick from, one per line: id, English / Chinese name, posts using it
+export function topicList(counts = new Map(), prefix = '') {
+  const width = Math.max(...TOPIC_IDS.map(t => t.length));
+  return TOPICS.map(t => `${prefix}${t.id.padEnd(width)}  ${t.en} / ${t.zh} (${counts.get(t.id) || 0})`).join('\n');
+}
+
+export function template({ slug, title, titleZh, date, topics, excerpt, counts }) {
+  const topicLine = topics && topics.length ? `topics: [${topics.join(', ')}]`
+    : `topics: []  # TODO pick 1-3 (they are the home page filters; post counts in brackets):\n${topicList(counts, '#   ')}`;
   return `---
 title: ${title ? q(title) : '"TODO English title"'}
 title_zh: ${titleZh ? q(titleZh) : '"TODO 中文标题"'}
@@ -91,6 +102,7 @@ export function newPost(argv, { log = console.log, root: defaultRoot = DEFAULT_R
     return 1;
   }
   if (opts.help) { log(USAGE); return 0; }
+  if (opts.topics === true) { log(`Topics (npm run new-post -- <slug> --topics a,b):\n${topicList(topicCounts(opts.root ? path.resolve(opts.root) : defaultRoot), '  ')}`); return 0; }
   const root = opts.root ? path.resolve(opts.root) : defaultRoot;
 
   const problems = [];
@@ -100,7 +112,9 @@ export function newPost(argv, { log = console.log, root: defaultRoot = DEFAULT_R
   if (!isValidDate(date)) problems.push(`--date "${date}" must be a real date written YYYY-MM-DD`);
   const topics = opts.topics ? opts.topics.split(',').map(t => t.trim()).filter(Boolean) : [];
   if (topics.length > 3) problems.push(`--topics: give 1-3, got ${topics.length}`);
-  for (const t of topics) if (!SLUG_RE.test(t)) problems.push(`--topics: "${t}" must be lowercase-hyphenated`);
+  for (const t of topics) {
+    if (!TOPIC_IDS.includes(t)) problems.push(`--topics: "${t}" is not one of the site's topics${MERGED_TOPICS[t] ? ` (merged into "${MERGED_TOPICS[t]}")` : ''}; pick from:\n${topicList(topicCounts(root), '      ')}`);
+  }
   if (problems.length) {
     for (const p of problems) log(`  ✗ ${p}`);
     log(`new-post: nothing written\n${USAGE}`);
@@ -109,13 +123,12 @@ export function newPost(argv, { log = console.log, root: defaultRoot = DEFAULT_R
 
   const file = path.join(root, 'src/posts', opts.slug + '.md');
   const counts = topicCounts(root);
-  const inUse = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([t]) => t);
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, template({ ...opts, date, topics, inUse }), { flag: 'wx' });
+  fs.writeFileSync(file, template({ ...opts, date, topics, counts }), { flag: 'wx' });
   fs.mkdirSync(path.join(root, 'images', opts.slug), { recursive: true });
   log(`new-post: wrote src/posts/${opts.slug}.md and created images/${opts.slug}/`);
 
-  const result = checkPost(file, { root, topics: topicCounts(root), warnNewTopics: true });
+  const result = checkPost(file, { root });
   report([{ slug: opts.slug, ...result }], { allowTodo: true, log });
   log(`Next: write both blocks and fill every TODO, then
   npm run check-posts -- ${opts.slug}    (this post only; fails while a TODO is left)

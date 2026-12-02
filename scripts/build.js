@@ -7,6 +7,7 @@ import { createHighlighter, bundledLanguages } from 'shiki';
 import imageSize from 'image-size';
 import { CARD_TINTS, CARD_DOODLES } from './sketch-art.js';
 import { COMMENT } from './html-comments.js';
+import { TOPICS, TOPIC_UI } from './topics.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -655,6 +656,50 @@ function readZhTemplate(name) {
   return fs.readFileSync(path.join(ROOT, 'templates', 'zh', name), 'utf-8');
 }
 
+// Topic filter on the home pages (BLO-29). The row of links sits above the post list; each card
+// carries data-topics. ?topic=<id> picks a topic: a tiny inline <head> script copies it to
+// <html data-topic> before anything paints and the rules below hide the other cards, so a shared
+// link opens already filtered, with no jump. The script after the row makes clicks change the
+// address without a reload (back/forward work) and sets aria-current. Without JS the row is hidden
+// (html.js) and every post shows.
+function topicHead() {
+  const ids = TOPICS.map(t => t.id);
+  const hide = ids.map(id => `html[data-topic="${id}"] .post-card:not([data-topics~="${id}"])`).join(',\n');
+  return `  <script>(function(d){d.classList.add('js');var t=new URLSearchParams(location.search).get('topic');if(${JSON.stringify(ids)}.indexOf(t)>-1)d.setAttribute('data-topic',t)})(document.documentElement)</script>
+  <style>
+${hide} { display: none; }
+  </style>
+`;
+}
+
+function topicFilter(posts, lang) {
+  const ui = TOPIC_UI[lang];
+  const home = lang === 'zh' ? '/zh/' : '/';
+  const sep = lang === 'zh' ? '：' : ': ';
+  const link = (id, name, n) => `      <a href="${id ? `${home}?topic=${id}` : home}" data-topic="${id}" data-status="${escapeAttribute(name + sep + ui.count(n))}"${id ? '' : ' aria-current="true"'}>${escapeAttribute(name)}</a>`;
+  const count = id => posts.filter(p => p.topics.includes(id)).length;
+  return `    <div class="topic-filter" role="group" aria-label="${ui.label}">
+${link('', ui.all, posts.length)}
+${TOPICS.map(t => link(t.id, t[lang], count(t.id))).join('\n')}
+    </div>
+    <p class="topic-status" role="status"></p>
+    <script>${TOPIC_SCRIPT}</script>
+`;
+}
+
+// Runs right after the row (so the row exists; the cards are filtered by CSS, see topicHead)
+const TOPIC_SCRIPT = `(function(){var d=document.documentElement,nav=document.querySelector('.topic-filter'),status=nav.nextElementSibling,links=nav.querySelectorAll('a');
+function cur(){return d.getAttribute('data-topic')||''}
+function reveal(){var c=nav.querySelector('[aria-current]'),r=c.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.left<n.left||r.right>n.right)nav.scrollLeft+=r.left-n.left-(n.width-r.width)/2}
+function show(t,say){if(t)d.setAttribute('data-topic',t);else d.removeAttribute('data-topic');
+for(var i=0;i<links.length;i++){var a=links[i];if(a.getAttribute('data-topic')===t){a.setAttribute('aria-current','true');if(say)status.textContent=a.getAttribute('data-status')}else a.removeAttribute('aria-current')}
+reveal();
+var sw=document.querySelectorAll('.lang-toggle a');for(var j=0;j<sw.length;j++)sw[j].href=sw[j].getAttribute('href').split('?')[0]+(t?'?topic='+t:'')}
+nav.addEventListener('click',function(e){var a=e.target.closest('a');if(!a||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();
+var t=a.getAttribute('data-topic');if(t===cur()){if(!t)return;t=''}history.pushState(null,'',t?'?topic='+t:location.pathname);show(t,true)});
+addEventListener('popstate',function(){var t=new URLSearchParams(location.search).get('topic')||'';show(nav.querySelector('[data-topic="'+t+'"]')?t:'',true)});
+show(cur(),false);if(document.fonts)document.fonts.ready.then(reveal)})()`;
+
 // Generate index.html with timeline (and zh/index.html)
 function generateIndex(posts) {
   const template = readTemplate('index.html');
@@ -664,7 +709,7 @@ function generateIndex(posts) {
     const doodle = CARD_DOODLES[i % CARD_DOODLES.length].replace(/ACCENT/g, tint.accent);
     const zh = lang === 'zh' && isBilingual(post);
     // The Chinese page shows the Chinese title and summary of posts that have them
-    return `      <a class="post-card${i === 0 ? ' featured' : ''}" href="${zh ? `/zh/posts/${post.slug}` : `posts/${post.slug}`}">
+    return `      <a class="post-card${i === 0 ? ' featured' : ''}" href="${zh ? `/zh/posts/${post.slug}` : `posts/${post.slug}`}" data-topics="${post.topics.join(' ')}">
         <div class="post-card-thumb" style="background:${tint.bg}" aria-hidden="true">
           <svg class="sketch" viewBox="0 0 160 100">${doodle}</svg>
         </div>
@@ -686,7 +731,9 @@ function generateIndex(posts) {
   }) + homeJsonLd(homeDescription);
   const homeToggle = lang => langSwitch('/', '/zh/', lang);
   const html = template.replace('{{SOCIAL_META}}', () => socialMeta).replace('{{TIMELINE}}', () => timeline('en'))
-    .replace('{{LANG_TOGGLE}}', () => homeToggle('en'));
+    .replace('{{LANG_TOGGLE}}', () => homeToggle('en'))
+    .replace('{{TOPIC_HEAD}}', () => topicHead())
+    .replace('{{TOPIC_FILTER}}', () => topicFilter(posts, 'en'));
   fs.writeFileSync(path.join(ROOT, 'index.html'), html);
 
   // Chinese home: same page, Chinese hero line and summaries
@@ -699,6 +746,7 @@ function generateIndex(posts) {
     .replace(heroText, (m, a, b) => a + ZH_HOME.description + b)
     .replace(homeToggle('en'), () => homeToggle('zh'))
     .replace('<h2 class="section-title">Writing</h2>', () => `<h2 class="section-title">${ZH_CHROME.nav.Writing}</h2>`)
+    .replace(topicFilter(posts, 'en'), () => topicFilter(posts, 'zh'))
     .replace(timeline('en'), () => timeline('zh'));
   writeZhPage(html, {
     file: 'index.html',

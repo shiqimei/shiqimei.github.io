@@ -15,4 +15,5 @@ npm run build
 ```
 
 `npm run new-post -- <slug> [--title …] [--title-zh …] [--date YYYY-MM-DD] [--topics a,b] [--excerpt …]` writes the bilingual template and checks it.
+Topics are the home page filters: `npm run new-post -- --topics` lists them (the template lists them too); the list lives in `scripts/topics.js`.
 Figures are hand-drawn SVG on paper: no black background, no SVG or CSS filters. Details in CLAUDE.md, "Adding Content".

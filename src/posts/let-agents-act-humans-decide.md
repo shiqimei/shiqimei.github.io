@@ -2,7 +2,7 @@
 title: "Let Agents Act. Humans Decide."
 title_zh: "Agent 执行，人类决定"
 date: 2026-08-12
-topics: [human-ai-work, agent-products]
+topics: [human-ai-work, startup]
 excerpt: "An agent-native product model developed at Runta: agents own execution, humans own authority, and the system enforces the boundary."
 ogImage: "/images/let-agents-act-humans-decide/social-card.png"
 ---

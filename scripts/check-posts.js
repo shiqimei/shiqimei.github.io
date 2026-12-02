@@ -10,7 +10,7 @@
 //   - images: /images/... paths (not ../images/), the file exists, no CSS filter on the <img>; an SVG has no
 //     <filter> or CSS filter and is not drawn on a black background (filters blur on phones, BLO-1..BLO-4)
 //   - no TODO left from `npm run new-post`
-// When given slugs, a topic no other post uses is a warning (reuse existing topics so "Related posts" can find neighbours).
+//   - every topic is one of the site's topics (scripts/topics.js: the home page filter row and "Reading on" use them)
 //
 // Usage: node scripts/check-posts.js [--allow-todo] [slug ...]
 //   --allow-todo   report leftover TODOs as "to fill" instead of failing (npm run build uses this, so a draft
@@ -20,6 +20,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import matter from 'gray-matter';
 import { zhFontLacks, ZH_FONT_FAMILY } from './og/zh-font.js';
+import { TOPIC_IDS, MERGED_TOPICS } from './topics.js';
 
 export const DEFAULT_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -107,7 +108,7 @@ export function topicCounts(root = DEFAULT_ROOT) {
 }
 
 // Check one post source. Returns { errors, todos, warnings }, each a list of messages without the file name.
-export function checkPost(file, { root = DEFAULT_ROOT, topics, warnNewTopics = false } = {}) {
+export function checkPost(file, { root = DEFAULT_ROOT } = {}) {
   const errors = [], todos = [], warnings = [];
   const slug = path.basename(file, '.md');
   const text = fs.readFileSync(file, 'utf-8');
@@ -164,12 +165,16 @@ export function checkPost(file, { root = DEFAULT_ROOT, topics, warnNewTopics = f
     else if (data.topics.length < 1 || data.topics.length > 3) {
       // An empty list still marked TODO is already listed as a placeholder
       const listed = !data.topics.length && /\bTODO\b/.test((/^topics:.*$/m.exec(fm[1]) || [''])[0]);
-      if (!listed) errors.push(`topics has ${data.topics.length} entries; give 1-3 (in use: ${[...(topics || new Map()).keys()].sort().join(', ')})`);
+      if (!listed) errors.push(`topics has ${data.topics.length} entries; give 1-3 of: ${TOPIC_IDS.join(', ')}`);
     } else {
       for (const t of data.topics.map(String)) {
         if (!TOPIC_RE.test(t)) errors.push(`topic "${t}" must be lowercase-hyphenated`);
-        else if (warnNewTopics && topics && (topics.get(t) || 0) < 2) warnings.push(`topic "${t}" is used by no other post (fine for a new subject; reuse an existing one if it fits)`);
+        else if (!TOPIC_IDS.includes(t)) {
+          const hint = MERGED_TOPICS[t] ? ` (merged into "${MERGED_TOPICS[t]}")` : '';
+          errors.push(`topic "${t}" is not one of the site's topics${hint}; pick 1-3 of: ${TOPIC_IDS.join(', ')} (a new topic goes in scripts/topics.js with its English and Chinese name)`);
+        }
       }
+      if (new Set(data.topics.map(String)).size !== data.topics.length) errors.push('topics lists the same topic twice');
     }
   }
   if (data.series_part !== undefined && !(Number.isInteger(data.series_part) && data.series_part > 0)) errors.push('series_part must be a whole number from 1');
@@ -213,14 +218,13 @@ export function checkPost(file, { root = DEFAULT_ROOT, topics, warnNewTopics = f
 
 // Check posts (all, or the given slugs). Returns a list of { slug, errors, todos, warnings }.
 export function checkPosts({ root = DEFAULT_ROOT, slugs } = {}) {
-  const topics = topicCounts(root);
   let files = postFiles(root);
   if (slugs && slugs.length) {
     files = slugs.map(s => path.join(root, 'src/posts', s.replace(/\.md$/, '') + '.md'));
   }
   return files.map(file => {
     if (!fs.existsSync(file)) return { slug: path.basename(file, '.md'), errors: [`${path.relative(root, file)} does not exist`], todos: [], warnings: [] };
-    return { slug: path.basename(file, '.md'), ...checkPost(file, { root, topics, warnNewTopics: Boolean(slugs && slugs.length) }) };
+    return { slug: path.basename(file, '.md'), ...checkPost(file, { root }) };
   });
 }
 

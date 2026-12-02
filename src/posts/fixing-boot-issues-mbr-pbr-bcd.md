@@ -2,7 +2,7 @@
 title: "Fixing Boot Issues: A Deep Dive into MBR, PBR, and BCD"
 title_zh: "修复引导问题：深入理解 MBR、PBR 和 BCD"
 date: 2018-02-21
-topics: [boot-repair]
+topics: [systems]
 excerpt: Understanding and repairing Windows boot failures after removing a Linux dual-boot partition.
 ---
 

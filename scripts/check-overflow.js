@@ -29,7 +29,9 @@ const jsonOut = opt('--json');
 // The top-level pages and every post, English and (when there is one) Chinese, at their own addresses
 function pages() {
   const top = ['/index.html', '/gists.html', '/about.html', '/projects.html'];
-  const list = ONLY ? [] : [...top, ...top.map(p => '/zh' + p)];
+  // The home pages filtered to a topic too (BLO-29): the chosen topic link is scrolled into view
+  const filtered = ['/index.html?topic=startup', '/zh/index.html?topic=engineering'];
+  const list = ONLY ? [] : [...top, ...top.map(p => '/zh' + p), ...filtered];
   for (const file of fs.readdirSync(path.join(ROOT, 'src/posts')).sort()) {
     if (!file.endsWith('.md')) continue;
     const slug = file.slice(0, -3);

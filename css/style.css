@@ -586,6 +586,40 @@ a:focus-visible, button:focus-visible {
 .section-title { font-size: 1.625rem; margin-bottom: 18px; }
 .page-title { font-size: clamp(2rem, 7vw, 3rem); margin: 24px 0 28px; }
 
+/* Topic filter above the post list (BLO-29). Shown only with JS (html.js, set in <head>): without
+   it every post shows and the row would do nothing. Phones: one row that scrolls sideways inside the
+   column; wider screens: wraps. The current topic gets an ink outline drawn a little uneven. */
+.topic-filter { display: none; gap: 8px; margin: -4px 0 22px; }
+html.js .topic-filter { display: flex; flex-wrap: wrap; }
+.topic-filter a {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-height: 36px;
+  padding: 0 12px;
+  background: var(--oat);
+  border: 1.5px solid transparent;
+  border-radius: 99px;
+  color: var(--ink-2);
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  line-height: normal;
+  white-space: nowrap;
+  transition: background .2s, color .2s, border-color .2s;
+}
+.topic-filter a:hover { color: var(--ink); }
+.topic-filter a[aria-current="true"] {
+  background: var(--card);
+  border-color: var(--ink);
+  border-radius: 255px 22px 225px 22px / 22px 225px 22px 255px;
+  color: var(--ink);
+}
+@media (max-width: 639px) {
+  html.js .topic-filter { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 2px 0; margin-top: -6px; }
+  .topic-filter::-webkit-scrollbar { display: none; }
+}
+.topic-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 /* Post cards */
 .post-grid {
   display: grid;

@@ -8,6 +8,7 @@ import os from 'os';
 import path from 'path';
 import { newPost } from '../new-post.js';
 import { checkPost, checkPosts, report, svgProblems, REQUIRED } from '../check-posts.js';
+import { TOPICS } from '../topics.js';
 
 const temps = [];
 after(() => { for (const t of temps) fs.rmSync(t, { recursive: true, force: true }); });
@@ -45,7 +46,8 @@ test('new-post writes one bilingual source with every front matter field and rep
   for (const key of REQUIRED) assert.match(text, new RegExp(`^${key}:`, 'm'), `front matter has ${key}`);
   assert.match(text, /^date: 2026-12-02$/m);
   assert.match(text, /<div class="lang-en">[\s\S]*<div class="lang-zh">/);
-  assert.match(text, /claude-code/, 'the topics comment lists topics in use');
+  for (const t of TOPICS) assert.ok(text.includes(`#   ${t.id}`) && text.includes(`${t.en} / ${t.zh}`), `the topics comment lists ${t.id} with both names`);
+  assert.match(text, /claude-code\s+Claude Code \/ Claude Code \(1\)/, 'with the number of posts using it');
   assert.match(text, /<!--[^]*<img class="illustration" src="\/images\/my-new-post\/<name>\.svg"[^]*-->/, 'the figure note shows the img tag (checks skip comments, BLO-28)');
   assert.ok(fs.statSync(path.join(root, 'images/my-new-post')).isDirectory());
   assert.match(out, /to fill: line 2: title:/);
@@ -71,6 +73,14 @@ test('new-post fills what it is given; a finished post passes the strict check',
   assert.equal(report(results, { log: () => {} }), true, JSON.stringify(results));
 });
 
+test('new-post --topics lists the topics with both names and post counts', () => {
+  const root = sandbox();
+  const { code, out } = run(root, '--topics');
+  assert.equal(code, 0, out);
+  for (const t of TOPICS) assert.match(out, new RegExp(`^  ${t.id}\\s+${t.en.replace(/[&]/g, '\\$&')} / ${t.zh} \\(\\d+\\)$`, 'm'));
+  assert.ok(!fs.existsSync(path.join(root, 'images')), 'writes nothing');
+});
+
 test('new-post refuses taken, malformed or old slugs and bad dates, and writes nothing', () => {
   const root = sandbox();
   const before = fs.readdirSync(path.join(root, 'src/posts'));
@@ -82,6 +92,8 @@ test('new-post refuses taken, malformed or old slugs and bad dates, and writes n
     [['ok-slug', '--date', '2026-02-30'], /--date "2026-02-30" must be a real date/],
     [['ok-slug', '--date', '2026/12/02'], /must be a real date written YYYY-MM-DD/],
     [['ok-slug', '--topics', 'a,b,c,d'], /give 1-3, got 4/],
+    [['ok-slug', '--topics', 'claude-code,cooking'], /"cooking" is not one of the site's topics; pick from:\n\s+claude-code/],
+    [['ok-slug', '--topics', 'debugging'], /"debugging" is not one of the site's topics \(merged into "engineering"\)/],
     [['ok-slug', 'extra words'], /one slug only/],
   ];
   for (const [args, re] of cases) {
@@ -105,6 +117,9 @@ test('check-posts names each missing or malformed field', () => {
     [{ topics: 'claude-code' }, /topics must be a list/],
     [{ topics: '[a, b, c, d]' }, /topics has 4 entries; give 1-3/],
     [{ topics: '[Claude_Code]' }, /topic "Claude_Code" must be lowercase-hyphenated/],
+    [{ topics: '[cooking]' }, /topic "cooking" is not one of the site's topics; pick 1-3 of: claude-code, agent-context/],
+    [{ topics: '[macos]' }, /topic "macos" is not one of the site's topics \(merged into "systems"\)/],
+    [{ topics: '[data, data]' }, /topics lists the same topic twice/],
     [{ title_zh: '"English only"' }, /title_zh "English only" has no Chinese characters/],
     [{ title_zh: '"中文𠀀"' }, /title_zh uses 𠀀, which the Chinese share-card font \(LXGW WenKai\) lacks/],
     [{ series_part: '0' }, /series_part must be a whole number/],
