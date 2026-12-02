@@ -173,7 +173,6 @@ The recursion is the architecture. And the ground holds.
 - [The New Engine: The Paradigm Flip](/posts/end-of-human-bandwidth) — on compensatory structures and the paradigm flip
 - [The New Engine: The Context Protocol](/posts/the-context-protocol) — on context infrastructure and the four operations
 - [The New Engine: The Bootstrap Spiral](/posts/the-bootstrap-spiral) — on recursive self-improvement and tests as governance
-- [ContextOS Specification](https://github.com/anthropics/contextos) — the full engineering specification
 
 </div>
 
@@ -344,6 +343,5 @@ ContextOS 不是提示词框架。它不做提示词模板，不做思维链包�
 - [新引擎：范式翻转](/posts/end-of-human-bandwidth)——关于补偿结构与范式翻转
 - [新引擎：上下文协议](/posts/the-context-protocol)——关于上下文基础设施与四个操作
 - [新引擎：自举螺旋](/posts/the-bootstrap-spiral)——关于递归自我改进与测试即治理
-- [ContextOS 规格](https://github.com/anthropics/contextos)——完整工程规格
 
 </div>
