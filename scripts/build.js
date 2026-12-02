@@ -70,6 +70,20 @@ const renderer = {
 };
 marked.use({ renderer });
 
+// Since marked 18, the blank lines after a raw HTML block in the Markdown (an <img> or
+// <p> tag written by hand) are a separate `space` token instead of part of the html
+// token, so they no longer reach the page. Give them back to the html token so the
+// generated HTML stays byte-identical (whitespace only, but it keeps rebuilds diff-free).
+function keepBlankLinesAfterHtml(tokens) {
+  tokens.forEach((token, i) => {
+    const next = tokens[i + 1];
+    if (token.type === 'html' && token.block && next?.type === 'space') token.text += next.raw;
+    if (token.tokens) keepBlankLinesAfterHtml(token.tokens);
+    if (token.items) keepBlankLinesAfterHtml(token.items);
+  });
+}
+marked.use({ hooks: { processAllTokens(tokens) { keepBlankLinesAfterHtml(tokens); return tokens; } } });
+
 // Images: reserve their space before they load (width/height from the file, so the
 // page does not jump), and only fetch the first one up front. The rest load as the
 // reader scrolls; images in the hidden language block are never fetched.
