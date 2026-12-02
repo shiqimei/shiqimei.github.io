@@ -20,6 +20,8 @@ jobs:
       - run: npm run check-meta
       # Structured data: every post has a BlogPosting JSON-LD that matches its front matter, the home page has WebSite + Person
       - run: npm run check-jsonld
+      # Page speed guard: image sizes and lazy loading, no third-party fonts/scripts, size budgets
+      - run: npm run check-perf
       # Sitemap matches the sitemaps.org schema (with hreflang links); feeds are well-formed XML
       - run: command -v xmllint || (sudo apt-get update -q && sudo apt-get install -y -q libxml2-utils)
       - run: xmllint --noout --schema scripts/schemas/sitemap-hreflang.xsd sitemap.xml

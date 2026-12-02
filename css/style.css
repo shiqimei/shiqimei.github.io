@@ -707,6 +707,7 @@ article { max-width: 700px; margin: 0 auto; }
 
 .lang-en, .lang-zh { display: none; }
 .lang-en.active, .lang-zh.active { display: block; }
+html[data-lang="en"] .lang-en, html[data-lang="zh"] .lang-zh { display: block; }
 
 /* Post content */
 .post-content {

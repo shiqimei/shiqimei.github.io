@@ -27,7 +27,7 @@
     localStorage.setItem('preferredLang', queryLang);
   } else {
     // Otherwise use saved preference or default to 'en'
-    initialLang = localStorage.getItem('preferredLang') || 'en';
+    initialLang = localStorage.getItem('preferredLang') === 'zh' ? 'zh' : 'en';
   }
 
   // Set initial state
@@ -50,6 +50,8 @@
   function setLanguage(lang) {
     // Screen readers and the browser (hyphenation, fonts, translate) read the page language from <html lang>
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    // Shows the matching blocks (CSS); first set by the inline script in <head>
+    document.documentElement.setAttribute('data-lang', lang);
 
     // Update button states
     toggle.querySelectorAll('button').forEach(btn => {

@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/build.js && node scripts/check-links.js && node scripts/check-meta.js && node scripts/check-jsonld.js && npm run check-html && npm run check-a11y",
+    "build": "node scripts/build.js && node scripts/check-links.js && node scripts/check-meta.js && node scripts/check-jsonld.js && node scripts/check-perf.js && npm run check-html && npm run check-a11y",
+    "check-perf": "node scripts/check-perf.js",
     "check-meta": "node scripts/check-meta.js",
     "check-jsonld": "node scripts/check-jsonld.js",
     "check-links": "node scripts/check-links.js",

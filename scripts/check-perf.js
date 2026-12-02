@@ -1,0 +1,279 @@
+// Page speed guard: static checks on the built site that keep the BLO-7 phone speed-ups from
+// quietly coming undone. Reads files only (no network, no browser), so it never flakes.
+//
+//   node scripts/check-perf.js            check every page, exit 1 on any problem
+//   node scripts/check-perf.js --report   also print each page's first-load requests and bytes
+//
+// What it enforces (rules in CLAUDE.md, "Page speed (phones)"):
+//   - every <img> has width/height matching the file's aspect ratio (no layout jump)
+//   - only the first <img> on a page may load eagerly; all others have loading="lazy"
+//     (lazy is also what keeps the hidden language's images from downloading)
+//   - no third-party scripts, styles, fonts or modules (Google Fonts, esm.sh, CDNs), no CSS @import,
+//     no blocking <script> in <head>; every @font-face uses font-display: swap; preloaded fonts exist
+//   - favicon is a small local file
+//   - large photos (wider than 1600px or over 300 KB) have a srcset with a same-shape smaller copy
+//   - per page budget: first-load requests and bytes (HTML/CSS/JS gzipped as Pages serves them,
+//     preloaded fonts, favicon), the first image's bytes, and image bytes when reading one
+//     language to the end. Font subsets other than the preloaded ones are not counted (the
+//     browser fetches them only if the page uses those characters)
+import fs from 'fs';
+import path from 'path';
+import zlib from 'zlib';
+import { fileURLToPath } from 'url';
+import imageSize from 'image-size';
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const REPORT = process.argv.includes('--report');
+
+// Budgets: BLO-7 numbers (2026-12-02) plus headroom. Largest then: 9 first-load requests,
+// 199 KB first load without images (fonts are 166 KB of it), 259 KB first image
+// (tech-company-going-global hero), 259 KB of images for one language.
+// Raise them on purpose, in the same commit as the change that needs it, never to silence a slip.
+const BUDGET = {
+  firstLoadRequests: 10,
+  firstLoadBytes: 240 * 1024,      // HTML, CSS, JS (gzipped), preloaded fonts, favicon
+  firstImageBytes: 300 * 1024,     // the one eager image (as a phone picks it from srcset)
+  imageBytesPerLanguage: 400 * 1024,
+  faviconBytes: 16 * 1024,
+};
+const PHONE_IMAGE_WIDTH = 700;       // srcset copy a phone downloads: the smallest at least this wide
+const PHOTO_MAX_WIDTH = 1600;        // 2x the 700px column, with room
+const PHOTO_MAX_BYTES = 300 * 1024;  // above this a photo needs a smaller srcset copy
+const RASTER = /\.(jpe?g|png|webp|gif|avif)$/i;
+const THIRD_PARTY = /fonts\.googleapis|fonts\.gstatic|esm\.sh|cdn\.jsdelivr|unpkg\.com|cdnjs\.|skypack|jspm\.io|use\.typekit/i;
+
+const errors = [];
+const fail = (file, msg) => errors.push(`${file}: ${msg}`);
+
+const read = rel => fs.readFileSync(path.join(ROOT, rel));
+const exists = rel => fs.existsSync(path.join(ROOT, rel));
+const gz = buf => zlib.gzipSync(buf, { level: 9 }).length;
+const attr = (tag, name) => {
+  const m = tag.match(new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i'));
+  return m ? (m[1] ?? m[2] ?? m[3]) : null;
+};
+const isExternal = url => /^(https?:)?\/\//i.test(url);
+
+// Site-relative path of a URL used in `page`, or null if it is not a local file
+function localPath(url, page) {
+  if (!url || isExternal(url) || /^(data|blob|mailto):/i.test(url)) return null;
+  const clean = decodeURI(url.split(/[?#]/)[0]);
+  const rel = clean.startsWith('/') ? clean.slice(1) : path.posix.join(path.posix.dirname(page), clean);
+  return path.posix.normalize(rel);
+}
+
+const sizeCache = new Map();
+function intrinsicSize(rel) {
+  if (sizeCache.has(rel)) return sizeCache.get(rel);
+  let size = null;
+  if (exists(rel)) {
+    if (rel.endsWith('.svg')) {
+      const root = (read(rel).toString('utf-8').match(/<svg\b[^>]*>/) || [''])[0];
+      let [w, h] = [attr(root, 'width'), attr(root, 'height')].map(v => v && parseFloat(v));
+      const viewBox = attr(root, 'viewBox');
+      if ((!w || !h) && viewBox) [, , w, h] = viewBox.trim().split(/[\s,]+/).map(Number);
+      if (w && h) size = { width: w, height: h };
+    } else {
+      const { width, height } = imageSize(read(rel));
+      size = { width, height };
+    }
+  }
+  sizeCache.set(rel, size);
+  return size;
+}
+
+// Character ranges of <div class="lang-en|lang-zh"> blocks
+function langRanges(html) {
+  const ranges = [];
+  const stack = [];
+  const re = /<div class="lang-(en|zh)">|<\/?div\b[^>]*>/g;
+  let m;
+  while ((m = re.exec(html))) {
+    if (m[1]) stack.push({ lang: m[1], start: m.index });
+    else if (m[0].startsWith('</')) {
+      const top = stack.pop();
+      if (top && top.lang) ranges.push({ lang: top.lang, start: top.start, end: re.lastIndex });
+    } else stack.push({});
+  }
+  return ranges;
+}
+
+function checkSiteWide() {
+  const css = read('css/style.css').toString('utf-8');
+  if (/@import/i.test(css)) fail('css/style.css', 'has @import (render-blocking request chain); self-host and inline instead');
+  for (const [, url] of css.matchAll(/url\(\s*['"]?([^'")]+)/g)) {
+    if (isExternal(url)) fail('css/style.css', `loads ${url} from another site`);
+  }
+  for (const [face] of css.matchAll(/@font-face\s*{[^}]*}/g)) {
+    if (!/font-display:\s*swap/.test(face)) fail('css/style.css', `@font-face without font-display: swap: ${face.slice(0, 80)}`);
+    for (const [, url] of face.matchAll(/url\(\s*['"]?([^'")]+)/g)) {
+      const rel = localPath(url, 'css/style.css');
+      if (rel && !exists(rel)) fail('css/style.css', `font file missing: ${url}`);
+    }
+  }
+  for (const f of fs.readdirSync(path.join(ROOT, 'js'))) {
+    const js = read(`js/${f}`).toString('utf-8');
+    if (THIRD_PARTY.test(js) || /\bimport\s*\(\s*['"`]https?:/.test(js) || /\bfrom\s+['"]https?:/.test(js)) {
+      fail(`js/${f}`, 'loads code or fonts from another site');
+    }
+    if (/shiki/i.test(js)) fail(`js/${f}`, 'mentions shiki: code is highlighted at build time, not in the browser');
+  }
+}
+
+function checkPage(page) {
+  const html = read(page).toString('utf-8');
+  if (/http-equiv="refresh"/i.test(html)) return null; // moved-post redirect stub
+  const head = (html.match(/<head>([\s\S]*?)<\/head>/i) || [, ''])[1];
+  const firstLoad = [{ what: page, bytes: gz(read(page)) }];
+  const add = (rel, compress, image = false) => {
+    if (!rel || !exists(rel)) return;
+    firstLoad.push({ what: rel, bytes: compress ? gz(read(rel)) : read(rel).length, image });
+  };
+
+  // Scripts
+  for (const m of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)) {
+    const tag = m[0].slice(0, m[0].indexOf('>') + 1);
+    const src = attr(tag, 'src');
+    if (src) {
+      if (isExternal(src)) fail(page, `third-party script ${src}`);
+      else add(localPath(src, page), true);
+      const inHead = m.index < html.search(/<\/head>/i);
+      if (inHead && !/\s(defer|async)\b/i.test(tag) && attr(tag, 'type') !== 'module') {
+        fail(page, `render-blocking script in <head>: ${src} (add defer or move it to the end of <body>)`);
+      }
+    } else if (THIRD_PARTY.test(m[1]) || /\bimport\s*\(\s*['"`]https?:/.test(m[1]) || /\bfrom\s+['"]https?:/.test(m[1])) {
+      fail(page, 'inline script loads code from another site');
+    }
+  }
+
+  // <link>s
+  let favicon = null;
+  for (const [tag] of html.matchAll(/<link\b[^>]*>/gi)) {
+    const rel = (attr(tag, 'rel') || '').toLowerCase();
+    const href = attr(tag, 'href');
+    if (/alternate|canonical/.test(rel)) continue;
+    if (/stylesheet|preload|modulepreload|preconnect|dns-prefetch|icon/.test(rel) && isExternal(href)) {
+      fail(page, `<link rel="${rel}"> to another site: ${href}`);
+      continue;
+    }
+    const file = localPath(href, page);
+    if (/stylesheet|preload|modulepreload/.test(rel)) {
+      if (!file || !exists(file)) fail(page, `<link rel="${rel}"> to missing file ${href}`);
+      else add(file, !/\.woff2?$/.test(file));
+    }
+    if (/\bicon\b/.test(rel) && !favicon) favicon = file;
+  }
+  if (THIRD_PARTY.test(head)) fail(page, 'head references a third-party font/CDN host');
+  if (/<style\b[\s\S]*?@import/i.test(html)) fail(page, 'inline <style> has @import');
+  if (!favicon) fail(page, 'no <link rel="icon"> (browsers then fetch /favicon.ico)');
+  else if (!exists(favicon)) fail(page, `favicon ${favicon} missing`);
+  else {
+    const n = read(favicon).length;
+    if (n > BUDGET.faviconBytes) fail(page, `favicon ${favicon} is ${kb(n)}, over ${kb(BUDGET.faviconBytes)}`);
+    add(favicon, false);
+  }
+
+  // Images
+  const ranges = langRanges(html);
+  const imageBytes = { en: 0, zh: 0 };
+  let index = 0;
+  for (const m of html.matchAll(/<img\b[^>]*>/gi)) {
+    const tag = m[0];
+    const src = attr(tag, 'src');
+    const label = `<img src="${src}">`;
+    const first = index++ === 0;
+    const file = localPath(src, page);
+    const w = attr(tag, 'width');
+    const h = attr(tag, 'height');
+    if (!/^\d+$/.test(w || '') || !/^\d+$/.test(h || '')) {
+      fail(page, `${label} has no width/height (the page jumps when it loads)`);
+    } else if (file) {
+      const size = intrinsicSize(file);
+      if (size && Math.abs(w / h - size.width / size.height) > 0.01 * (size.width / size.height)) {
+        fail(page, `${label} width/height ${w}x${h} do not match the file's shape ${size.width}x${size.height}`);
+      }
+    }
+    const lazy = (attr(tag, 'loading') || '').toLowerCase() === 'lazy';
+    if (!first && !lazy) fail(page, `${label} is not the first image but has no loading="lazy"`);
+
+    if (!file || !exists(file)) continue;
+    const bytes = read(file).length;
+    const fetched = phoneCopy(tag, page) || file;
+    const fetchedBytes = read(fetched).length;
+    if (!lazy) {
+      add(fetched, false, true);
+      if (fetchedBytes > BUDGET.firstImageBytes) fail(page, `first image ${fetched} is ${kb(fetchedBytes)}, budget ${kb(BUDGET.firstImageBytes)}`);
+    }
+    const lang = (ranges.find(r => m.index > r.start && m.index < r.end) || {}).lang;
+    for (const l of ['en', 'zh']) if (!lang || lang === l) imageBytes[l] += fetchedBytes;
+
+    if (RASTER.test(file)) {
+      const size = intrinsicSize(file);
+      const srcset = attr(tag, 'srcset');
+      if (size && (size.width > PHOTO_MAX_WIDTH || bytes > PHOTO_MAX_BYTES)) {
+        const candidates = (srcset || '').split(',').map(s => s.trim().split(/\s+/)).filter(c => c[0]);
+        const small = candidates.filter(([u, d]) => /w$/.test(d || '') && parseInt(d) <= PHOTO_MAX_WIDTH && parseInt(d) < size.width);
+        if (!small.length) {
+          fail(page, `${label} is ${size.width}px / ${kb(bytes)}: add a smaller copy (at most ${PHOTO_MAX_WIDTH}px wide, same shape) in srcset`);
+        }
+        if (srcset && !attr(tag, 'sizes')) fail(page, `${label} has srcset without sizes`);
+        for (const [u] of candidates) {
+          const f = localPath(u, page);
+          const s = f && intrinsicSize(f);
+          if (!s) fail(page, `${label} srcset file missing: ${u}`);
+          else if (Math.abs(s.width / s.height - size.width / size.height) > 0.002) {
+            fail(page, `${label} srcset copy ${u} is ${s.width}x${s.height}, not the same shape as ${size.width}x${size.height}`);
+          }
+        }
+      }
+    }
+  }
+
+  const firstLoadBytes = firstLoad.filter(r => !r.image).reduce((n, r) => n + r.bytes, 0);
+  const perLang = Math.max(imageBytes.en, imageBytes.zh);
+  if (firstLoad.length > BUDGET.firstLoadRequests) {
+    fail(page, `first load is ${firstLoad.length} requests, budget ${BUDGET.firstLoadRequests}: ${firstLoad.map(r => r.what).join(', ')}`);
+  }
+  if (firstLoadBytes > BUDGET.firstLoadBytes) {
+    fail(page, `first load without images is ${kb(firstLoadBytes)}, budget ${kb(BUDGET.firstLoadBytes)}: ${firstLoad.filter(r => !r.image).map(r => `${r.what} ${kb(r.bytes)}`).join(', ')}`);
+  }
+  if (perLang > BUDGET.imageBytesPerLanguage) {
+    fail(page, `images for one language are ${kb(perLang)}, budget ${kb(BUDGET.imageBytesPerLanguage)}`);
+  }
+  const firstImage = firstLoad.filter(r => r.image).reduce((n, r) => n + r.bytes, 0);
+  return { page, requests: firstLoad.length, firstLoadBytes, firstImage, perLang };
+}
+
+// The srcset file a phone downloads (smallest width descriptor >= PHONE_IMAGE_WIDTH), or null
+function phoneCopy(tag, page) {
+  const candidates = (attr(tag, 'srcset') || '').split(',').map(c => c.trim().split(/\s+/))
+    .filter(([u, d]) => u && /^\d+w$/.test(d || '')).map(([u, d]) => ({ file: localPath(u, page), w: parseInt(d) }))
+    .filter(c => c.file && exists(c.file)).sort((a, b) => a.w - b.w);
+  if (!candidates.length) return null;
+  return (candidates.find(c => c.w >= PHONE_IMAGE_WIDTH) || candidates[candidates.length - 1]).file;
+}
+
+const kb = n => `${(n / 1024).toFixed(0)} KB`;
+
+function pages() {
+  const out = ['index.html', 'about.html', 'projects.html', 'gists.html'];
+  for (const e of fs.readdirSync(path.join(ROOT, 'posts'), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    if (e.isFile() && e.name.endsWith('.html')) out.push(`posts/${e.name}`);
+    else if (e.isDirectory() && exists(`posts/${e.name}/index.html`)) out.push(`posts/${e.name}/index.html`);
+  }
+  return out;
+}
+
+checkSiteWide();
+const results = pages().map(checkPage).filter(Boolean);
+if (REPORT) {
+  console.log('page'.padEnd(64), 'requests', 'first load', 'first image', 'images/lang');
+  for (const r of results) console.log(r.page.padEnd(64), String(r.requests).padStart(8), kb(r.firstLoadBytes).padStart(10), kb(r.firstImage).padStart(11), kb(r.perLang).padStart(11));
+}
+for (const e of errors) console.error(e);
+const max = k => Math.max(...results.map(r => r[k]));
+console.log(`\nPage speed: ${results.length} pages, ${errors.length} problem(s). Largest: ${max('requests')} first-load requests ` +
+  `(budget ${BUDGET.firstLoadRequests}), ${kb(max('firstLoadBytes'))} first load without images (budget ${kb(BUDGET.firstLoadBytes)}), ` +
+  `${kb(max('firstImage'))} first image (budget ${kb(BUDGET.firstImageBytes)}), ` +
+  `${kb(max('perLang'))} images per language (budget ${kb(BUDGET.imageBytesPerLanguage)})`);
+if (errors.length) process.exit(1);

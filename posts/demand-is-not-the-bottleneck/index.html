@@ -4,6 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Demand Isn't Scarce. Saying It Is. - Shiqi Mei</title>
+  <script>
+    // Pick the language before the first paint, so the post does not appear empty and then jump
+    // when js/lang-toggle.js runs (?lang= wins, then the saved choice, then English)
+    try {
+      var q = new URLSearchParams(location.search).get('lang');
+      var l = q === 'zh' || q === 'en' ? q : localStorage.getItem('preferredLang') === 'zh' ? 'zh' : 'en';
+    } catch (e) { l = 'en'; }
+    document.documentElement.setAttribute('data-lang', l);
+    if (l === 'zh') document.documentElement.lang = 'zh-CN';
+  </script>
   <link rel="canonical" href="https://shiqimei.github.io/posts/demand-is-not-the-bottleneck">
   <meta name="description" content="Agents today are a donkey at a millstone: one lash, one lap. It looks like human demand is the limit. It isn't. Demand is everywhere. What's scarce is the human bandwidth to say it.">
   <meta property="og:type" content="article">
@@ -58,7 +68,7 @@
       <header class="post-header">
         <p class="post-meta"><span>Nov 29, 2026</span></p>
         <h1 class="post-title">Demand Isn't Scarce. Saying It Is.</h1>
-        <div class="lang-toggle" id="langToggle" role="group" aria-label="Language / 语言">
+        <div class="lang-toggle visible" id="langToggle" role="group" aria-label="Language / 语言">
           <button type="button" data-lang="en" lang="en" class="active" aria-pressed="true">English</button>
           <button type="button" data-lang="zh" lang="zh-CN" aria-pressed="false">中文</button>
         </div>

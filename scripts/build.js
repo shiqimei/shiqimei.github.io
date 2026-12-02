@@ -349,6 +349,8 @@ function generatePosts(posts) {
       .replace(/\{\{URL\}\}/g, postUrl)
       .replace(/\{\{SOCIAL_META\}\}/g, () => socialMeta)
       .replace(/\{\{DATE\}\}/g, formatDate(post.date))
+      // The toggle is in place from the first paint when the post has language blocks
+      .replace(/\{\{TOGGLE_CLASS\}\}/g, /<div class="lang-(en|zh)">/.test(post.content) ? ' visible' : '')
       .replace(/\{\{CONTENT\}\}/g, () => optimizeImages(post.html));
 
     // Generate /posts/slug.html (traditional)

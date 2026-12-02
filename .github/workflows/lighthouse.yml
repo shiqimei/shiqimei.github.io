@@ -1,0 +1,26 @@
+name: Lighthouse
+
+# Mobile Lighthouse (performance only) on the committed site, served locally: home and two
+# image-heavy posts, 3 runs each, the median score must be at least 95.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  mobile-performance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npx --yes @lhci/cli@0.16.1 autorun
+      - name: Scores
+        if: always()
+        run: |
+          for f in .lighthouseci/lhr-*.json; do
+            node -e "const r=require('./$f');console.log(r.finalDisplayedUrl.replace(/^https?:\/\/[^/]+/,''), Math.round(r.categories.performance.score*100), 'LCP', Math.round(r.audits['largest-contentful-paint'].numericValue), 'TBT', Math.round(r.audits['total-blocking-time'].numericValue), 'CLS', r.audits['cumulative-layout-shift'].numericValue.toFixed(3))"
+          done | sort | tee -a "$GITHUB_STEP_SUMMARY"
