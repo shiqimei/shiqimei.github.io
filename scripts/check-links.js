@@ -9,7 +9,8 @@
 // Each language has its own page (/posts/slug and /zh/posts/slug). It fails when a page carries the
 // other language's blocks or when a Chinese page links to the English version of a post (and the
 // other way round), except for the language switch (links with hreflang).
-// It also reports posts whose English or Chinese version is missing (warnings, not failures).
+// It also reports posts whose English or Chinese version is missing (warnings, not failures), and
+// checks the previous / next and related links at the end of every post (BLO-23).
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -248,6 +249,80 @@ for (const file of htmlFiles) {
   // Dates on the post page and home cards: "Jan 13, 2026" in English, "2026 年 1 月 13 日" in Chinese
   const dates = [...html.matchAll(/<p class="post-meta"><span>([^<]*)<\/span>|<time class="post-card-date">([^<]*)<\/time>/g)].map(m => m[1] ?? m[2]);
   for (const d of dates) if (!DATE[lang].test(d)) errors.push(`${file}: date "${d}" is not in the ${lang === 'zh' ? 'Chinese' : 'English'} format`);
+}
+
+// Reading on (BLO-23): every post page ends with previous / next and related posts.
+// Checked against the built pages only: date from the page's JSON-LD, titles from the targets' <h1>.
+//  - previous / next form one chain per language through every post page of that language, oldest
+//    first (no going back in date), with the right labels and each link showing the target's title
+//  - 2-3 related posts, all different, none the page itself or its previous / next
+//  - every link stays in the page's language (the link checks above also resolve each href)
+const READ_NEXT = {
+  en: { label: 'More posts', prev: 'Previous', next: 'Next', related: 'Related posts', prefix: '/posts/' },
+  zh: { label: '更多文章', prev: '上一篇', next: '下一篇', related: '相关文章', prefix: '/zh/posts/' },
+};
+const stripTags = s => s.replace(/<[^>]+>/g, '').replace(/&larr;|&rarr;|←|→/g, '').trim();
+for (const lang of ['en', 'zh']) {
+  const t = READ_NEXT[lang];
+  const pages = new Map();
+  for (const file of htmlFiles.filter(f => (lang === 'zh' ? /^zh\/posts\/[^/]+\.html$/ : /^posts\/[^/]+\.html$/).test(f))) {
+    const html = fs.readFileSync(path.join(ROOT, file), 'utf-8');
+    if (/<meta http-equiv="refresh"/i.test(html)) continue; // redirect stub
+    const slug = path.basename(file, '.html');
+    const h1 = stripTags((html.match(/<h1 class="post-title">([\s\S]*?)<\/h1>/) || [, ''])[1]);
+    const date = (html.match(/"datePublished":\s*"([^"]+)"/) || [])[1];
+    const block = html.match(/<section class="read-next" aria-label="([^"]*)">([\s\S]*?)<\/section>/);
+    const where = `${file}: reading links`;
+    if (!block) { errors.push(`${where}: missing (no <section class="read-next">)`); continue; }
+    if (html.indexOf(block[0]) < html.indexOf('</article>') || html.indexOf(block[0]) > html.indexOf('<footer')) errors.push(`${where}: not between the article and the footer`);
+    if (block[1] !== t.label) errors.push(`${where}: labelled "${block[1]}", expected "${t.label}"`);
+    const pager = {};
+    for (const m of block[2].matchAll(/<a class="read-next-link (prev|next)" href="([^"]*)" rel="(\w+)">\s*<span class="read-next-label">([\s\S]*?)<\/span>\s*<span class="read-next-title">([\s\S]*?)<\/span>/g)) {
+      if (m[3] !== m[1]) errors.push(`${where}: ${m[1]} link has rel="${m[3]}"`);
+      if (stripTags(m[4]) !== t[m[1]]) errors.push(`${where}: ${m[1]} label "${stripTags(m[4])}", expected "${t[m[1]]}"`);
+      pager[m[1]] = { href: m[2], title: m[5].trim() };
+    }
+    const heading = (block[2].match(/<h2 class="read-next-heading">([^<]*)<\/h2>/) || [])[1];
+    if (heading !== t.related) errors.push(`${where}: related heading "${heading}", expected "${t.related}"`);
+    const related = [...block[2].matchAll(/<li><a href="([^"]*)">([\s\S]*?)<\/a> <time class="read-next-date" datetime="([^"]*)">([^<]*)<\/time><\/li>/g)]
+      .map(m => ({ href: m[1], title: m[2], datetime: m[3], shown: m[4] }));
+    const liCount = (block[2].match(/<li>/g) || []).length;
+    if (liCount !== related.length) errors.push(`${where}: ${liCount - related.length} related item(s) not in the expected form`);
+    pages.set(slug, { file, h1, date, pager, related });
+  }
+  const slugOf = href => (href.startsWith(t.prefix) ? href.slice(t.prefix.length).replace(/(\.html|\/)$/, '') : null);
+  let heads = 0;
+  for (const [slug, p] of pages) {
+    const where = `${p.file}: reading links`;
+    for (const [dir, back] of [['prev', 'next'], ['next', 'prev']]) {
+      const link = p.pager[dir];
+      if (!link) continue;
+      const target = pages.get(slugOf(link.href));
+      if (!target) { errors.push(`${where}: ${dir} ${link.href} is not a ${lang} post page`); continue; }
+      if (link.title !== target.h1 && stripTags(link.title) !== target.h1) errors.push(`${where}: ${dir} shows "${link.title}", the page's title is "${target.h1}"`);
+      if (slugOf(target.pager[back]?.href || '') !== slug) errors.push(`${where}: ${dir} goes to ${link.href}, whose ${back} does not come back here`);
+      if (dir === 'prev' ? target.date > p.date : target.date < p.date) errors.push(`${where}: ${dir} ${link.href} (${target.date}) is out of date order (${p.date})`);
+    }
+    if (!p.pager.prev) heads++;
+    if (p.related.length < 2 || p.related.length > 3) errors.push(`${where}: ${p.related.length} related posts, expected 2-3`);
+    const seen = new Set([slug, slugOf(p.pager.prev?.href || ''), slugOf(p.pager.next?.href || '')]);
+    for (const r of p.related) {
+      const rs = slugOf(r.href);
+      const target = pages.get(rs);
+      if (!target) { errors.push(`${where}: related ${r.href} is not a ${lang} post page`); continue; }
+      if (seen.has(rs)) errors.push(`${where}: related ${r.href} repeats this page, previous / next or another related post`);
+      seen.add(rs);
+      if (stripTags(r.title) !== target.h1) errors.push(`${where}: related shows "${r.title}", the page's title is "${target.h1}"`);
+      if (!target.date?.startsWith(r.datetime)) errors.push(`${where}: related ${r.href} datetime ${r.datetime}, post date ${target.date}`);
+      if (!DATE[lang].test(r.shown)) errors.push(`${where}: related date "${r.shown}" is not in the ${lang === 'zh' ? 'Chinese' : 'English'} format`);
+    }
+  }
+  // One chain: exactly one first post, and walking "next" from it visits every page once
+  if (pages.size && heads !== 1) errors.push(`${lang} reading links: ${heads} posts have no previous link, expected 1 (the oldest)`);
+  const first = [...pages].find(([, p]) => !p.pager.prev);
+  const visited = new Set();
+  for (let s = first?.[0]; s && !visited.has(s); s = slugOf(pages.get(s)?.pager.next?.href || '')) visited.add(s);
+  if (pages.size && visited.size !== pages.size) errors.push(`${lang} reading links: previous / next chain reaches ${visited.size} of ${pages.size} posts`);
 }
 
 function report() {

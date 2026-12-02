@@ -2,6 +2,7 @@
 title: "Why Our WebSocket Takes 23 Seconds to Connect (React StrictMode + IPv6)"
 title_zh: "为什么我们的 WebSocket 要 23 秒才连上（React StrictMode + IPv6）"
 date: 2026-02-08
+topics: [debugging, networking]
 excerpt: A WebSocket connection that should take 100ms was taking 23 seconds. Debugging it required structured logging on both frontend and backend to isolate the problem to React StrictMode zombie WebSockets and IPv6 fallback delays.
 ---
 

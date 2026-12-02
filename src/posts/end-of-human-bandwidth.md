@@ -2,6 +2,8 @@
 title: "The New Engine: The Paradigm Flip"
 title_zh: "新引擎：范式翻转"
 date: 2026-02-21
+topics: [new-engine, human-ai-work]
+series_part: 1
 excerpt: Meetings, specs, UIs, alignment reviews — none of these are natural law. They're compensatory structures for human bandwidth. When agents replace humans on the main execution path, those structures don't get optimized — they evaporate.
 ---
 

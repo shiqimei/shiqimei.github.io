@@ -2,6 +2,7 @@
 title: "From Chunks to Graphs: An Overview of RAG Architectures"
 title_zh: "从分块到图谱：RAG 架构概览"
 date: 2026-01-13
+topics: [agent-context, data]
 excerpt: A comprehensive comparison of Traditional RAG, GraphRAG, and LightRAG - their architectures, trade-offs, and when to use each.
 ---
 

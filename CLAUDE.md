@@ -51,10 +51,17 @@ title_zh: "中文标题"   # optional: Chinese title for the /zh/ page, zh feed,
 date: 2026-01-05
 excerpt: Short description for search and timeline.
 # updated: 2026-02-01   # optional: last real content change, becomes dateModified
+topics: [claude-code, agent-context]   # 1-3 topics, reuse existing ones (see "Reading on")
 ---
 
 Markdown content...
 ```
+
+### Reading on (previous / next, related posts)
+- Every post ends (after the article, before the footer) with previous / next by date, oldest first, and 3 related posts, built by `readingLinks` in `scripts/build.js`. Chinese pages link only to `/zh/` pages and show `title_zh`
+- Posts on the same day: `series_part: N` keeps a series in order (the New Engine posts), then slug
+- Related = shared `topics` (rarer topic weighs more), plus shared title/excerpt keywords when two posts share at least two; ties go to the closer date; if fewer than 3 share anything, the closest posts by date fill in. Never the post itself or its previous / next. Give a new post 1-3 existing topics; add a word to `KEYWORD_STOPWORDS` when a coincidental match shows up
+- `scripts/check-links.js` checks the block on every post: one previous / next chain per language in date order, titles equal the target's `<h1>`, 2-3 related posts with no repeats, links stay in the page's language
 
 Gists (`src/gists/*.md`):
 ```yaml

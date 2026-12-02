@@ -2,6 +2,7 @@
 title: "Onboard Agents as Your Teammates"
 title_zh: "让智能体像队友一样入职"
 date: 2026-03-09
+topics: [agent-products, human-ai-work]
 excerpt: "Current agent systems treat agents as interns — assign task, get result, done. What's missing is scope: a persistent area of ownership that lets agents generate their own work proactively."
 ---
 

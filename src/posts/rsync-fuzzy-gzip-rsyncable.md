@@ -2,6 +2,7 @@
 title: "rsync --fuzzy + gzip --rsyncable: Cutting Release Uploads 6× at the Same Bandwidth"
 title_zh: "rsync --fuzzy + gzip --rsyncable：同样的带宽，发布上传快六倍"
 date: 2026-04-17
+topics: [infrastructure, networking]
 excerpt: Our publish pipeline hit a 2.5 Mbps VPS bandwidth cap. We cut upload time from 20s to 3.4s without changing the pipe — by combining gzip --rsyncable with rsync --fuzzy against versioned tarballs.
 ---
 

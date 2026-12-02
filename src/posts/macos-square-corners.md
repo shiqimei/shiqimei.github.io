@@ -2,6 +2,7 @@
 title: Removing Rounded Corners and Window Borders on macOS
 title_zh: "去掉 macOS 的窗口圆角和边框"
 date: 2026-01-03
+topics: [macos]
 excerpt: A deep dive into modifying macOS system assets to achieve square window corners and remove the 1px window border.
 ---
 

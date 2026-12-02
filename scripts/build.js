@@ -383,6 +383,8 @@ function readMarkdownFiles(dir) {
       date: data.date,
       excerpt: data.excerpt || '',
       ogImage: data.ogImage || '',
+      topics: Array.isArray(data.topics) ? data.topics.map(String) : [],
+      seriesPart: Number(data.series_part) || 0,
       updated: data.updated || '',
       content: body,
       html: bilingual ? null : processMarkdown(body),
@@ -470,12 +472,103 @@ function langRedirectScript(post, lang) {
 `;
 }
 
+// Reading on (BLO-23): previous / next post by date and 2-3 related posts at the end of each post.
+// Order is oldest first; posts on the same day keep their series order (series_part), then slug.
+// On a Chinese page only posts with a Chinese version take part, so every link stays in /zh/.
+function readingOrder(posts) {
+  return [...posts].sort((a, b) => (new Date(a.date) - new Date(b.date))
+    || (a.seriesPart - b.seriesPart) || a.slug.localeCompare(b.slug));
+}
+
+// Words that say nothing about the subject of a post (title + excerpt keywords)
+const KEYWORD_STOPWORDS = new Set(`the and for with how why what when that this from into your our you are not its
+it's isn't can all one new use using than then their them they there more most less just only also about over
+without between across after before while where which who whose will would could should has have had was were
+been being does did doing get gets got make makes made way ways need needs today every each other some any any
+like real really even still here two three first second part guide overview deep dive practical complete
+think thinking build building built work works working takes take taking say saying says time
+let own main step missing removing pipe versioned limitation limitations`.split(/\s+/));
+
+// Keywords of a post: words of its English title and excerpt, minus stopwords, crude plural folding
+function postKeywords(post) {
+  const words = `${post.title} ${post.excerpt}`.toLowerCase().match(/[a-z][a-z0-9+#.-]*[a-z0-9+#]|[a-z]/g) || [];
+  return new Set(words
+    .map(w => w.replace(/'s$/, ''))
+    .filter(w => w.length >= 3 && !KEYWORD_STOPWORDS.has(w))
+    .map(w => (w.length > 4 && /^[a-z]+[^s]s$/.test(w) ? w.slice(0, -1) : w)));
+}
+
+// Related posts. Score = sum over shared topics (front matter `topics`) of their rarity
+// ln(N / posts with that topic) + half the same for shared title/excerpt keywords, counted only
+// when two posts share at least two keywords (one shared word is too often a coincidence).
+// Best score first, then the closer date. Posts with no topic or keyword in common are not
+// "related"; when fewer than RELATED_COUNT are, the rest is filled with the posts closest in date.
+// Self, previous and next are never listed.
+const RELATED_COUNT = 3;
+function readingLinks(posts) {
+  const order = readingOrder(posts);
+  const n = order.length;
+  const df = list => list.reduce((m, set) => { for (const x of set) m.set(x, (m.get(x) || 0) + 1); return m; }, new Map());
+  const topics = new Map(order.map(p => [p.slug, new Set(p.topics)]));
+  const keywords = new Map(order.map(p => [p.slug, postKeywords(p)]));
+  const topicDf = df([...topics.values()]);
+  const keywordDf = df([...keywords.values()]);
+  const idf = (dfMap, x) => Math.log(n / dfMap.get(x));
+  const days = (a, b) => Math.abs(new Date(a.date) - new Date(b.date)) / 864e5;
+
+  const links = new Map();
+  order.forEach((post, i) => {
+    const prev = order[i - 1] || null;
+    const next = order[i + 1] || null;
+    const skip = new Set([post.slug, prev?.slug, next?.slug]);
+    const candidates = order.filter(p => !skip.has(p.slug)).map(p => {
+      const sharedTopics = [...topics.get(post.slug)].filter(t => topics.get(p.slug).has(t));
+      const sharedWords = [...keywords.get(post.slug)].filter(w => keywords.get(p.slug).has(w));
+      const score = sharedTopics.reduce((s, t) => s + idf(topicDf, t), 0)
+        + (sharedWords.length >= 2 ? 0.5 * sharedWords.reduce((s, w) => s + idf(keywordDf, w), 0) : 0);
+      return { post: p, score, days: days(post, p) };
+    });
+    const byDate = (a, b) => (a.days - b.days) || (new Date(b.post.date) - new Date(a.post.date)) || a.post.slug.localeCompare(b.post.slug);
+    const related = candidates.filter(c => c.score > 0).sort((a, b) => (b.score - a.score) || byDate(a, b)).slice(0, RELATED_COUNT);
+    const fill = candidates.filter(c => c.score <= 0).sort(byDate).slice(0, RELATED_COUNT - related.length);
+    links.set(post.slug, { prev, next, related: [...related, ...fill].map(c => c.post) });
+  });
+  return links;
+}
+
+const READ_NEXT_COPY = {
+  en: { nav: 'More posts', prev: 'Previous', next: 'Next', related: 'Related posts' },
+  zh: { nav: '更多文章', prev: '上一篇', next: '下一篇', related: '相关文章' },
+};
+
+// The block after the article: previous / next, then related posts
+function readNextBlock({ prev, next, related }, lang) {
+  const t = READ_NEXT_COPY[lang];
+  const title = p => escapeAttribute(postTitle(p, lang));
+  const pager = (p, dir) => (p ? `        <a class="read-next-link ${dir}" href="${postPath(p.slug, lang)}" rel="${dir}">
+          <span class="read-next-label">${dir === 'prev' ? `<span aria-hidden="true">&larr; </span>${t.prev}` : `${t.next}<span aria-hidden="true"> &rarr;</span>`}</span>
+          <span class="read-next-title">${title(p)}</span>
+        </a>
+` : '');
+  const items = related.map(p => `        <li><a href="${postPath(p.slug, lang)}">${title(p)}</a> <time class="read-next-date" datetime="${isoDate(p.date).slice(0, 10)}">${formatDateIn(p.date, lang)}</time></li>
+`).join('');
+  return `    <section class="read-next" aria-label="${t.nav}">
+      <div class="read-next-pager">
+${pager(prev, 'prev')}${pager(next, 'next')}      </div>
+      <h2 class="read-next-heading">${t.related}</h2>
+      <ul class="read-next-related">
+${items}      </ul>
+    </section>
+`;
+}
+
 // Generate post HTML files
 // Creates both /posts/slug.html AND /posts/slug/index.html for extensionless URL support;
 // a bilingual post also gets /zh/posts/slug.html and /zh/posts/slug/index.html.
 function generatePosts(posts) {
   const template = readTemplate('post.html');
   const zhSlugs = new Set(posts.filter(isBilingual).map(p => p.slug));
+  const reading = { en: readingLinks(posts), zh: readingLinks(posts.filter(isBilingual)) };
 
   for (const post of posts) {
     const bilingual = isBilingual(post);
@@ -506,6 +599,8 @@ function generatePosts(posts) {
         .replace(/\{\{SOCIAL_META\}\}/g, () => socialMeta)
         .replace(/\{\{DATE\}\}/g, () => formatDateIn(post.date, lang))
         .replace('{{LANG_TOGGLE}}', () => (bilingual ? langToggle(post, lang) : ''))
+        // before CONTENT, so a post that mentions the placeholder is left alone
+        .replace('{{READ_NEXT}}', () => readNextBlock(reading[lang].get(post.slug), lang))
         .replace(/\{\{CONTENT\}\}/g, () => optimizeImages(content));
 
       const postsDir = path.join(ROOT, LANG_INFO[lang].prefix.slice(1), 'posts');

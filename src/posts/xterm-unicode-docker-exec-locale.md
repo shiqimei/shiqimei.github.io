@@ -2,6 +2,7 @@
 title: "Fixing Unicode Rendering in xterm.js: It's Not the Frontend"
 title_zh: "修复 xterm.js 的 Unicode 渲染：问题不在前端"
 date: 2026-01-28
+topics: [web-terminal, debugging]
 excerpt: Why Unicode characters render as underscores in web terminals, and how the real fix is passing LANG/LC_ALL to docker exec.
 ---
 

@@ -2,6 +2,7 @@
 title: "Why Agent Skills Beat MCP for Context Efficiency"
 title_zh: "为什么 Agent Skills 比 MCP 更省上下文"
 date: 2026-01-07
+topics: [claude-code, agent-context]
 excerpt: Agent Skills use progressive disclosure and script execution to dramatically reduce context consumption compared to MCP's upfront tool loading approach.
 ---
 

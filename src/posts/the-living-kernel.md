@@ -2,6 +2,8 @@
 title: "The New Engine: The Living Kernel"
 title_zh: "新引擎：活内核"
 date: 2026-02-24
+topics: [new-engine, agent-context]
+series_part: 4
 excerpt: "The context protocol described the water. The bootstrap spiral described the motion. Neither exists without the pipe — a versioned, governed, replayable runtime where context is the primary citizen and agents are ephemeral compute. ContextOS is that pipe. And its deepest proof of concept is that it builds itself."
 ---
 

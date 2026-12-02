@@ -2,6 +2,7 @@
 title: "Mixing High-Quality Data into Large Datasets with Exponential Decay"
 title_zh: "用指数衰减把高质量数据混进大数据集"
 date: 2026-01-26
+topics: [data]
 excerpt: A practical technique for distributing curated records across large datasets using exponential decay, ensuring quality surfaces early without clustering.
 ---
 

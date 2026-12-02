@@ -2,6 +2,7 @@
 title: "Building a Better Remote Terminal: Clipboard, Multiline, and Image Paste in xterm.js"
 title_zh: "做一个更好用的远程终端：xterm.js 的剪贴板、多行输入和图片粘贴"
 date: 2026-01-29
+topics: [web-terminal, claude-code]
 excerpt: How to implement Shift+Enter multiline input, tmux yank to local clipboard via OSC 52, and Ctrl+V image paste for Claude Code in a web-based terminal.
 ---
 

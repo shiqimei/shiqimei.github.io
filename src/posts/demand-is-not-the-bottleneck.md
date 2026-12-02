@@ -2,6 +2,7 @@
 title: "Demand Isn't Scarce. Saying It Is."
 title_zh: "有限的不是需求，是说出需求"
 date: 2026-11-29
+topics: [human-ai-work, agent-products]
 excerpt: "Agents today are a donkey at a millstone: one lash, one lap. It looks like human demand is the limit. It isn't. Demand is everywhere. What's scarce is the human bandwidth to say it."
 ogImage: "/images/demand-is-not-the-bottleneck/social-card.png"
 ---
