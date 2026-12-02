@@ -63,7 +63,8 @@ function checkPost(file, fm, slug, lang = 'en') {
   if (p['@id'] !== `${url}#article`) errors.push(`@id is ${p['@id']}`);
   if (fm.updated) want('dateModified', isoDate(fm.updated));
   else if (p.dateModified !== undefined) errors.push('dateModified set but the front matter has no updated date');
-  if (fm.ogImage) want('image', new URL(fm.ogImage, SITE_URL).href);
+  // image (only for a post with ogImage) is the page's own og:image: the Chinese card on the Chinese page
+  if (fm.ogImage) want('image', new URL(lang === 'zh' && fm.title_zh ? `/images/og/zh/${slug}.png` : fm.ogImage, SITE_URL).href);
   else if (p.image !== undefined) errors.push('image set but the front matter has no ogImage');
   for (const k of ['datePublished', 'dateModified']) if (p[k] && !ISO_DATE.test(p[k])) errors.push(`${k} is not ISO 8601: ${p[k]}`);
   const a = p.author;
@@ -71,6 +72,8 @@ function checkPost(file, fm, slug, lang = 'en') {
   if (p.headline && p.headline.length > 110) errors.push(`headline is ${p.headline.length} characters (Google shows up to 110)`);
   const og = (html.match(/<meta property="og:url" content="([^"]*)"/) || [])[1];
   if (og && og !== p.url) errors.push(`url ${p.url} differs from og:url ${og}`);
+  const ogImage = (html.match(/<meta property="og:image" content="([^"]*)"/) || [])[1];
+  if (p.image !== undefined && ogImage && new URL(ogImage, SITE_URL).href !== p.image) errors.push(`image ${p.image} differs from og:image ${ogImage}`);
   const zhPage = fs.existsSync(path.join(ROOT, `zh/posts/${slug}.html`));
   const link = (key, want) => {
     const t = p[key];

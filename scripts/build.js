@@ -271,7 +271,8 @@ function postJsonLd(post, url, lang = 'en') {
   if (post.updated) data.dateModified = isoDate(post.updated);
   data.inLanguage = LANG_INFO[lang].htmlLang;
   data.author = AUTHOR;
-  if (post.ogImage) data.image = new URL(post.ogImage, SITE_URL).href;
+  // Same image as the page's og:image: the hand-drawn English card on the English page, the Chinese card on the Chinese page
+  if (post.ogImage) data.image = new URL(postOgImage(post, lang), SITE_URL).href;
   data.isPartOf = { '@id': WEBSITE_ID };
   if (isBilingual(post) && lang === 'en') {
     data.workTranslation = { '@type': 'BlogPosting', '@id': `${postUrl(post, 'zh')}#article`, inLanguage: 'zh-CN', url: postUrl(post, 'zh') };
