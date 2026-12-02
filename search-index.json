@@ -14,7 +14,8 @@
     "date": "Nov 29, 2026",
     "url": "posts/demand-is-not-the-bottleneck",
     "zhUrl": "zh/posts/demand-is-not-the-bottleneck",
-    "zhTitle": "有限的不是需求，是说出需求"
+    "zhTitle": "有限的不是需求，是说出需求",
+    "zhExcerpt": "半年前，甚至一年前，用 agent 最难的是两件事：说清楚要什么，确认它做对了。"
   },
   {
     "type": "post",
@@ -23,7 +24,8 @@
     "date": "Aug 12, 2026",
     "url": "posts/let-agents-act-humans-decide",
     "zhUrl": "zh/posts/let-agents-act-humans-decide",
-    "zhTitle": "Agent 执行，人类决定"
+    "zhTitle": "Agent 执行，人类决定",
+    "zhExcerpt": "今天的 Agent 已经能执行命令和调用工具。但注册账号、寻找设置页、复制 key，以及回到聊天框回复「好了」，仍然要靠用户完成。"
   },
   {
     "type": "post",
@@ -32,7 +34,8 @@
     "date": "Apr 17, 2026",
     "url": "posts/rsync-fuzzy-gzip-rsyncable",
     "zhUrl": "zh/posts/rsync-fuzzy-gzip-rsyncable",
-    "zhTitle": "rsync --fuzzy + gzip --rsyncable：同样的带宽，发布上传快六倍"
+    "zhTitle": "rsync --fuzzy + gzip --rsyncable：同样的带宽，发布上传快六倍",
+    "zhExcerpt": "我们的发布流水线会把版本化的 tarball（ouro-app-0.1.12.tar.gz、ouro-app-0.1.13.tar.gz……）通过腾讯云 VPS 上的 frp 中继推送出去。那台 VPS 的带宽被限制在 2.5 Mbps 左右——一个 6.6 MB 的 tarball 要传 20 秒以上。"
   },
   {
     "type": "post",
@@ -41,7 +44,8 @@
     "date": "Mar 9, 2026",
     "url": "posts/onboard-agents-as-teammates",
     "zhUrl": "zh/posts/onboard-agents-as-teammates",
-    "zhTitle": "让智能体像队友一样入职"
+    "zhTitle": "让智能体像队友一样入职",
+    "zhExcerpt": "当下所有的智能体框架都是同一套逻辑：你描述任务，智能体执行，返回结果，然后消失。"
   },
   {
     "type": "post",
@@ -50,7 +54,8 @@
     "date": "Feb 24, 2026",
     "url": "posts/the-living-kernel",
     "zhUrl": "zh/posts/the-living-kernel",
-    "zhTitle": "新引擎：活内核"
+    "zhTitle": "新引擎：活内核",
+    "zhExcerpt": "第一篇论证了当智能体取代人类进入主执行路径时，补偿结构会蒸发。第二篇论证了上下文基础设施填补了真空——让智能体跨会话积累智慧的协议。第三篇论证了智能体利用这些基础设施递归自举，通过基底协调，以测试为支撑。"
   },
   {
     "type": "post",
@@ -59,7 +64,8 @@
     "date": "Feb 21, 2026",
     "url": "posts/end-of-human-bandwidth",
     "zhUrl": "zh/posts/end-of-human-bandwidth",
-    "zhTitle": "新引擎：范式翻转"
+    "zhTitle": "新引擎：范式翻转",
+    "zhExcerpt": "Ivan Zhao 最近写了蒸汽机进入纺织工厂的那段历史。蒸汽机刚出现时，工厂主把水轮换掉，其他一切照旧——同样的厂房布局，同样的工作流程。生产力提升微乎其微。"
   },
   {
     "type": "post",
@@ -68,7 +74,8 @@
     "date": "Feb 21, 2026",
     "url": "posts/the-bootstrap-spiral",
     "zhUrl": "zh/posts/the-bootstrap-spiral",
-    "zhTitle": "新引擎：自举螺旋"
+    "zhTitle": "新引擎：自举螺旋",
+    "zhExcerpt": "第一篇论证了当智能体取代人类进入主执行路径时，补偿结构会蒸发。第二篇论证了取代它们的是上下文基础设施——让智能体跨会话积累智慧而不是每次从零开始的协议。"
   },
   {
     "type": "post",
@@ -77,7 +84,8 @@
     "date": "Feb 21, 2026",
     "url": "posts/the-context-protocol",
     "zhUrl": "zh/posts/the-context-protocol",
-    "zhTitle": "新引擎：上下文协议"
+    "zhTitle": "新引擎：上下文协议",
+    "zhExcerpt": "第一篇论证了补偿结构——会议、规格说明、审批流程、用户界面——在智能体取代人类进入主执行路径时会蒸发。范式翻转。翻译层消失。"
   },
   {
     "type": "post",
@@ -86,7 +94,8 @@
     "date": "Feb 8, 2026",
     "url": "posts/websocket-cold-start-react-strictmode",
     "zhUrl": "zh/posts/websocket-cold-start-react-strictmode",
-    "zhTitle": "为什么我们的 WebSocket 要 23 秒才连上（React StrictMode + IPv6）"
+    "zhTitle": "为什么我们的 WebSocket 要 23 秒才连上（React StrictMode + IPv6）",
+    "zhExcerpt": "我们的 ACP 演示服务器通过 WebSocket 连接后端。连接本身应该在 500ms 以内完成——Playwright 压力测试已经证实了这一点。但每次打开浏览器，都要等 20-30 秒。界面一直显示\"连接中...\"，漫长得令人抓狂。"
   },
   {
     "type": "post",
@@ -95,7 +104,8 @@
     "date": "Feb 3, 2026",
     "url": "posts/ralph-wiggum-loop-claude-code",
     "zhUrl": "zh/posts/ralph-wiggum-loop-claude-code",
-    "zhTitle": "Ralph Wiggum 循环：一个 bash while true 怎么成了 AI 开发模式"
+    "zhTitle": "Ralph Wiggum 循环：一个 bash while true 怎么成了 AI 开发模式",
+    "zhExcerpt": "2025年7月，开发者 Geoffrey Huntley 发表了一篇题为\"Ralph Wiggum as a software engineer\"的文章，改变了人们使用 Claude Code 的方式。核心思路是一行命令：将 Claude Code 包在 bash 循环里，管道传入提示文件，让它自己跑。"
   },
   {
     "type": "post",
@@ -104,7 +114,8 @@
     "date": "Jan 29, 2026",
     "url": "posts/xterm-remote-terminal-clipboard-ux",
     "zhUrl": "zh/posts/xterm-remote-terminal-clipboard-ux",
-    "zhTitle": "做一个更好用的远程终端：xterm.js 的剪贴板、多行输入和图片粘贴"
+    "zhTitle": "做一个更好用的远程终端：xterm.js 的剪贴板、多行输入和图片粘贴",
+    "zhExcerpt": "使用 xterm.js 构建连接远程服务器的 Web 终端时，你会发现基本的终端功能并不是开箱即用的。用户期望…"
   },
   {
     "type": "post",
@@ -113,7 +124,8 @@
     "date": "Jan 28, 2026",
     "url": "posts/xterm-unicode-docker-exec-locale",
     "zhUrl": "zh/posts/xterm-unicode-docker-exec-locale",
-    "zhTitle": "修复 xterm.js 的 Unicode 渲染：问题不在前端"
+    "zhTitle": "修复 xterm.js 的 Unicode 渲染：问题不在前端",
+    "zhExcerpt": "在使用 xterm.js 构建 Web 终端时，我遇到了一个令人沮丧的问题：Unicode 字符如 » 和中日韩字符（你好）渲染成下划线或空白方块。在花了数小时调试字体加载、WebGL 渲染器和 CSS font-face 声明后，最终的修复只是后端的一行代码改动。"
   },
   {
     "type": "post",
@@ -122,7 +134,8 @@
     "date": "Jan 26, 2026",
     "url": "posts/exponential-decay-data-mixing",
     "zhUrl": "zh/posts/exponential-decay-data-mixing",
-    "zhTitle": "用指数衰减把高质量数据混进大数据集"
+    "zhTitle": "用指数衰减把高质量数据混进大数据集",
+    "zhExcerpt": "你有1000条高质量记录，还有10000条总记录，大部分是噪声。如何混合它们，让用户尽早遇到高质量内容，同时不会在中途就耗尽？"
   },
   {
     "type": "post",
@@ -131,7 +144,8 @@
     "date": "Jan 18, 2026",
     "url": "posts/claude-code-data-analysis-codebases-all-you-need",
     "zhUrl": "zh/posts/claude-code-data-analysis-codebases-all-you-need",
-    "zhTitle": "用 Claude Code 做数据分析：把大数据集当代码库就够了"
+    "zhTitle": "用 Claude Code 做数据分析：把大数据集当代码库就够了",
+    "zhExcerpt": "处理大规模数据集（10万-100万条记录）进行咨询和分析面临独特挑战。当你需要提取前100个主题、生成洞察并产出企业级报告时，传统方法往往力不从心。"
   },
   {
     "type": "post",
@@ -140,7 +154,8 @@
     "date": "Jan 16, 2026",
     "url": "posts/web-scraping-infrastructure-complexity",
     "zhUrl": "zh/posts/web-scraping-infrastructure-complexity",
-    "zhTitle": "为什么网络爬虫比你想的难做"
+    "zhTitle": "为什么网络爬虫比你想的难做",
+    "zhExcerpt": "你想从网上抓取一些数据。能有多难？几个HTTP请求，解析一些HTML，搞定。"
   },
   {
     "type": "post",
@@ -149,7 +164,8 @@
     "date": "Jan 13, 2026",
     "url": "posts/rag-architectures-overview",
     "zhUrl": "zh/posts/rag-architectures-overview",
-    "zhTitle": "从分块到图谱：RAG 架构概览"
+    "zhTitle": "从分块到图谱：RAG 架构概览",
+    "zhExcerpt": "检索增强生成（RAG）已成为将LLM响应锚定于外部知识的默认架构。根据Forrester 2025年的分析，RAG现已成为企业知识助手的标准方案。但RAG并非铁板一块——它已经历了显著的演进。"
   },
   {
     "type": "post",
@@ -158,7 +174,8 @@
     "date": "Jan 12, 2026",
     "url": "posts/human-ai-production-era",
     "zhUrl": "zh/posts/human-ai-production-era",
-    "zhTitle": "人与 AI 共同生产的时代：我的预测"
+    "zhTitle": "人与 AI 共同生产的时代：我的预测",
+    "zhExcerpt": "关于未来的一些思考。人类与AI智能体在生产领域的关系正在经历根本性转变。以下是我的预测。"
   },
   {
     "type": "post",
@@ -167,7 +184,8 @@
     "date": "Jan 11, 2026",
     "url": "posts/claude-code-fork-agent-subagents",
     "zhUrl": "zh/posts/claude-code-fork-agent-subagents",
-    "zhTitle": "Claude Code 技能的 fork 和 agent 参数：在子智能体里运行技能"
+    "zhTitle": "Claude Code 技能的 fork 和 agent 参数：在子智能体里运行技能",
+    "zhExcerpt": "在上一篇文章中，我讨论了 Agent Skills 如何通过渐进式披露和脚本执行实现上下文效率。但我指出了一个局限性：不支持嵌套技能。复杂工作流无法委托给子技能而不污染主上下文。"
   },
   {
     "type": "post",
@@ -176,7 +194,8 @@
     "date": "Jan 7, 2026",
     "url": "posts/agent-skill-vs-mcp-context-efficiency",
     "zhUrl": "zh/posts/agent-skill-vs-mcp-context-efficiency",
-    "zhTitle": "为什么 Agent Skills 比 MCP 更省上下文"
+    "zhTitle": "为什么 Agent Skills 比 MCP 更省上下文",
+    "zhExcerpt": "MCP（Model Context Protocol）已成为用外部工具扩展 LLM 智能体的标准方式。但有一种替代架构在上下文效率上明显更高：Agent Skills。"
   },
   {
     "type": "gist",
@@ -201,7 +220,8 @@
     "date": "Jan 3, 2026",
     "url": "posts/macos-square-corners",
     "zhUrl": "zh/posts/macos-square-corners",
-    "zhTitle": "去掉 macOS 的窗口圆角和边框"
+    "zhTitle": "去掉 macOS 的窗口圆角和边框",
+    "zhExcerpt": "macOS 以其圆角窗口和微妙的 1px 窗口边框著称。虽然对大多数用户来说这很美观，但有些人更喜欢更锐利、更实用的外观——尤其是在使用 WezTerm 等深色主题终端模拟器时。"
   },
   {
     "type": "gist",
@@ -226,7 +246,8 @@
     "date": "Dec 16, 2025",
     "url": "posts/claude-code-zero-tokens-hang",
     "zhUrl": "zh/posts/claude-code-zero-tokens-hang",
-    "zhTitle": "修复 Claude Code 卡在「0 tokens」：macOS 代理与 SSE 流式传输"
+    "zhTitle": "修复 Claude Code 卡在「0 tokens」：macOS 代理与 SSE 流式传输",
+    "zhExcerpt": "Claude Code v2.0.70（使用 Claude Max 上的 Opus 4.5）会在每次会话的第一条消息上无限挂起。状态会显示 \"Simmering...\"、\"Pontificating...\" 等，而 token 计数器保持在 0 tokens。计时器运行超过 15 分钟没有错误消息。"
   },
   {
     "type": "post",
@@ -235,7 +256,8 @@
     "date": "Aug 7, 2025",
     "url": "posts/ai-agents-code-universal-tool",
     "zhUrl": "zh/posts/ai-agents-code-universal-tool",
-    "zhTitle": "AI 智能体与工具范式转变：代码作为通用工具"
+    "zhTitle": "AI 智能体与工具范式转变：代码作为通用工具",
+    "zhExcerpt": "关于 AI 智能体发展方向的一些零散思考——涵盖知识传递、上下文工程、对齐、置信度、评估，以及为什么代码正在成为机器智能的通用工具。"
   },
   {
     "type": "post",
@@ -244,7 +266,8 @@
     "date": "Nov 29, 2023",
     "url": "posts/information-distribution-cognition",
     "zhUrl": "zh/posts/information-distribution-cognition",
-    "zhTitle": "信息分配、深度思考与认知的形成"
+    "zhTitle": "信息分配、深度思考与认知的形成",
+    "zhExcerpt": "几个月前，我写了一篇文章讨论一个话题：\"信息质量决定决策质量。\" 我们做的每一个决定都基于我们的\"认知\"——我们已经获得的信息。这些信息的质量直接决定了我们选择做什么以及是否能成功。我想进一步探讨这个话题。"
   },
   {
     "type": "post",
@@ -253,7 +276,8 @@
     "date": "Nov 12, 2023",
     "url": "posts/tech-company-going-global-guide",
     "zhUrl": "zh/posts/tech-company-going-global-guide",
-    "zhTitle": "科技创业公司出海完全指南"
+    "zhTitle": "科技创业公司出海完全指南",
+    "zhExcerpt": "本指南适用于希望进入北美市场的科技创始人、独立开发者和创业团队。核心策略：将工程资源以软件服务的形式输出到北美，复制跨境电商的成功模式，但用于数字产品。"
   },
   {
     "type": "post",
@@ -262,7 +286,8 @@
     "date": "Nov 3, 2021",
     "url": "posts/karabiner-elements-advanced-rules",
     "zhUrl": "zh/posts/karabiner-elements-advanced-rules",
-    "zhTitle": "如何给 Karabiner Elements 添加高级映射规则"
+    "zhTitle": "如何给 Karabiner Elements 添加高级映射规则",
+    "zhExcerpt": "我一直在使用 Karabiner Elements 作为 Mac 的按键映射工具。我个人偏好是交换左 Command 和左 Control，这在大多数应用中效果很好。然而，有些应用我不希望进行这种交换。这就是 Karabiner Elements 高级规则发挥作用的地方。"
   },
   {
     "type": "post",
@@ -271,7 +296,8 @@
     "date": "Feb 21, 2018",
     "url": "posts/deepin-boot-maker-usb-not-recognized",
     "zhUrl": "zh/posts/deepin-boot-maker-usb-not-recognized",
-    "zhTitle": "Deepin 启动盘制作工具识别不到 U 盘"
+    "zhTitle": "Deepin 启动盘制作工具识别不到 U 盘",
+    "zhExcerpt": "使用 Windows PE 工具创建可启动 USB 驱动器后，我发现 Deepin 启动盘制作工具无法再检测到我的 USB 驱动器。格式化驱动器、重启电脑——都没用。以下是发生的情况以及如何修复。"
   },
   {
     "type": "post",
@@ -280,6 +306,7 @@
     "date": "Feb 21, 2018",
     "url": "posts/fixing-boot-issues-mbr-pbr-bcd",
     "zhUrl": "zh/posts/fixing-boot-issues-mbr-pbr-bcd",
-    "zhTitle": "修复引导问题：深入理解 MBR、PBR 和 BCD"
+    "zhTitle": "修复引导问题：深入理解 MBR、PBR 和 BCD",
+    "zhExcerpt": "我最近在双启动 Windows 10 和 Linux。当我决定移除 Linux 时，我只是从 Windows PE 格式化了 Linux 分区。糟糕的决定。重启后，我看到了 grub rescue>。是时候学习启动系统实际是如何工作的了。"
   }
 ]

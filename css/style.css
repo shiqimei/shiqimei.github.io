@@ -709,6 +709,12 @@ article { max-width: 700px; margin: 0 auto; }
 }
 .lang-toggle a:hover { color: var(--ink); }
 .lang-toggle a.active { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(60, 40, 20, .12); }
+/* Same switch on the home, About and Projects pages, under the page heading */
+.hero-text .lang-toggle { margin-top: 24px; }
+.page-title + .lang-toggle { margin: -12px 0 28px; }
+.about-bio .lang-toggle { margin: 0 0 1.25rem; }
+.about-bio .lang-toggle a { border-bottom: none; color: var(--ink-2); }
+.about-bio .lang-toggle a:hover, .about-bio .lang-toggle a.active { color: var(--ink); }
 
 .lang-en, .lang-zh { display: none; }
 html[data-lang="en"] .lang-en, html[data-lang="zh"] .lang-zh { display: block; }

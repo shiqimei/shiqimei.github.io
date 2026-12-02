@@ -16,10 +16,16 @@
     bindEvents();
   }
 
+  // Chinese pages (under /zh/) get Chinese wording
+  const zhPage = document.documentElement.lang.startsWith('zh');
+  const text = zhPage
+    ? { dialog: '搜索', placeholder: '搜索…', input: '搜索文章、小记和项目', empty: '没有找到结果' }
+    : { dialog: 'Search', placeholder: 'Search...', input: 'Search posts, gists and projects', empty: 'No results found' };
+
   // Create modal HTML
   function createModal() {
     const modalHTML = `
-      <div class="search-modal" id="searchModal" role="dialog" aria-label="Search">
+      <div class="search-modal" id="searchModal" role="dialog" aria-label="${text.dialog}">
         <div class="search-backdrop"></div>
         <div class="search-container">
           <div class="search-input-wrapper">
@@ -27,7 +33,7 @@
               <circle cx="11" cy="11" r="8"></circle>
               <path d="M21 21l-4.35-4.35"></path>
             </svg>
-            <input type="search" class="search-input" id="searchInput" placeholder="Search..." aria-label="Search posts, gists and projects" autocomplete="off">
+            <input type="search" class="search-input" id="searchInput" placeholder="${text.placeholder}" aria-label="${text.input}" autocomplete="off">
             <kbd class="search-kbd" aria-hidden="true">ESC</kbd>
           </div>
           <div class="search-results" id="searchResults"></div>
@@ -50,13 +56,15 @@
       .then(res => res.json())
       .then(data => {
         // On a Chinese page (under /zh/), results open the Chinese version when there is one
-        const zh = document.documentElement.lang.startsWith('zh');
+        const zh = zhPage;
         data.forEach(item => {
           searchIndex.push({
             // Chinese pages show the Chinese title; either title matches a query
             title: zh && item.zhTitle ? item.zhTitle : item.title,
             otherTitle: zh && item.zhTitle ? item.title : (item.zhTitle || ''),
-            excerpt: item.excerpt,
+            // ... and the Chinese summary; either summary matches a query
+            excerpt: zh && item.zhExcerpt ? item.zhExcerpt : item.excerpt,
+            otherExcerpt: zh && item.zhExcerpt ? item.excerpt : (item.zhExcerpt || ''),
             date: item.date,
             url: basePath + (zh && item.zhUrl ? item.zhUrl : item.url)
           });
@@ -124,7 +132,8 @@
     const filtered = searchIndex.filter(item => {
       return item.title.toLowerCase().includes(query) ||
              item.otherTitle.toLowerCase().includes(query) ||
-             item.excerpt.toLowerCase().includes(query);
+             item.excerpt.toLowerCase().includes(query) ||
+             item.otherExcerpt.toLowerCase().includes(query);
     });
 
     renderResults(filtered, query);
@@ -133,7 +142,7 @@
   // Render results with highlighting
   function renderResults(items, query = '') {
     if (items.length === 0) {
-      results.innerHTML = '<div class="search-empty">No results found</div>';
+      results.innerHTML = `<div class="search-empty">${text.empty}</div>`;
       return;
     }
 

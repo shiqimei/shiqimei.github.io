@@ -197,6 +197,44 @@ for (const file of htmlFiles.filter(f => /^posts\/[^/]+\.html$/.test(f))) {
   }
 }
 
+// Language switch and site chrome (BLO-21). The home, About and Projects pages and every bilingual
+// post carry the switch in both languages: two links, English and 中文, to the page's two addresses,
+// with aria-current on the page's own language. /zh/ pages have the Chinese nav and footer and no
+// English nav label, and dates in the Chinese format; English pages keep the English ones.
+const SWITCH_PAGES = [['index.html', '/', '/zh/'], ['about.html', '/about.html', '/zh/about.html'], ['projects.html', '/projects.html', '/zh/projects.html']];
+for (const file of htmlFiles.filter(f => /^posts\/[^/]+\.html$/.test(f))) {
+  if (files.has('zh/' + file)) SWITCH_PAGES.push([file, '/' + file.replace(/\.html$/, ''), '/zh/' + file.replace(/\.html$/, '')]);
+}
+const NAV = { en: ['Writing', 'Gists', 'Projects', 'About'], zh: ['文章', '小记', '项目', '关于'] };
+const DATE = { en: /^[A-Z][a-z]{2} \d{1,2}, \d{4}$/, zh: /^\d{4} 年 \d{1,2} 月 \d{1,2} 日$/ };
+const FOOTER = { en: '&copy; 2026 Shiqi Mei', zh: '&copy; 2026 石琦' };
+for (const [enFile, enHref, zhHref] of SWITCH_PAGES) {
+  for (const [file, lang] of [[enFile, 'en'], ['zh/' + enFile, 'zh']]) {
+    if (!files.has(file)) { errors.push(`${file}: page missing`); continue; }
+    const html = fs.readFileSync(path.join(ROOT, file), 'utf-8');
+    const sw = html.match(/<div class="lang-toggle[^"]*"[^>]*>([\s\S]*?)<\/div>/);
+    if (!sw) { errors.push(`${file}: no language switch`); continue; }
+    const links = [...sw[1].matchAll(/<a\b([^>]*)>([^<]*)<\/a>/g)].map(m => ({
+      href: (m[1].match(/\shref="([^"]*)"/) || [])[1], current: /aria-current="page"/.test(m[1]), label: m[2],
+    }));
+    const want = [{ href: enHref, current: lang === 'en', label: 'English' }, { href: zhHref, current: lang === 'zh', label: '中文' }];
+    if (JSON.stringify(links) !== JSON.stringify(want)) errors.push(`${file}: language switch is ${JSON.stringify(links)}, expected ${JSON.stringify(want)}`);
+  }
+}
+for (const file of htmlFiles) {
+  const html = fs.readFileSync(path.join(ROOT, file), 'utf-8');
+  const nav = html.match(/<nav class="site-nav">([\s\S]*?)<\/nav>/);
+  if (!nav) continue; // redirect stubs
+  const lang = pageLang(file);
+  const labels = [...nav[1].matchAll(/class="nav-link[^"]*">([^<]*)</g)].map(m => m[1]);
+  if (JSON.stringify(labels) !== JSON.stringify(NAV[lang])) errors.push(`${file}: nav labels ${labels.join(' / ')}, expected ${NAV[lang].join(' / ')}`);
+  const footer = (html.match(/<footer class="site-footer">\s*<p>([\s\S]*?)<\/p>/) || [])[1];
+  if (footer !== FOOTER[lang]) errors.push(`${file}: footer "${footer}", expected "${FOOTER[lang]}"`);
+  // Dates on the post page and home cards: "Jan 13, 2026" in English, "2026 年 1 月 13 日" in Chinese
+  const dates = [...html.matchAll(/<p class="post-meta"><span>([^<]*)<\/span>|<time class="post-card-date">([^<]*)<\/time>/g)].map(m => m[1] ?? m[2]);
+  for (const d of dates) if (!DATE[lang].test(d)) errors.push(`${file}: date "${d}" is not in the ${lang === 'zh' ? 'Chinese' : 'English'} format`);
+}
+
 function report() {
   for (const w of warnings) console.log(`warning: ${w}`);
   const uniq = [...new Set(errors)];

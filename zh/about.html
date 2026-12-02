@@ -42,14 +42,14 @@
         <span>Shiqi Mei</span>
       </a>
       <nav class="site-nav">
-        <a href="/zh/" class="nav-link">Writing</a>
-        <a href="/zh/gists.html" class="nav-link">Gists</a>
-        <a href="/zh/projects.html" class="nav-link">Projects</a>
-        <a href="/zh/about.html" class="nav-link active">About</a>
+        <a href="/zh/" class="nav-link">文章</a>
+        <a href="/zh/gists.html" class="nav-link">小记</a>
+        <a href="/zh/projects.html" class="nav-link">项目</a>
+        <a href="/zh/about.html" class="nav-link active">关于</a>
       </nav>
-      <button type="button" class="search-btn" id="searchBtn" aria-label="Search" aria-keyshortcuts="Meta+K">
+      <button type="button" class="search-btn" id="searchBtn" aria-label="搜索" aria-keyshortcuts="Meta+K">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
-        <span class="search-label">Search</span>
+        <span class="search-label">搜索</span>
         <kbd aria-hidden="true">⌘K</kbd>
       </button>
     </header>
@@ -61,6 +61,10 @@
         </div>
         <div class="about-bio">
           <h1>关于我</h1>
+          <div class="lang-toggle visible" role="group" aria-label="Language / 语言">
+            <a href="/about.html" hreflang="en" lang="en">English</a>
+            <a href="/zh/about.html" hreflang="zh" lang="zh-CN" class="active" aria-current="page">中文</a>
+          </div>
           <p>我是一名软件工程师，专注于构建 AI 驱动的开发者工具和基础设施，目前在 <a href="https://runta.com">Runta</a> 任 Technical Staff。</p>
           <p>此前，我在 Isoform AI 担任 AI Agent 工程师，开发编程 Agent Yansu。再之前，我在 CurieTech AI 任高级工程师，带领 4 人工程团队，为这家 AI 编程创业公司打造核心产品体验。我还在腾讯音乐做过跨平台渲染引擎和实时游戏基础设施，并通过 Google Summer of Code 为 Rocket.Chat 贡献代码。</p>
 
@@ -101,7 +105,7 @@
     </main>
 
     <footer class="site-footer">
-      <p>&copy; 2026 Shiqi Mei</p>
+      <p>&copy; 2026 石琦</p>
     </footer>
   </div>
   <script src="/js/search.js"></script>

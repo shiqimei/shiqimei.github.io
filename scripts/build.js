@@ -156,6 +156,13 @@ function formatDate(date) {
   return `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
 }
 
+// Chinese pages: 2026 年 1 月 13 日 (post date pill and home cards on /zh/ pages)
+function formatDateZh(date) {
+  const d = new Date(date);
+  return `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日`;
+}
+const formatDateIn = (date, lang) => (lang === 'zh' ? formatDateZh(date) : formatDate(date));
+
 function parseDate(dateStr) {
   return new Date(dateStr);
 }
@@ -409,25 +416,45 @@ function localizePostLinks(html, zhSlugs) {
     (m, slug, ext = '', hash = '') => (zhSlugs.has(slug) ? `href="/zh/posts/${slug}${ext}${hash}"` : m));
 }
 
-// Header links (brand + nav) of a Chinese page lead to the Chinese pages.
+// Chinese wording of the site chrome (header nav, search button, footer, section titles) on /zh/ pages.
+// English pages keep the English labels. Draft copy for the author to review (BLO-21).
+const ZH_CHROME = {
+  nav: { Writing: '文章', Gists: '小记', Projects: '项目', About: '关于' },
+  search: '搜索',
+  footer: '&copy; 2026 石琦',
+};
+
+// Header links (brand + nav) of a Chinese page lead to the Chinese pages, nav and search labels and
+// the footer are in Chinese.
 function localizeHeader(html, lang) {
   if (lang !== 'zh') return html;
   return html.replace(/<header class="site-header">[\s\S]*?<\/header>/, header => header
     .replace(/href="\/"/g, 'href="/zh/"')
-    .replace(/href="\/(gists|projects|about)\.html"/g, 'href="/zh/$1.html"'));
+    .replace(/href="\/(gists|projects|about)\.html"/g, 'href="/zh/$1.html"')
+    .replace(/(class="nav-link[^"]*">)(\w+)(<\/a>)/g, (m, a, label, b) => a + (ZH_CHROME.nav[label] || label) + b)
+    .replace(/aria-label="Search"/, `aria-label="${ZH_CHROME.search}"`)
+    .replace(/(<span class="search-label">)Search(<\/span>)/, (m, a, b) => a + ZH_CHROME.search + b))
+    .replace(/(<footer class="site-footer">\s*<p>)&copy; 2026 Shiqi Mei(<\/p>)/, (m, a, b) => a + ZH_CHROME.footer + b);
 }
 
-// Language switch on a post: two links that look like the old toggle buttons.
-function langToggle(post, lang) {
-  const link = (l, label) => {
+// Language switch: two links that look like the old toggle buttons. Used on posts and on the
+// home, About and Projects pages (en and zh).
+function langSwitch(enHref, zhHref, lang, indent = '        ') {
+  const link = (l, href, label) => {
     const current = l === lang ? ' class="active" aria-current="page"' : '';
-    return `          <a href="${postPath(post.slug, l)}" hreflang="${LANG_INFO[l].hreflang}" lang="${LANG_INFO[l].htmlLang}"${current}>${label}</a>`;
+    return `${indent}  <a href="${href}" hreflang="${LANG_INFO[l].hreflang}" lang="${LANG_INFO[l].htmlLang}"${current}>${label}</a>`;
   };
-  return `        <div class="lang-toggle visible" id="langToggle" role="group" aria-label="Language / 语言">
-${link('en', 'English')}
-${link('zh', '中文')}
-        </div>
+  return `${indent}<div class="lang-toggle visible" role="group" aria-label="Language / 语言">
+${link('en', enHref, 'English')}
+${link('zh', zhHref, '中文')}
+${indent}</div>
 `;
+}
+
+// Language switch on a post
+function langToggle(post, lang) {
+  return langSwitch(postPath(post.slug, 'en'), postPath(post.slug, 'zh'), lang)
+    .replace('<div class="lang-toggle visible"', '<div class="lang-toggle visible" id="langToggle"');
 }
 
 // Old shared links chose the language with ?lang=. Send ?lang=<other> to the other page before
@@ -477,7 +504,7 @@ function generatePosts(posts) {
         .replace('{{LANG_REDIRECT}}', () => (bilingual ? langRedirectScript(post, lang) : ''))
         .replace(/\{\{TITLE\}\}/g, () => title)
         .replace(/\{\{SOCIAL_META\}\}/g, () => socialMeta)
-        .replace(/\{\{DATE\}\}/g, formatDate(post.date))
+        .replace(/\{\{DATE\}\}/g, () => formatDateIn(post.date, lang))
         .replace('{{LANG_TOGGLE}}', () => (bilingual ? langToggle(post, lang) : ''))
         .replace(/\{\{CONTENT\}\}/g, () => optimizeImages(content));
 
@@ -540,7 +567,7 @@ function generateIndex(posts) {
           <svg class="sketch" viewBox="0 0 160 100">${doodle}</svg>
         </div>
         <div class="post-card-body">
-          <time class="post-card-date">${formatDate(post.date)}</time>
+          <time class="post-card-date">${formatDateIn(post.date, lang)}</time>
           <h2 class="post-card-title"${lang === 'zh' && !(zh && post.titleZh) ? ' lang="en"' : ''}>${zh ? escapeAttribute(postTitle(post, 'zh')) : post.title}</h2>
           <p class="post-card-excerpt"${lang === 'zh' && !zh ? ' lang="en"' : ''}>${zh ? escapeAttribute(chineseExcerpt(post) || post.excerpt) : post.excerpt}</p>
         </div>
@@ -555,7 +582,9 @@ function generateIndex(posts) {
     alternateLocale: 'zh_CN',
     image: SITE_OG_IMAGE,
   }) + homeJsonLd(homeDescription);
-  const html = template.replace('{{SOCIAL_META}}', () => socialMeta).replace('{{TIMELINE}}', () => timeline('en'));
+  const homeToggle = lang => langSwitch('/', '/zh/', lang);
+  const html = template.replace('{{SOCIAL_META}}', () => socialMeta).replace('{{TIMELINE}}', () => timeline('en'))
+    .replace('{{LANG_TOGGLE}}', () => homeToggle('en'));
   fs.writeFileSync(path.join(ROOT, 'index.html'), html);
 
   // Chinese home: same page, Chinese hero line and summaries
@@ -566,6 +595,8 @@ function generateIndex(posts) {
   const zhMain = enMain
     .replace(heroTitle, (m, a, b) => a + ZH_HOME.heroTitle + b)
     .replace(heroText, (m, a, b) => a + ZH_HOME.description + b)
+    .replace(homeToggle('en'), () => homeToggle('zh'))
+    .replace('<h2 class="section-title">Writing</h2>', () => `<h2 class="section-title">${ZH_CHROME.nav.Writing}</h2>`)
     .replace(timeline('en'), () => timeline('zh'));
   writeZhPage(html, {
     file: 'index.html',
@@ -602,9 +633,10 @@ function generateGists(gists) {
   fs.writeFileSync(path.join(ROOT, 'gists.html'), html);
   writeZhPage(html, {
     file: 'gists.html',
-    title: `Gists - ${SITE_TITLE}`,
+    title: `${ZH_CHROME.nav.Gists} - ${SITE_TITLE}`,
     description: '石琦（Shiqi Mei）的小技巧和代码片段（英文）。',
-    main: html.match(/<main>[\s\S]*<\/main>/)[0].replace(gistsHtml('en'), () => gistsHtml('zh')),
+    main: html.match(/<main>[\s\S]*<\/main>/)[0].replace(gistsHtml('en'), () => gistsHtml('zh'))
+      .replace('<h1 class="page-title">Gists</h1>', () => `<h1 class="page-title">${ZH_CHROME.nav.Gists}</h1>`),
   });
   console.log(`Generated gists.html and zh/gists.html with ${gists.length} gists`);
 }
@@ -650,7 +682,8 @@ function generateSearchIndex(posts, gists) {
       date: formatDate(p.date),
       url: `posts/${p.slug}`,
       ...(isBilingual(p) ? { zhUrl: `zh/posts/${p.slug}` } : {}),
-      ...(isBilingual(p) && p.titleZh ? { zhTitle: p.titleZh } : {})
+      ...(isBilingual(p) && p.titleZh ? { zhTitle: p.titleZh } : {}),
+      ...(isBilingual(p) && chineseExcerpt(p) ? { zhExcerpt: chineseExcerpt(p) } : {})
     })),
     ...gists.map(g => ({
       type: 'gist',
