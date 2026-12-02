@@ -78,7 +78,7 @@
 
 <div class="lang-en" lang="en">
 <p>In July 2025, developer Geoffrey Huntley published a post titled &quot;Ralph Wiggum as a software engineer&quot; that would change how people use Claude Code. The core idea was a one-liner: wrap Claude Code in a bash loop, pipe in a prompt file, and let it run. When one session finishes, another starts immediately -- reading the same codebase, the same instructions, picking up where the last left off through files on disk.</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">while</span><span style="color:#005CC5"> :</span><span style="color:#24292E">; </span><span style="color:#D73A49">do</span><span style="color:#6F42C1"> cat</span><span style="color:#032F62"> PROMPT.md</span><span style="color:#D73A49"> |</span><span style="color:#6F42C1"> claude-code</span><span style="color:#24292E"> ; </span><span style="color:#D73A49">done</span></span></code></pre>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">while</span><span style="color:#005CC5"> :</span><span style="color:#24292E">; </span><span style="color:#d73948">do</span><span style="color:#6F42C1"> cat</span><span style="color:#032F62"> PROMPT.md</span><span style="color:#d73948"> |</span><span style="color:#6F42C1"> claude-code</span><span style="color:#24292E"> ; </span><span style="color:#d73948">done</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -343,7 +343,7 @@
 
 </div><div class="lang-zh" lang="zh-CN">
 <p>2025年7月，开发者 Geoffrey Huntley 发表了一篇题为&quot;Ralph Wiggum as a software engineer&quot;的文章，改变了人们使用 Claude Code 的方式。核心思路是一行命令：将 Claude Code 包在 bash 循环里，管道传入提示文件，让它自己跑。一个会话结束，下一个立即启动——读取相同的代码库、相同的指令，通过磁盘上的文件接续上一次的工作。</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">while</span><span style="color:#005CC5"> :</span><span style="color:#24292E">; </span><span style="color:#D73A49">do</span><span style="color:#6F42C1"> cat</span><span style="color:#032F62"> PROMPT.md</span><span style="color:#D73A49"> |</span><span style="color:#6F42C1"> claude-code</span><span style="color:#24292E"> ; </span><span style="color:#D73A49">done</span></span></code></pre>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">while</span><span style="color:#005CC5"> :</span><span style="color:#24292E">; </span><span style="color:#d73948">do</span><span style="color:#6F42C1"> cat</span><span style="color:#032F62"> PROMPT.md</span><span style="color:#d73948"> |</span><span style="color:#6F42C1"> claude-code</span><span style="color:#24292E"> ; </span><span style="color:#d73948">done</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>

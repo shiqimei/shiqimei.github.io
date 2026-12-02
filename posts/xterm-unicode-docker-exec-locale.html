@@ -92,8 +92,8 @@
 <span class="line"><span style="color:#6F42C1">fontFamily</span><span style="color:#24292E">: </span><span style="color:#032F62">'"JetBrains Mono", "Noto Sans Mono", "PingFang SC", monospace'</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:#6A737D">// Waited for fonts to load</span></span>
-<span class="line"><span style="color:#D73A49">await</span><span style="color:#24292E"> document.fonts.</span><span style="color:#6F42C1">load</span><span style="color:#24292E">(</span><span style="color:#032F62">'13px "JetBrains Mono"'</span><span style="color:#24292E">);</span></span>
-<span class="line"><span style="color:#D73A49">await</span><span style="color:#24292E"> document.fonts.ready;</span></span></code></pre>
+<span class="line"><span style="color:#d73948">await</span><span style="color:#24292E"> document.fonts.</span><span style="color:#6F42C1">load</span><span style="color:#24292E">(</span><span style="color:#032F62">'13px "JetBrains Mono"'</span><span style="color:#24292E">);</span></span>
+<span class="line"><span style="color:#d73948">await</span><span style="color:#24292E"> document.fonts.ready;</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -113,7 +113,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p><strong>3. CSS @font-face with unicode-range:</strong></p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">@font-face</span><span style="color:#24292E"> {</span></span>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">@font-face</span><span style="color:#24292E"> {</span></span>
 <span class="line"><span style="color:#005CC5">  font-family</span><span style="color:#24292E">: </span><span style="color:#032F62">'TerminalFont'</span><span style="color:#24292E">;</span></span>
 <span class="line"><span style="color:#005CC5">  src</span><span style="color:#24292E">: </span><span style="color:#005CC5">local</span><span style="color:#24292E">(</span><span style="color:#032F62">'PingFang SC'</span><span style="color:#24292E">), </span><span style="color:#005CC5">local</span><span style="color:#24292E">(</span><span style="color:#032F62">'Microsoft YaHei'</span><span style="color:#24292E">);</span></span>
 <span class="line"><span style="color:#005CC5">  unicode-range</span><span style="color:#24292E">: </span><span style="color:#005CC5">U+4E00-9FFF</span><span style="color:#24292E">; </span><span style="color:#6A737D">/* CJK characters */</span></span>
@@ -126,9 +126,9 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p><strong>4. Unicode11 addon:</strong></p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> unicode11Addon</span><span style="color:#D73A49"> =</span><span style="color:#D73A49"> new</span><span style="color:#6F42C1"> Unicode11Addon</span><span style="color:#24292E">();</span></span>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> unicode11Addon</span><span style="color:#d73948"> =</span><span style="color:#d73948"> new</span><span style="color:#6F42C1"> Unicode11Addon</span><span style="color:#24292E">();</span></span>
 <span class="line"><span style="color:#24292E">terminal.</span><span style="color:#6F42C1">loadAddon</span><span style="color:#24292E">(unicode11Addon);</span></span>
-<span class="line"><span style="color:#24292E">terminal.unicode.activeVersion </span><span style="color:#D73A49">=</span><span style="color:#032F62"> '11'</span><span style="color:#24292E">;</span></span></code></pre>
+<span class="line"><span style="color:#24292E">terminal.unicode.activeVersion </span><span style="color:#d73948">=</span><span style="color:#032F62"> '11'</span><span style="color:#24292E">;</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -176,7 +176,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p>Then I checked how the shell was being spawned. The <code>docker exec</code> command was:</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> dockerCmd</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> [</span></span>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> dockerCmd</span><span style="color:#d73948"> =</span><span style="color:#24292E"> [</span></span>
 <span class="line"><span style="color:#032F62">  "/usr/bin/docker"</span><span style="color:#24292E">,</span></span>
 <span class="line"><span style="color:#032F62">  "exec"</span><span style="color:#24292E">,</span></span>
 <span class="line"><span style="color:#032F62">  "-it"</span><span style="color:#24292E">,</span></span>
@@ -194,7 +194,7 @@
       </div><p><strong>The problem:</strong> <code>TERM</code> was set, but <code>LANG</code> and <code>LC_ALL</code> were not passed to the exec environment. Even though the container had these set in the Dockerfile, <code>docker exec</code> creates a new environment that doesn&#39;t inherit all container environment variables.</p>
 <h2>The Fix</h2>
 <p>Add <code>LANG</code> and <code>LC_ALL</code> to the docker exec command:</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> dockerCmd</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> [</span></span>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> dockerCmd</span><span style="color:#d73948"> =</span><span style="color:#24292E"> [</span></span>
 <span class="line"><span style="color:#032F62">  "/usr/bin/docker"</span><span style="color:#24292E">,</span></span>
 <span class="line"><span style="color:#032F62">  "exec"</span><span style="color:#24292E">,</span></span>
 <span class="line"><span style="color:#032F62">  "-it"</span><span style="color:#24292E">,</span></span>
@@ -260,8 +260,8 @@
 <span class="line"><span style="color:#6F42C1">fontFamily</span><span style="color:#24292E">: </span><span style="color:#032F62">'"JetBrains Mono", "Noto Sans Mono", "PingFang SC", monospace'</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:#6A737D">// 等待字体加载</span></span>
-<span class="line"><span style="color:#D73A49">await</span><span style="color:#24292E"> document.fonts.</span><span style="color:#6F42C1">load</span><span style="color:#24292E">(</span><span style="color:#032F62">'13px "JetBrains Mono"'</span><span style="color:#24292E">);</span></span>
-<span class="line"><span style="color:#D73A49">await</span><span style="color:#24292E"> document.fonts.ready;</span></span></code></pre>
+<span class="line"><span style="color:#d73948">await</span><span style="color:#24292E"> document.fonts.</span><span style="color:#6F42C1">load</span><span style="color:#24292E">(</span><span style="color:#032F62">'13px "JetBrains Mono"'</span><span style="color:#24292E">);</span></span>
+<span class="line"><span style="color:#d73948">await</span><span style="color:#24292E"> document.fonts.ready;</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -281,7 +281,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p><strong>3. 使用 unicode-range 的 CSS @font-face：</strong></p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">@font-face</span><span style="color:#24292E"> {</span></span>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">@font-face</span><span style="color:#24292E"> {</span></span>
 <span class="line"><span style="color:#005CC5">  font-family</span><span style="color:#24292E">: </span><span style="color:#032F62">'TerminalFont'</span><span style="color:#24292E">;</span></span>
 <span class="line"><span style="color:#005CC5">  src</span><span style="color:#24292E">: </span><span style="color:#005CC5">local</span><span style="color:#24292E">(</span><span style="color:#032F62">'PingFang SC'</span><span style="color:#24292E">), </span><span style="color:#005CC5">local</span><span style="color:#24292E">(</span><span style="color:#032F62">'Microsoft YaHei'</span><span style="color:#24292E">);</span></span>
 <span class="line"><span style="color:#005CC5">  unicode-range</span><span style="color:#24292E">: </span><span style="color:#005CC5">U+4E00-9FFF</span><span style="color:#24292E">; </span><span style="color:#6A737D">/* CJK 字符 */</span></span>
@@ -294,9 +294,9 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p><strong>4. Unicode11 插件：</strong></p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> unicode11Addon</span><span style="color:#D73A49"> =</span><span style="color:#D73A49"> new</span><span style="color:#6F42C1"> Unicode11Addon</span><span style="color:#24292E">();</span></span>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> unicode11Addon</span><span style="color:#d73948"> =</span><span style="color:#d73948"> new</span><span style="color:#6F42C1"> Unicode11Addon</span><span style="color:#24292E">();</span></span>
 <span class="line"><span style="color:#24292E">terminal.</span><span style="color:#6F42C1">loadAddon</span><span style="color:#24292E">(unicode11Addon);</span></span>
-<span class="line"><span style="color:#24292E">terminal.unicode.activeVersion </span><span style="color:#D73A49">=</span><span style="color:#032F62"> '11'</span><span style="color:#24292E">;</span></span></code></pre>
+<span class="line"><span style="color:#24292E">terminal.unicode.activeVersion </span><span style="color:#d73948">=</span><span style="color:#032F62"> '11'</span><span style="color:#24292E">;</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -344,7 +344,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p>然后我检查了 shell 是如何启动的。<code>docker exec</code> 命令是：</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> dockerCmd</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> [</span></span>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> dockerCmd</span><span style="color:#d73948"> =</span><span style="color:#24292E"> [</span></span>
 <span class="line"><span style="color:#032F62">  "/usr/bin/docker"</span><span style="color:#24292E">,</span></span>
 <span class="line"><span style="color:#032F62">  "exec"</span><span style="color:#24292E">,</span></span>
 <span class="line"><span style="color:#032F62">  "-it"</span><span style="color:#24292E">,</span></span>
@@ -362,7 +362,7 @@
       </div><p><strong>问题所在：</strong> 设置了 <code>TERM</code>，但没有传递 <code>LANG</code> 和 <code>LC_ALL</code> 到 exec 环境。尽管容器在 Dockerfile 中设置了这些变量，<code>docker exec</code> 会创建一个新环境，不会继承所有容器环境变量。</p>
 <h2>修复方法</h2>
 <p>在 docker exec 命令中添加 <code>LANG</code> 和 <code>LC_ALL</code>：</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> dockerCmd</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> [</span></span>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> dockerCmd</span><span style="color:#d73948"> =</span><span style="color:#24292E"> [</span></span>
 <span class="line"><span style="color:#032F62">  "/usr/bin/docker"</span><span style="color:#24292E">,</span></span>
 <span class="line"><span style="color:#032F62">  "exec"</span><span style="color:#24292E">,</span></span>
 <span class="line"><span style="color:#032F62">  "-it"</span><span style="color:#24292E">,</span></span>

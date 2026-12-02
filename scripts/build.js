@@ -34,6 +34,12 @@ marked.setOptions({
 // Shiki's <pre class="shiki"> plus the copy button, inside div.code-block.
 // js/copy-code.js wires up the button.
 const SHIKI_THEME = 'github-light';
+// github-light colours that fall under WCAG AA (4.5:1) on the code background #fffdf8,
+// darkened just enough with the same hue (BLO-13).
+const SHIKI_COLOR_REPLACEMENTS = {
+  '#d73a49': '#d73948', // keywords, red: 4.49 -> 4.52
+  '#e36209': '#c25408', // parameters/variables, orange: 3.43 -> 4.52
+};
 const PLAIN_LANGS = new Set(['text', 'txt', 'plain', 'plaintext']);
 function fenceLanguages() {
   const langs = new Set();
@@ -64,7 +70,7 @@ const renderer = {
   code({ text, lang }) {
     const language = lang || 'text';
     if (language in bundledLanguages || PLAIN_LANGS.has(language)) {
-      const html = highlighter.codeToHtml(text, { lang: language, theme: SHIKI_THEME });
+      const html = highlighter.codeToHtml(text, { lang: language, theme: SHIKI_THEME, colorReplacements: SHIKI_COLOR_REPLACEMENTS });
       return `<div class="code-block">${html}${COPY_BUTTON}</div>`;
     }
     // Unknown language: plain block, as before

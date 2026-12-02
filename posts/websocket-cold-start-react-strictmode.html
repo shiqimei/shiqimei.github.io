@@ -104,8 +104,8 @@
       </div><p>This gave us clean, filterable server logs with <code>boot</code> (ms since server start), <code>durationMs</code> on every operation, and <code>session</code> IDs for correlation. We could immediately see that the server-side connection handling took &lt;1ms. The problem wasn&#39;t here.</p>
 <h3>Step 2: Client-Side Profiling Timestamps</h3>
 <p>We added <code>performance.now()</code> timestamps at every WebSocket lifecycle point in the React component, measured relative to page navigation start:</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">function</span><span style="color:#6F42C1"> pageMs</span><span style="color:#24292E">()</span><span style="color:#D73A49">:</span><span style="color:#005CC5"> string</span><span style="color:#24292E"> {</span></span>
-<span class="line"><span style="color:#D73A49">  return</span><span style="color:#24292E"> performance.</span><span style="color:#6F42C1">now</span><span style="color:#24292E">().</span><span style="color:#6F42C1">toFixed</span><span style="color:#24292E">(</span><span style="color:#005CC5">0</span><span style="color:#24292E">) </span><span style="color:#D73A49">+</span><span style="color:#032F62"> "ms"</span><span style="color:#24292E">;</span></span>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">function</span><span style="color:#6F42C1"> pageMs</span><span style="color:#24292E">()</span><span style="color:#d73948">:</span><span style="color:#005CC5"> string</span><span style="color:#24292E"> {</span></span>
+<span class="line"><span style="color:#d73948">  return</span><span style="color:#24292E"> performance.</span><span style="color:#6F42C1">now</span><span style="color:#24292E">().</span><span style="color:#6F42C1">toFixed</span><span style="color:#24292E">(</span><span style="color:#005CC5">0</span><span style="color:#24292E">) </span><span style="color:#d73948">+</span><span style="color:#032F62"> "ms"</span><span style="color:#24292E">;</span></span>
 <span class="line"><span style="color:#24292E">}</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:#6A737D">// Every lifecycle point gets a timestamp</span></span>
@@ -165,10 +165,10 @@
 <p>The result: WebSocket #2 can&#39;t connect until WebSocket #1&#39;s TCP close fully completes, which is gated by our 10-second connection timeout.</p>
 <h2>Root Cause 2: 10-Second Connection Timeout</h2>
 <p>We had a &quot;safety&quot; timeout that killed WebSocket connections after 10 seconds:</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">connectTimeout </span><span style="color:#D73A49">=</span><span style="color:#6F42C1"> setTimeout</span><span style="color:#24292E">(() </span><span style="color:#D73A49">=></span><span style="color:#24292E"> {</span></span>
-<span class="line"><span style="color:#D73A49">  if</span><span style="color:#24292E"> (ws.readyState </span><span style="color:#D73A49">===</span><span style="color:#24292E"> WebSocket.</span><span style="color:#005CC5">CONNECTING</span><span style="color:#24292E">) {</span></span>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">connectTimeout </span><span style="color:#d73948">=</span><span style="color:#6F42C1"> setTimeout</span><span style="color:#24292E">(() </span><span style="color:#d73948">=></span><span style="color:#24292E"> {</span></span>
+<span class="line"><span style="color:#d73948">  if</span><span style="color:#24292E"> (ws.readyState </span><span style="color:#d73948">===</span><span style="color:#24292E"> WebSocket.</span><span style="color:#005CC5">CONNECTING</span><span style="color:#24292E">) {</span></span>
 <span class="line"><span style="color:#24292E">    ws.</span><span style="color:#6F42C1">close</span><span style="color:#24292E">(); </span><span style="color:#6A737D">// kill it, try again</span></span>
-<span class="line"><span style="color:#24292E">    reconnectTimer </span><span style="color:#D73A49">=</span><span style="color:#6F42C1"> setTimeout</span><span style="color:#24292E">(connect, </span><span style="color:#005CC5">1000</span><span style="color:#24292E">);</span></span>
+<span class="line"><span style="color:#24292E">    reconnectTimer </span><span style="color:#d73948">=</span><span style="color:#6F42C1"> setTimeout</span><span style="color:#24292E">(connect, </span><span style="color:#005CC5">1000</span><span style="color:#24292E">);</span></span>
 <span class="line"><span style="color:#24292E">  }</span></span>
 <span class="line"><span style="color:#24292E">}, </span><span style="color:#005CC5">10_000</span><span style="color:#24292E">); </span><span style="color:#6A737D">// 10 seconds!</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
@@ -181,7 +181,7 @@
       </div><p>For a localhost connection that should complete in &lt;100ms, 10 seconds is absurd. Each failed attempt burned the full 10 seconds before retrying.</p>
 <h2>Root Cause 3: <code>localhost</code> Triggers IPv6 Fallback</h2>
 <p>The WebSocket URL used <code>localhost</code>:</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> wsUrl</span><span style="color:#D73A49"> =</span><span style="color:#032F62"> `ws://localhost:5689/ws`</span><span style="color:#24292E">;</span></span></code></pre>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> wsUrl</span><span style="color:#d73948"> =</span><span style="color:#032F62"> `ws://localhost:5689/ws`</span><span style="color:#24292E">;</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -205,8 +205,8 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p><strong>2. Reduce connection timeout to 1 second</strong> with 100ms retry.</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">connectTimeout </span><span style="color:#D73A49">=</span><span style="color:#6F42C1"> setTimeout</span><span style="color:#24292E">(() </span><span style="color:#D73A49">=></span><span style="color:#24292E"> {</span></span>
-<span class="line"><span style="color:#D73A49">  if</span><span style="color:#24292E"> (ws.readyState </span><span style="color:#D73A49">===</span><span style="color:#24292E"> WebSocket.</span><span style="color:#005CC5">CONNECTING</span><span style="color:#24292E">) {</span></span>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">connectTimeout </span><span style="color:#d73948">=</span><span style="color:#6F42C1"> setTimeout</span><span style="color:#24292E">(() </span><span style="color:#d73948">=></span><span style="color:#24292E"> {</span></span>
+<span class="line"><span style="color:#d73948">  if</span><span style="color:#24292E"> (ws.readyState </span><span style="color:#d73948">===</span><span style="color:#24292E"> WebSocket.</span><span style="color:#005CC5">CONNECTING</span><span style="color:#24292E">) {</span></span>
 <span class="line"><span style="color:#24292E">    ws.</span><span style="color:#6F42C1">close</span><span style="color:#24292E">();</span></span>
 <span class="line"><span style="color:#6F42C1">    setTimeout</span><span style="color:#24292E">(connect, </span><span style="color:#005CC5">100</span><span style="color:#24292E">);</span></span>
 <span class="line"><span style="color:#24292E">  }</span></span>
@@ -219,9 +219,9 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p><strong>3. Use <code>127.0.0.1</code> instead of <code>localhost</code></strong> to skip IPv6 resolution entirely.</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> wsHost</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> location.port </span><span style="color:#D73A49">===</span><span style="color:#032F62"> "5688"</span></span>
-<span class="line"><span style="color:#D73A49">  ?</span><span style="color:#032F62"> "127.0.0.1:5689"</span></span>
-<span class="line"><span style="color:#D73A49">  :</span><span style="color:#24292E"> location.host;</span></span></code></pre>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> wsHost</span><span style="color:#d73948"> =</span><span style="color:#24292E"> location.port </span><span style="color:#d73948">===</span><span style="color:#032F62"> "5688"</span></span>
+<span class="line"><span style="color:#d73948">  ?</span><span style="color:#032F62"> "127.0.0.1:5689"</span></span>
+<span class="line"><span style="color:#d73948">  :</span><span style="color:#24292E"> location.host;</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -234,13 +234,13 @@
 <h3>Validating with a Pressure Test</h3>
 <p>We wrote a Playwright-based pressure test that measures real cold-start latency — spawning the server and connecting immediately without waiting for warmup, just like a real user:</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// Phase 1: Cold start — connect immediately, retry until server is ready</span></span>
-<span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> coldResult</span><span style="color:#D73A49"> =</span><span style="color:#D73A49"> await</span><span style="color:#6F42C1"> measureTab</span><span style="color:#24292E">(context, </span><span style="color:#032F62">"cold-1"</span><span style="color:#24292E">, </span><span style="color:#032F62">"cold"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> coldResult</span><span style="color:#d73948"> =</span><span style="color:#d73948"> await</span><span style="color:#6F42C1"> measureTab</span><span style="color:#24292E">(context, </span><span style="color:#032F62">"cold-1"</span><span style="color:#24292E">, </span><span style="color:#032F62">"cold"</span><span style="color:#24292E">,</span></span>
 <span class="line"><span style="color:#032F62">  `ws://127.0.0.1:${</span><span style="color:#24292E">port</span><span style="color:#032F62">}/ws`</span><span style="color:#24292E">);</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:#6A737D">// Phase 2: Warm — open N tabs simultaneously</span></span>
-<span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> warmResults</span><span style="color:#D73A49"> =</span><span style="color:#D73A49"> await</span><span style="color:#005CC5"> Promise</span><span style="color:#24292E">.</span><span style="color:#6F42C1">all</span><span style="color:#24292E">(</span></span>
-<span class="line"><span style="color:#24292E">  Array.</span><span style="color:#6F42C1">from</span><span style="color:#24292E">({ length: </span><span style="color:#005CC5">20</span><span style="color:#24292E"> }, (</span><span style="color:#E36209">_</span><span style="color:#24292E">, </span><span style="color:#E36209">i</span><span style="color:#24292E">) </span><span style="color:#D73A49">=></span></span>
-<span class="line"><span style="color:#6F42C1">    measureTab</span><span style="color:#24292E">(context, </span><span style="color:#032F62">`warm-${</span><span style="color:#24292E">i</span><span style="color:#D73A49">+</span><span style="color:#005CC5">1</span><span style="color:#032F62">}`</span><span style="color:#24292E">, </span><span style="color:#032F62">"warm"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> warmResults</span><span style="color:#d73948"> =</span><span style="color:#d73948"> await</span><span style="color:#005CC5"> Promise</span><span style="color:#24292E">.</span><span style="color:#6F42C1">all</span><span style="color:#24292E">(</span></span>
+<span class="line"><span style="color:#24292E">  Array.</span><span style="color:#6F42C1">from</span><span style="color:#24292E">({ length: </span><span style="color:#005CC5">20</span><span style="color:#24292E"> }, (</span><span style="color:#c25408">_</span><span style="color:#24292E">, </span><span style="color:#c25408">i</span><span style="color:#24292E">) </span><span style="color:#d73948">=></span></span>
+<span class="line"><span style="color:#6F42C1">    measureTab</span><span style="color:#24292E">(context, </span><span style="color:#032F62">`warm-${</span><span style="color:#24292E">i</span><span style="color:#d73948">+</span><span style="color:#005CC5">1</span><span style="color:#032F62">}`</span><span style="color:#24292E">, </span><span style="color:#032F62">"warm"</span><span style="color:#24292E">,</span></span>
 <span class="line"><span style="color:#032F62">      `ws://127.0.0.1:${</span><span style="color:#24292E">port</span><span style="color:#032F62">}/ws`</span><span style="color:#24292E">)));</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -291,8 +291,8 @@
       </div><p>这样我们得到了干净、可过滤的服务端日志，每个操作都有 <code>boot</code>（服务启动后毫秒数）、<code>durationMs</code> 和 <code>session</code> ID 用于关联。我们立刻看到服务端连接处理耗时不到 1ms。问题不在这里。</p>
 <h3>第二步：客户端精确打点</h3>
 <p>我们在 React 组件的每个 WebSocket 生命周期节点添加了 <code>performance.now()</code> 时间戳，相对于页面加载起点：</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">function</span><span style="color:#6F42C1"> pageMs</span><span style="color:#24292E">()</span><span style="color:#D73A49">:</span><span style="color:#005CC5"> string</span><span style="color:#24292E"> {</span></span>
-<span class="line"><span style="color:#D73A49">  return</span><span style="color:#24292E"> performance.</span><span style="color:#6F42C1">now</span><span style="color:#24292E">().</span><span style="color:#6F42C1">toFixed</span><span style="color:#24292E">(</span><span style="color:#005CC5">0</span><span style="color:#24292E">) </span><span style="color:#D73A49">+</span><span style="color:#032F62"> "ms"</span><span style="color:#24292E">;</span></span>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">function</span><span style="color:#6F42C1"> pageMs</span><span style="color:#24292E">()</span><span style="color:#d73948">:</span><span style="color:#005CC5"> string</span><span style="color:#24292E"> {</span></span>
+<span class="line"><span style="color:#d73948">  return</span><span style="color:#24292E"> performance.</span><span style="color:#6F42C1">now</span><span style="color:#24292E">().</span><span style="color:#6F42C1">toFixed</span><span style="color:#24292E">(</span><span style="color:#005CC5">0</span><span style="color:#24292E">) </span><span style="color:#d73948">+</span><span style="color:#032F62"> "ms"</span><span style="color:#24292E">;</span></span>
 <span class="line"><span style="color:#24292E">}</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:#6A737D">// 每个生命周期节点都有时间戳</span></span>
@@ -352,10 +352,10 @@
 <p>结果：WebSocket #2 必须等 #1 的 TCP 关闭彻底完成才能连接，而这受制于我们 10 秒的超时设定。</p>
 <h2>根因二：10 秒连接超时</h2>
 <p>我们设了一个&quot;安全&quot;超时，10 秒后强制断开连接：</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">connectTimeout </span><span style="color:#D73A49">=</span><span style="color:#6F42C1"> setTimeout</span><span style="color:#24292E">(() </span><span style="color:#D73A49">=></span><span style="color:#24292E"> {</span></span>
-<span class="line"><span style="color:#D73A49">  if</span><span style="color:#24292E"> (ws.readyState </span><span style="color:#D73A49">===</span><span style="color:#24292E"> WebSocket.</span><span style="color:#005CC5">CONNECTING</span><span style="color:#24292E">) {</span></span>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">connectTimeout </span><span style="color:#d73948">=</span><span style="color:#6F42C1"> setTimeout</span><span style="color:#24292E">(() </span><span style="color:#d73948">=></span><span style="color:#24292E"> {</span></span>
+<span class="line"><span style="color:#d73948">  if</span><span style="color:#24292E"> (ws.readyState </span><span style="color:#d73948">===</span><span style="color:#24292E"> WebSocket.</span><span style="color:#005CC5">CONNECTING</span><span style="color:#24292E">) {</span></span>
 <span class="line"><span style="color:#24292E">    ws.</span><span style="color:#6F42C1">close</span><span style="color:#24292E">();</span></span>
-<span class="line"><span style="color:#24292E">    reconnectTimer </span><span style="color:#D73A49">=</span><span style="color:#6F42C1"> setTimeout</span><span style="color:#24292E">(connect, </span><span style="color:#005CC5">1000</span><span style="color:#24292E">);</span></span>
+<span class="line"><span style="color:#24292E">    reconnectTimer </span><span style="color:#d73948">=</span><span style="color:#6F42C1"> setTimeout</span><span style="color:#24292E">(connect, </span><span style="color:#005CC5">1000</span><span style="color:#24292E">);</span></span>
 <span class="line"><span style="color:#24292E">  }</span></span>
 <span class="line"><span style="color:#24292E">}, </span><span style="color:#005CC5">10_000</span><span style="color:#24292E">); </span><span style="color:#6A737D">// 10 秒！</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
@@ -368,7 +368,7 @@
       </div><p>对于本该在 100ms 内完成的 localhost 连接来说，10 秒荒谬至极。每次失败都要白白耗尽整整 10 秒才会重试。</p>
 <h2>根因三：<code>localhost</code> 触发 IPv6 回退</h2>
 <p>WebSocket URL 使用了 <code>localhost</code>：</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> wsUrl</span><span style="color:#D73A49"> =</span><span style="color:#032F62"> `ws://localhost:5689/ws`</span><span style="color:#24292E">;</span></span></code></pre>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> wsUrl</span><span style="color:#d73948"> =</span><span style="color:#032F62"> `ws://localhost:5689/ws`</span><span style="color:#24292E">;</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -392,8 +392,8 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p><strong>2. 连接超时从 10 秒降到 1 秒</strong>，重试间隔 100ms。</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">connectTimeout </span><span style="color:#D73A49">=</span><span style="color:#6F42C1"> setTimeout</span><span style="color:#24292E">(() </span><span style="color:#D73A49">=></span><span style="color:#24292E"> {</span></span>
-<span class="line"><span style="color:#D73A49">  if</span><span style="color:#24292E"> (ws.readyState </span><span style="color:#D73A49">===</span><span style="color:#24292E"> WebSocket.</span><span style="color:#005CC5">CONNECTING</span><span style="color:#24292E">) {</span></span>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">connectTimeout </span><span style="color:#d73948">=</span><span style="color:#6F42C1"> setTimeout</span><span style="color:#24292E">(() </span><span style="color:#d73948">=></span><span style="color:#24292E"> {</span></span>
+<span class="line"><span style="color:#d73948">  if</span><span style="color:#24292E"> (ws.readyState </span><span style="color:#d73948">===</span><span style="color:#24292E"> WebSocket.</span><span style="color:#005CC5">CONNECTING</span><span style="color:#24292E">) {</span></span>
 <span class="line"><span style="color:#24292E">    ws.</span><span style="color:#6F42C1">close</span><span style="color:#24292E">();</span></span>
 <span class="line"><span style="color:#6F42C1">    setTimeout</span><span style="color:#24292E">(connect, </span><span style="color:#005CC5">100</span><span style="color:#24292E">);</span></span>
 <span class="line"><span style="color:#24292E">  }</span></span>
@@ -406,9 +406,9 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p><strong>3. 用 <code>127.0.0.1</code> 替代 <code>localhost</code></strong>，彻底跳过 IPv6 解析。</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> wsHost</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> location.port </span><span style="color:#D73A49">===</span><span style="color:#032F62"> "5688"</span></span>
-<span class="line"><span style="color:#D73A49">  ?</span><span style="color:#032F62"> "127.0.0.1:5689"</span></span>
-<span class="line"><span style="color:#D73A49">  :</span><span style="color:#24292E"> location.host;</span></span></code></pre>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> wsHost</span><span style="color:#d73948"> =</span><span style="color:#24292E"> location.port </span><span style="color:#d73948">===</span><span style="color:#032F62"> "5688"</span></span>
+<span class="line"><span style="color:#d73948">  ?</span><span style="color:#032F62"> "127.0.0.1:5689"</span></span>
+<span class="line"><span style="color:#d73948">  :</span><span style="color:#24292E"> location.host;</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -421,13 +421,13 @@
 <h3>用压力测试验证</h3>
 <p>我们编写了基于 Playwright 的压力测试，测量真实的冷启动延迟——启动服务器后立即连接，不等预热，和真实用户的行为完全一致：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// 阶段 1：冷启动 — 立即连接，重试直到服务器就绪</span></span>
-<span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> coldResult</span><span style="color:#D73A49"> =</span><span style="color:#D73A49"> await</span><span style="color:#6F42C1"> measureTab</span><span style="color:#24292E">(context, </span><span style="color:#032F62">"cold-1"</span><span style="color:#24292E">, </span><span style="color:#032F62">"cold"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> coldResult</span><span style="color:#d73948"> =</span><span style="color:#d73948"> await</span><span style="color:#6F42C1"> measureTab</span><span style="color:#24292E">(context, </span><span style="color:#032F62">"cold-1"</span><span style="color:#24292E">, </span><span style="color:#032F62">"cold"</span><span style="color:#24292E">,</span></span>
 <span class="line"><span style="color:#032F62">  `ws://127.0.0.1:${</span><span style="color:#24292E">port</span><span style="color:#032F62">}/ws`</span><span style="color:#24292E">);</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:#6A737D">// 阶段 2：热连接 — 同时打开 N 个标签页</span></span>
-<span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> warmResults</span><span style="color:#D73A49"> =</span><span style="color:#D73A49"> await</span><span style="color:#005CC5"> Promise</span><span style="color:#24292E">.</span><span style="color:#6F42C1">all</span><span style="color:#24292E">(</span></span>
-<span class="line"><span style="color:#24292E">  Array.</span><span style="color:#6F42C1">from</span><span style="color:#24292E">({ length: </span><span style="color:#005CC5">20</span><span style="color:#24292E"> }, (</span><span style="color:#E36209">_</span><span style="color:#24292E">, </span><span style="color:#E36209">i</span><span style="color:#24292E">) </span><span style="color:#D73A49">=></span></span>
-<span class="line"><span style="color:#6F42C1">    measureTab</span><span style="color:#24292E">(context, </span><span style="color:#032F62">`warm-${</span><span style="color:#24292E">i</span><span style="color:#D73A49">+</span><span style="color:#005CC5">1</span><span style="color:#032F62">}`</span><span style="color:#24292E">, </span><span style="color:#032F62">"warm"</span><span style="color:#24292E">,</span></span>
+<span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> warmResults</span><span style="color:#d73948"> =</span><span style="color:#d73948"> await</span><span style="color:#005CC5"> Promise</span><span style="color:#24292E">.</span><span style="color:#6F42C1">all</span><span style="color:#24292E">(</span></span>
+<span class="line"><span style="color:#24292E">  Array.</span><span style="color:#6F42C1">from</span><span style="color:#24292E">({ length: </span><span style="color:#005CC5">20</span><span style="color:#24292E"> }, (</span><span style="color:#c25408">_</span><span style="color:#24292E">, </span><span style="color:#c25408">i</span><span style="color:#24292E">) </span><span style="color:#d73948">=></span></span>
+<span class="line"><span style="color:#6F42C1">    measureTab</span><span style="color:#24292E">(context, </span><span style="color:#032F62">`warm-${</span><span style="color:#24292E">i</span><span style="color:#d73948">+</span><span style="color:#005CC5">1</span><span style="color:#032F62">}`</span><span style="color:#24292E">, </span><span style="color:#032F62">"warm"</span><span style="color:#24292E">,</span></span>
 <span class="line"><span style="color:#032F62">      `ws://127.0.0.1:${</span><span style="color:#24292E">port</span><span style="color:#032F62">}/ws`</span><span style="color:#24292E">)));</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

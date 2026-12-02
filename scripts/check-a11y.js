@@ -19,7 +19,7 @@ const require = createRequire(import.meta.url);
 const AXE_SOURCE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf-8');
 
 // Rules the site passes today; any new violation of these fails the build.
-// Colour contrast and other rules that need a visual change are reported (--all) but not enforced.
+// Other rules that need a visual change are reported (--all) but not enforced.
 export const BLOCKING = [
   // text alternatives
   'image-alt', 'svg-img-alt', 'role-img-alt', 'input-image-alt', 'area-alt', 'object-alt',
@@ -36,6 +36,8 @@ export const BLOCKING = [
   // landmarks, keyboard access to scrolling code blocks, form labels (search palette)
   'region', 'landmark-one-main', 'landmark-unique', 'landmark-no-duplicate-main', 'landmark-main-is-top-level',
   'scrollable-region-focusable', 'label', 'aria-dialog-name',
+  // text colour contrast, WCAG AA (BLO-13)
+  'color-contrast',
   // checked by this script, not axe
   'page-lang-follows-query', 'image-alt-follows-language', 'page-script-error',
 ];

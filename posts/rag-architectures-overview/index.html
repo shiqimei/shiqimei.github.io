@@ -391,7 +391,7 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
         </button>
       </div><p><strong>Keyword Extraction at Query Time:</strong></p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># From operate.py - keywords drive retrieval routing</span></span>
-<span class="line"><span style="color:#24292E">hl_keywords, ll_keywords </span><span style="color:#D73A49">=</span><span style="color:#D73A49"> await</span><span style="color:#24292E"> get_keywords_from_query(query, </span><span style="color:#005CC5">...</span><span style="color:#24292E">)</span></span>
+<span class="line"><span style="color:#24292E">hl_keywords, ll_keywords </span><span style="color:#d73948">=</span><span style="color:#d73948"> await</span><span style="color:#24292E"> get_keywords_from_query(query, </span><span style="color:#005CC5">...</span><span style="color:#24292E">)</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:#6A737D"># Local mode: uses ll_keywords (specific entities)</span></span>
 <span class="line"><span style="color:#6A737D"># Global mode: uses hl_keywords (concepts/themes)</span></span>
@@ -1133,7 +1133,7 @@ LLM为每个实体/关系生成键：</p>
         </button>
       </div><p><strong>查询时关键词提取：</strong></p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># 来自 operate.py - 关键词驱动检索路由</span></span>
-<span class="line"><span style="color:#24292E">hl_keywords, ll_keywords </span><span style="color:#D73A49">=</span><span style="color:#D73A49"> await</span><span style="color:#24292E"> get_keywords_from_query(query, </span><span style="color:#005CC5">...</span><span style="color:#24292E">)</span></span>
+<span class="line"><span style="color:#24292E">hl_keywords, ll_keywords </span><span style="color:#d73948">=</span><span style="color:#d73948"> await</span><span style="color:#24292E"> get_keywords_from_query(query, </span><span style="color:#005CC5">...</span><span style="color:#24292E">)</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:#6A737D"># Local模式：使用 ll_keywords（具体实体）</span></span>
 <span class="line"><span style="color:#6A737D"># Global模式：使用 hl_keywords（概念/主题）</span></span>
