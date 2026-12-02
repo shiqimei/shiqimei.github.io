@@ -1,0 +1,16 @@
+# GitHub Pages runs Jekyll over the repo (see .github/workflows/pages.yml). The site itself is
+# the committed HTML/XML/assets produced by scripts/build.js; keep Jekyll from also publishing
+# the Markdown sources, agent notes, build scripts and templates as pages.
+exclude:
+  - CLAUDE.md
+  - README.md
+  - src/
+  - templates/
+  - scripts/
+  - package.json
+  - package-lock.json
+  - lighthouserc.json
+  - node_modules/
+
+# No Jekyll theme: no page uses a layout, so the default theme only added an unused assets/css/style.css.
+theme: null
