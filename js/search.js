@@ -53,7 +53,9 @@
         const zh = document.documentElement.lang.startsWith('zh');
         data.forEach(item => {
           searchIndex.push({
-            title: item.title,
+            // Chinese pages show the Chinese title; either title matches a query
+            title: zh && item.zhTitle ? item.zhTitle : item.title,
+            otherTitle: zh && item.zhTitle ? item.title : (item.zhTitle || ''),
             excerpt: item.excerpt,
             date: item.date,
             url: basePath + (zh && item.zhUrl ? item.zhUrl : item.url)
@@ -121,6 +123,7 @@
 
     const filtered = searchIndex.filter(item => {
       return item.title.toLowerCase().includes(query) ||
+             item.otherTitle.toLowerCase().includes(query) ||
              item.excerpt.toLowerCase().includes(query);
     });
 

@@ -1,5 +1,6 @@
 ---
 title: "Claude Code for Data Analysis: Large Datasets as Codebases is All You Need"
+title_zh: "用 Claude Code 做数据分析：把大数据集当代码库就够了"
 date: 2026-01-18
 excerpt: How to use Claude Code for enterprise data analysis by transforming the problem into codebase file editing. Covers embeddings + clustering limitations, the IR workflow pattern, parallel Task agents, and report validation to prevent hallucinations.
 ---

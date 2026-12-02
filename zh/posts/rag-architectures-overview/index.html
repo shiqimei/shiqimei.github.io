@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>From Chunks to Graphs: An Overview of RAG Architectures - Shiqi Mei</title>
+  <title>从分块到图谱：RAG 架构概览 - Shiqi Mei</title>
   <script>
     // Old links picked the language with ?lang=; each language now has its own address
     try {
@@ -17,24 +17,24 @@
   <meta name="description" content="检索增强生成（RAG）已成为将LLM响应锚定于外部知识的默认架构。根据Forrester 2025年的分析，RAG现已成为企业知识助手的标准方案。但RAG并非铁板一块——它已经历了显著的演进。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Shiqi Mei">
-  <meta property="og:title" content="From Chunks to Graphs: An Overview of RAG Architectures">
+  <meta property="og:title" content="从分块到图谱：RAG 架构概览">
   <meta property="og:description" content="检索增强生成（RAG）已成为将LLM响应锚定于外部知识的默认架构。根据Forrester 2025年的分析，RAG现已成为企业知识助手的标准方案。但RAG并非铁板一块——它已经历了显著的演进。">
   <meta property="og:url" content="https://shiqimei.github.io/zh/posts/rag-architectures-overview">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="article:published_time" content="2026-01-13">
-  <meta property="og:image" content="https://shiqimei.github.io/images/og/rag-architectures-overview.png">
-  <meta property="og:image:secure_url" content="https://shiqimei.github.io/images/og/rag-architectures-overview.png">
+  <meta property="og:image" content="https://shiqimei.github.io/images/og/zh/rag-architectures-overview.png">
+  <meta property="og:image:secure_url" content="https://shiqimei.github.io/images/og/zh/rag-architectures-overview.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="From Chunks to Graphs: An Overview of RAG Architectures">
+  <meta property="og:image:alt" content="从分块到图谱：RAG 架构概览">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="From Chunks to Graphs: An Overview of RAG Architectures">
+  <meta name="twitter:title" content="从分块到图谱：RAG 架构概览">
   <meta name="twitter:description" content="检索增强生成（RAG）已成为将LLM响应锚定于外部知识的默认架构。根据Forrester 2025年的分析，RAG现已成为企业知识助手的标准方案。但RAG并非铁板一块——它已经历了显著的演进。">
-  <meta name="twitter:image" content="https://shiqimei.github.io/images/og/rag-architectures-overview.png">
-  <meta name="twitter:image:alt" content="From Chunks to Graphs: An Overview of RAG Architectures">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://shiqimei.github.io/zh/posts/rag-architectures-overview#article","mainEntityOfPage":"https://shiqimei.github.io/zh/posts/rag-architectures-overview","url":"https://shiqimei.github.io/zh/posts/rag-architectures-overview","headline":"From Chunks to Graphs: An Overview of RAG Architectures","datePublished":"2026-01-13","inLanguage":"zh-CN","author":{"@type":"Person","@id":"https://shiqimei.github.io/#person","name":"Shiqi Mei","url":"https://shiqimei.github.io/"},"isPartOf":{"@id":"https://shiqimei.github.io/#website"},"translationOfWork":{"@type":"BlogPosting","@id":"https://shiqimei.github.io/posts/rag-architectures-overview#article","inLanguage":"en","url":"https://shiqimei.github.io/posts/rag-architectures-overview"}}</script>
+  <meta name="twitter:image" content="https://shiqimei.github.io/images/og/zh/rag-architectures-overview.png">
+  <meta name="twitter:image:alt" content="从分块到图谱：RAG 架构概览">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://shiqimei.github.io/zh/posts/rag-architectures-overview#article","mainEntityOfPage":"https://shiqimei.github.io/zh/posts/rag-architectures-overview","url":"https://shiqimei.github.io/zh/posts/rag-architectures-overview","headline":"从分块到图谱：RAG 架构概览","datePublished":"2026-01-13","inLanguage":"zh-CN","author":{"@type":"Person","@id":"https://shiqimei.github.io/#person","name":"Shiqi Mei","url":"https://shiqimei.github.io/"},"isPartOf":{"@id":"https://shiqimei.github.io/#website"},"translationOfWork":{"@type":"BlogPosting","@id":"https://shiqimei.github.io/posts/rag-architectures-overview#article","inLanguage":"en","url":"https://shiqimei.github.io/posts/rag-architectures-overview"}}</script>
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -66,7 +66,7 @@
     <article>
       <header class="post-header">
         <p class="post-meta"><span>Jan 13, 2026</span></p>
-        <h1 class="post-title">From Chunks to Graphs: An Overview of RAG Architectures</h1>
+        <h1 class="post-title">从分块到图谱：RAG 架构概览</h1>
         <div class="lang-toggle visible" id="langToggle" role="group" aria-label="Language / 语言">
           <a href="/posts/rag-architectures-overview" hreflang="en" lang="en">English</a>
           <a href="/zh/posts/rag-architectures-overview" hreflang="zh" lang="zh-CN" class="active" aria-current="page">中文</a>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>rsync --fuzzy + gzip --rsyncable: Cutting Release Uploads 6× at the Same Bandwidth - Shiqi Mei</title>
+  <title>rsync --fuzzy + gzip --rsyncable：同样的带宽，发布上传快六倍 - Shiqi Mei</title>
   <script>
     // Old links picked the language with ?lang=; each language now has its own address
     try {
@@ -17,24 +17,24 @@
   <meta name="description" content="我们的发布流水线会把版本化的 tarball（ouro-app-0.1.12.tar.gz、ouro-app-0.1.13.tar.gz……）通过腾讯云 VPS 上的 frp 中继推送出去。那台 VPS 的带宽被限制在 2.5 Mbps 左右——一个 6.6 MB 的 tarball 要传 20 秒以上。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Shiqi Mei">
-  <meta property="og:title" content="rsync --fuzzy + gzip --rsyncable: Cutting Release Uploads 6× at the Same Bandwidth">
+  <meta property="og:title" content="rsync --fuzzy + gzip --rsyncable：同样的带宽，发布上传快六倍">
   <meta property="og:description" content="我们的发布流水线会把版本化的 tarball（ouro-app-0.1.12.tar.gz、ouro-app-0.1.13.tar.gz……）通过腾讯云 VPS 上的 frp 中继推送出去。那台 VPS 的带宽被限制在 2.5 Mbps 左右——一个 6.6 MB 的 tarball 要传 20 秒以上。">
   <meta property="og:url" content="https://shiqimei.github.io/zh/posts/rsync-fuzzy-gzip-rsyncable">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="article:published_time" content="2026-04-17">
-  <meta property="og:image" content="https://shiqimei.github.io/images/og/rsync-fuzzy-gzip-rsyncable.png">
-  <meta property="og:image:secure_url" content="https://shiqimei.github.io/images/og/rsync-fuzzy-gzip-rsyncable.png">
+  <meta property="og:image" content="https://shiqimei.github.io/images/og/zh/rsync-fuzzy-gzip-rsyncable.png">
+  <meta property="og:image:secure_url" content="https://shiqimei.github.io/images/og/zh/rsync-fuzzy-gzip-rsyncable.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="rsync --fuzzy + gzip --rsyncable: Cutting Release Uploads 6× at the Same Bandwidth">
+  <meta property="og:image:alt" content="rsync --fuzzy + gzip --rsyncable：同样的带宽，发布上传快六倍">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="rsync --fuzzy + gzip --rsyncable: Cutting Release Uploads 6× at the Same Bandwidth">
+  <meta name="twitter:title" content="rsync --fuzzy + gzip --rsyncable：同样的带宽，发布上传快六倍">
   <meta name="twitter:description" content="我们的发布流水线会把版本化的 tarball（ouro-app-0.1.12.tar.gz、ouro-app-0.1.13.tar.gz……）通过腾讯云 VPS 上的 frp 中继推送出去。那台 VPS 的带宽被限制在 2.5 Mbps 左右——一个 6.6 MB 的 tarball 要传 20 秒以上。">
-  <meta name="twitter:image" content="https://shiqimei.github.io/images/og/rsync-fuzzy-gzip-rsyncable.png">
-  <meta name="twitter:image:alt" content="rsync --fuzzy + gzip --rsyncable: Cutting Release Uploads 6× at the Same Bandwidth">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://shiqimei.github.io/zh/posts/rsync-fuzzy-gzip-rsyncable#article","mainEntityOfPage":"https://shiqimei.github.io/zh/posts/rsync-fuzzy-gzip-rsyncable","url":"https://shiqimei.github.io/zh/posts/rsync-fuzzy-gzip-rsyncable","headline":"rsync --fuzzy + gzip --rsyncable: Cutting Release Uploads 6× at the Same Bandwidth","datePublished":"2026-04-17","inLanguage":"zh-CN","author":{"@type":"Person","@id":"https://shiqimei.github.io/#person","name":"Shiqi Mei","url":"https://shiqimei.github.io/"},"isPartOf":{"@id":"https://shiqimei.github.io/#website"},"translationOfWork":{"@type":"BlogPosting","@id":"https://shiqimei.github.io/posts/rsync-fuzzy-gzip-rsyncable#article","inLanguage":"en","url":"https://shiqimei.github.io/posts/rsync-fuzzy-gzip-rsyncable"}}</script>
+  <meta name="twitter:image" content="https://shiqimei.github.io/images/og/zh/rsync-fuzzy-gzip-rsyncable.png">
+  <meta name="twitter:image:alt" content="rsync --fuzzy + gzip --rsyncable：同样的带宽，发布上传快六倍">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://shiqimei.github.io/zh/posts/rsync-fuzzy-gzip-rsyncable#article","mainEntityOfPage":"https://shiqimei.github.io/zh/posts/rsync-fuzzy-gzip-rsyncable","url":"https://shiqimei.github.io/zh/posts/rsync-fuzzy-gzip-rsyncable","headline":"rsync --fuzzy + gzip --rsyncable：同样的带宽，发布上传快六倍","datePublished":"2026-04-17","inLanguage":"zh-CN","author":{"@type":"Person","@id":"https://shiqimei.github.io/#person","name":"Shiqi Mei","url":"https://shiqimei.github.io/"},"isPartOf":{"@id":"https://shiqimei.github.io/#website"},"translationOfWork":{"@type":"BlogPosting","@id":"https://shiqimei.github.io/posts/rsync-fuzzy-gzip-rsyncable#article","inLanguage":"en","url":"https://shiqimei.github.io/posts/rsync-fuzzy-gzip-rsyncable"}}</script>
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -66,7 +66,7 @@
     <article>
       <header class="post-header">
         <p class="post-meta"><span>Apr 17, 2026</span></p>
-        <h1 class="post-title">rsync --fuzzy + gzip --rsyncable: Cutting Release Uploads 6× at the Same Bandwidth</h1>
+        <h1 class="post-title">rsync --fuzzy + gzip --rsyncable：同样的带宽，发布上传快六倍</h1>
         <div class="lang-toggle visible" id="langToggle" role="group" aria-label="Language / 语言">
           <a href="/posts/rsync-fuzzy-gzip-rsyncable" hreflang="en" lang="en">English</a>
           <a href="/zh/posts/rsync-fuzzy-gzip-rsyncable" hreflang="zh" lang="zh-CN" class="active" aria-current="page">中文</a>

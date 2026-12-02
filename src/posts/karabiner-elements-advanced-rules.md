@@ -1,5 +1,6 @@
 ---
 title: How to Add Karabiner Elements Advanced Mapping Rules
+title_zh: "如何给 Karabiner Elements 添加高级映射规则"
 date: 2021-11-03
 excerpt: Create conditional key remapping rules that exclude specific applications using Karabiner Elements' Complex Modifications.
 ---

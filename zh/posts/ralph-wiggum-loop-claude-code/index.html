@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>The Ralph Wiggum Loop: How a Bash While-True Became an AI Development Pattern - Shiqi Mei</title>
+  <title>Ralph Wiggum 循环：一个 bash while true 怎么成了 AI 开发模式 - Shiqi Mei</title>
   <script>
     // Old links picked the language with ?lang=; each language now has its own address
     try {
@@ -17,24 +17,24 @@
   <meta name="description" content="2025年7月，开发者 Geoffrey Huntley 发表了一篇题为&quot;Ralph Wiggum as a software engineer&quot;的文章，改变了人们使用 Claude Code 的方式。核心思路是一行命令：将 Claude Code 包在 bash 循环里，管道传入提示文件，让它自己跑。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Shiqi Mei">
-  <meta property="og:title" content="The Ralph Wiggum Loop: How a Bash While-True Became an AI Development Pattern">
+  <meta property="og:title" content="Ralph Wiggum 循环：一个 bash while true 怎么成了 AI 开发模式">
   <meta property="og:description" content="2025年7月，开发者 Geoffrey Huntley 发表了一篇题为&quot;Ralph Wiggum as a software engineer&quot;的文章，改变了人们使用 Claude Code 的方式。核心思路是一行命令：将 Claude Code 包在 bash 循环里，管道传入提示文件，让它自己跑。">
   <meta property="og:url" content="https://shiqimei.github.io/zh/posts/ralph-wiggum-loop-claude-code">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="article:published_time" content="2026-02-03">
-  <meta property="og:image" content="https://shiqimei.github.io/images/og/ralph-wiggum-loop-claude-code.png">
-  <meta property="og:image:secure_url" content="https://shiqimei.github.io/images/og/ralph-wiggum-loop-claude-code.png">
+  <meta property="og:image" content="https://shiqimei.github.io/images/og/zh/ralph-wiggum-loop-claude-code.png">
+  <meta property="og:image:secure_url" content="https://shiqimei.github.io/images/og/zh/ralph-wiggum-loop-claude-code.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The Ralph Wiggum Loop: How a Bash While-True Became an AI Development Pattern">
+  <meta property="og:image:alt" content="Ralph Wiggum 循环：一个 bash while true 怎么成了 AI 开发模式">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="The Ralph Wiggum Loop: How a Bash While-True Became an AI Development Pattern">
+  <meta name="twitter:title" content="Ralph Wiggum 循环：一个 bash while true 怎么成了 AI 开发模式">
   <meta name="twitter:description" content="2025年7月，开发者 Geoffrey Huntley 发表了一篇题为&quot;Ralph Wiggum as a software engineer&quot;的文章，改变了人们使用 Claude Code 的方式。核心思路是一行命令：将 Claude Code 包在 bash 循环里，管道传入提示文件，让它自己跑。">
-  <meta name="twitter:image" content="https://shiqimei.github.io/images/og/ralph-wiggum-loop-claude-code.png">
-  <meta name="twitter:image:alt" content="The Ralph Wiggum Loop: How a Bash While-True Became an AI Development Pattern">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://shiqimei.github.io/zh/posts/ralph-wiggum-loop-claude-code#article","mainEntityOfPage":"https://shiqimei.github.io/zh/posts/ralph-wiggum-loop-claude-code","url":"https://shiqimei.github.io/zh/posts/ralph-wiggum-loop-claude-code","headline":"The Ralph Wiggum Loop: How a Bash While-True Became an AI Development Pattern","datePublished":"2026-02-03","inLanguage":"zh-CN","author":{"@type":"Person","@id":"https://shiqimei.github.io/#person","name":"Shiqi Mei","url":"https://shiqimei.github.io/"},"isPartOf":{"@id":"https://shiqimei.github.io/#website"},"translationOfWork":{"@type":"BlogPosting","@id":"https://shiqimei.github.io/posts/ralph-wiggum-loop-claude-code#article","inLanguage":"en","url":"https://shiqimei.github.io/posts/ralph-wiggum-loop-claude-code"}}</script>
+  <meta name="twitter:image" content="https://shiqimei.github.io/images/og/zh/ralph-wiggum-loop-claude-code.png">
+  <meta name="twitter:image:alt" content="Ralph Wiggum 循环：一个 bash while true 怎么成了 AI 开发模式">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://shiqimei.github.io/zh/posts/ralph-wiggum-loop-claude-code#article","mainEntityOfPage":"https://shiqimei.github.io/zh/posts/ralph-wiggum-loop-claude-code","url":"https://shiqimei.github.io/zh/posts/ralph-wiggum-loop-claude-code","headline":"Ralph Wiggum 循环：一个 bash while true 怎么成了 AI 开发模式","datePublished":"2026-02-03","inLanguage":"zh-CN","author":{"@type":"Person","@id":"https://shiqimei.github.io/#person","name":"Shiqi Mei","url":"https://shiqimei.github.io/"},"isPartOf":{"@id":"https://shiqimei.github.io/#website"},"translationOfWork":{"@type":"BlogPosting","@id":"https://shiqimei.github.io/posts/ralph-wiggum-loop-claude-code#article","inLanguage":"en","url":"https://shiqimei.github.io/posts/ralph-wiggum-loop-claude-code"}}</script>
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -66,7 +66,7 @@
     <article>
       <header class="post-header">
         <p class="post-meta"><span>Feb 3, 2026</span></p>
-        <h1 class="post-title">The Ralph Wiggum Loop: How a Bash While-True Became an AI Development Pattern</h1>
+        <h1 class="post-title">Ralph Wiggum 循环：一个 bash while true 怎么成了 AI 开发模式</h1>
         <div class="lang-toggle visible" id="langToggle" role="group" aria-label="Language / 语言">
           <a href="/posts/ralph-wiggum-loop-claude-code" hreflang="en" lang="en">English</a>
           <a href="/zh/posts/ralph-wiggum-loop-claude-code" hreflang="zh" lang="zh-CN" class="active" aria-current="page">中文</a>

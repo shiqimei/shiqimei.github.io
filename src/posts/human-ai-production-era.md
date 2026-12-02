@@ -1,5 +1,6 @@
 ---
 title: "The Human-AI Production Era: A Forecast"
+title_zh: "人与 AI 共同生产的时代：我的预测"
 date: 2026-01-12
 excerpt: On the paradigm shift from human-centric to agent-centric tools, the progressive automation of work, and what it means for human society.
 ---

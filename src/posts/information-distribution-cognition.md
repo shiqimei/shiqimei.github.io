@@ -1,5 +1,6 @@
 ---
 title: Information Distribution, Deep Thinking, and Building Cognition
+title_zh: "信息分配、深度思考与认知的形成"
 date: 2023-11-29
 excerpt: Information quality determines decision quality. Your cognition - built from deep thinking about the information you acquire - shapes every decision you make.
 ---

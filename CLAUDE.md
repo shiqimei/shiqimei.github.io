@@ -47,6 +47,7 @@ Posts (`src/posts/*.md`):
 ```yaml
 ---
 title: Post Title Here
+title_zh: "中文标题"   # optional: Chinese title for the /zh/ page, zh feed, zh home card and Chinese share card
 date: 2026-01-05
 excerpt: Short description for search and timeline.
 # updated: 2026-02-01   # optional: last real content change, becomes dateModified
@@ -111,6 +112,9 @@ This generates:
 - `scripts/check-meta.js` (`npm run check-meta`, end of `npm run build`, and CI) fails if any page lacks a tag or has a relative og:url; `--show <slug|file>` prints a page's tags
 - Every page has a 1200x630 preview image (`summary_large_image`). `scripts/og-images.js` (first step of `npm run build`) draws `images/og/<slug>.png` for each post (title, doodle, byline, date) and `images/og/site.png` (home, gists, about, projects) in headless Chrome with the site fonts, no network. A post's own `ogImage` front matter wins
 - The PNGs are committed with `images/og/manifest.json` (a hash of each card's inputs), so a build only redraws cards whose title, date or design changed; CI runs `npm run check-og-images`, which compares hashes without Chrome. After changing a title, run `npm run build` and commit `images/og/`
+- A post with `title_zh` also gets `images/og/zh/<slug>.png`, used only by its Chinese page; the Chinese page's `<title>`, `<h1>`, og/twitter title, JSON-LD headline, zh feed item, zh home card and zh search result use `title_zh` too (check-meta and check-jsonld enforce it). English output never uses it.
+  Chinese text is drawn with `scripts/og/noto-serif-sc.woff2`, a Noto Serif SC subset whose characters are listed in `scripts/og/noto-serif-sc.txt` (under scripts/, so never published). The build and `check-og-images` fail when a title uses a character outside the list: append it to the list and rebuild the subset with
+  `pyftsubset /usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc --font-number=2 --text-file=scripts/og/noto-serif-sc.txt --flavor=woff2 --layout-features='*' --no-hinting --desubroutinize --output-file=scripts/og/noto-serif-sc.woff2` (fonttools + brotli)
 - Card layout rules: WeChat crops the middle 630x630 square (keep the doodle frame inside x 285-915), X lays the title over the bottom-left (keep the bottom ~80px free of text). English cards only for now
 
 ### Structured data (JSON-LD)

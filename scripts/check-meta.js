@@ -45,7 +45,7 @@ export function readLanguageLinks(html) {
   return { canonical, hreflang };
 }
 
-function check(file, expectedUrl, { article, lang = 'en', pair }) {
+function check(file, expectedUrl, { article, lang = 'en', pair, title, image }) {
   const html = fs.readFileSync(path.join(ROOT, file), 'utf-8');
   const meta = readMeta(html);
   const get = k => meta.filter(([key]) => key === k).map(([, v]) => v);
@@ -64,6 +64,18 @@ function check(file, expectedUrl, { article, lang = 'en', pair }) {
   const published = get('article:published_time')[0];
   if (published && !/^\d{4}-\d{2}-\d{2}/.test(published)) errors.push(`article:published_time is not ISO 8601: ${published}`);
   const locale = get('og:locale')[0];
+  // A post shows its title in the page's language (title_zh on the Chinese page) in <title>, <h1> and the share card
+  if (title) {
+    const unescape = s => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+    const shown = {
+      '<title>': (html.match(/<title>([^<]*?) - Shiqi Mei<\/title>/) || [])[1],
+      '<h1>': (html.match(/<h1 class="post-title">([^<]*)<\/h1>/) || [])[1],
+      'og:title': get('og:title')[0],
+      'twitter:title': get('twitter:title')[0],
+    };
+    for (const [k, v] of Object.entries(shown)) if (v === undefined || unescape(v) !== title) errors.push(`${k} is ${JSON.stringify(v && unescape(v))}, expected ${JSON.stringify(title)}`);
+  }
+  if (image && get('og:image')[0] !== SITE_URL + image) errors.push(`og:image is ${get('og:image')[0]}, expected ${SITE_URL + image}`);
   const wantLocale = lang === 'zh' ? 'zh_CN' : 'en_US';
   if (locale && !LOCALES.has(locale)) errors.push(`og:locale is ${locale}`);
   else if (locale && locale !== wantLocale) errors.push(`og:locale is ${locale}, expected ${wantLocale}`);
@@ -119,16 +131,21 @@ function main() {
   const postsDir = path.join(ROOT, 'src/posts');
   const slugs = fs.readdirSync(postsDir).filter(f => f.endsWith('.md')).map(f => f.slice(0, -3)).sort();
   for (const slug of slugs) {
-    const { content } = matter(fs.readFileSync(path.join(postsDir, `${slug}.md`), 'utf-8'));
+    const { data: fm, content } = matter(fs.readFileSync(path.join(postsDir, `${slug}.md`), 'utf-8'));
     const bilingual = content.includes('<div class="lang-en">') && content.includes('<div class="lang-zh">');
     const pair = bilingual ? { en: `${SITE_URL}/posts/${slug}`, zh: `${SITE_URL}/zh/posts/${slug}` } : null;
     for (const file of [`posts/${slug}.html`, `posts/${slug}/index.html`]) {
-      results.push(check(file, `${SITE_URL}/posts/${slug}`, { article: true, pair }));
+      results.push(check(file, `${SITE_URL}/posts/${slug}`, { article: true, pair, title: fm.title }));
     }
     if (!bilingual) continue;
     for (const file of [`zh/posts/${slug}.html`, `zh/posts/${slug}/index.html`]) {
       if (!fs.existsSync(path.join(ROOT, file))) { results.push({ file, meta: [], errors: ['Chinese page missing'] }); continue; }
-      results.push(check(file, pair.zh, { article: true, lang: 'zh', pair }));
+      results.push(check(file, pair.zh, {
+        article: true, lang: 'zh', pair,
+        title: fm.title_zh || fm.title,
+        // the Chinese card (images/og/zh/) goes with the Chinese title; a hand-drawn ogImage wins
+        image: fm.ogImage || (fm.title_zh ? `/images/og/zh/${slug}.png` : undefined),
+      }));
     }
   }
 

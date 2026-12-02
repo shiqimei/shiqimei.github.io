@@ -1,5 +1,6 @@
 ---
 title: Deepin Boot Maker Not Recognizing USB Drive
+title_zh: "Deepin 启动盘制作工具识别不到 U 盘"
 date: 2018-02-21
 excerpt: Why PE tools cause USB drives to be misidentified as local disks, and how to work around it.
 ---

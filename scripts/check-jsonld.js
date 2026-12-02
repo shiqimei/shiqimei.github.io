@@ -53,7 +53,7 @@ function checkPost(file, fm, slug, lang = 'en') {
     else if (value !== undefined && p[key] !== value) errors.push(`${key} is ${JSON.stringify(p[key])}, expected ${JSON.stringify(value)}`);
   };
   if (p['@context'] !== 'https://schema.org') errors.push(`@context is ${p['@context']}`);
-  want('headline', fm.title);
+  want('headline', lang === 'zh' && fm.title_zh ? fm.title_zh : fm.title);
   want('url', url);
   want('mainEntityOfPage', url);
   want('datePublished', isoDate(fm.date));

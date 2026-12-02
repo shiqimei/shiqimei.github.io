@@ -1,5 +1,6 @@
 ---
 title: "The New Engine: The Bootstrap Spiral"
+title_zh: "新引擎：自举螺旋"
 date: 2026-02-21
 excerpt: "Humans build tools for humans. Humans build tools for agents. Agents build tools for agents. Agents build agents that build agents. The bootstrap spiral is the phase transition where agents step on their own output and rise -- left foot on right foot, straight to the sky."
 ---

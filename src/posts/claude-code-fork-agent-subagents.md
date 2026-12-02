@@ -1,5 +1,6 @@
 ---
 title: "Claude Code's Fork and Agent Arguments: Running Skills in Sub-Agents"
+title_zh: "Claude Code 技能的 fork 和 agent 参数：在子智能体里运行技能"
 date: 2026-01-11
 excerpt: The context fork and agent arguments let skills run in isolated sub-agents, keeping intermediate steps out of the main conversation's context window.
 ---

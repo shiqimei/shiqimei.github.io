@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Why Our WebSocket Takes 23 Seconds to Connect (React StrictMode + IPv6) - Shiqi Mei</title>
+  <title>为什么我们的 WebSocket 要 23 秒才连上（React StrictMode + IPv6） - Shiqi Mei</title>
   <script>
     // Old links picked the language with ?lang=; each language now has its own address
     try {
@@ -17,24 +17,24 @@
   <meta name="description" content="我们的 ACP 演示服务器通过 WebSocket 连接后端。连接本身应该在 500ms 以内完成——Playwright 压力测试已经证实了这一点。但每次打开浏览器，都要等 20-30 秒。界面一直显示&quot;连接中...&quot;，漫长得令人抓狂。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Shiqi Mei">
-  <meta property="og:title" content="Why Our WebSocket Takes 23 Seconds to Connect (React StrictMode + IPv6)">
+  <meta property="og:title" content="为什么我们的 WebSocket 要 23 秒才连上（React StrictMode + IPv6）">
   <meta property="og:description" content="我们的 ACP 演示服务器通过 WebSocket 连接后端。连接本身应该在 500ms 以内完成——Playwright 压力测试已经证实了这一点。但每次打开浏览器，都要等 20-30 秒。界面一直显示&quot;连接中...&quot;，漫长得令人抓狂。">
   <meta property="og:url" content="https://shiqimei.github.io/zh/posts/websocket-cold-start-react-strictmode">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="article:published_time" content="2026-02-08">
-  <meta property="og:image" content="https://shiqimei.github.io/images/og/websocket-cold-start-react-strictmode.png">
-  <meta property="og:image:secure_url" content="https://shiqimei.github.io/images/og/websocket-cold-start-react-strictmode.png">
+  <meta property="og:image" content="https://shiqimei.github.io/images/og/zh/websocket-cold-start-react-strictmode.png">
+  <meta property="og:image:secure_url" content="https://shiqimei.github.io/images/og/zh/websocket-cold-start-react-strictmode.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Why Our WebSocket Takes 23 Seconds to Connect (React StrictMode + IPv6)">
+  <meta property="og:image:alt" content="为什么我们的 WebSocket 要 23 秒才连上（React StrictMode + IPv6）">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Why Our WebSocket Takes 23 Seconds to Connect (React StrictMode + IPv6)">
+  <meta name="twitter:title" content="为什么我们的 WebSocket 要 23 秒才连上（React StrictMode + IPv6）">
   <meta name="twitter:description" content="我们的 ACP 演示服务器通过 WebSocket 连接后端。连接本身应该在 500ms 以内完成——Playwright 压力测试已经证实了这一点。但每次打开浏览器，都要等 20-30 秒。界面一直显示&quot;连接中...&quot;，漫长得令人抓狂。">
-  <meta name="twitter:image" content="https://shiqimei.github.io/images/og/websocket-cold-start-react-strictmode.png">
-  <meta name="twitter:image:alt" content="Why Our WebSocket Takes 23 Seconds to Connect (React StrictMode + IPv6)">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://shiqimei.github.io/zh/posts/websocket-cold-start-react-strictmode#article","mainEntityOfPage":"https://shiqimei.github.io/zh/posts/websocket-cold-start-react-strictmode","url":"https://shiqimei.github.io/zh/posts/websocket-cold-start-react-strictmode","headline":"Why Our WebSocket Takes 23 Seconds to Connect (React StrictMode + IPv6)","datePublished":"2026-02-08","inLanguage":"zh-CN","author":{"@type":"Person","@id":"https://shiqimei.github.io/#person","name":"Shiqi Mei","url":"https://shiqimei.github.io/"},"isPartOf":{"@id":"https://shiqimei.github.io/#website"},"translationOfWork":{"@type":"BlogPosting","@id":"https://shiqimei.github.io/posts/websocket-cold-start-react-strictmode#article","inLanguage":"en","url":"https://shiqimei.github.io/posts/websocket-cold-start-react-strictmode"}}</script>
+  <meta name="twitter:image" content="https://shiqimei.github.io/images/og/zh/websocket-cold-start-react-strictmode.png">
+  <meta name="twitter:image:alt" content="为什么我们的 WebSocket 要 23 秒才连上（React StrictMode + IPv6）">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://shiqimei.github.io/zh/posts/websocket-cold-start-react-strictmode#article","mainEntityOfPage":"https://shiqimei.github.io/zh/posts/websocket-cold-start-react-strictmode","url":"https://shiqimei.github.io/zh/posts/websocket-cold-start-react-strictmode","headline":"为什么我们的 WebSocket 要 23 秒才连上（React StrictMode + IPv6）","datePublished":"2026-02-08","inLanguage":"zh-CN","author":{"@type":"Person","@id":"https://shiqimei.github.io/#person","name":"Shiqi Mei","url":"https://shiqimei.github.io/"},"isPartOf":{"@id":"https://shiqimei.github.io/#website"},"translationOfWork":{"@type":"BlogPosting","@id":"https://shiqimei.github.io/posts/websocket-cold-start-react-strictmode#article","inLanguage":"en","url":"https://shiqimei.github.io/posts/websocket-cold-start-react-strictmode"}}</script>
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -66,7 +66,7 @@
     <article>
       <header class="post-header">
         <p class="post-meta"><span>Feb 8, 2026</span></p>
-        <h1 class="post-title">Why Our WebSocket Takes 23 Seconds to Connect (React StrictMode + IPv6)</h1>
+        <h1 class="post-title">为什么我们的 WebSocket 要 23 秒才连上（React StrictMode + IPv6）</h1>
         <div class="lang-toggle visible" id="langToggle" role="group" aria-label="Language / 语言">
           <a href="/posts/websocket-cold-start-react-strictmode" hreflang="en" lang="en">English</a>
           <a href="/zh/posts/websocket-cold-start-react-strictmode" hreflang="zh" lang="zh-CN" class="active" aria-current="page">中文</a>

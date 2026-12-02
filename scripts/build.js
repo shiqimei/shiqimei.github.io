@@ -21,7 +21,12 @@ const SITE_DESCRIPTION = 'notes on software, systems, and tools';
 // The home page and gists always use site.png; a post's own `ogImage` front matter wins in both styles.
 const OG_IMAGE_STYLE = 'per-post';
 const SITE_OG_IMAGE = '/images/og/site.png';
-const postOgImage = post => post.ogImage || (OG_IMAGE_STYLE === 'per-post' ? `/images/og/${post.slug}.png` : SITE_OG_IMAGE);
+// The Chinese page of a post with a title_zh gets its own card with the Chinese title (images/og/zh/<slug>.png)
+const postOgImage = (post, lang = 'en') => post.ogImage || (OG_IMAGE_STYLE === 'per-post'
+  ? `/images/og/${lang === 'zh' && post.titleZh ? 'zh/' : ''}${post.slug}.png`
+  : SITE_OG_IMAGE);
+// Title shown on a post's page, feed item and card in that language: the Chinese page uses title_zh when the post has one
+const postTitle = (post, lang = 'en') => (lang === 'zh' && post.titleZh) || post.title;
 
 // Configure marked for syntax highlighting classes
 marked.setOptions({
@@ -231,8 +236,8 @@ function socialMetaTags({ title, description, url, type = 'website', publishedTi
 // the author is the site owner as named on every page, with the GitHub profile and photo from About.
 // The English page is inLanguage "en" and points to its Chinese page via workTranslation; the Chinese
 // page is inLanguage "zh-CN" and points back via translationOfWork. The headline is the front matter
-// title on both (posts have no Chinese title yet) and the Chinese page has no description, because the
-// front matter has no Chinese summary.
+// title, title_zh on the Chinese page, and the Chinese page has no description, because the front matter
+// has no Chinese summary.
 const PERSON_ID = `${SITE_URL}/#person`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
 const AUTHOR = { '@type': 'Person', '@id': PERSON_ID, name: SITE_TITLE, url: `${SITE_URL}/` };
@@ -250,7 +255,7 @@ function postJsonLd(post, url, lang = 'en') {
     '@id': `${url}#article`,
     mainEntityOfPage: url,
     url,
-    headline: post.title,
+    headline: postTitle(post, lang),
   };
   if (post.excerpt && lang === 'en') data.description = post.excerpt;
   data.datePublished = isoDate(post.date);
@@ -367,6 +372,7 @@ function readMarkdownFiles(dir) {
     files.push({
       slug,
       title: data.title,
+      titleZh: data.title_zh || '',
       date: data.date,
       excerpt: data.excerpt || '',
       ogImage: data.ogImage || '',
@@ -448,20 +454,20 @@ function generatePosts(posts) {
     const bilingual = isBilingual(post);
     for (const lang of bilingual ? ['en', 'zh'] : ['en']) {
       const url = postUrl(post, lang);
-      const title = escapeAttribute(post.title);
+      const title = escapeAttribute(postTitle(post, lang));
       const summary = lang === 'zh' ? (chineseExcerpt(post) || post.excerpt) : post.excerpt;
       const head = bilingual
         ? languageLinks(url, postUrl(post, 'en'), postUrl(post, 'zh'))
         : (post.ogImage ? `  <link rel="canonical" href="${url}">\n` : '');
       const socialMeta = head + socialMetaTags({
-        title: post.title,
+        title: postTitle(post, lang),
         description: summary,
         url,
         type: 'article',
         publishedTime: isoDate(post.date),
         locale: LANG_INFO[lang].ogLocale,
         alternateLocale: bilingual ? LANG_INFO[otherLang(lang)].ogLocale : null,
-        image: postOgImage(post),
+        image: postOgImage(post, lang),
       }) + postJsonLd(post, url, lang);
       let content = resolveSharedAlts(bilingual ? post.htmlByLang[lang] : post.html, lang);
       if (lang === 'zh') content = localizePostLinks(content, zhSlugs);
@@ -528,14 +534,14 @@ function generateIndex(posts) {
     const tint = CARD_TINTS[i % CARD_TINTS.length];
     const doodle = CARD_DOODLES[i % CARD_DOODLES.length].replace(/ACCENT/g, tint.accent);
     const zh = lang === 'zh' && isBilingual(post);
-    // Titles are English on both pages; the Chinese card shows the Chinese summary
+    // The Chinese page shows the Chinese title and summary of posts that have them
     return `      <a class="post-card${i === 0 ? ' featured' : ''}" href="${zh ? `/zh/posts/${post.slug}` : `posts/${post.slug}`}">
         <div class="post-card-thumb" style="background:${tint.bg}" aria-hidden="true">
           <svg class="sketch" viewBox="0 0 160 100">${doodle}</svg>
         </div>
         <div class="post-card-body">
           <time class="post-card-date">${formatDate(post.date)}</time>
-          <h2 class="post-card-title"${lang === 'zh' ? ' lang="en"' : ''}>${post.title}</h2>
+          <h2 class="post-card-title"${lang === 'zh' && !(zh && post.titleZh) ? ' lang="en"' : ''}>${zh ? escapeAttribute(postTitle(post, 'zh')) : post.title}</h2>
           <p class="post-card-excerpt"${lang === 'zh' && !zh ? ' lang="en"' : ''}>${zh ? escapeAttribute(chineseExcerpt(post) || post.excerpt) : post.excerpt}</p>
         </div>
       </a>`;
@@ -643,7 +649,8 @@ function generateSearchIndex(posts, gists) {
       excerpt: p.excerpt,
       date: formatDate(p.date),
       url: `posts/${p.slug}`,
-      ...(isBilingual(p) ? { zhUrl: `zh/posts/${p.slug}` } : {})
+      ...(isBilingual(p) ? { zhUrl: `zh/posts/${p.slug}` } : {}),
+      ...(isBilingual(p) && p.titleZh ? { zhTitle: p.titleZh } : {})
     })),
     ...gists.map(g => ({
       type: 'gist',
@@ -750,7 +757,7 @@ function generateFeeds(posts) {
       const guid = zh ? oldZhUrl(post) : link;
       const summary = lang.code === 'zh' ? (chineseExcerpt(post) || post.excerpt) : post.excerpt;
       return `    <item>
-      <title>${escapeXml(post.title)}</title>
+      <title>${escapeXml(postTitle(post, zh ? 'zh' : 'en'))}</title>
       <link>${escapeXml(link)}</link>
       <guid isPermaLink="true">${escapeXml(guid)}</guid>
       <pubDate>${rfc822(post.date)}</pubDate>

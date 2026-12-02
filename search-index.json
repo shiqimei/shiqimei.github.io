@@ -13,7 +13,8 @@
     "excerpt": "Agents today are a donkey at a millstone: one lash, one lap. It looks like human demand is the limit. It isn't. Demand is everywhere. What's scarce is the human bandwidth to say it.",
     "date": "Nov 29, 2026",
     "url": "posts/demand-is-not-the-bottleneck",
-    "zhUrl": "zh/posts/demand-is-not-the-bottleneck"
+    "zhUrl": "zh/posts/demand-is-not-the-bottleneck",
+    "zhTitle": "有限的不是需求，是说出需求"
   },
   {
     "type": "post",
@@ -21,7 +22,8 @@
     "excerpt": "An agent-native product model developed at Runta: agents own execution, humans own authority, and the system enforces the boundary.",
     "date": "Aug 12, 2026",
     "url": "posts/let-agents-act-humans-decide",
-    "zhUrl": "zh/posts/let-agents-act-humans-decide"
+    "zhUrl": "zh/posts/let-agents-act-humans-decide",
+    "zhTitle": "Agent 执行，人类决定"
   },
   {
     "type": "post",
@@ -29,7 +31,8 @@
     "excerpt": "Our publish pipeline hit a 2.5 Mbps VPS bandwidth cap. We cut upload time from 20s to 3.4s without changing the pipe — by combining gzip --rsyncable with rsync --fuzzy against versioned tarballs.",
     "date": "Apr 17, 2026",
     "url": "posts/rsync-fuzzy-gzip-rsyncable",
-    "zhUrl": "zh/posts/rsync-fuzzy-gzip-rsyncable"
+    "zhUrl": "zh/posts/rsync-fuzzy-gzip-rsyncable",
+    "zhTitle": "rsync --fuzzy + gzip --rsyncable：同样的带宽，发布上传快六倍"
   },
   {
     "type": "post",
@@ -37,7 +40,8 @@
     "excerpt": "Current agent systems treat agents as interns — assign task, get result, done. What's missing is scope: a persistent area of ownership that lets agents generate their own work proactively.",
     "date": "Mar 9, 2026",
     "url": "posts/onboard-agents-as-teammates",
-    "zhUrl": "zh/posts/onboard-agents-as-teammates"
+    "zhUrl": "zh/posts/onboard-agents-as-teammates",
+    "zhTitle": "让智能体像队友一样入职"
   },
   {
     "type": "post",
@@ -45,7 +49,8 @@
     "excerpt": "The context protocol described the water. The bootstrap spiral described the motion. Neither exists without the pipe — a versioned, governed, replayable runtime where context is the primary citizen and agents are ephemeral compute. ContextOS is that pipe. And its deepest proof of concept is that it builds itself.",
     "date": "Feb 24, 2026",
     "url": "posts/the-living-kernel",
-    "zhUrl": "zh/posts/the-living-kernel"
+    "zhUrl": "zh/posts/the-living-kernel",
+    "zhTitle": "新引擎：活内核"
   },
   {
     "type": "post",
@@ -53,7 +58,8 @@
     "excerpt": "Meetings, specs, UIs, alignment reviews — none of these are natural law. They're compensatory structures for human bandwidth. When agents replace humans on the main execution path, those structures don't get optimized — they evaporate.",
     "date": "Feb 21, 2026",
     "url": "posts/end-of-human-bandwidth",
-    "zhUrl": "zh/posts/end-of-human-bandwidth"
+    "zhUrl": "zh/posts/end-of-human-bandwidth",
+    "zhTitle": "新引擎：范式翻转"
   },
   {
     "type": "post",
@@ -61,7 +67,8 @@
     "excerpt": "Humans build tools for humans. Humans build tools for agents. Agents build tools for agents. Agents build agents that build agents. The bootstrap spiral is the phase transition where agents step on their own output and rise -- left foot on right foot, straight to the sky.",
     "date": "Feb 21, 2026",
     "url": "posts/the-bootstrap-spiral",
-    "zhUrl": "zh/posts/the-bootstrap-spiral"
+    "zhUrl": "zh/posts/the-bootstrap-spiral",
+    "zhTitle": "新引擎：自举螺旋"
   },
   {
     "type": "post",
@@ -69,7 +76,8 @@
     "excerpt": "Skills tell agents how. Context tells agents what. But nothing tells agents what happened before. Every agent interaction is a first date -- polite, careful, and completely ignorant of history. The context protocol is the missing infrastructure.",
     "date": "Feb 21, 2026",
     "url": "posts/the-context-protocol",
-    "zhUrl": "zh/posts/the-context-protocol"
+    "zhUrl": "zh/posts/the-context-protocol",
+    "zhTitle": "新引擎：上下文协议"
   },
   {
     "type": "post",
@@ -77,7 +85,8 @@
     "excerpt": "A WebSocket connection that should take 100ms was taking 23 seconds. Debugging it required structured logging on both frontend and backend to isolate the problem to React StrictMode zombie WebSockets and IPv6 fallback delays.",
     "date": "Feb 8, 2026",
     "url": "posts/websocket-cold-start-react-strictmode",
-    "zhUrl": "zh/posts/websocket-cold-start-react-strictmode"
+    "zhUrl": "zh/posts/websocket-cold-start-react-strictmode",
+    "zhTitle": "为什么我们的 WebSocket 要 23 秒才连上（React StrictMode + IPv6）"
   },
   {
     "type": "post",
@@ -85,7 +94,8 @@
     "excerpt": "Inside the Ralph Wiggum plugin for Claude Code -- the stop hook architecture, completion promises, and the debate over independent context windows vs continuous sessions.",
     "date": "Feb 3, 2026",
     "url": "posts/ralph-wiggum-loop-claude-code",
-    "zhUrl": "zh/posts/ralph-wiggum-loop-claude-code"
+    "zhUrl": "zh/posts/ralph-wiggum-loop-claude-code",
+    "zhTitle": "Ralph Wiggum 循环：一个 bash while true 怎么成了 AI 开发模式"
   },
   {
     "type": "post",
@@ -93,7 +103,8 @@
     "excerpt": "How to implement Shift+Enter multiline input, tmux yank to local clipboard via OSC 52, and Ctrl+V image paste for Claude Code in a web-based terminal.",
     "date": "Jan 29, 2026",
     "url": "posts/xterm-remote-terminal-clipboard-ux",
-    "zhUrl": "zh/posts/xterm-remote-terminal-clipboard-ux"
+    "zhUrl": "zh/posts/xterm-remote-terminal-clipboard-ux",
+    "zhTitle": "做一个更好用的远程终端：xterm.js 的剪贴板、多行输入和图片粘贴"
   },
   {
     "type": "post",
@@ -101,7 +112,8 @@
     "excerpt": "Why Unicode characters render as underscores in web terminals, and how the real fix is passing LANG/LC_ALL to docker exec.",
     "date": "Jan 28, 2026",
     "url": "posts/xterm-unicode-docker-exec-locale",
-    "zhUrl": "zh/posts/xterm-unicode-docker-exec-locale"
+    "zhUrl": "zh/posts/xterm-unicode-docker-exec-locale",
+    "zhTitle": "修复 xterm.js 的 Unicode 渲染：问题不在前端"
   },
   {
     "type": "post",
@@ -109,7 +121,8 @@
     "excerpt": "A practical technique for distributing curated records across large datasets using exponential decay, ensuring quality surfaces early without clustering.",
     "date": "Jan 26, 2026",
     "url": "posts/exponential-decay-data-mixing",
-    "zhUrl": "zh/posts/exponential-decay-data-mixing"
+    "zhUrl": "zh/posts/exponential-decay-data-mixing",
+    "zhTitle": "用指数衰减把高质量数据混进大数据集"
   },
   {
     "type": "post",
@@ -117,7 +130,8 @@
     "excerpt": "How to use Claude Code for enterprise data analysis by transforming the problem into codebase file editing. Covers embeddings + clustering limitations, the IR workflow pattern, parallel Task agents, and report validation to prevent hallucinations.",
     "date": "Jan 18, 2026",
     "url": "posts/claude-code-data-analysis-codebases-all-you-need",
-    "zhUrl": "zh/posts/claude-code-data-analysis-codebases-all-you-need"
+    "zhUrl": "zh/posts/claude-code-data-analysis-codebases-all-you-need",
+    "zhTitle": "用 Claude Code 做数据分析：把大数据集当代码库就够了"
   },
   {
     "type": "post",
@@ -125,7 +139,8 @@
     "excerpt": "A breakdown of the infrastructure required for production web scraping - from proxy pools to anti-bot bypass to hosted scrapers - and why SaaS solutions exist.",
     "date": "Jan 16, 2026",
     "url": "posts/web-scraping-infrastructure-complexity",
-    "zhUrl": "zh/posts/web-scraping-infrastructure-complexity"
+    "zhUrl": "zh/posts/web-scraping-infrastructure-complexity",
+    "zhTitle": "为什么网络爬虫比你想的难做"
   },
   {
     "type": "post",
@@ -133,7 +148,8 @@
     "excerpt": "A comprehensive comparison of Traditional RAG, GraphRAG, and LightRAG - their architectures, trade-offs, and when to use each.",
     "date": "Jan 13, 2026",
     "url": "posts/rag-architectures-overview",
-    "zhUrl": "zh/posts/rag-architectures-overview"
+    "zhUrl": "zh/posts/rag-architectures-overview",
+    "zhTitle": "从分块到图谱：RAG 架构概览"
   },
   {
     "type": "post",
@@ -141,7 +157,8 @@
     "excerpt": "On the paradigm shift from human-centric to agent-centric tools, the progressive automation of work, and what it means for human society.",
     "date": "Jan 12, 2026",
     "url": "posts/human-ai-production-era",
-    "zhUrl": "zh/posts/human-ai-production-era"
+    "zhUrl": "zh/posts/human-ai-production-era",
+    "zhTitle": "人与 AI 共同生产的时代：我的预测"
   },
   {
     "type": "post",
@@ -149,7 +166,8 @@
     "excerpt": "The context fork and agent arguments let skills run in isolated sub-agents, keeping intermediate steps out of the main conversation's context window.",
     "date": "Jan 11, 2026",
     "url": "posts/claude-code-fork-agent-subagents",
-    "zhUrl": "zh/posts/claude-code-fork-agent-subagents"
+    "zhUrl": "zh/posts/claude-code-fork-agent-subagents",
+    "zhTitle": "Claude Code 技能的 fork 和 agent 参数：在子智能体里运行技能"
   },
   {
     "type": "post",
@@ -157,7 +175,8 @@
     "excerpt": "Agent Skills use progressive disclosure and script execution to dramatically reduce context consumption compared to MCP's upfront tool loading approach.",
     "date": "Jan 7, 2026",
     "url": "posts/agent-skill-vs-mcp-context-efficiency",
-    "zhUrl": "zh/posts/agent-skill-vs-mcp-context-efficiency"
+    "zhUrl": "zh/posts/agent-skill-vs-mcp-context-efficiency",
+    "zhTitle": "为什么 Agent Skills 比 MCP 更省上下文"
   },
   {
     "type": "gist",
@@ -181,7 +200,8 @@
     "excerpt": "A deep dive into modifying macOS system assets to achieve square window corners and remove the 1px window border.",
     "date": "Jan 3, 2026",
     "url": "posts/macos-square-corners",
-    "zhUrl": "zh/posts/macos-square-corners"
+    "zhUrl": "zh/posts/macos-square-corners",
+    "zhTitle": "去掉 macOS 的窗口圆角和边框"
   },
   {
     "type": "gist",
@@ -205,7 +225,8 @@
     "excerpt": "Why Claude Code hangs at \"0 tokens\" when macOS has disabled-but-configured proxy settings that interfere with SSE streaming.",
     "date": "Dec 16, 2025",
     "url": "posts/claude-code-zero-tokens-hang",
-    "zhUrl": "zh/posts/claude-code-zero-tokens-hang"
+    "zhUrl": "zh/posts/claude-code-zero-tokens-hang",
+    "zhTitle": "修复 Claude Code 卡在「0 tokens」：macOS 代理与 SSE 流式传输"
   },
   {
     "type": "post",
@@ -213,7 +234,8 @@
     "excerpt": "On knowledge alignment, context engineering, HITL limitations, and why code is becoming the universal tool for machine intelligence.",
     "date": "Aug 7, 2025",
     "url": "posts/ai-agents-code-universal-tool",
-    "zhUrl": "zh/posts/ai-agents-code-universal-tool"
+    "zhUrl": "zh/posts/ai-agents-code-universal-tool",
+    "zhTitle": "AI 智能体与工具范式转变：代码作为通用工具"
   },
   {
     "type": "post",
@@ -221,7 +243,8 @@
     "excerpt": "Information quality determines decision quality. Your cognition - built from deep thinking about the information you acquire - shapes every decision you make.",
     "date": "Nov 29, 2023",
     "url": "posts/information-distribution-cognition",
-    "zhUrl": "zh/posts/information-distribution-cognition"
+    "zhUrl": "zh/posts/information-distribution-cognition",
+    "zhTitle": "信息分配、深度思考与认知的形成"
   },
   {
     "type": "post",
@@ -229,7 +252,8 @@
     "excerpt": "A practical guide covering corporate structure, payment infrastructure, banking, team management, cloud services, and visa options for tech founders expanding to North America.",
     "date": "Nov 12, 2023",
     "url": "posts/tech-company-going-global-guide",
-    "zhUrl": "zh/posts/tech-company-going-global-guide"
+    "zhUrl": "zh/posts/tech-company-going-global-guide",
+    "zhTitle": "科技创业公司出海完全指南"
   },
   {
     "type": "post",
@@ -237,7 +261,8 @@
     "excerpt": "Create conditional key remapping rules that exclude specific applications using Karabiner Elements' Complex Modifications.",
     "date": "Nov 3, 2021",
     "url": "posts/karabiner-elements-advanced-rules",
-    "zhUrl": "zh/posts/karabiner-elements-advanced-rules"
+    "zhUrl": "zh/posts/karabiner-elements-advanced-rules",
+    "zhTitle": "如何给 Karabiner Elements 添加高级映射规则"
   },
   {
     "type": "post",
@@ -245,7 +270,8 @@
     "excerpt": "Why PE tools cause USB drives to be misidentified as local disks, and how to work around it.",
     "date": "Feb 21, 2018",
     "url": "posts/deepin-boot-maker-usb-not-recognized",
-    "zhUrl": "zh/posts/deepin-boot-maker-usb-not-recognized"
+    "zhUrl": "zh/posts/deepin-boot-maker-usb-not-recognized",
+    "zhTitle": "Deepin 启动盘制作工具识别不到 U 盘"
   },
   {
     "type": "post",
@@ -253,6 +279,7 @@
     "excerpt": "Understanding and repairing Windows boot failures after removing a Linux dual-boot partition.",
     "date": "Feb 21, 2018",
     "url": "posts/fixing-boot-issues-mbr-pbr-bcd",
-    "zhUrl": "zh/posts/fixing-boot-issues-mbr-pbr-bcd"
+    "zhUrl": "zh/posts/fixing-boot-issues-mbr-pbr-bcd",
+    "zhTitle": "修复引导问题：深入理解 MBR、PBR 和 BCD"
   }
 ]

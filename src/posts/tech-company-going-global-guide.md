@@ -1,5 +1,6 @@
 ---
 title: "The Complete Guide to Taking Your Tech Startup Global"
+title_zh: "科技创业公司出海完全指南"
 date: 2023-11-12
 excerpt: A practical guide covering corporate structure, payment infrastructure, banking, team management, cloud services, and visa options for tech founders expanding to North America.
 ---

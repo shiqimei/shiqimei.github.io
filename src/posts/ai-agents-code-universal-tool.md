@@ -1,5 +1,6 @@
 ---
 title: "AI Agents and the New Tool Paradigm: Code as the Universal Interface"
+title_zh: "AI 智能体与工具范式转变：代码作为通用工具"
 date: 2025-08-07
 excerpt: On knowledge alignment, context engineering, HITL limitations, and why code is becoming the universal tool for machine intelligence.
 ---

@@ -1,5 +1,6 @@
 ---
 title: "The New Engine: The Context Protocol"
+title_zh: "新引擎：上下文协议"
 date: 2026-02-21
 excerpt: "Skills tell agents how. Context tells agents what. But nothing tells agents what happened before. Every agent interaction is a first date -- polite, careful, and completely ignorant of history. The context protocol is the missing infrastructure."
 ---

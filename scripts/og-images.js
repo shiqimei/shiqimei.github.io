@@ -2,9 +2,12 @@
 //
 //   images/og/site.png          one card for the whole site (home, gists, and posts under the "site" style)
 //   images/og/<slug>.png        one card per post: English title + byline (skipped when the post sets its own ogImage)
+//   images/og/zh/<slug>.png     the same card with the post's title_zh, for its Chinese page under /zh/posts/
 //
 // Rendering uses the site's own fonts (fonts/*.woff2) in headless Chrome, the same browser check-a11y already uses.
-// Cards are English only: GitHub Pages serves one page per post, so a Chinese card has nowhere to go yet.
+// Chinese text uses scripts/og/noto-serif-sc.woff2, a Noto Serif SC subset (GB2312 level 1 plus punctuation; the
+// characters are listed in scripts/og/noto-serif-sc.txt). It lives under scripts/, so Pages never serves it.
+// A title_zh with a character outside that list fails the build and --check, instead of drawing a fallback glyph.
 // Nothing is fetched from the network. The PNGs are committed; images/og/manifest.json stores a hash of
 // each card's inputs, so a normal build renders nothing and Chrome only starts when a title, date or the
 // card design changed.
@@ -40,6 +43,7 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 const FRAME = read('scripts/og/frame.svg-part');
 const HERO = read('templates/index.html').match(/<div class="hero-art"[^>]*>\s*(<svg[\s\S]*?<\/svg>)/)[1];
 const BRAND = read('templates/post.html').match(/<svg class="brand-mark sketch"[\s\S]*?<\/svg>/)[0];
+const ZH_CHARS = new Set(read('scripts/og/noto-serif-sc.txt').trim());
 
 // Fixed per slug, so adding a post does not change (and re-render) every other card
 function artFor(slug) {
@@ -53,11 +57,16 @@ function dateText(date) {
   const [y, m, day] = [d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()];
   return `${MONTHS[m]} ${day}, ${y}`;
 }
+function dateTextZh(date) {
+  const d = new Date(date);
+  return `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${d.getUTCDate()}日`;
+}
 
 const STYLE = `
 @font-face { font-family: 'Source Serif 4'; font-weight: 400; src: url(/fonts/source-serif-4-latin.woff2) format('woff2'); }
 @font-face { font-family: 'Source Serif 4'; font-weight: 400; src: url(/fonts/source-serif-4-latin-ext.woff2) format('woff2'); unicode-range: U+0100-024F, U+1E00-1EFF; }
 @font-face { font-family: 'Inter'; font-weight: 400 600; src: url(/fonts/inter-latin.woff2) format('woff2'); }
+@font-face { font-family: 'Noto Serif SC'; font-weight: 400; src: url(/scripts/og/noto-serif-sc.woff2) format('woff2'); }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html, body { width: ${W}px; height: ${H}px; overflow: hidden; }
 body { background: #faf7f0; color: #24211d; font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; position: relative; }
@@ -74,6 +83,9 @@ body { background: #faf7f0; color: #24211d; font-family: 'Inter', sans-serif; -w
 h1 { font-family: 'Source Serif 4', serif; font-weight: 400; letter-spacing: -0.02em; line-height: 1.08; overflow-wrap: break-word; text-wrap: pretty; }
 .underline { width: 260px; height: 16px; margin-top: 22px; flex-shrink: 0; }
 h1 { flex-shrink: 0; }
+:lang(zh) h1 { font-family: 'Source Serif 4', 'Noto Serif SC', serif; letter-spacing: 0; line-height: 1.3; text-wrap: balance; }
+:lang(zh) h1 .w { white-space: nowrap; }
+:lang(zh) .meta .date { font-family: 'Inter', 'Noto Serif SC', sans-serif; }
 .sub { font-size: 26px; color: #5f5952; line-height: 1.4; }
 .post .left { top: 56px; bottom: 86px; width: 430px; }
 .post .titlebox { margin: 0; }
@@ -98,11 +110,20 @@ const underline = `<svg class="underline sketch" viewBox="0 0 340 20" aria-hidde
 // - WeChat shows a small square cut from the middle (x 285-915), so the doodle frame sits entirely inside it.
 // - X lays the title over the bottom-left of the image, so nothing that matters sits in the bottom ~80px;
 //   byline, date and domain live in the top-right column.
+// In a Chinese title a Latin run ("gzip --rsyncable：", "WebSocket") stays on one line, and a short
+// "系列：篇名" title ("新引擎：上下文协议") breaks only after the colon; other Chinese text breaks anywhere
+function titleZhHtml(title) {
+  const pair = title.match(/^([^\x21-\x7e：]{1,5}：)([^\x21-\x7e：]{1,6})$/);
+  if (pair) return `<span class="w">${esc(pair[1])}</span><span class="w">${esc(pair[2])}</span>`;
+  return title.split(/([\x21-\x7e]+[：，、）」]?)/).map((s, i) => (i % 2 ? `<span class="w">${esc(s)}</span>` : esc(s))).join('');
+}
+
 function postCardHtml(card) {
   const doodle = card.doodle.replace(/ACCENT/g, card.tint.accent);
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>${STYLE}</style></head><body class="post">
+  const zh = card.lang === 'zh';
+  return `<!doctype html><html lang="${zh ? 'zh-CN' : 'en'}"><head><meta charset="utf-8"><style>${STYLE}</style></head><body class="post">
 <div class="left">
-  <div class="titlebox"><h1 id="t">${esc(card.title)}</h1>${underline}</div>
+  <div class="titlebox"><h1 id="t">${zh ? titleZhHtml(card.title) : esc(card.title)}</h1>${underline}</div>
 </div>
 <div class="art">
   <div class="tint" style="background:${card.tint.bg}"></div>
@@ -113,7 +134,7 @@ function postCardHtml(card) {
   ${BRAND}
   <div class="name">Shiqi Mei</div>
   <div class="rule"></div>
-  <div class="date">${esc(dateText(card.date))}</div>
+  <div class="date">${esc(zh ? dateTextZh(card.date) : dateText(card.date))}</div>
   <div class="site">shiqimei.github.io</div>
 </div>
 </body></html>`;
@@ -158,6 +179,7 @@ function readCards() {
     const art = artFor(slug);
     // A post with its own ogImage (drawn by hand) keeps it; scripts/build.js only points at generated cards otherwise
     if (!data.ogImage || ONLY) cards.push({ file: `${slug}.png`, slug, title: data.title, date, ...art });
+    if (data.title_zh && (!data.ogImage || ONLY)) cards.push({ file: `zh/${slug}.png`, slug, lang: 'zh', title: data.title_zh, date, ...art });
   }
   if (!ONLY) cards.unshift({ file: 'site.png', site: true });
   return cards;
@@ -172,7 +194,7 @@ function shrink(png) {
 
 // Everything that changes a card's pixels goes into its hash
 const DESIGN = crypto.createHash('sha1')
-  .update(STYLE).update(FRAME).update(HERO).update(BRAND).update(FIT).update(postCardHtml.toString()).update(siteCardHtml.toString()).update(shrink.toString()).update(String(PALETTE_COLORS))
+  .update(STYLE).update(FRAME).update(HERO).update(BRAND).update(FIT).update(postCardHtml.toString()).update(titleZhHtml.toString()).update(siteCardHtml.toString()).update(shrink.toString()).update(String(PALETTE_COLORS))
   .digest('hex');
 const hashOf = card => crypto.createHash('sha1').update(DESIGN).update(JSON.stringify(card)).digest('hex').slice(0, 16);
 
@@ -214,9 +236,21 @@ async function render(cards, outDir) {
   }
 }
 
+// Chinese titles may only use characters the Chinese font has (ASCII comes from the Latin fonts)
+function uncovered(cards) {
+  return cards.filter(c => c.lang === 'zh')
+    .map(c => [c.file, [...new Set([...c.title].filter(ch => ch > '\x7e' && !ZH_CHARS.has(ch)))]])
+    .filter(([, missing]) => missing.length);
+}
+
 async function main() {
   const started = Date.now();
   const cards = readCards();
+  const missing = uncovered(cards);
+  if (missing.length) {
+    for (const [file, chars] of missing) console.error(`og-images: ${file}: the Chinese font has no ${chars.join(' ')} (add them to scripts/og/noto-serif-sc.txt and rebuild the subset)`);
+    process.exit(1);
+  }
 
   if (SAMPLE_DIR) {
     fs.mkdirSync(SAMPLE_DIR, { recursive: true });
@@ -227,7 +261,9 @@ async function main() {
   const manifest = fs.existsSync(MANIFEST) ? JSON.parse(fs.readFileSync(MANIFEST, 'utf-8')) : {};
   const wanted = Object.fromEntries(cards.map(c => [c.file, hashOf(c)]));
   const stale = cards.filter(c => FORCE || manifest[c.file] !== wanted[c.file] || !fs.existsSync(path.join(OUT_DIR, c.file)));
-  const onDisk = fs.existsSync(OUT_DIR) ? fs.readdirSync(OUT_DIR).filter(f => f !== 'manifest.json') : [];
+  const onDisk = fs.existsSync(OUT_DIR)
+    ? fs.readdirSync(OUT_DIR, { recursive: true }).filter(f => f !== 'manifest.json' && fs.statSync(path.join(OUT_DIR, f)).isFile())
+    : [];
   const orphans = [...new Set([...Object.keys(manifest), ...onDisk])].filter(f => !(f in wanted));
 
   if (CHECK) {
@@ -241,7 +277,7 @@ async function main() {
     return;
   }
 
-  fs.mkdirSync(OUT_DIR, { recursive: true });
+  fs.mkdirSync(path.join(OUT_DIR, 'zh'), { recursive: true });
   for (const f of orphans) fs.rmSync(path.join(OUT_DIR, f), { force: true });
   if (stale.length) {
     console.log(`Rendering ${stale.length} share image(s):`);

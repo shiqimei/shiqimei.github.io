@@ -1,5 +1,6 @@
 ---
 title: "Why Building a Web Scraper is Harder Than You Think"
+title_zh: "为什么网络爬虫比你想的难做"
 date: 2026-01-16
 excerpt: A breakdown of the infrastructure required for production web scraping - from proxy pools to anti-bot bypass to hosted scrapers - and why SaaS solutions exist.
 ---

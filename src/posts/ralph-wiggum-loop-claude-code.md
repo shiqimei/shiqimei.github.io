@@ -1,5 +1,6 @@
 ---
 title: "The Ralph Wiggum Loop: How a Bash While-True Became an AI Development Pattern"
+title_zh: "Ralph Wiggum 循环：一个 bash while true 怎么成了 AI 开发模式"
 date: 2026-02-03
 excerpt: Inside the Ralph Wiggum plugin for Claude Code -- the stop hook architecture, completion promises, and the debate over independent context windows vs continuous sessions.
 ---
