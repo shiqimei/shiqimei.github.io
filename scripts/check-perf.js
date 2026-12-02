@@ -21,6 +21,7 @@ import path from 'path';
 import zlib from 'zlib';
 import { fileURLToPath } from 'url';
 import imageSize from 'image-size';
+import { blankComments } from './html-comments.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPORT = process.argv.includes('--report');
@@ -151,7 +152,7 @@ function checkSearchFiles(pageList) {
 }
 
 function checkPage(page) {
-  const html = read(page).toString('utf-8');
+  const html = blankComments(read(page).toString('utf-8')); // an <img> in a comment is never loaded (BLO-28)
   if (/http-equiv="refresh"/i.test(html)) return null; // moved-post redirect stub
   const head = (html.match(/<head>([\s\S]*?)<\/head>/i) || [, ''])[1];
   const firstLoad = [{ what: page, bytes: gz(read(page)) }];

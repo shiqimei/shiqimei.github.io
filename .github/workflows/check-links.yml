@@ -17,7 +17,7 @@ jobs:
       # Post sources: both languages, required front matter (title, title_zh, date, excerpt, topics), real YYYY-MM-DD dates,
       # images exist with no filters or black backgrounds, no TODO left from npm run new-post (BLO-25)
       - run: npm run check-posts
-      # Tests for npm run new-post and the post check (samples are written to a temp dir, never the repo)
+      # Tests for npm run new-post, the post check and the link checker (samples are written to a temp dir, never the repo)
       - run: npm test
       # Check the committed site as GitHub Pages serves it (external links are not checked here)
       - run: npm run check-links

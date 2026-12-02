@@ -116,6 +116,7 @@ This generates:
 
 ### Links
 - `npm run build` ends with `scripts/check-links.js` and fails on any broken internal link, anchor, image or asset (also run in CI by `.github/workflows/check-links.yml`). External links: `npm run check-links:external` (report only, not in CI)
+- HTML comments (`<!-- ... -->`) are notes, not links: check-links, check-perf and check-posts skip a `src` / `href` inside one, the build leaves an `<img>` in a comment as written and keeps comment text out of the search text (`scripts/html-comments.js`, tested in `scripts/tests/check-links.test.js`)
 - Post images use root-absolute paths (`/images/...`), never `../images/...`: posts are also served at `/posts/slug/`, where `../` points at `/posts/`
 - A removed or renamed post keeps a redirect stub at `posts/<old>.html` and `posts/<old>/index.html` (meta refresh + canonical)
 
