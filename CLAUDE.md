@@ -102,6 +102,12 @@ This generates:
 - CI validates `sitemap.xml` against `scripts/schemas/sitemap-hreflang.xsd` and checks the feeds are well-formed (xmllint)
 - Feed dates come from post dates, not build time, so the committed output matches a fresh build
 
+### Share metadata (Open Graph / Twitter)
+- `socialMetaTags()` in `scripts/build.js` writes meta description, og:title/description/url/type/site_name/locale, twitter:card (and article:published_time + og:locale:alternate zh_CN on posts) into posts, `index.html` and `gists.html` via `{{SOCIAL_META}}`; `about.html` / `projects.html` carry the same tags by hand
+- og:url is the absolute plain URL (`https://shiqimei.github.io/posts/slug`). Tags are English: `?lang=zh` serves the same HTML and crawlers do not run JS
+- `scripts/check-meta.js` (`npm run check-meta`, end of `npm run build`, and CI) fails if any page lacks a tag or has a relative og:url; `--show <slug|file>` prints a page's tags
+- Only posts with `ogImage` frontmatter have a preview image (`summary_large_image`); others use `twitter:card summary`
+
 ### Slug Conventions
 - Lowercase, hyphenated: `macos-square-corners.md`
 - Becomes: `posts/macos-square-corners.html`
