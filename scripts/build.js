@@ -21,10 +21,12 @@ const SITE_DESCRIPTION = 'notes on software, systems, and tools';
 // The home page and gists always use site.png; a post's own `ogImage` front matter wins in both styles.
 const OG_IMAGE_STYLE = 'per-post';
 const SITE_OG_IMAGE = '/images/og/site.png';
-// The Chinese page of a post with a title_zh gets its own card with the Chinese title (images/og/zh/<slug>.png)
-const postOgImage = (post, lang = 'en') => post.ogImage || (OG_IMAGE_STYLE === 'per-post'
-  ? `/images/og/${lang === 'zh' && post.titleZh ? 'zh/' : ''}${post.slug}.png`
-  : SITE_OG_IMAGE);
+// The Chinese page of a post with a title_zh always gets its own card with the Chinese title (images/og/zh/<slug>.png),
+// even when the post has a hand-drawn ogImage: those are drawn in English and stay on the English page
+const postOgImage = (post, lang = 'en') => {
+  if (lang === 'zh' && post.titleZh && OG_IMAGE_STYLE === 'per-post') return `/images/og/zh/${post.slug}.png`;
+  return post.ogImage || (OG_IMAGE_STYLE === 'per-post' ? `/images/og/${post.slug}.png` : SITE_OG_IMAGE);
+};
 // Title shown on a post's page, feed item and card in that language: the Chinese page uses title_zh when the post has one
 const postTitle = (post, lang = 'en') => (lang === 'zh' && post.titleZh) || post.title;
 

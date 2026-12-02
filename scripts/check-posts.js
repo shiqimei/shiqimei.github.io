@@ -4,7 +4,7 @@
 //   - front matter has title, title_zh, date, excerpt and 1-3 topics; no unknown fields (a typo such as
 //     `titleZh` would otherwise be silently ignored by the build)
 //   - date (and updated, if present) is a real YYYY-MM-DD date; updated is not before date
-//   - title_zh has Chinese in it and only characters the Chinese share-card font has (scripts/og/noto-serif-sc.txt)
+//   - title_zh has Chinese in it and only characters the Chinese share-card font has (scripts/og/zh-font.js)
 //   - both languages are there: at least one <div class="lang-en"> and one <div class="lang-zh">, the same number
 //     of each, none empty
 //   - images: /images/... paths (not ../images/), the file exists, no CSS filter on the <img>; an SVG has no
@@ -19,6 +19,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import matter from 'gray-matter';
+import { zhFontLacks, ZH_FONT_FAMILY } from './og/zh-font.js';
 
 export const DEFAULT_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -146,12 +147,8 @@ export function checkPost(file, { root = DEFAULT_ROOT, topics, warnNewTopics = f
   }
   if (typeof data.title_zh === 'string' && !isTodo(data.title_zh)) {
     if (!CJK.test(data.title_zh)) errors.push(`title_zh "${data.title_zh}" has no Chinese characters`);
-    const fontFile = path.join(root, 'scripts/og/noto-serif-sc.txt');
-    if (fs.existsSync(fontFile)) {
-      const have = new Set(fs.readFileSync(fontFile, 'utf-8').trim());
-      const lacking = [...new Set([...data.title_zh].filter(ch => ch > '\x7e' && !have.has(ch)))];
-      if (lacking.length) errors.push(`title_zh uses ${lacking.join(' ')}, which the Chinese share-card font lacks: append to scripts/og/noto-serif-sc.txt and rebuild the subset (pyftsubset command in CLAUDE.md)`);
-    }
+    const lacking = zhFontLacks(data.title_zh);
+    if (lacking.length) errors.push(`title_zh uses ${lacking.join(' ')}, which the Chinese share-card font (${ZH_FONT_FAMILY}) lacks: use another character`);
   }
 
   for (const k of ['date', 'updated']) {

@@ -143,8 +143,8 @@ function main() {
       results.push(check(file, pair.zh, {
         article: true, lang: 'zh', pair,
         title: fm.title_zh || fm.title,
-        // the Chinese card (images/og/zh/) goes with the Chinese title; a hand-drawn ogImage wins
-        image: fm.ogImage || (fm.title_zh ? `/images/og/zh/${slug}.png` : undefined),
+        // the Chinese card (images/og/zh/) goes with the Chinese title, also on posts with a hand-drawn ogImage
+        image: fm.title_zh ? `/images/og/zh/${slug}.png` : fm.ogImage,
       }));
     }
   }

@@ -7,20 +7,18 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { newPost } from '../new-post.js';
-import { checkPost, checkPosts, report, svgProblems, DEFAULT_ROOT, REQUIRED } from '../check-posts.js';
+import { checkPost, checkPosts, report, svgProblems, REQUIRED } from '../check-posts.js';
 
 const temps = [];
 after(() => { for (const t of temps) fs.rmSync(t, { recursive: true, force: true }); });
 
-// A tiny site: one existing post, one old redirect stub, the share-card font list
+// A tiny site: one existing post and one old redirect stub
 function sandbox() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'new-post-test-'));
   temps.push(root);
   fs.mkdirSync(path.join(root, 'src/posts'), { recursive: true });
   fs.mkdirSync(path.join(root, 'posts/old-slug'), { recursive: true });
-  fs.mkdirSync(path.join(root, 'scripts/og'), { recursive: true });
   fs.writeFileSync(path.join(root, 'posts/old-slug.html'), '<meta http-equiv="refresh" content="0; url=/posts/existing-post">');
-  fs.copyFileSync(path.join(DEFAULT_ROOT, 'scripts/og/noto-serif-sc.txt'), path.join(root, 'scripts/og/noto-serif-sc.txt'));
   writePost(root, 'existing-post', {});
   return root;
 }
@@ -108,7 +106,7 @@ test('check-posts names each missing or malformed field', () => {
     [{ topics: '[a, b, c, d]' }, /topics has 4 entries; give 1-3/],
     [{ topics: '[Claude_Code]' }, /topic "Claude_Code" must be lowercase-hyphenated/],
     [{ title_zh: '"English only"' }, /title_zh "English only" has no Chinese characters/],
-    [{ title_zh: '"龘"' }, /title_zh uses 龘, which the Chinese share-card font lacks/],
+    [{ title_zh: '"中文𠀀"' }, /title_zh uses 𠀀, which the Chinese share-card font \(LXGW WenKai\) lacks/],
     [{ series_part: '0' }, /series_part must be a whole number/],
   ];
   for (const [fields, re] of cases) assert.match(errorsOf(root, writePost(root, 'sample', fields)), re, JSON.stringify(fields));
