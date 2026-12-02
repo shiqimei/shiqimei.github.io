@@ -37,9 +37,20 @@ Static blog site for Shiqi Mei hosted at https://shiqimei.github.io
 
 ### Adding Content
 
-1. Create markdown file in `src/posts/` or `src/gists/`
-2. Run `npm run build`
-3. Commit and push
+New post (both languages in one file, as every post is):
+
+```bash
+npm run new-post -- <slug> [--title "English title"] [--title-zh "中文标题"] [--date YYYY-MM-DD] [--topics a,b] [--excerpt "…"]
+```
+
+- Writes `src/posts/<slug>.md` with every front matter field, an English and a Chinese block, and a note on figures; creates `images/<slug>/` for them. Anything not passed is a `TODO`. `--date` defaults to today on this computer
+- Refuses (and writes nothing) when the slug is not lowercase-hyphenated, is taken by a post, or is an old redirect address (`posts/<slug>.html`), or the date is not a real `YYYY-MM-DD`
+- Then runs the post check on it and lists what is still to fill. Fill every TODO, `npm run check-posts -- <slug>`, then `npm run build`. The full build needs real text in both blocks (the search check wants 200+ characters each)
+
+`scripts/check-posts.js` (`npm run check-posts [-- slug ...]`) checks the Markdown sources: slug format; title, title_zh, date, excerpt and 1-3 topics present and no unknown field (`titleZh`, `tags`… get a "did you mean"); `date` / `updated` real `YYYY-MM-DD` dates; title_zh has Chinese and only characters the share-card font has; at least one `lang-en` and one `lang-zh` block, the same number of each, none empty; images use `/images/...`, exist, carry no CSS filter, and an SVG has no `<filter>`, no CSS filter and no dark background; no `TODO` left. With slugs, it also warns about a topic no other post uses.
+It is the first step of `npm run build` with `--allow-todo` (TODOs listed, not fatal, so a draft builds) and runs strict in CI, with `npm test` (`scripts/tests/`, samples written to a temp dir only). Link, language-pair and output checks stay in check-links and the other checks; this one does not repeat them on the built site.
+
+Gists: create `src/gists/<slug>.md` by hand, then `npm run build`. Commit and push.
 
 ### Markdown Frontmatter
 

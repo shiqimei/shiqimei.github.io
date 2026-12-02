@@ -4,7 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/og-images.js && node scripts/build.js && node scripts/check-links.js && node scripts/check-meta.js && node scripts/check-jsonld.js && node scripts/check-perf.js && npm run check-html && npm run check-a11y && npm run check-search",
+    "build": "node scripts/check-posts.js --allow-todo && node scripts/og-images.js && node scripts/build.js && node scripts/check-links.js && node scripts/check-meta.js && node scripts/check-jsonld.js && node scripts/check-perf.js && npm run check-html && npm run check-a11y && npm run check-search",
+    "new-post": "node scripts/new-post.js",
+    "check-posts": "node scripts/check-posts.js",
+    "test": "node --test scripts/tests/*.test.js",
     "check-perf": "node scripts/check-perf.js",
     "check-og-images": "node scripts/og-images.js --check",
     "check-meta": "node scripts/check-meta.js",
