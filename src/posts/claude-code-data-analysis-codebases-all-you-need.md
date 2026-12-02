@@ -4,7 +4,7 @@ date: 2026-01-18
 excerpt: How to use Claude Code for enterprise data analysis by transforming the problem into codebase file editing. Covers embeddings + clustering limitations, the IR workflow pattern, parallel Task agents, and report validation to prevent hallucinations.
 ---
 
-<img src="../images/claude-code-data-analysis-pipeline.svg" class="post-hero on-paper">
+<img src="/images/claude-code-data-analysis-pipeline.svg" class="post-hero on-paper">
 
 <div class="lang-en">
 
@@ -494,7 +494,7 @@ Claude Code Skills 是封装领域专业知识的可复用指令集。
 
 </div>
 
-<img class="on-paper" src="../images/claude-code-data-analysis-architecture.svg" style="width:100%;max-width:700px;margin:1.5rem auto;display:block;">
+<img class="on-paper" src="/images/claude-code-data-analysis-architecture.svg" style="width:100%;max-width:700px;margin:1.5rem auto;display:block;">
 
 <div class="lang-en">
 

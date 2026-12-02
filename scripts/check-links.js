@@ -1,0 +1,240 @@
+// Link checker for the built site.
+//
+//   node scripts/check-links.js              internal links, anchors, images/assets (exit 1 on any broken one)
+//   node scripts/check-links.js --external   also check external links over HTTP (report only, slow; not for CI)
+//
+// URLs are resolved the way GitHub Pages serves this repo: /posts/slug -> posts/slug.html,
+// /posts/slug/ -> posts/slug/index.html. Pages are checked at every URL they are served at,
+// so a relative path that only works without a trailing slash is reported.
+// It also reports posts whose English or Chinese version is missing (warnings, not failures).
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { execFile } from 'child_process';
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SITE_ORIGIN = 'https://shiqimei.github.io';
+const SKIP_DIRS = new Set(['.git', 'node_modules', 'src', 'templates', 'scripts', '.claude', '.github']);
+const CHECK_EXTERNAL = process.argv.includes('--external');
+
+function walk(dir, out = []) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (e.isDirectory()) {
+      if (!SKIP_DIRS.has(e.name)) walk(path.join(dir, e.name), out);
+    } else out.push(path.relative(ROOT, path.join(dir, e.name)).split(path.sep).join('/'));
+  }
+  return out;
+}
+
+const files = new Set(walk(ROOT));
+
+// Map a URL path ("/posts/x") to the file Pages serves for it, or null.
+function resolveFile(urlPath) {
+  let p = decodeURIComponent(urlPath).replace(/^\/+/, '');
+  if (p === '' || p.endsWith('/')) return files.has(p + 'index.html') ? p + 'index.html' : null;
+  if (files.has(p)) return p;
+  if (files.has(p + '.html')) return p + '.html';
+  if (files.has(p + '/index.html')) return p + '/index.html';
+  return null;
+}
+
+// URLs each HTML file is served at (used as the base for its relative links).
+function servedUrls(file) {
+  if (file === 'index.html') return ['/'];
+  if (file.endsWith('/index.html')) return ['/' + file.slice(0, -'index.html'.length)];
+  if (file.endsWith('.html')) return ['/' + file, '/' + file.slice(0, -5)];
+  return ['/' + file];
+}
+
+const decode = s => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#039;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+
+const idCache = new Map();
+function idsOf(file) {
+  if (!idCache.has(file)) {
+    const html = fs.readFileSync(path.join(ROOT, file), 'utf-8');
+    const ids = new Set();
+    for (const m of html.matchAll(/<[a-zA-Z][^>]*?\s(?:id|name)="([^"]+)"/g)) ids.add(decode(m[1]));
+    idCache.set(file, ids);
+  }
+  return idCache.get(file);
+}
+
+// Language blocks (<div class="lang-en|lang-zh">) with their character ranges, for posts.
+function langRanges(html) {
+  const ranges = [];
+  const re = /<div class="lang-(en|zh)">|<\/?div\b[^>]*>/g;
+  const stack = [];
+  let m;
+  while ((m = re.exec(html))) {
+    if (m[1]) stack.push({ lang: m[1], start: m.index });
+    else if (m[0].startsWith('</')) {
+      const top = stack.pop();
+      if (top && top.lang) ranges.push({ lang: top.lang, start: top.start, end: re.lastIndex });
+    } else stack.push({});
+  }
+  return ranges;
+}
+
+function lineOf(html, idx) {
+  return html.slice(0, idx).split('\n').length;
+}
+
+const errors = [];
+const warnings = [];
+const external = new Map(); // url -> [where]
+
+const htmlFiles = [...files].filter(f => f.endsWith('.html'));
+const cssFiles = [...files].filter(f => f.endsWith('.css'));
+
+function checkRef(raw, baseUrl, where, langCtx) {
+  const ref = decode(raw.trim());
+  if (!ref || /^(mailto:|tel:|javascript:|data:|blob:)/i.test(ref)) return;
+  if (ref.includes('${') || ref.includes('{{')) return; // JS / template placeholders
+  let url;
+  try { url = new URL(ref, SITE_ORIGIN + baseUrl); } catch { errors.push(`${where}: unparsable URL ${ref}`); return; }
+  if (url.origin !== SITE_ORIGIN) {
+    if (/^https?:$/.test(url.protocol)) {
+      const key = url.href.replace(/#.*$/, '');
+      if (!external.has(key)) external.set(key, []);
+      external.get(key).push(where);
+    }
+    return;
+  }
+  const target = resolveFile(url.pathname);
+  if (!target) { errors.push(`${where}: broken link ${ref} (-> ${url.pathname})`); return; }
+  if (url.hash && url.hash.length > 1 && target.endsWith('.html')) {
+    const id = decodeURIComponent(url.hash.slice(1));
+    if (!idsOf(target).has(id)) errors.push(`${where}: missing anchor ${ref} (no id="${id}" in ${target})`);
+  }
+  const lang = url.searchParams.get('lang');
+  if (lang && lang !== 'en' && lang !== 'zh') errors.push(`${where}: unknown ?lang=${lang} in ${ref}`);
+  if (lang && langCtx && lang !== langCtx) errors.push(`${where}: link inside the ${langCtx} version switches to ?lang=${lang}: ${ref}`);
+  if (lang && target.startsWith('posts/')) {
+    const html = fs.readFileSync(path.join(ROOT, target), 'utf-8');
+    if (!html.includes(`class="lang-${lang}"`)) errors.push(`${where}: ${ref} asks for ?lang=${lang} but ${target} has no ${lang} version`);
+  }
+}
+
+for (const file of htmlFiles) {
+  const html = fs.readFileSync(path.join(ROOT, file), 'utf-8');
+  const ranges = file.startsWith('posts/') ? langRanges(html) : [];
+  const langAt = idx => (ranges.find(r => idx >= r.start && idx < r.end) || {}).lang;
+  for (const base of servedUrls(file)) {
+    for (const tag of html.matchAll(/<(?:a|link|img|script|source|video|audio|iframe|track)\b[^>]*>/gi)) {
+      for (const m of tag[0].matchAll(/\s(href|src|srcset|poster)="([^"]*)"/gi)) {
+        const where = `${base} (${file}:${lineOf(html, tag.index)})`;
+        const values = m[1].toLowerCase() === 'srcset' ? m[2].split(',').map(s => s.trim().split(/\s+/)[0]) : [m[2]];
+        for (const v of values) checkRef(v, base, where, langAt(tag.index));
+      }
+    }
+  }
+}
+
+for (const file of cssFiles) {
+  const css = fs.readFileSync(path.join(ROOT, file), 'utf-8');
+  for (const m of css.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)) {
+    if (m[1].startsWith('#')) continue;
+    checkRef(m[1], '/' + file, `/${file}:${lineOf(css, m.index)}`);
+  }
+}
+
+// Generated indexes: search palette (root-relative), sitemap, llms.txt.
+if (files.has('search-index.json')) {
+  for (const item of JSON.parse(fs.readFileSync(path.join(ROOT, 'search-index.json'), 'utf-8'))) {
+    checkRef(item.url, '/', `search-index.json (${item.title})`);
+  }
+}
+for (const f of ['sitemap.xml', 'llms.txt']) {
+  if (!files.has(f)) continue;
+  const text = fs.readFileSync(path.join(ROOT, f), 'utf-8');
+  for (const m of text.matchAll(/https:\/\/shiqimei\.github\.io[^\s<)"]*/g)) checkRef(m[0], '/', f);
+}
+
+// Bilingual posts: both versions present and paired.
+const CJK = /[一-鿿]/g;
+for (const file of htmlFiles.filter(f => /^posts\/[^/]+\.html$/.test(f))) {
+  const html = fs.readFileSync(path.join(ROOT, file), 'utf-8');
+  if (/<meta http-equiv="refresh"/i.test(html)) continue; // redirect stub for a moved post
+  const ranges = langRanges(html);
+  const en = ranges.filter(r => r.lang === 'en');
+  const zh = ranges.filter(r => r.lang === 'zh');
+  const text = r => html.slice(r.start, r.end).replace(/<pre[\s\S]*?<\/pre>/g, '').replace(/<[^>]+>/g, '').trim();
+  if (!en.length && !zh.length) { warnings.push(`${file}: no language blocks (single-language post, no toggle)`); continue; }
+  if (!en.length) warnings.push(`${file}: Chinese only, no English version`);
+  if (!zh.length) warnings.push(`${file}: English only, no Chinese version`);
+  if (en.length && zh.length && en.length !== zh.length) warnings.push(`${file}: ${en.length} English blocks but ${zh.length} Chinese blocks`);
+  for (const r of en) {
+    const t = text(r);
+    if (!t) warnings.push(`${file}:${lineOf(html, r.start)}: empty English block`);
+    else if ((t.match(CJK) || []).length > t.length * 0.2) warnings.push(`${file}:${lineOf(html, r.start)}: English block is mostly Chinese`);
+  }
+  for (const r of zh) {
+    const t = text(r);
+    if (!t) warnings.push(`${file}:${lineOf(html, r.start)}: empty Chinese block`);
+    else if ((t.match(CJK) || []).length < Math.min(20, t.length * 0.05)) warnings.push(`${file}:${lineOf(html, r.start)}: Chinese block has almost no Chinese`);
+  }
+}
+
+function report() {
+  for (const w of warnings) console.log(`warning: ${w}`);
+  const uniq = [...new Set(errors)];
+  for (const e of uniq) console.log(`error: ${e}`);
+  console.log(`\nChecked ${htmlFiles.length} HTML files: ${uniq.length} broken internal link(s), ${warnings.length} warning(s).`);
+  return uniq.length;
+}
+
+// --- external links (report only) ---
+function curl(url, method) {
+  const args = ['-s', '-o', '/dev/null', '-w', '%{http_code} %{url_effective}', '-L', '--max-redirs', '8',
+    '--connect-timeout', '10', '--max-time', '25', '-A', 'Mozilla/5.0 (compatible; link-check)'];
+  if (method === 'HEAD') args.push('-I');
+  args.push(url);
+  return new Promise(res => execFile('curl', args, (err, stdout) => {
+    const [code, eff] = (stdout || '').split(' ');
+    res({ code: Number(code) || 0, eff, err: err ? (err.code === 28 ? 'timeout' : `curl exit ${err.code}`) : null });
+  }));
+}
+
+async function checkOne(url) {
+  let r = await curl(url, 'HEAD');
+  if (r.code === 0 || r.code >= 400) r = await curl(url, 'GET'); // many servers reject HEAD
+  if (r.code === 0 || r.code === 429 || r.code >= 500) { // transient: retry once after a pause
+    await new Promise(s => setTimeout(s, 5000));
+    r = await curl(url, 'GET');
+  }
+  return r;
+}
+
+async function checkExternal() {
+  const byHost = new Map();
+  for (const u of external.keys()) {
+    const h = new URL(u).host;
+    if (!byHost.has(h)) byHost.set(h, []);
+    byHost.get(h).push(u);
+  }
+  const results = [];
+  const hosts = [...byHost.entries()];
+  let next = 0;
+  async function worker() { // one request at a time per host, 1s apart; 6 hosts in parallel
+    while (next < hosts.length) {
+      const [, urls] = hosts[next++];
+      for (const u of urls) {
+        results.push({ url: u, ...(await checkOne(u)) });
+        await new Promise(s => setTimeout(s, 1000));
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: 6 }, worker));
+  results.sort((a, b) => a.url.localeCompare(b.url));
+  const bad = results.filter(r => r.code === 0 || r.code >= 400);
+  console.log(`\nExternal: ${results.length} URLs, ${bad.length} failing`);
+  for (const r of bad) {
+    console.log(`external ${r.code || r.err}: ${r.url}`);
+    for (const w of [...new Set(external.get(r.url).map(x => x.replace(/^\S+ \(|\)$/g, '').replace(/:\d+$/, '')))]) console.log(`    in ${w}`);
+  }
+  if (process.argv.includes('--json')) fs.writeFileSync(process.argv[process.argv.indexOf('--json') + 1], JSON.stringify({ results, where: Object.fromEntries(external) }, null, 2));
+}
+
+const broken = report();
+if (CHECK_EXTERNAL) await checkExternal();
+process.exit(broken ? 1 : 0);

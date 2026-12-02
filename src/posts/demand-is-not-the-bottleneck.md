@@ -23,7 +23,7 @@ The moment the human stops, the agent stops actually pushing the work forward. Y
 
 So it looks like the bottleneck is this: human demand is limited, and so is human output.
 
-<img class="illustration" src="../images/demand-is-not-the-bottleneck/donkey-millstone.svg" alt="Left: a person lashes a donkey and it walks one lap around the millstone. Right: the person falls asleep and the donkey stands still.">
+<img class="illustration" src="/images/demand-is-not-the-bottleneck/donkey-millstone.svg" alt="Left: a person lashes a donkey and it walks one lap around the millstone. Right: the person falls asleep and the donkey stands still.">
 
 ## Is demand really limited?
 
@@ -41,7 +41,7 @@ All of that is real demand. The problem is that before any of it becomes a task 
 
 So what's limited isn't demand. It's **the human bandwidth to say demand out loud**. Every task has to squeeze through that one narrow pipe.
 
-<img class="illustration" src="../images/demand-is-not-the-bottleneck/narrow-pipe.svg" alt="Feedback, crashes, falling metrics, failed CI and outdated packages all pour into a funnel whose neck is one person. Only a trickle reaches the agents, and they sit idle.">
+<img class="illustration" src="/images/demand-is-not-the-bottleneck/narrow-pipe.svg" alt="Feedback, crashes, falling metrics, failed CI and outdated packages all pour into a funnel whose neck is one person. Only a trickle reaches the agents, and they sit idle.">
 
 ## What about Ralph loops and goals?
 
@@ -69,7 +69,7 @@ Third, every rejection comes with one line of why, and those lines add up to tas
 
 In the end the human keeps two things: direction and veto.
 
-<img class="illustration" src="../images/demand-is-not-the-bottleneck/human-picks.svg" alt="An owner agent holding a charter reads the signals and hands proposal cards to a person holding a phone. Approved cards go to worker agents. Rejected cards and their reasons go into a notebook of taste.">
+<img class="illustration" src="/images/demand-is-not-the-bottleneck/human-picks.svg" alt="An owner agent holding a charter reads the signals and hands proposal cards to a person holding a phone. Approved cards go to worker agents. Rejected cards and their reasons go into a notebook of taste.">
 
 ## How to keep it from drifting
 
@@ -106,7 +106,7 @@ So only look at outcomes and acceptance rate. When acceptance drops, turn the ag
 
 所以看起来，瓶颈是人的需求有限，人的产能也有限。
 
-<img class="illustration" src="../images/demand-is-not-the-bottleneck/donkey-millstone.svg" alt="左：人挥一鞭子，驴绕着磨盘走一圈。右：人睡着了，驴就站着不动。">
+<img class="illustration" src="/images/demand-is-not-the-bottleneck/donkey-millstone.svg" alt="左：人挥一鞭子，驴绕着磨盘走一圈。右：人睡着了，驴就站着不动。">
 
 ## 需求真的有限吗？
 
@@ -124,7 +124,7 @@ So only look at outcomes and acceptance rate. When acceptance drops, turn the ag
 
 所以有限的不是需求，是**人“说出需求”的带宽**。所有任务都要挤过这一根细管子。
 
-<img class="illustration" src="../images/demand-is-not-the-bottleneck/narrow-pipe.svg" alt="反馈、崩溃、下滑的指标、失败的 CI、过期的依赖都涌进一个漏斗，漏斗的细颈是一个人，只有一点点流到 agent 那里，agent 们闲着。">
+<img class="illustration" src="/images/demand-is-not-the-bottleneck/narrow-pipe.svg" alt="反馈、崩溃、下滑的指标、失败的 CI、过期的依赖都涌进一个漏斗，漏斗的细颈是一个人，只有一点点流到 agent 那里，agent 们闲着。">
 
 ## 那 ralph loop 和 goal 呢？
 
@@ -152,7 +152,7 @@ So only look at outcomes and acceptance rate. When acceptance drops, turn the ag
 
 人最后只保留两样东西：方向和否决权。
 
-<img class="illustration" src="../images/demand-is-not-the-bottleneck/human-picks.svg" alt="拿着章程的 owner agent 读取信号，把提案卡片递给拿着手机的人。批准的卡片交给干活的 agent，否决的卡片连同理由记进品味笔记本。">
+<img class="illustration" src="/images/demand-is-not-the-bottleneck/human-picks.svg" alt="拿着章程的 owner agent 读取信号，把提案卡片递给拿着手机的人。批准的卡片交给干活的 agent，否决的卡片连同理由记进品味笔记本。">
 
 ## 怎么不跑偏
 

@@ -1,0 +1,20 @@
+name: Check links
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  internal-links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      # Check the committed site as GitHub Pages serves it (external links are not checked here)
+      - run: npm run check-links
+      # The committed HTML must match the Markdown sources
+      - run: node scripts/build.js && git diff --exit-code

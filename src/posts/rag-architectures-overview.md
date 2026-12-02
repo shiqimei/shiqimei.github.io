@@ -4,7 +4,7 @@ date: 2026-01-13
 excerpt: A comprehensive comparison of Traditional RAG, GraphRAG, and LightRAG - their architectures, trade-offs, and when to use each.
 ---
 
-<img src="../images/rag-architectures-overview.svg" class="post-hero on-paper">
+<img src="/images/rag-architectures-overview.svg" class="post-hero on-paper">
 
 <div class="lang-en">
 
@@ -39,7 +39,7 @@ Different RAG architectures make different trade-offs across these dimensions.
 
 The original RAG architecture follows a linear pipeline.
 
-<img class="on-paper" src="../images/rag-figures/traditional-rag-pipeline.svg" alt="Traditional RAG Pipeline" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/traditional-rag-pipeline.svg" alt="Traditional RAG Pipeline" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 ### Processing Pipeline
 
@@ -87,7 +87,7 @@ Ask "What are the main themes in this dataset?" and traditional RAG has no good 
 
 Microsoft Research released GraphRAG in 2024 to address these limitations. The core insight: knowledge graphs preserve relational structure that chunking destroys.
 
-<img class="on-paper" src="../images/rag-figures/graphrag-pipeline.svg" alt="GraphRAG Pipeline" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/graphrag-pipeline.svg" alt="GraphRAG Pipeline" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 ### Processing Pipeline
 
@@ -108,7 +108,7 @@ Two distinct modes based on query type.
 
 ### Query Modes
 
-<img class="on-paper" src="../images/rag-figures/graphrag-query-modes.svg" alt="GraphRAG Query Modes" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/graphrag-query-modes.svg" alt="GraphRAG Query Modes" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 **Global Search** handles holistic questions about the entire dataset:
 
@@ -168,7 +168,7 @@ Communities are summarized at multiple levels (e.g., 3-5 levels). Higher levels 
 
 In October 2024, researchers from Hong Kong University released LightRAG specifically to address GraphRAG's cost and update limitations.
 
-<img class="on-paper" src="../images/rag-figures/lightrag-pipeline.svg" alt="LightRAG Pipeline" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/lightrag-pipeline.svg" alt="LightRAG Pipeline" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 ### Core Approach
 
@@ -199,7 +199,7 @@ Vector search retrieves relevant entities/relationships. **No LLM needed for ret
 
 ### Dual-Level Retrieval
 
-<img class="on-paper" src="../images/rag-figures/lightrag-dual-level.svg" alt="LightRAG Dual-Level Retrieval" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/lightrag-dual-level.svg" alt="LightRAG Dual-Level Retrieval" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 **Low-Level Retrieval (Precision)**
 
@@ -395,11 +395,11 @@ The trade-off: LightRAG cannot answer "what patterns exist across this entire co
 
 ## 6. Comparative Analysis
 
-<img class="on-paper" src="../images/rag-figures/architecture-comparison.svg" alt="RAG Architecture Comparison" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/architecture-comparison.svg" alt="RAG Architecture Comparison" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 ### LLM Usage Comparison
 
-<img class="on-paper" src="../images/rag-figures/llm-usage-comparison.svg" alt="LLM Usage Comparison" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/llm-usage-comparison.svg" alt="LLM Usage Comparison" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 | Phase | GraphRAG | LightRAG |
 |-------|----------|----------|
@@ -412,7 +412,7 @@ At 1000 queries/day, that's $600 vs $0.10 in token costs.
 
 ### Performance Metrics
 
-<img class="on-paper" src="../images/rag-figures/performance-comparison.svg" alt="Performance Comparison" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/performance-comparison.svg" alt="Performance Comparison" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 | Metric | Traditional RAG | GraphRAG | LightRAG |
 |--------|-----------------|----------|----------|
@@ -436,7 +436,7 @@ At 1000 queries/day, that's $600 vs $0.10 in token costs.
 
 ## 7. Decision Framework
 
-<img class="on-paper" src="../images/rag-figures/decision-flowchart.svg" alt="RAG Selection Flowchart" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/decision-flowchart.svg" alt="RAG Selection Flowchart" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 ### When to Choose GraphRAG
 
@@ -596,7 +596,7 @@ RAG经历了几代发展：
 
 原始RAG架构遵循线性流水线。
 
-<img class="on-paper" src="../images/rag-figures/traditional-rag-pipeline.svg" alt="传统RAG流水线" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/traditional-rag-pipeline.svg" alt="传统RAG流水线" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 ### 处理流程
 
@@ -644,7 +644,7 @@ RAG经历了几代发展：
 
 微软研究院于2024年发布GraphRAG来解决这些局限。核心洞察：知识图谱保留了分块所破坏的关系结构。
 
-<img class="on-paper" src="../images/rag-figures/graphrag-pipeline.svg" alt="GraphRAG流水线" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/graphrag-pipeline.svg" alt="GraphRAG流水线" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 ### 处理流程
 
@@ -665,7 +665,7 @@ LLM为每个社区生成多层次的摘要报告，从细粒度到高层主题�
 
 ### 查询模式
 
-<img class="on-paper" src="../images/rag-figures/graphrag-query-modes.svg" alt="GraphRAG查询模式" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/graphrag-query-modes.svg" alt="GraphRAG查询模式" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 **全局搜索**处理关于整个数据集的整体性问题：
 
@@ -708,7 +708,7 @@ LLM为每个社区生成多层次的摘要报告，从细粒度到高层主题�
 
 2024年10月，香港大学的研究人员发布了LightRAG，专门解决GraphRAG的成本和更新局限。
 
-<img class="on-paper" src="../images/rag-figures/lightrag-pipeline.svg" alt="LightRAG流水线" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/lightrag-pipeline.svg" alt="LightRAG流水线" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 ### 核心方法
 
@@ -739,7 +739,7 @@ LLM为每个实体/关系生成键：
 
 ### 双层检索
 
-<img class="on-paper" src="../images/rag-figures/lightrag-dual-level.svg" alt="LightRAG双层检索" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/lightrag-dual-level.svg" alt="LightRAG双层检索" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 **低层检索（精确）**
 
@@ -920,11 +920,11 @@ GraphRAG的社区结构实现了深度主题理解，但创建了结构依赖。
 
 ## 6. 对比分析
 
-<img class="on-paper" src="../images/rag-figures/architecture-comparison.svg" alt="RAG架构对比" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/architecture-comparison.svg" alt="RAG架构对比" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 ### LLM使用对比
 
-<img class="on-paper" src="../images/rag-figures/llm-usage-comparison.svg" alt="LLM使用对比" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/llm-usage-comparison.svg" alt="LLM使用对比" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 | 阶段 | GraphRAG | LightRAG |
 |------|----------|----------|
@@ -937,7 +937,7 @@ GraphRAG的社区结构实现了深度主题理解，但创建了结构依赖。
 
 ### 性能指标
 
-<img class="on-paper" src="../images/rag-figures/performance-comparison.svg" alt="性能对比" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/performance-comparison.svg" alt="性能对比" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 | 指标 | 传统RAG | GraphRAG | LightRAG |
 |------|---------|----------|----------|
@@ -961,7 +961,7 @@ GraphRAG的社区结构实现了深度主题理解，但创建了结构依赖。
 
 ## 7. 决策框架
 
-<img class="on-paper" src="../images/rag-figures/decision-flowchart.svg" alt="RAG选择流程图" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/decision-flowchart.svg" alt="RAG选择流程图" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 ### 何时选择GraphRAG
 

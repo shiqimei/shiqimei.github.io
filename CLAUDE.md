@@ -89,6 +89,11 @@ This generates:
 - Frontmatter: `YYYY-MM-DD` (e.g., `2026-01-05`)
 - Display: `Mon D, YYYY` (e.g., "Jan 5, 2026")
 
+### Links
+- `npm run build` ends with `scripts/check-links.js` and fails on any broken internal link, anchor, image or asset (also run in CI by `.github/workflows/check-links.yml`). External links: `npm run check-links:external` (report only, not in CI)
+- Post images use root-absolute paths (`/images/...`), never `../images/...`: posts are also served at `/posts/slug/`, where `../` points at `/posts/`
+- A removed or renamed post keeps a redirect stub at `posts/<old>.html` and `posts/<old>/index.html` (meta refresh + canonical)
+
 ### Slug Conventions
 - Lowercase, hyphenated: `macos-square-corners.md`
 - Becomes: `posts/macos-square-corners.html`
