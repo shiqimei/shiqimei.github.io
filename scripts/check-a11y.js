@@ -1,5 +1,5 @@
-// Accessibility check: runs axe-core in headless Chrome on every built page,
-// posts in both languages (?lang=en and ?lang=zh).
+// Accessibility check: runs axe-core in headless Chrome on every built page, English and Chinese
+// (/zh/...). It also opens the old ?lang= addresses and checks that they land on the right page.
 //
 //   node scripts/check-a11y.js            fail on the rules in BLOCKING (build + CI)
 //   node scripts/check-a11y.js --all      report every axe violation, fail on BLOCKING only
@@ -39,7 +39,7 @@ export const BLOCKING = [
   // text colour contrast, WCAG AA (BLO-13)
   'color-contrast',
   // checked by this script, not axe
-  'page-lang-follows-query', 'image-alt-follows-language', 'page-script-error',
+  'page-lang-follows-address', 'image-alt-follows-language', 'old-lang-url-redirects', 'page-script-error',
 ];
 
 const args = process.argv.slice(2);
@@ -56,18 +56,28 @@ function findChrome() {
   return candidates.find(p => fs.existsSync(p));
 }
 
-// Pages to check: every post (both languages when bilingual) and the top-level pages.
+// Pages to check: the top-level pages and every post, in English and (when there is one) Chinese.
 function pages() {
-  const list = ['/index.html', '/gists.html', '/about.html', '/projects.html'].map(p => ({ url: p, label: p }));
+  const top = ['/index.html', '/gists.html', '/about.html', '/projects.html'];
+  const list = [...top, ...top.map(p => '/zh' + p)].map(p => ({ url: p, label: p }));
   for (const file of fs.readdirSync(path.join(ROOT, 'src/posts')).sort()) {
     if (!file.endsWith('.md')) continue;
     const slug = file.slice(0, -3);
-    const md = fs.readFileSync(path.join(ROOT, 'src/posts', file), 'utf-8');
-    const langs = /class="lang-zh"/.test(md) ? ['en', 'zh'] : [null];
-    for (const lang of langs) {
-      const url = `/posts/${slug}.html${lang ? `?lang=${lang}` : ''}`;
-      list.push({ url, label: `/posts/${slug}${lang ? `?lang=${lang}` : ''}` });
-    }
+    list.push({ url: `/posts/${slug}.html`, label: `/posts/${slug}` });
+    if (fs.existsSync(path.join(ROOT, `zh/posts/${slug}.html`))) list.push({ url: `/zh/posts/${slug}.html`, label: `/zh/posts/${slug}` });
+  }
+  return list;
+}
+
+// Old addresses (the language used to be chosen with ?lang=) and where they must land
+function oldAddresses() {
+  const list = [];
+  for (const file of fs.readdirSync(path.join(ROOT, 'zh/posts')).sort()) {
+    if (!file.endsWith('.html')) continue;
+    const slug = file.slice(0, -5);
+    list.push({ from: `/posts/${slug}?lang=zh#x`, to: `/zh/posts/${slug}#x` });
+    list.push({ from: `/posts/${slug}.html?lang=en`, to: `/posts/${slug}.html?lang=en` });
+    list.push({ from: `/zh/posts/${slug}?lang=en`, to: `/posts/${slug}` });
   }
   return list;
 }
@@ -119,18 +129,24 @@ async function main() {
           runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] },
           resultTypes: ['violations'],
         });
-        // <html lang> must follow ?lang=, and images shown in both languages must carry that language's alt
-        const want = new URLSearchParams(location.search).get('lang');
+        // <html lang> follows the address (/zh/... is Chinese), and images carry the page language's alt
+        const want = location.pathname.startsWith('/zh/') ? 'zh' : 'en';
         const lang = document.documentElement.lang;
-        if (want && !lang.toLowerCase().startsWith(want)) {
-          out.violations.push({ id: 'page-lang-follows-query', impact: 'serious', help: `<html lang> must follow ?lang=${want}`,
+        if (!lang.toLowerCase().startsWith(want)) {
+          out.violations.push({ id: 'page-lang-follows-address', impact: 'serious', help: `<html lang> must be ${want} on ${location.pathname}`,
             nodes: [{ target: ['html'], failureSummary: `lang="${lang}"`, html: document.documentElement.outerHTML.slice(0, 60) }] });
         }
-        const wrongAlt = [...document.querySelectorAll('img[data-alt-zh]')]
-          .filter(img => img.getAttribute('alt') !== (want === 'zh' ? img.dataset.altZh : img.dataset.altEn ?? img.getAttribute('alt')));
+        // Shared images (outside the language blocks) get their alt in the page's language at build time
+        const cjk = /[\u4e00-\u9fff]/;
+        const wrongAlt = [...document.querySelectorAll('img')].filter(img => {
+          if (img.hasAttribute('data-alt-zh')) return true;
+          const alt = img.getAttribute('alt') || '';
+          if (!alt || img.closest('[lang]') !== document.documentElement) return false;
+          return want === 'zh' ? !cjk.test(alt) && img.closest('.post-content') : cjk.test(alt);
+        });
         if (wrongAlt.length) {
-          out.violations.push({ id: 'image-alt-follows-language', impact: 'serious', help: 'Images shown in both languages must use the alt of the shown language',
-            nodes: wrongAlt.map(img => ({ target: [`img[src="${img.getAttribute('src')}"]`], failureSummary: '', html: img.outerHTML })) });
+          out.violations.push({ id: 'image-alt-follows-language', impact: 'serious', help: 'Images must use the alt of the page language',
+            nodes: wrongAlt.map(img => ({ target: [`img[src="${img.getAttribute('src')}"]`], failureSummary: '', html: img.outerHTML.slice(0, 200) })) });
         }
         return { lang, violations: out.violations.map(v => ({
           id: v.id, impact: v.impact, help: v.help,
@@ -157,6 +173,17 @@ async function main() {
         results.push({ page: '/index.html (search open)', lang: r.lang, violations: palette });
       }
     }
+    // Old ?lang= links: the page's <head> sends them to the language's own address
+    const moved = [];
+    for (const { from, to } of oldAddresses()) {
+      await page.goto(base + from, { waitUntil: 'load' });
+      await page.waitForFunction(t => location.pathname + location.search + location.hash === t || location.pathname + location.hash === t, { timeout: 3000 }, to)
+        .catch(() => {});
+      const at = await page.evaluate(() => location.pathname + location.search + location.hash);
+      if (at !== to) moved.push({ target: from, summary: `landed on ${at}, expected ${to}`, html: '' });
+    }
+    results.push({ page: `old ?lang= addresses (${oldAddresses().length})`, lang: '', violations: moved.length
+      ? [{ id: 'old-lang-url-redirects', impact: 'serious', help: 'Old ?lang= links must land on that language\'s page', nodes: moved }] : [] });
   } finally {
     await browser.close();
     server.close();

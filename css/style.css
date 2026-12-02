@@ -692,7 +692,10 @@ article { max-width: 700px; margin: 0 auto; }
   border-radius: 99px;
 }
 .lang-toggle.visible { display: inline-flex; }
-.lang-toggle button {
+/* The switch is two links (each language has its own page); they look like the old buttons */
+.lang-toggle a {
+  display: inline-flex;
+  align-items: center;
   min-height: 36px;
   padding: 0 16px;
   background: transparent;
@@ -701,14 +704,13 @@ article { max-width: 700px; margin: 0 auto; }
   color: var(--ink-2);
   font-family: var(--sans);
   font-size: 0.875rem;
-  cursor: pointer;
+  line-height: normal;
   transition: background .2s, color .2s;
 }
-.lang-toggle button:hover { color: var(--ink); }
-.lang-toggle button.active { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(60, 40, 20, .12); }
+.lang-toggle a:hover { color: var(--ink); }
+.lang-toggle a.active { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(60, 40, 20, .12); }
 
 .lang-en, .lang-zh { display: none; }
-.lang-en.active, .lang-zh.active { display: block; }
 html[data-lang="en"] .lang-en, html[data-lang="zh"] .lang-zh { display: block; }
 
 /* Post content */

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fixing Boot Issues: A Deep Dive into MBR, PBR, and BCD - Shiqi Mei</title>
+  <script>
+    // Old links picked the language with ?lang=; each language now has its own address
+    try {
+      if (new URLSearchParams(location.search).get('lang') === 'en') location.replace('/posts/fixing-boot-issues-mbr-pbr-bcd' + location.hash);
+    } catch (e) {}
+  </script>
+  <link rel="canonical" href="https://shiqimei.github.io/zh/posts/fixing-boot-issues-mbr-pbr-bcd">
+  <link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/fixing-boot-issues-mbr-pbr-bcd">
+  <link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/fixing-boot-issues-mbr-pbr-bcd">
+  <link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/fixing-boot-issues-mbr-pbr-bcd">
+  <meta name="description" content="我最近在双启动 Windows 10 和 Linux。当我决定移除 Linux 时，我只是从 Windows PE 格式化了 Linux 分区。糟糕的决定。重启后，我看到了 grub rescue&gt;。是时候学习启动系统实际是如何工作的了。">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Shiqi Mei">
+  <meta property="og:title" content="Fixing Boot Issues: A Deep Dive into MBR, PBR, and BCD">
+  <meta property="og:description" content="我最近在双启动 Windows 10 和 Linux。当我决定移除 Linux 时，我只是从 Windows PE 格式化了 Linux 分区。糟糕的决定。重启后，我看到了 grub rescue&gt;。是时候学习启动系统实际是如何工作的了。">
+  <meta property="og:url" content="https://shiqimei.github.io/zh/posts/fixing-boot-issues-mbr-pbr-bcd">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="article:published_time" content="2018-02-21">
+  <meta property="og:image" content="https://shiqimei.github.io/images/og/fixing-boot-issues-mbr-pbr-bcd.png">
+  <meta property="og:image:secure_url" content="https://shiqimei.github.io/images/og/fixing-boot-issues-mbr-pbr-bcd.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Fixing Boot Issues: A Deep Dive into MBR, PBR, and BCD">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Fixing Boot Issues: A Deep Dive into MBR, PBR, and BCD">
+  <meta name="twitter:description" content="我最近在双启动 Windows 10 和 Linux。当我决定移除 Linux 时，我只是从 Windows PE 格式化了 Linux 分区。糟糕的决定。重启后，我看到了 grub rescue&gt;。是时候学习启动系统实际是如何工作的了。">
+  <meta name="twitter:image" content="https://shiqimei.github.io/images/og/fixing-boot-issues-mbr-pbr-bcd.png">
+  <meta name="twitter:image:alt" content="Fixing Boot Issues: A Deep Dive into MBR, PBR, and BCD">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://shiqimei.github.io/zh/posts/fixing-boot-issues-mbr-pbr-bcd#article","mainEntityOfPage":"https://shiqimei.github.io/zh/posts/fixing-boot-issues-mbr-pbr-bcd","url":"https://shiqimei.github.io/zh/posts/fixing-boot-issues-mbr-pbr-bcd","headline":"Fixing Boot Issues: A Deep Dive into MBR, PBR, and BCD","datePublished":"2018-02-21","inLanguage":"zh-CN","author":{"@type":"Person","@id":"https://shiqimei.github.io/#person","name":"Shiqi Mei","url":"https://shiqimei.github.io/"},"isPartOf":{"@id":"https://shiqimei.github.io/#website"},"translationOfWork":{"@type":"BlogPosting","@id":"https://shiqimei.github.io/posts/fixing-boot-issues-mbr-pbr-bcd#article","inLanguage":"en","url":"https://shiqimei.github.io/posts/fixing-boot-issues-mbr-pbr-bcd"}}</script>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="alternate" type="application/rss+xml" hreflang="en" title="Shiqi Mei (English)" href="/feed.xml">
+  <link rel="alternate" type="application/rss+xml" hreflang="zh" title="Shiqi Mei（中文）" href="/zh/feed.xml">
+</head>
+<body>
+  <div class="container">
+    <header class="site-header">
+      <a class="brand" href="/zh/">
+        <svg class="brand-mark sketch" viewBox="0 0 32 32" aria-hidden="true"><path class="clay" d="M28.3 16.1l-.5 2.5 -1 2.5 -1.3 2.1 -1.7 1.9 -2 1.5 -2.2 1.2 -2.3 .8 -2.1 .1 -2.2-.4 -2.1-1 -1.9-1.3 -1.8-1.7 -1.5-2.1 -1.1-2.3 -.6-2.6 -.2-2.4 .4-2.5 .8-2.4 1.4-2.2 1.9-2 2.2-1.4 2.4-.9 2.5-.2 2.4 .3 2.6 .8 2.2 1.3 2.1 1.6 1.7 1.9 1.2 2.1 .6 2.4z"/><path d="M9.7 18.3l.2-.5 .3-.5 .2-.5 .3-.4 .3-.5 .4-.4 .4-.4 .4-.4 .5-.3 .5-.3 .5-.3 .6-.2 .5-.1 .6-.1 .6-.1 .6 0 .5 .1 .6 .2 .6 .2 .5 .3 .5 .3 .4 .3 .5 .4 .4 .4 .3 .4 .3 .5 .3 .4 .3 .5 .2 .5 .2 .5"/></svg>
+        <span>Shiqi Mei</span>
+      </a>
+      <nav class="site-nav">
+        <a href="/zh/" class="nav-link active">Writing</a>
+        <a href="/zh/gists.html" class="nav-link">Gists</a>
+        <a href="/zh/projects.html" class="nav-link">Projects</a>
+        <a href="/zh/about.html" class="nav-link">About</a>
+      </nav>
+      <button type="button" class="search-btn" id="searchBtn" aria-label="Search" aria-keyshortcuts="Meta+K">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+        <span class="search-label">Search</span>
+        <kbd aria-hidden="true">⌘K</kbd>
+      </button>
+    </header>
+
+    <main class="post-main">
+    <article>
+      <header class="post-header">
+        <p class="post-meta"><span>Feb 21, 2018</span></p>
+        <h1 class="post-title">Fixing Boot Issues: A Deep Dive into MBR, PBR, and BCD</h1>
+        <div class="lang-toggle visible" id="langToggle" role="group" aria-label="Language / 语言">
+          <a href="/posts/fixing-boot-issues-mbr-pbr-bcd" hreflang="en" lang="en">English</a>
+          <a href="/zh/posts/fixing-boot-issues-mbr-pbr-bcd" hreflang="zh" lang="zh-CN" class="active" aria-current="page">中文</a>
+        </div>
+      </header>
+
+      <div class="post-content">
+        <div class="lang-zh" lang="zh-CN">
+<p>我最近在双启动 Windows 10 和 Linux。当我决定移除 Linux 时，我只是从 Windows PE 格式化了 Linux 分区。糟糕的决定。重启后，我看到了 <code>grub rescue&gt;</code>。是时候学习启动系统实际是如何工作的了。</p>
+<h2>问题</h2>
+<p>当你在 Windows 旁边安装 Linux 时，GRUB（Linux 引导程序）会接管 MBR。GRUB 将自身的一部分存储在 MBR 中，配置文件存储在 Linux 分区的 <code>/boot/grub/</code>。当你删除 Linux 分区时，你删除了 GRUB 的配置文件，但 GRUB 仍然在 MBR 中试图加载它们。</p>
+<h2>理解启动过程</h2>
+<h3>关键概念</h3>
+<p><strong>MBR（主引导记录）</strong></p>
+<p>硬盘的前 512 字节，包含：</p>
+<ul>
+<li><strong>引导加载程序</strong>（446 字节）：初始引导代码</li>
+<li><strong>DPT - 磁盘分区表</strong>（64 字节）：分区信息（最多 4 个主分区）</li>
+<li><strong>魔数</strong>（2 字节）：引导签名 <code>55 AA</code></li>
+</ul>
+<p><strong>PBR（分区引导记录）</strong></p>
+<p>位于每个可引导分区的开头。包含加载操作系统引导程序（如 Windows 的 <code>bootmgr</code>）的代码。</p>
+<p><strong>BCD（引导配置数据）</strong></p>
+<p>Windows 引导配置文件，替代旧的 <code>boot.ini</code>。位于系统分区的 <code>\boot\bcd</code>。</p>
+<h3>Windows 引导序列</h3>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>BIOS → MBR → PBR → bootmgr → BCD → winload.exe → Windows 内核</span></span></code></pre>
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><h3>Linux 引导序列</h3>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>BIOS → MBR (GRUB Stage 1) → PBR → GRUB Stage 2 → grub.cfg → Linux 内核</span></span></code></pre>
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><h3>GRUB 如何引导 Windows</h3>
+<p>双启动时，GRUB 通过将控制权交给 <code>bootmgr</code> 来链式加载 Windows：</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>BIOS → MBR (GRUB) → PBR → bootmgr → BCD → Windows</span></span></code></pre>
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><h2>尝试从 grub rescue 恢复</h2>
+<p>首先，我尝试从 <code>grub rescue&gt;</code> 提示符恢复：</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># 列出所有分区</span></span>
+<span class="line"><span style="color:#6F42C1">ls</span></span>
+<span class="line"><span style="color:#6A737D"># 输出: (hd0)(hd0,msdos1)(hd1)(hd1,msdos3)(hd1,msdos2)(hd1,msdos1)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 查找包含 GRUB 文件的分区</span></span>
+<span class="line"><span style="color:#6F42C1">ls</span><span style="color:#24292E"> (hd0,msdos1)/boot/grub</span></span>
+<span class="line"><span style="color:#6F42C1">ls</span><span style="color:#24292E"> (hd1,msdos1)/boot/grub</span></span>
+<span class="line"><span style="color:#6A737D"># 寻找不返回 "error:unknown filesystem" 的分区</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 如果找到，设置 root 并引导</span></span>
+<span class="line"><span style="color:#005CC5">set</span><span style="color:#032F62"> root=</span><span style="color:#24292E">(</span><span style="color:#6F42C1">hd1,msdos1</span><span style="color:#24292E">)</span><span style="color:#032F62">/boot/grub</span></span>
+<span class="line"><span style="color:#005CC5">set</span><span style="color:#032F62"> prefix=</span><span style="color:#24292E">(</span><span style="color:#6F42C1">hd1,msdos1</span><span style="color:#24292E">)</span><span style="color:#032F62">/boot/grub</span></span>
+<span class="line"><span style="color:#6F42C1">insmod</span><span style="color:#032F62"> normal</span></span>
+<span class="line"><span style="color:#6F42C1">normal</span></span></code></pre>
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>这对我不起作用——所有分区都返回 <code>error:unknown filesystem</code>，因为 Linux 分区已经不存在了。</p>
+<h2>解决方案：重建引导链</h2>
+<p>我启动进入 Windows PE 并使用这些工具（通常包含在 PE 环境中）：</p>
+<ul>
+<li><strong>DiskGenius</strong>：重建 MBR</li>
+<li><strong>BCDrepair</strong>：修复 BCD 文件</li>
+<li><strong>Bootice</strong>：重建 MBR、PBR，编辑 BCD</li>
+<li><strong>NTBoot</strong>：自动引导修复</li>
+</ul>
+<h3>步骤 1：使用 Bootice 重写 MBR</h3>
+<p>打开 Bootice，选择你的磁盘，点击 &quot;Process MBR&quot;，选择 &quot;Windows NT 5.x/6.x MBR&quot;。这会用 Windows MBR 替换 GRUB。</p>
+<h3>步骤 2：使用 Bootice 重写 PBR</h3>
+<p>在 Bootice 中，选择你的 Windows 分区，点击 &quot;Process PBR&quot;，选择 &quot;BOOTMGR boot record&quot;。这确保 PBR 指向 <code>bootmgr</code>。</p>
+<h3>步骤 3：使用 BCDrepair 修复 BCD</h3>
+<p>运行 BCDrepair 让它自动修复 BCD 文件。这确保 Windows 知道在哪里找到 <code>winload.exe</code>。</p>
+<h2>总结</h2>
+<p>Windows 引导链有三个关键组件：</p>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>位置</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MBR</td>
+<td>磁盘前 512 字节</td>
+<td>查找并加载 PBR</td>
+</tr>
+<tr>
+<td>PBR</td>
+<td>系统分区开头</td>
+<td>加载 bootmgr</td>
+</tr>
+<tr>
+<td>BCD</td>
+<td>\boot\bcd</td>
+<td>配置引导选项</td>
+</tr>
+</tbody></table>
+<p>移除 Linux 双启动时，始终先恢复 Windows MBR，或使用 Windows 安装介质的修复选项来完全避免这些问题。</p>
+
+</div>
+      </div>
+    </article>
+    </main>
+
+    <footer class="site-footer">
+      <p>&copy; 2026 Shiqi Mei</p>
+    </footer>
+  </div>
+  <script src="/js/copy-code.js" defer></script>
+  <script src="/js/search.js"></script>
+  <script>
+    // Let readers open diagrams full size (wide figures get small on phones)
+    document.querySelectorAll('.post-content img').forEach(function (img) {
+      if (img.closest('a')) return;
+      var a = document.createElement('a');
+      a.href = img.getAttribute('src');
+      a.className = 'figure-link';
+      a.target = '_blank';
+      a.rel = 'noopener';
+      img.replaceWith(a);
+      a.appendChild(img);
+    });
+  </script>
+</body>
+</html>

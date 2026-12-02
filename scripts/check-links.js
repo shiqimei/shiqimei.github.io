@@ -6,6 +6,9 @@
 // URLs are resolved the way GitHub Pages serves this repo: /posts/slug -> posts/slug.html,
 // /posts/slug/ -> posts/slug/index.html. Pages are checked at every URL they are served at,
 // so a relative path that only works without a trailing slash is reported.
+// Each language has its own page (/posts/slug and /zh/posts/slug). It fails when a page carries the
+// other language's blocks or when a Chinese page links to the English version of a post (and the
+// other way round), except for the language switch (links with hreflang).
 // It also reports posts whose English or Chinese version is missing (warnings, not failures).
 import fs from 'fs';
 import path from 'path';
@@ -109,22 +112,39 @@ function checkRef(raw, baseUrl, where, langCtx) {
   const lang = url.searchParams.get('lang');
   if (lang && lang !== 'en' && lang !== 'zh') errors.push(`${where}: unknown ?lang=${lang} in ${ref}`);
   if (lang && langCtx && lang !== langCtx) errors.push(`${where}: link inside the ${langCtx} version switches to ?lang=${lang}: ${ref}`);
+  // Old ?lang= addresses still work: the post's <head> sends ?lang=zh to /zh/posts/slug
   if (lang && target.startsWith('posts/')) {
-    const html = fs.readFileSync(path.join(ROOT, target), 'utf-8');
-    if (!html.includes(`class="lang-${lang}"`)) errors.push(`${where}: ${ref} asks for ?lang=${lang} but ${target} has no ${lang} version`);
+    const langFile = lang === 'zh' ? 'zh/' + target : target;
+    const html = files.has(langFile) ? fs.readFileSync(path.join(ROOT, langFile), 'utf-8') : '';
+    if (!html.includes(`class="lang-${lang}"`)) errors.push(`${where}: ${ref} asks for ?lang=${lang} but ${langFile} has no ${lang} version`);
   }
+  return target;
 }
+
+const pageLang = file => (file.startsWith('zh/') ? 'zh' : 'en');
+const isPost = file => /^(zh\/)?posts\//.test(file);
 
 for (const file of htmlFiles) {
   const html = fs.readFileSync(path.join(ROOT, file), 'utf-8');
-  const ranges = file.startsWith('posts/') ? langRanges(html) : [];
+  const ranges = isPost(file) ? langRanges(html) : [];
   const langAt = idx => (ranges.find(r => idx >= r.start && idx < r.end) || {}).lang;
+  const own = pageLang(file);
+  for (const r of ranges) {
+    if (r.lang !== own) errors.push(`${file}:${lineOf(html, r.start)}: ${own === 'zh' ? 'Chinese' : 'English'} page carries a lang-${r.lang} block`);
+  }
   for (const base of servedUrls(file)) {
     for (const tag of html.matchAll(/<(?:a|link|img|script|source|video|audio|iframe|track)\b[^>]*>/gi)) {
       for (const m of tag[0].matchAll(/\s(href|src|srcset|poster)="([^"]*)"/gi)) {
         const where = `${base} (${file}:${lineOf(html, tag.index)})`;
         const values = m[1].toLowerCase() === 'srcset' ? m[2].split(',').map(s => s.trim().split(/\s+/)[0]) : [m[2]];
-        for (const v of values) checkRef(v, base, where, langAt(tag.index));
+        for (const v of values) {
+          const target = checkRef(v, base, where, langAt(tag.index) || (isPost(file) ? own : undefined));
+          // A link on a page should stay in the page's language when the target has that version
+          // (the language switch and <link rel=alternate> carry hreflang and are meant to cross over)
+          if (!target || !/^<a\b/i.test(tag[0]) || /\shreflang=/.test(tag[0]) || m[1].toLowerCase() !== 'href') continue;
+          if (own === 'zh' && /^posts\//.test(target) && files.has('zh/' + target)) errors.push(`${where}: Chinese page links to the English version: ${v}`);
+          if (own === 'en' && /^zh\/posts\//.test(target)) errors.push(`${where}: English page links to the Chinese version: ${v}`);
+        }
       }
     }
   }
@@ -150,15 +170,17 @@ for (const f of ['sitemap.xml', 'llms.txt', 'feed.xml', 'zh/feed.xml']) {
   for (const m of text.matchAll(/https:\/\/shiqimei\.github\.io[^\s<)"]*/g)) checkRef(m[0], '/', f);
 }
 
-// Bilingual posts: both versions present and paired.
+// Bilingual posts: both versions present (English page + /zh/ page) and paired.
 const CJK = /[一-鿿]/g;
 for (const file of htmlFiles.filter(f => /^posts\/[^/]+\.html$/.test(f))) {
-  const html = fs.readFileSync(path.join(ROOT, file), 'utf-8');
-  if (/<meta http-equiv="refresh"/i.test(html)) continue; // redirect stub for a moved post
-  const ranges = langRanges(html);
-  const en = ranges.filter(r => r.lang === 'en');
-  const zh = ranges.filter(r => r.lang === 'zh');
-  const text = r => html.slice(r.start, r.end).replace(/<pre[\s\S]*?<\/pre>/g, '').replace(/<[^>]+>/g, '').trim();
+  const enHtml = fs.readFileSync(path.join(ROOT, file), 'utf-8');
+  if (/<meta http-equiv="refresh"/i.test(enHtml)) continue; // redirect stub for a moved post
+  const zhFile = 'zh/' + file;
+  const zhHtml = files.has(zhFile) ? fs.readFileSync(path.join(ROOT, zhFile), 'utf-8') : '';
+  const en = langRanges(enHtml).filter(r => r.lang === 'en').map(r => ({ ...r, html: enHtml }));
+  const zh = langRanges(zhHtml).filter(r => r.lang === 'zh').map(r => ({ ...r, html: zhHtml }));
+  const html = enHtml;
+  const text = r => r.html.slice(r.start, r.end).replace(/<pre[\s\S]*?<\/pre>/g, '').replace(/<[^>]+>/g, '').trim();
   if (!en.length && !zh.length) { warnings.push(`${file}: no language blocks (single-language post, no toggle)`); continue; }
   if (!en.length) warnings.push(`${file}: Chinese only, no English version`);
   if (!zh.length) warnings.push(`${file}: English only, no Chinese version`);
@@ -170,8 +192,8 @@ for (const file of htmlFiles.filter(f => /^posts\/[^/]+\.html$/.test(f))) {
   }
   for (const r of zh) {
     const t = text(r);
-    if (!t) warnings.push(`${file}:${lineOf(html, r.start)}: empty Chinese block`);
-    else if ((t.match(CJK) || []).length < Math.min(20, t.length * 0.05)) warnings.push(`${file}:${lineOf(html, r.start)}: Chinese block has almost no Chinese`);
+    if (!t) warnings.push(`${zhFile}:${lineOf(zhHtml, r.start)}: empty Chinese block`);
+    else if ((t.match(CJK) || []).length < Math.min(20, t.length * 0.05)) warnings.push(`${zhFile}:${lineOf(zhHtml, r.start)}: Chinese block has almost no Chinese`);
   }
 }
 

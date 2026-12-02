@@ -7,7 +7,7 @@
 // What it enforces (rules in CLAUDE.md, "Page speed (phones)"):
 //   - every <img> has width/height matching the file's aspect ratio (no layout jump)
 //   - only the first <img> on a page may load eagerly; all others have loading="lazy"
-//     (lazy is also what keeps the hidden language's images from downloading)
+//     (each language has its own page, so only that language's images are on it)
 //   - no third-party scripts, styles, fonts or modules (Google Fonts, esm.sh, CDNs), no CSS @import,
 //     no blocking <script> in <head>; every @font-face uses font-display: swap; preloaded fonts exist
 //   - favicon is a small local file
@@ -255,11 +255,17 @@ function phoneCopy(tag, page) {
 
 const kb = n => `${(n / 1024).toFixed(0)} KB`;
 
+// English pages and their Chinese versions under zh/
 function pages() {
-  const out = ['index.html', 'about.html', 'projects.html', 'gists.html'];
-  for (const e of fs.readdirSync(path.join(ROOT, 'posts'), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-    if (e.isFile() && e.name.endsWith('.html')) out.push(`posts/${e.name}`);
-    else if (e.isDirectory() && exists(`posts/${e.name}/index.html`)) out.push(`posts/${e.name}/index.html`);
+  const out = [];
+  for (const prefix of ['', 'zh/']) {
+    out.push(...['index.html', 'about.html', 'projects.html', 'gists.html'].map(f => prefix + f));
+    const dir = path.join(ROOT, prefix, 'posts');
+    if (!fs.existsSync(dir)) continue;
+    for (const e of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      if (e.isFile() && e.name.endsWith('.html')) out.push(`${prefix}posts/${e.name}`);
+      else if (e.isDirectory() && exists(`${prefix}posts/${e.name}/index.html`)) out.push(`${prefix}posts/${e.name}/index.html`);
+    }
   }
   return out;
 }

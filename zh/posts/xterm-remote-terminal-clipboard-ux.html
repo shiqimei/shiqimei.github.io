@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Building a Better Remote Terminal: Clipboard, Multiline, and Image Paste in xterm.js - Shiqi Mei</title>
+  <script>
+    // Old links picked the language with ?lang=; each language now has its own address
+    try {
+      if (new URLSearchParams(location.search).get('lang') === 'en') location.replace('/posts/xterm-remote-terminal-clipboard-ux' + location.hash);
+    } catch (e) {}
+  </script>
+  <link rel="canonical" href="https://shiqimei.github.io/zh/posts/xterm-remote-terminal-clipboard-ux">
+  <link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux">
+  <link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/xterm-remote-terminal-clipboard-ux">
+  <link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux">
+  <meta name="description" content="使用 xterm.js 构建连接远程服务器的 Web 终端时，你会发现基本的终端功能并不是开箱即用的。用户期望…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Shiqi Mei">
+  <meta property="og:title" content="Building a Better Remote Terminal: Clipboard, Multiline, and Image Paste in xterm.js">
+  <meta property="og:description" content="使用 xterm.js 构建连接远程服务器的 Web 终端时，你会发现基本的终端功能并不是开箱即用的。用户期望…">
+  <meta property="og:url" content="https://shiqimei.github.io/zh/posts/xterm-remote-terminal-clipboard-ux">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="article:published_time" content="2026-01-29">
+  <meta property="og:image" content="https://shiqimei.github.io/images/og/xterm-remote-terminal-clipboard-ux.png">
+  <meta property="og:image:secure_url" content="https://shiqimei.github.io/images/og/xterm-remote-terminal-clipboard-ux.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Building a Better Remote Terminal: Clipboard, Multiline, and Image Paste in xterm.js">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Building a Better Remote Terminal: Clipboard, Multiline, and Image Paste in xterm.js">
+  <meta name="twitter:description" content="使用 xterm.js 构建连接远程服务器的 Web 终端时，你会发现基本的终端功能并不是开箱即用的。用户期望…">
+  <meta name="twitter:image" content="https://shiqimei.github.io/images/og/xterm-remote-terminal-clipboard-ux.png">
+  <meta name="twitter:image:alt" content="Building a Better Remote Terminal: Clipboard, Multiline, and Image Paste in xterm.js">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://shiqimei.github.io/zh/posts/xterm-remote-terminal-clipboard-ux#article","mainEntityOfPage":"https://shiqimei.github.io/zh/posts/xterm-remote-terminal-clipboard-ux","url":"https://shiqimei.github.io/zh/posts/xterm-remote-terminal-clipboard-ux","headline":"Building a Better Remote Terminal: Clipboard, Multiline, and Image Paste in xterm.js","datePublished":"2026-01-29","inLanguage":"zh-CN","author":{"@type":"Person","@id":"https://shiqimei.github.io/#person","name":"Shiqi Mei","url":"https://shiqimei.github.io/"},"isPartOf":{"@id":"https://shiqimei.github.io/#website"},"translationOfWork":{"@type":"BlogPosting","@id":"https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux#article","inLanguage":"en","url":"https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux"}}</script>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="alternate" type="application/rss+xml" hreflang="en" title="Shiqi Mei (English)" href="/feed.xml">
+  <link rel="alternate" type="application/rss+xml" hreflang="zh" title="Shiqi Mei（中文）" href="/zh/feed.xml">
+</head>
+<body>
+  <div class="container">
+    <header class="site-header">
+      <a class="brand" href="/zh/">
+        <svg class="brand-mark sketch" viewBox="0 0 32 32" aria-hidden="true"><path class="clay" d="M28.3 16.1l-.5 2.5 -1 2.5 -1.3 2.1 -1.7 1.9 -2 1.5 -2.2 1.2 -2.3 .8 -2.1 .1 -2.2-.4 -2.1-1 -1.9-1.3 -1.8-1.7 -1.5-2.1 -1.1-2.3 -.6-2.6 -.2-2.4 .4-2.5 .8-2.4 1.4-2.2 1.9-2 2.2-1.4 2.4-.9 2.5-.2 2.4 .3 2.6 .8 2.2 1.3 2.1 1.6 1.7 1.9 1.2 2.1 .6 2.4z"/><path d="M9.7 18.3l.2-.5 .3-.5 .2-.5 .3-.4 .3-.5 .4-.4 .4-.4 .4-.4 .5-.3 .5-.3 .5-.3 .6-.2 .5-.1 .6-.1 .6-.1 .6 0 .5 .1 .6 .2 .6 .2 .5 .3 .5 .3 .4 .3 .5 .4 .4 .4 .3 .4 .3 .5 .3 .4 .3 .5 .2 .5 .2 .5"/></svg>
+        <span>Shiqi Mei</span>
+      </a>
+      <nav class="site-nav">
+        <a href="/zh/" class="nav-link active">Writing</a>
+        <a href="/zh/gists.html" class="nav-link">Gists</a>
+        <a href="/zh/projects.html" class="nav-link">Projects</a>
+        <a href="/zh/about.html" class="nav-link">About</a>
+      </nav>
+      <button type="button" class="search-btn" id="searchBtn" aria-label="Search" aria-keyshortcuts="Meta+K">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+        <span class="search-label">Search</span>
+        <kbd aria-hidden="true">⌘K</kbd>
+      </button>
+    </header>
+
+    <main class="post-main">
+    <article>
+      <header class="post-header">
+        <p class="post-meta"><span>Jan 29, 2026</span></p>
+        <h1 class="post-title">Building a Better Remote Terminal: Clipboard, Multiline, and Image Paste in xterm.js</h1>
+        <div class="lang-toggle visible" id="langToggle" role="group" aria-label="Language / 语言">
+          <a href="/posts/xterm-remote-terminal-clipboard-ux" hreflang="en" lang="en">English</a>
+          <a href="/zh/posts/xterm-remote-terminal-clipboard-ux" hreflang="zh" lang="zh-CN" class="active" aria-current="page">中文</a>
+        </div>
+      </header>
+
+      <div class="post-content">
+        <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">terminal.</span><span style="color:#6F42C1">attachCustomKeyEventHandler</span><span style="color:#24292E">((</span><span style="color:#c25408">ev</span><span style="color:#24292E">) </span><span style="color:#d73948">=></span><span style="color:#24292E"> {</span></span>
+<span class="line"><span style="color:#d73948">  if</span><span style="color:#24292E"> (ev.key </span><span style="color:#d73948">===</span><span style="color:#032F62"> "Enter"</span><span style="color:#d73948"> &#x26;&#x26;</span><span style="color:#24292E"> ev.shiftKey) {</span></span>
+<span class="line"><span style="color:#d73948">    if</span><span style="color:#24292E"> (ev.type </span><span style="color:#d73948">===</span><span style="color:#032F62"> "keydown"</span><span style="color:#24292E">) {</span></span>
+<span class="line"><span style="color:#6A737D">      // Send Esc + Return (same as Alt+Enter in zsh)</span></span>
+<span class="line"><span style="color:#24292E">      ws.</span><span style="color:#6F42C1">send</span><span style="color:#24292E">({ type: </span><span style="color:#032F62">"input"</span><span style="color:#24292E">, data: </span><span style="color:#032F62">"</span><span style="color:#005CC5">\x1b\r</span><span style="color:#032F62">"</span><span style="color:#24292E"> });</span></span>
+<span class="line"><span style="color:#24292E">    }</span></span>
+<span class="line"><span style="color:#d73948">    return</span><span style="color:#005CC5"> false</span><span style="color:#24292E">; </span><span style="color:#6A737D">// Block the event</span></span>
+<span class="line"><span style="color:#24292E">  }</span></span>
+<span class="line"><span style="color:#d73948">  return</span><span style="color:#005CC5"> true</span><span style="color:#24292E">;</span></span>
+<span class="line"><span style="color:#24292E">});</span></span></code></pre>
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><div class="lang-zh" lang="zh-CN">
+<p>使用 xterm.js 构建连接远程服务器的 Web 终端时，你会发现基本的终端功能并不是开箱即用的。用户期望：</p>
+<ol>
+<li><strong>Shift+Enter</strong> 插入换行而不执行命令</li>
+<li><strong>tmux 复制模式</strong> 能将内容复制到本地剪贴板</li>
+<li><strong>Ctrl+V</strong> 粘贴图片（用于 Claude Code 等工具）</li>
+</ol>
+<p>本文涵盖这三个功能的实现，包括过程中遇到的隐蔽 bug。</p>
+<h2>架构概述</h2>
+<p>整体架构：浏览器中的 xterm.js 通过 WebSocket 连接到后端，后端运行带 PTY 的 <code>docker exec</code>。容器内，tmux 提供会话持久化，Claude Code 作为主要应用运行。</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>浏览器 (xterm.js) &#x3C;--WebSocket--> API 服务器 &#x3C;--docker exec--> 容器 (tmux + Claude Code)</span></span></code></pre>
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>挑战在于打通浏览器 API 和远程终端环境之间的鸿沟。</p>
+<h2>1. Shift+Enter 多行输入</h2>
+<p>用户期望 Shift+Enter 能插入换行而不执行命令。这在聊天应用和代码编辑器中是标准行为。</p>
+<h3>解决方案：映射到 Alt+Enter</h3>
+<p>Zsh 原生支持 Alt+Enter（Esc+Return）插入字面换行符。转义序列是 <code>\x1b\r</code>。</p>
+
+</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// BUG: Creates two newlines</span></span>
+<span class="line"><span style="color:#24292E">terminal.</span><span style="color:#6F42C1">attachCustomKeyEventHandler</span><span style="color:#24292E">((</span><span style="color:#c25408">ev</span><span style="color:#24292E">) </span><span style="color:#d73948">=></span><span style="color:#24292E"> {</span></span>
+<span class="line"><span style="color:#d73948">  if</span><span style="color:#24292E"> (ev.type </span><span style="color:#d73948">===</span><span style="color:#032F62"> "keydown"</span><span style="color:#d73948"> &#x26;&#x26;</span><span style="color:#24292E"> ev.key </span><span style="color:#d73948">===</span><span style="color:#032F62"> "Enter"</span><span style="color:#d73948"> &#x26;&#x26;</span><span style="color:#24292E"> ev.shiftKey) {</span></span>
+<span class="line"><span style="color:#24292E">    ws.</span><span style="color:#6F42C1">send</span><span style="color:#24292E">({ type: </span><span style="color:#032F62">"input"</span><span style="color:#24292E">, data: </span><span style="color:#032F62">"</span><span style="color:#005CC5">\x1b\r</span><span style="color:#032F62">"</span><span style="color:#24292E"> });</span></span>
+<span class="line"><span style="color:#d73948">    return</span><span style="color:#005CC5"> false</span><span style="color:#24292E">;</span></span>
+<span class="line"><span style="color:#24292E">  }</span></span>
+<span class="line"><span style="color:#d73948">  return</span><span style="color:#005CC5"> true</span><span style="color:#24292E">;</span></span>
+<span class="line"><span style="color:#24292E">});</span></span></code></pre>
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><div class="lang-zh" lang="zh-CN">
+<h3>双重换行的 Bug</h3>
+<p>最初的实现只阻止了 <code>keydown</code>：</p>
+
+</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">terminal.</span><span style="color:#6F42C1">attachCustomKeyEventHandler</span><span style="color:#24292E">((</span><span style="color:#c25408">ev</span><span style="color:#24292E">) </span><span style="color:#d73948">=></span><span style="color:#24292E"> {</span></span>
+<span class="line"><span style="color:#d73948">  if</span><span style="color:#24292E"> (ev.key </span><span style="color:#d73948">===</span><span style="color:#032F62"> "Enter"</span><span style="color:#d73948"> &#x26;&#x26;</span><span style="color:#24292E"> ev.shiftKey) {</span></span>
+<span class="line"><span style="color:#d73948">    if</span><span style="color:#24292E"> (ev.type </span><span style="color:#d73948">===</span><span style="color:#032F62"> "keydown"</span><span style="color:#24292E">) {</span></span>
+<span class="line"><span style="color:#24292E">      ws.</span><span style="color:#6F42C1">send</span><span style="color:#24292E">({ type: </span><span style="color:#032F62">"input"</span><span style="color:#24292E">, data: </span><span style="color:#032F62">"</span><span style="color:#005CC5">\x1b\r</span><span style="color:#032F62">"</span><span style="color:#24292E"> });</span></span>
+<span class="line"><span style="color:#24292E">    }</span></span>
+<span class="line"><span style="color:#6A737D">    // Block ALL Shift+Enter events (keydown, keyup, keypress)</span></span>
+<span class="line"><span style="color:#d73948">    return</span><span style="color:#005CC5"> false</span><span style="color:#24292E">;</span></span>
+<span class="line"><span style="color:#24292E">  }</span></span>
+<span class="line"><span style="color:#d73948">  return</span><span style="color:#005CC5"> true</span><span style="color:#24292E">;</span></span>
+<span class="line"><span style="color:#24292E">});</span></span></code></pre>
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><div class="lang-zh" lang="zh-CN">
+<p><strong>问题：</strong> 出现两个换行而不是一个。</p>
+<p><strong>原因：</strong> 处理程序只阻止了 <code>keydown</code>，但 <code>keypress</code> 和 <code>keyup</code> 事件仍然触发，导致额外的输入处理。</p>
+<p><strong>修复：</strong> 阻止所有事件类型，但只在 <code>keydown</code> 时发送转义序列。</p>
+
+</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># ~/.tmux.conf</span></span>
+<span class="line"><span style="color:#005CC5">set</span><span style="color:#005CC5"> -g</span><span style="color:#032F62"> set-clipboard</span><span style="color:#032F62"> on</span></span></code></pre>
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><div class="lang-zh" lang="zh-CN">
+<h2>2. tmux 复制到本地剪贴板</h2>
+<p>在 tmux 复制模式中选择文本并按 <code>y</code> 复制时，你期望内容出现在系统剪贴板中。但默认情况下，tmux 的剪贴板被隔离在容器内。</p>
+<h3>解决方案：OSC 52 转义序列</h3>
+<p>OSC 52 是一种终端转义序列，告诉终端模拟器设置系统剪贴板。现代终端（iTerm2、Windows Terminal 等）都支持它，xterm.js 通过 <code>@xterm/addon-clipboard</code> 也支持。</p>
+<p><strong>第一步：</strong> 配置 tmux 发送 OSC 52：</p>
+
+</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">import</span><span style="color:#24292E"> { ClipboardAddon } </span><span style="color:#d73948">from</span><span style="color:#032F62"> "@xterm/addon-clipboard"</span><span style="color:#24292E">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">// Custom provider to handle tmux's selection type</span></span>
+<span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> clipboardProvider</span><span style="color:#d73948"> =</span><span style="color:#24292E"> {</span></span>
+<span class="line"><span style="color:#6F42C1">  readText</span><span style="color:#24292E">: </span><span style="color:#d73948">async</span><span style="color:#24292E"> (</span><span style="color:#c25408">selection</span><span style="color:#24292E">) </span><span style="color:#d73948">=></span><span style="color:#24292E"> {</span></span>
+<span class="line"><span style="color:#d73948">    if</span><span style="color:#24292E"> (selection </span><span style="color:#d73948">!==</span><span style="color:#032F62"> "c"</span><span style="color:#24292E">) </span><span style="color:#d73948">return</span><span style="color:#032F62"> ""</span><span style="color:#24292E">;</span></span>
+<span class="line"><span style="color:#d73948">    return</span><span style="color:#24292E"> navigator.clipboard.</span><span style="color:#6F42C1">readText</span><span style="color:#24292E">();</span></span>
+<span class="line"><span style="color:#24292E">  },</span></span>
+<span class="line"><span style="color:#6F42C1">  writeText</span><span style="color:#24292E">: </span><span style="color:#d73948">async</span><span style="color:#24292E"> (</span><span style="color:#c25408">selection</span><span style="color:#24292E">, </span><span style="color:#c25408">text</span><span style="color:#24292E">) </span><span style="color:#d73948">=></span><span style="color:#24292E"> {</span></span>
+<span class="line"><span style="color:#d73948">    if</span><span style="color:#24292E"> (</span><span style="color:#d73948">!</span><span style="color:#24292E">text) </span><span style="color:#d73948">return</span><span style="color:#24292E">;</span></span>
+<span class="line"><span style="color:#d73948">    await</span><span style="color:#24292E"> navigator.clipboard.</span><span style="color:#6F42C1">writeText</span><span style="color:#24292E">(text);</span></span>
+<span class="line"><span style="color:#24292E">  }</span></span>
+<span class="line"><span style="color:#24292E">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> clipboardAddon</span><span style="color:#d73948"> =</span><span style="color:#d73948"> new</span><span style="color:#6F42C1"> ClipboardAddon</span><span style="color:#24292E">(</span><span style="color:#005CC5">undefined</span><span style="color:#24292E">, clipboardProvider);</span></span>
+<span class="line"><span style="color:#24292E">terminal.</span><span style="color:#6F42C1">loadAddon</span><span style="color:#24292E">(clipboardAddon);</span></span></code></pre>
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><div class="lang-zh" lang="zh-CN">
+<p><strong>第二步：</strong> 在 xterm.js 中添加 ClipboardAddon：</p>
+
+</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">writeText</span><span style="color:#24292E">: </span><span style="color:#d73948">async</span><span style="color:#24292E"> (</span><span style="color:#c25408">selection</span><span style="color:#24292E">, </span><span style="color:#c25408">text</span><span style="color:#24292E">) </span><span style="color:#d73948">=></span><span style="color:#24292E"> {</span></span>
+<span class="line"><span style="color:#24292E">  console.</span><span style="color:#6F42C1">log</span><span style="color:#24292E">(</span><span style="color:#032F62">`[Clipboard] selection: ${</span><span style="color:#24292E">selection</span><span style="color:#032F62">}, text length: ${</span><span style="color:#24292E">text</span><span style="color:#032F62">.</span><span style="color:#005CC5">length</span><span style="color:#032F62">}`</span><span style="color:#24292E">);</span></span>
+<span class="line"><span style="color:#d73948">  await</span><span style="color:#24292E"> navigator.clipboard.</span><span style="color:#6F42C1">writeText</span><span style="color:#24292E">(text);</span></span>
+<span class="line"><span style="color:#24292E">}</span></span></code></pre>
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><div class="lang-zh" lang="zh-CN">
+<h3>选择类型的坑</h3>
+<p>默认的 ClipboardAddon 只接受选择类型 <code>&quot;c&quot;</code>（剪贴板）。但 tmux 发送的是空的选择类型。上面的自定义 provider 接受任何选择类型，解决了这个问题。</p>
+<p><strong>调试技巧：</strong> 添加日志查看 tmux 发送的内容。</p>
+
+</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># Dockerfile</span></span>
+<span class="line"><span style="color:#d73948">RUN</span><span style="color:#24292E"> apk add --no-cache xclip xvfb</span></span></code></pre>
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><div class="lang-zh" lang="zh-CN">
+<h2>3. Ctrl+V 图片粘贴支持 Claude Code</h2>
+<p>Claude Code 支持用 Ctrl+V 粘贴图片。在本地终端，它从系统剪贴板读取。但在 Web 终端中，我们需要：</p>
+<ol>
+<li>在浏览器中拦截 Ctrl+V</li>
+<li>从浏览器剪贴板读取图片</li>
+<li>传输到容器</li>
+<li>设置容器的 X 剪贴板</li>
+<li>向 Claude Code 发送 Ctrl+V</li>
+</ol>
+<h3>容器配置</h3>
+<p>容器需要 X 剪贴板支持，即使在无头模式下：</p>
+
+</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> isMac</span><span style="color:#d73948"> =</span><span style="color:#24292E"> navigator.platform.</span><span style="color:#6F42C1">toUpperCase</span><span style="color:#24292E">().</span><span style="color:#6F42C1">indexOf</span><span style="color:#24292E">(</span><span style="color:#032F62">"MAC"</span><span style="color:#24292E">) </span><span style="color:#d73948">>=</span><span style="color:#005CC5"> 0</span><span style="color:#24292E">;</span></span>
+<span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> isImagePasteShortcut</span><span style="color:#d73948"> =</span><span style="color:#24292E"> isMac</span></span>
+<span class="line"><span style="color:#d73948">  ?</span><span style="color:#24292E"> ev.key </span><span style="color:#d73948">===</span><span style="color:#032F62"> "v"</span><span style="color:#d73948"> &#x26;&#x26;</span><span style="color:#24292E"> ev.ctrlKey </span><span style="color:#d73948">&#x26;&#x26;</span><span style="color:#d73948"> !</span><span style="color:#24292E">ev.metaKey </span><span style="color:#d73948">&#x26;&#x26;</span><span style="color:#d73948"> !</span><span style="color:#24292E">ev.shiftKey</span></span>
+<span class="line"><span style="color:#d73948">  :</span><span style="color:#005CC5"> false</span><span style="color:#24292E">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#d73948">if</span><span style="color:#24292E"> (isImagePasteShortcut </span><span style="color:#d73948">&#x26;&#x26;</span><span style="color:#24292E"> ev.type </span><span style="color:#d73948">===</span><span style="color:#032F62"> "keydown"</span><span style="color:#24292E">) {</span></span>
+<span class="line"><span style="color:#24292E">  navigator.clipboard.</span><span style="color:#6F42C1">read</span><span style="color:#24292E">().</span><span style="color:#6F42C1">then</span><span style="color:#24292E">(</span><span style="color:#d73948">async</span><span style="color:#24292E"> (</span><span style="color:#c25408">items</span><span style="color:#24292E">) </span><span style="color:#d73948">=></span><span style="color:#24292E"> {</span></span>
+<span class="line"><span style="color:#d73948">    for</span><span style="color:#24292E"> (</span><span style="color:#d73948">const</span><span style="color:#005CC5"> item</span><span style="color:#d73948"> of</span><span style="color:#24292E"> items) {</span></span>
+<span class="line"><span style="color:#d73948">      const</span><span style="color:#005CC5"> imageType</span><span style="color:#d73948"> =</span><span style="color:#24292E"> item.types.</span><span style="color:#6F42C1">find</span><span style="color:#24292E">(</span><span style="color:#c25408">type</span><span style="color:#d73948"> =></span><span style="color:#24292E"> type.</span><span style="color:#6F42C1">startsWith</span><span style="color:#24292E">(</span><span style="color:#032F62">"image/"</span><span style="color:#24292E">));</span></span>
+<span class="line"><span style="color:#d73948">      if</span><span style="color:#24292E"> (imageType) {</span></span>
+<span class="line"><span style="color:#d73948">        const</span><span style="color:#005CC5"> blob</span><span style="color:#d73948"> =</span><span style="color:#d73948"> await</span><span style="color:#24292E"> item.</span><span style="color:#6F42C1">getType</span><span style="color:#24292E">(imageType);</span></span>
+<span class="line"><span style="color:#6A737D">        // Upload to container, then send Ctrl+V</span></span>
+<span class="line"><span style="color:#d73948">        await</span><span style="color:#24292E"> api.</span><span style="color:#6F42C1">uploadClipboardImage</span><span style="color:#24292E">(sessionId, blob);</span></span>
+<span class="line"><span style="color:#24292E">        ws.</span><span style="color:#6F42C1">send</span><span style="color:#24292E">({ type: </span><span style="color:#032F62">"input"</span><span style="color:#24292E">, data: </span><span style="color:#032F62">"</span><span style="color:#005CC5">\x16</span><span style="color:#032F62">"</span><span style="color:#24292E"> }); </span><span style="color:#6A737D">// Ctrl+V = \x16</span></span>
+<span class="line"><span style="color:#d73948">        return</span><span style="color:#24292E">;</span></span>
+<span class="line"><span style="color:#24292E">      }</span></span>
+<span class="line"><span style="color:#24292E">    }</span></span>
+<span class="line"><span style="color:#6A737D">    // No image found, send Ctrl+V as normal</span></span>
+<span class="line"><span style="color:#24292E">    ws.</span><span style="color:#6F42C1">send</span><span style="color:#24292E">({ type: </span><span style="color:#032F62">"input"</span><span style="color:#24292E">, data: </span><span style="color:#032F62">"</span><span style="color:#005CC5">\x16</span><span style="color:#032F62">"</span><span style="color:#24292E"> });</span></span>
+<span class="line"><span style="color:#24292E">  });</span></span>
+<span class="line"><span style="color:#d73948">  return</span><span style="color:#005CC5"> false</span><span style="color:#24292E">;</span></span>
+<span class="line"><span style="color:#24292E">}</span></span></code></pre>
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><div class="lang-zh" lang="zh-CN">
+<h3>前端：拦截 Ctrl+V</h3>
+<p>在 Mac 上，Cmd+V 用于文本粘贴，Ctrl+V 用于向 Claude Code 粘贴图片。</p>
+
+</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">async </span><span style="color:#6F42C1">setClipboardImage</span><span style="color:#24292E">(sessionId: string, imageData: Uint8Array, mimeType: string) {</span></span>
+<span class="line"><span style="color:#6A737D">  // Ensure Xvfb is running</span></span>
+<span class="line"><span style="color:#d73948">  await</span><span style="color:#005CC5"> this</span><span style="color:#24292E">.</span><span style="color:#6F42C1">ensureXvfb</span><span style="color:#24292E">(sessionId);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">  // Copy image to container</span></span>
+<span class="line"><span style="color:#d73948">  const</span><span style="color:#005CC5"> tempPath</span><span style="color:#d73948"> =</span><span style="color:#032F62"> `/tmp/clipboard_${</span><span style="color:#24292E">Date</span><span style="color:#032F62">.</span><span style="color:#6F42C1">now</span><span style="color:#032F62">()</span><span style="color:#032F62">}.png`</span><span style="color:#24292E">;</span></span>
+<span class="line"><span style="color:#d73948">  await</span><span style="color:#24292E"> docker.</span><span style="color:#6F42C1">cp</span><span style="color:#24292E">(imageData, </span><span style="color:#032F62">`${</span><span style="color:#24292E">containerName</span><span style="color:#032F62">}:${</span><span style="color:#24292E">tempPath</span><span style="color:#032F62">}`</span><span style="color:#24292E">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">  // Set clipboard using xclip in detached mode</span></span>
+<span class="line"><span style="color:#d73948">  await</span><span style="color:#24292E"> docker.</span><span style="color:#6F42C1">exec</span><span style="color:#24292E">(</span><span style="color:#032F62">"-d"</span><span style="color:#24292E">, </span><span style="color:#032F62">"-e"</span><span style="color:#24292E">, </span><span style="color:#032F62">"DISPLAY=:99"</span><span style="color:#24292E">, containerName,</span></span>
+<span class="line"><span style="color:#032F62">    "sh"</span><span style="color:#24292E">, </span><span style="color:#032F62">"-c"</span><span style="color:#24292E">, </span><span style="color:#032F62">`xclip -selection clipboard -t ${</span><span style="color:#24292E">mimeType</span><span style="color:#032F62">} -i ${</span><span style="color:#24292E">tempPath</span><span style="color:#032F62">}`</span><span style="color:#24292E">);</span></span>
+<span class="line"><span style="color:#24292E">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E">async </span><span style="color:#6F42C1">ensureXvfb</span><span style="color:#24292E">(sessionId: string) {</span></span>
+<span class="line"><span style="color:#6A737D">  // Check if Xvfb already running</span></span>
+<span class="line"><span style="color:#d73948">  const</span><span style="color:#005CC5"> running</span><span style="color:#d73948"> =</span><span style="color:#d73948"> await</span><span style="color:#24292E"> docker.</span><span style="color:#6F42C1">exec</span><span style="color:#24292E">(containerName, </span><span style="color:#032F62">"pgrep"</span><span style="color:#24292E">, </span><span style="color:#032F62">"-x"</span><span style="color:#24292E">, </span><span style="color:#032F62">"Xvfb"</span><span style="color:#24292E">);</span></span>
+<span class="line"><span style="color:#d73948">  if</span><span style="color:#24292E"> (running) </span><span style="color:#d73948">return</span><span style="color:#24292E">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">  // Start Xvfb in background</span></span>
+<span class="line"><span style="color:#d73948">  await</span><span style="color:#24292E"> docker.</span><span style="color:#6F42C1">exec</span><span style="color:#24292E">(</span><span style="color:#032F62">"-d"</span><span style="color:#24292E">, containerName, </span><span style="color:#032F62">"Xvfb"</span><span style="color:#24292E">, </span><span style="color:#032F62">":99"</span><span style="color:#24292E">, </span><span style="color:#032F62">"-screen"</span><span style="color:#24292E">, </span><span style="color:#032F62">"0"</span><span style="color:#24292E">, </span><span style="color:#032F62">"1024x768x24"</span><span style="color:#24292E">);</span></span>
+<span class="line"><span style="color:#d73948">  await</span><span style="color:#6F42C1"> sleep</span><span style="color:#24292E">(</span><span style="color:#005CC5">500</span><span style="color:#24292E">); </span><span style="color:#6A737D">// Wait for Xvfb to start</span></span>
+<span class="line"><span style="color:#24292E">}</span></span></code></pre>
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><div class="lang-zh" lang="zh-CN">
+<h3>后端：设置容器剪贴板</h3>
+<p>后端接收图片，复制到容器，并设置 X 剪贴板。</p>
+
+</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// When spawning the interactive shell</span></span>
+<span class="line"><span style="color:#24292E">docker.</span><span style="color:#6F42C1">exec</span><span style="color:#24292E">(</span><span style="color:#032F62">"-e"</span><span style="color:#24292E">, </span><span style="color:#032F62">"DISPLAY=:99"</span><span style="color:#24292E">, containerName, </span><span style="color:#032F62">"tmux"</span><span style="color:#24292E">, </span><span style="color:#032F62">"attach"</span><span style="color:#24292E">);</span></span></code></pre>
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><div class="lang-zh" lang="zh-CN">
+<h3>关键：DISPLAY 环境变量</h3>
+<p>shell 会话必须设置 <code>DISPLAY=:99</code>，这样 Claude Code 才能找到 X 剪贴板。</p>
+
+</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// Without -d: xclip may die when docker exec returns</span></span>
+<span class="line"><span style="color:#24292E">docker.</span><span style="color:#6F42C1">exec</span><span style="color:#24292E">(</span><span style="color:#032F62">"-e"</span><span style="color:#24292E">, </span><span style="color:#032F62">"DISPLAY=:99"</span><span style="color:#24292E">, container, </span><span style="color:#032F62">"xclip"</span><span style="color:#24292E">, </span><span style="color:#032F62">"-i"</span><span style="color:#24292E">, file);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">// With -d: xclip stays running to serve clipboard requests</span></span>
+<span class="line"><span style="color:#24292E">docker.</span><span style="color:#6F42C1">exec</span><span style="color:#24292E">(</span><span style="color:#032F62">"-d"</span><span style="color:#24292E">, </span><span style="color:#032F62">"-e"</span><span style="color:#24292E">, </span><span style="color:#032F62">"DISPLAY=:99"</span><span style="color:#24292E">, container,</span></span>
+<span class="line"><span style="color:#032F62">  "sh"</span><span style="color:#24292E">, </span><span style="color:#032F62">"-c"</span><span style="color:#24292E">, </span><span style="color:#032F62">`xclip -selection clipboard -t image/png -i ${</span><span style="color:#24292E">file</span><span style="color:#032F62">}`</span><span style="color:#24292E">);</span></span></code></pre>
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><div class="lang-zh" lang="zh-CN">
+<h3>xclip 持久化问题</h3>
+<p>当运行 <code>docker exec ... xclip -i</code> 时，xclip 会 fork 到后台来响应剪贴板请求。但当 docker exec 退出时，fork 的进程可能被杀死。</p>
+<p><strong>解决方案：</strong> 使用分离模式（<code>docker exec -d</code>）让 xclip 持续运行。</p>
+
+</div><div class="lang-zh" lang="zh-CN">
+<h2>完整的按键处理器</h2>
+<p>以下是结合三个功能的完整 <code>attachCustomKeyEventHandler</code> 实现：</p>
+
+</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">terminal.</span><span style="color:#6F42C1">attachCustomKeyEventHandler</span><span style="color:#24292E">((</span><span style="color:#c25408">ev</span><span style="color:#24292E">) </span><span style="color:#d73948">=></span><span style="color:#24292E"> {</span></span>
+<span class="line"><span style="color:#6A737D">  // 1. Shift+Enter for multiline input</span></span>
+<span class="line"><span style="color:#d73948">  if</span><span style="color:#24292E"> (ev.key </span><span style="color:#d73948">===</span><span style="color:#032F62"> "Enter"</span><span style="color:#d73948"> &#x26;&#x26;</span><span style="color:#24292E"> ev.shiftKey) {</span></span>
+<span class="line"><span style="color:#d73948">    if</span><span style="color:#24292E"> (ev.type </span><span style="color:#d73948">===</span><span style="color:#032F62"> "keydown"</span><span style="color:#24292E">) {</span></span>
+<span class="line"><span style="color:#24292E">      ws.</span><span style="color:#6F42C1">send</span><span style="color:#24292E">({ type: </span><span style="color:#032F62">"input"</span><span style="color:#24292E">, data: </span><span style="color:#032F62">"</span><span style="color:#005CC5">\x1b\r</span><span style="color:#032F62">"</span><span style="color:#24292E"> });</span></span>
+<span class="line"><span style="color:#24292E">    }</span></span>
+<span class="line"><span style="color:#d73948">    return</span><span style="color:#005CC5"> false</span><span style="color:#24292E">;</span></span>
+<span class="line"><span style="color:#24292E">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#d73948">  const</span><span style="color:#005CC5"> isMac</span><span style="color:#d73948"> =</span><span style="color:#24292E"> navigator.platform.</span><span style="color:#6F42C1">toUpperCase</span><span style="color:#24292E">().</span><span style="color:#6F42C1">indexOf</span><span style="color:#24292E">(</span><span style="color:#032F62">"MAC"</span><span style="color:#24292E">) </span><span style="color:#d73948">>=</span><span style="color:#005CC5"> 0</span><span style="color:#24292E">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">  // 2. Copy: Cmd+C (Mac) or Ctrl+Shift+C (Windows/Linux)</span></span>
+<span class="line"><span style="color:#d73948">  const</span><span style="color:#005CC5"> isCopyShortcut</span><span style="color:#d73948"> =</span><span style="color:#24292E"> isMac</span></span>
+<span class="line"><span style="color:#d73948">    ?</span><span style="color:#24292E"> ev.key </span><span style="color:#d73948">===</span><span style="color:#032F62"> "c"</span><span style="color:#d73948"> &#x26;&#x26;</span><span style="color:#24292E"> ev.metaKey </span><span style="color:#d73948">&#x26;&#x26;</span><span style="color:#d73948"> !</span><span style="color:#24292E">ev.shiftKey</span></span>
+<span class="line"><span style="color:#d73948">    :</span><span style="color:#24292E"> ev.key </span><span style="color:#d73948">===</span><span style="color:#032F62"> "C"</span><span style="color:#d73948"> &#x26;&#x26;</span><span style="color:#24292E"> ev.ctrlKey </span><span style="color:#d73948">&#x26;&#x26;</span><span style="color:#24292E"> ev.shiftKey;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#d73948">  if</span><span style="color:#24292E"> (isCopyShortcut </span><span style="color:#d73948">&#x26;&#x26;</span><span style="color:#24292E"> ev.type </span><span style="color:#d73948">===</span><span style="color:#032F62"> "keydown"</span><span style="color:#24292E">) {</span></span>
+<span class="line"><span style="color:#d73948">    const</span><span style="color:#005CC5"> selection</span><span style="color:#d73948"> =</span><span style="color:#24292E"> terminal.</span><span style="color:#6F42C1">getSelection</span><span style="color:#24292E">();</span></span>
+<span class="line"><span style="color:#d73948">    if</span><span style="color:#24292E"> (selection) {</span></span>
+<span class="line"><span style="color:#24292E">      navigator.clipboard.</span><span style="color:#6F42C1">writeText</span><span style="color:#24292E">(selection);</span></span>
+<span class="line"><span style="color:#d73948">      return</span><span style="color:#005CC5"> false</span><span style="color:#24292E">;</span></span>
+<span class="line"><span style="color:#24292E">    }</span></span>
+<span class="line"><span style="color:#24292E">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">  // 3. Text paste: Cmd+V (Mac) or Ctrl+Shift+V (Windows/Linux)</span></span>
+<span class="line"><span style="color:#d73948">  const</span><span style="color:#005CC5"> isPasteShortcut</span><span style="color:#d73948"> =</span><span style="color:#24292E"> isMac</span></span>
+<span class="line"><span style="color:#d73948">    ?</span><span style="color:#24292E"> ev.key </span><span style="color:#d73948">===</span><span style="color:#032F62"> "v"</span><span style="color:#d73948"> &#x26;&#x26;</span><span style="color:#24292E"> ev.metaKey </span><span style="color:#d73948">&#x26;&#x26;</span><span style="color:#d73948"> !</span><span style="color:#24292E">ev.shiftKey</span></span>
+<span class="line"><span style="color:#d73948">    :</span><span style="color:#24292E"> ev.key </span><span style="color:#d73948">===</span><span style="color:#032F62"> "V"</span><span style="color:#d73948"> &#x26;&#x26;</span><span style="color:#24292E"> ev.ctrlKey </span><span style="color:#d73948">&#x26;&#x26;</span><span style="color:#24292E"> ev.shiftKey;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#d73948">  if</span><span style="color:#24292E"> (isPasteShortcut </span><span style="color:#d73948">&#x26;&#x26;</span><span style="color:#24292E"> ev.type </span><span style="color:#d73948">===</span><span style="color:#032F62"> "keydown"</span><span style="color:#24292E">) {</span></span>
+<span class="line"><span style="color:#24292E">    navigator.clipboard.</span><span style="color:#6F42C1">readText</span><span style="color:#24292E">().</span><span style="color:#6F42C1">then</span><span style="color:#24292E">((</span><span style="color:#c25408">text</span><span style="color:#24292E">) </span><span style="color:#d73948">=></span><span style="color:#24292E"> {</span></span>
+<span class="line"><span style="color:#d73948">      if</span><span style="color:#24292E"> (text) ws.</span><span style="color:#6F42C1">send</span><span style="color:#24292E">({ type: </span><span style="color:#032F62">"input"</span><span style="color:#24292E">, data: text });</span></span>
+<span class="line"><span style="color:#24292E">    });</span></span>
+<span class="line"><span style="color:#d73948">    return</span><span style="color:#005CC5"> false</span><span style="color:#24292E">;</span></span>
+<span class="line"><span style="color:#24292E">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">  // 4. Image paste: Ctrl+V (Mac only, for Claude Code)</span></span>
+<span class="line"><span style="color:#d73948">  const</span><span style="color:#005CC5"> isImagePasteShortcut</span><span style="color:#d73948"> =</span><span style="color:#24292E"> isMac </span><span style="color:#d73948">&#x26;&#x26;</span><span style="color:#24292E"> ev.key </span><span style="color:#d73948">===</span><span style="color:#032F62"> "v"</span><span style="color:#d73948"> &#x26;&#x26;</span><span style="color:#24292E"> ev.ctrlKey </span><span style="color:#d73948">&#x26;&#x26;</span><span style="color:#d73948"> !</span><span style="color:#24292E">ev.metaKey;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#d73948">  if</span><span style="color:#24292E"> (isImagePasteShortcut </span><span style="color:#d73948">&#x26;&#x26;</span><span style="color:#24292E"> ev.type </span><span style="color:#d73948">===</span><span style="color:#032F62"> "keydown"</span><span style="color:#24292E">) {</span></span>
+<span class="line"><span style="color:#24292E">    navigator.clipboard.</span><span style="color:#6F42C1">read</span><span style="color:#24292E">().</span><span style="color:#6F42C1">then</span><span style="color:#24292E">(</span><span style="color:#d73948">async</span><span style="color:#24292E"> (</span><span style="color:#c25408">items</span><span style="color:#24292E">) </span><span style="color:#d73948">=></span><span style="color:#24292E"> {</span></span>
+<span class="line"><span style="color:#d73948">      for</span><span style="color:#24292E"> (</span><span style="color:#d73948">const</span><span style="color:#005CC5"> item</span><span style="color:#d73948"> of</span><span style="color:#24292E"> items) {</span></span>
+<span class="line"><span style="color:#d73948">        const</span><span style="color:#005CC5"> imageType</span><span style="color:#d73948"> =</span><span style="color:#24292E"> item.types.</span><span style="color:#6F42C1">find</span><span style="color:#24292E">(</span><span style="color:#c25408">t</span><span style="color:#d73948"> =></span><span style="color:#24292E"> t.</span><span style="color:#6F42C1">startsWith</span><span style="color:#24292E">(</span><span style="color:#032F62">"image/"</span><span style="color:#24292E">));</span></span>
+<span class="line"><span style="color:#d73948">        if</span><span style="color:#24292E"> (imageType) {</span></span>
+<span class="line"><span style="color:#d73948">          const</span><span style="color:#005CC5"> blob</span><span style="color:#d73948"> =</span><span style="color:#d73948"> await</span><span style="color:#24292E"> item.</span><span style="color:#6F42C1">getType</span><span style="color:#24292E">(imageType);</span></span>
+<span class="line"><span style="color:#d73948">          await</span><span style="color:#24292E"> api.</span><span style="color:#6F42C1">uploadClipboardImage</span><span style="color:#24292E">(sessionId, blob);</span></span>
+<span class="line"><span style="color:#24292E">          ws.</span><span style="color:#6F42C1">send</span><span style="color:#24292E">({ type: </span><span style="color:#032F62">"input"</span><span style="color:#24292E">, data: </span><span style="color:#032F62">"</span><span style="color:#005CC5">\x16</span><span style="color:#032F62">"</span><span style="color:#24292E"> });</span></span>
+<span class="line"><span style="color:#d73948">          return</span><span style="color:#24292E">;</span></span>
+<span class="line"><span style="color:#24292E">        }</span></span>
+<span class="line"><span style="color:#24292E">      }</span></span>
+<span class="line"><span style="color:#24292E">      ws.</span><span style="color:#6F42C1">send</span><span style="color:#24292E">({ type: </span><span style="color:#032F62">"input"</span><span style="color:#24292E">, data: </span><span style="color:#032F62">"</span><span style="color:#005CC5">\x16</span><span style="color:#032F62">"</span><span style="color:#24292E"> });</span></span>
+<span class="line"><span style="color:#24292E">    });</span></span>
+<span class="line"><span style="color:#d73948">    return</span><span style="color:#005CC5"> false</span><span style="color:#24292E">;</span></span>
+<span class="line"><span style="color:#24292E">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#d73948">  return</span><span style="color:#005CC5"> true</span><span style="color:#24292E">;</span></span>
+<span class="line"><span style="color:#24292E">});</span></span></code></pre>
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><div class="lang-zh" lang="zh-CN">
+<h2>要点总结</h2>
+<ol>
+<li><p><strong>使用原生 shell 绑定</strong> - Zsh 的 Alt+Enter（<code>\x1b\r</code>）是实现多行输入的正确方式。</p>
+</li>
+<li><p><strong>阻止所有事件类型</strong> - 拦截按键时，对所有事件类型（keydown、keyup、keypress）返回 <code>false</code>，不仅仅是 keydown。</p>
+</li>
+<li><p><strong>OSC 52 打通剪贴板</strong> - tmux 的 <code>set-clipboard on</code> 加上 xterm.js ClipboardAddon 实现复制到系统剪贴板。</p>
+</li>
+<li><p><strong>Xvfb + xclip 实现无头剪贴板</strong> - 容器需要虚拟 X 服务器来进行剪贴板操作。</p>
+</li>
+<li><p><strong>docker exec -d 保持进程存活</strong> - 通过 docker exec 启动的后台进程可能在 exec 返回时死掉。使用 <code>-d</code> 让需要持续运行的进程存活。</p>
+</li>
+</ol>
+
+</div>
+      </div>
+    </article>
+    </main>
+
+    <footer class="site-footer">
+      <p>&copy; 2026 Shiqi Mei</p>
+    </footer>
+  </div>
+  <script src="/js/copy-code.js" defer></script>
+  <script src="/js/search.js"></script>
+  <script>
+    // Let readers open diagrams full size (wide figures get small on phones)
+    document.querySelectorAll('.post-content img').forEach(function (img) {
+      if (img.closest('a')) return;
+      var a = document.createElement('a');
+      a.href = img.getAttribute('src');
+      a.className = 'figure-link';
+      a.target = '_blank';
+      a.rel = 'noopener';
+      img.replaceWith(a);
+      a.appendChild(img);
+    });
+  </script>
+</body>
+</html>

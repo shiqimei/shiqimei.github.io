@@ -4,6 +4,9 @@
 // absolute og:url equal to the page's own address. Posts must be og:type=article with
 // article:published_time. Every page has a preview image (og:image + twitter:image, summary_large_image):
 // a site image must exist in the repo as a PNG of the declared 1200x630 size and stay under 1 MB.
+// Pages with a Chinese version (/zh/...) are checked in both languages: og:locale matches the page,
+// the other language is og:locale:alternate, and <link rel=canonical> plus hreflang en / zh / x-default
+// point to the page itself and its translation.
 // Usage: node scripts/check-meta.js [--show slug ...]
 import fs from 'fs';
 import path from 'path';
@@ -31,7 +34,18 @@ export function readMeta(html) {
 const COMMON = ['description', 'og:title', 'og:description', 'og:url', 'og:type', 'og:site_name', 'og:locale', 'twitter:card'];
 const LOCALES = new Set(['en_US', 'zh_CN']);
 
-function check(file, expectedUrl, { article, bilingual }) {
+// <link rel="canonical"> and <link rel="alternate" hreflang> (not the feeds) in <head>
+export function readLanguageLinks(html) {
+  const head = (html.match(/<head>([\s\S]*?)<\/head>/) || [, ''])[1];
+  const canonical = [...head.matchAll(/<link rel="canonical" href="([^"]*)">/g)].map(m => decode(m[1]));
+  const hreflang = {};
+  for (const m of head.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]*)">/g)) {
+    (hreflang[m[1]] ||= []).push(decode(m[2]));
+  }
+  return { canonical, hreflang };
+}
+
+function check(file, expectedUrl, { article, lang = 'en', pair }) {
   const html = fs.readFileSync(path.join(ROOT, file), 'utf-8');
   const meta = readMeta(html);
   const get = k => meta.filter(([key]) => key === k).map(([, v]) => v);
@@ -50,9 +64,23 @@ function check(file, expectedUrl, { article, bilingual }) {
   const published = get('article:published_time')[0];
   if (published && !/^\d{4}-\d{2}-\d{2}/.test(published)) errors.push(`article:published_time is not ISO 8601: ${published}`);
   const locale = get('og:locale')[0];
+  const wantLocale = lang === 'zh' ? 'zh_CN' : 'en_US';
   if (locale && !LOCALES.has(locale)) errors.push(`og:locale is ${locale}`);
+  else if (locale && locale !== wantLocale) errors.push(`og:locale is ${locale}, expected ${wantLocale}`);
   const alternates = get('og:locale:alternate');
-  if (bilingual && !alternates.includes('zh_CN')) errors.push('bilingual post without og:locale:alternate zh_CN');
+  if (pair && JSON.stringify(alternates) !== JSON.stringify([lang === 'zh' ? 'en_US' : 'zh_CN'])) errors.push(`og:locale:alternate is ${JSON.stringify(alternates)}`);
+  if (!pair && alternates.length) errors.push(`page without a translation claims og:locale:alternate ${alternates}`);
+  const htmlLang = (html.match(/<html lang="([^"]+)"/) || [])[1];
+  if (htmlLang !== (lang === 'zh' ? 'zh-CN' : 'en')) errors.push(`<html lang="${htmlLang}"> on a ${lang} page`);
+  if (pair) {
+    const { canonical, hreflang } = readLanguageLinks(html);
+    if (canonical.length !== 1 || canonical[0] !== expectedUrl) errors.push(`canonical is ${JSON.stringify(canonical)}, expected ${expectedUrl}`);
+    for (const [h, want] of [['en', pair.en], ['zh', pair.zh], ['x-default', pair.en]]) {
+      if (JSON.stringify(hreflang[h] || []) !== JSON.stringify([want])) errors.push(`hreflang ${h} is ${JSON.stringify(hreflang[h] || [])}, expected ${want}`);
+    }
+    const extra = Object.keys(hreflang).filter(h => !['en', 'zh', 'x-default'].includes(h));
+    if (extra.length) errors.push(`unexpected hreflang ${extra}`);
+  }
   if (!['summary', 'summary_large_image'].includes(get('twitter:card')[0] || 'summary')) errors.push(`twitter:card is ${get('twitter:card')[0]}`);
   for (const k of ['og:image', 'twitter:image']) for (const v of get(k)) if (!/^https:\/\//.test(v)) errors.push(`${k} is not absolute: ${v}`);
   errors.push(...checkImage(get));
@@ -82,21 +110,31 @@ function checkImage(get) {
 function main() {
   const results = [];
   const pages = [['index.html', '/'], ['about.html', '/about.html'], ['projects.html', '/projects.html'], ['gists.html', '/gists.html']];
-  for (const [file, p] of pages) results.push(check(file, SITE_URL + p, {}));
+  for (const [file, p] of pages) {
+    const pair = { en: SITE_URL + p, zh: `${SITE_URL}/zh${p}` };
+    results.push(check(file, pair.en, { pair }));
+    results.push(check(`zh/${file}`, pair.zh, { lang: 'zh', pair }));
+  }
 
   const postsDir = path.join(ROOT, 'src/posts');
   const slugs = fs.readdirSync(postsDir).filter(f => f.endsWith('.md')).map(f => f.slice(0, -3)).sort();
   for (const slug of slugs) {
     const { content } = matter(fs.readFileSync(path.join(postsDir, `${slug}.md`), 'utf-8'));
     const bilingual = content.includes('<div class="lang-en">') && content.includes('<div class="lang-zh">');
+    const pair = bilingual ? { en: `${SITE_URL}/posts/${slug}`, zh: `${SITE_URL}/zh/posts/${slug}` } : null;
     for (const file of [`posts/${slug}.html`, `posts/${slug}/index.html`]) {
-      results.push(check(file, `${SITE_URL}/posts/${slug}`, { article: true, bilingual }));
+      results.push(check(file, `${SITE_URL}/posts/${slug}`, { article: true, pair }));
+    }
+    if (!bilingual) continue;
+    for (const file of [`zh/posts/${slug}.html`, `zh/posts/${slug}/index.html`]) {
+      if (!fs.existsSync(path.join(ROOT, file))) { results.push({ file, meta: [], errors: ['Chinese page missing'] }); continue; }
+      results.push(check(file, pair.zh, { article: true, lang: 'zh', pair }));
     }
   }
 
   const show = process.argv.includes('--show') ? process.argv.slice(process.argv.indexOf('--show') + 1) : [];
   for (const r of results) {
-    if (show.some(s => r.file === s || r.file === `posts/${s}.html`)) {
+    if (show.some(s => r.file === s || r.file === `posts/${s}.html` || r.file === `zh/posts/${s}.html`)) {
       console.log(`\n${r.file}`);
       for (const [k, v] of r.meta) console.log(`  ${k.padEnd(24)} ${v}`);
     }
@@ -104,7 +142,7 @@ function main() {
 
   const bad = results.filter(r => r.errors.length);
   for (const r of bad) for (const e of r.errors) console.error(`${r.file}: ${e}`);
-  console.log(`\nShare meta: ${results.length - bad.length}/${results.length} pages OK (${slugs.length} posts x 2 files + 4 pages)`);
+  console.log(`\nShare meta: ${results.length - bad.length}/${results.length} pages OK (${slugs.length} posts x 2 files x 2 languages + 4 pages x 2 languages)`);
   if (bad.length) process.exit(1);
 }
 

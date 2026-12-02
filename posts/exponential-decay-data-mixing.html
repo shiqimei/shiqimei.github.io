@@ -1,19 +1,19 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mixing High-Quality Data into Large Datasets with Exponential Decay - Shiqi Mei</title>
   <script>
-    // Pick the language before the first paint, so the post does not appear empty and then jump
-    // when js/lang-toggle.js runs (?lang= wins, then the saved choice, then English)
+    // Old links picked the language with ?lang=; each language now has its own address
     try {
-      var q = new URLSearchParams(location.search).get('lang');
-      var l = q === 'zh' || q === 'en' ? q : localStorage.getItem('preferredLang') === 'zh' ? 'zh' : 'en';
-    } catch (e) { l = 'en'; }
-    document.documentElement.setAttribute('data-lang', l);
-    if (l === 'zh') document.documentElement.lang = 'zh-CN';
+      if (new URLSearchParams(location.search).get('lang') === 'zh') location.replace('/zh/posts/exponential-decay-data-mixing' + location.hash);
+    } catch (e) {}
   </script>
+  <link rel="canonical" href="https://shiqimei.github.io/posts/exponential-decay-data-mixing">
+  <link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/exponential-decay-data-mixing">
+  <link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/exponential-decay-data-mixing">
+  <link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/exponential-decay-data-mixing">
   <meta name="description" content="A practical technique for distributing curated records across large datasets using exponential decay, ensuring quality surfaces early without clustering.">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Shiqi Mei">
@@ -34,7 +34,7 @@
   <meta name="twitter:description" content="A practical technique for distributing curated records across large datasets using exponential decay, ensuring quality surfaces early without clustering.">
   <meta name="twitter:image" content="https://shiqimei.github.io/images/og/exponential-decay-data-mixing.png">
   <meta name="twitter:image:alt" content="Mixing High-Quality Data into Large Datasets with Exponential Decay">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://shiqimei.github.io/posts/exponential-decay-data-mixing#article","mainEntityOfPage":"https://shiqimei.github.io/posts/exponential-decay-data-mixing","url":"https://shiqimei.github.io/posts/exponential-decay-data-mixing","headline":"Mixing High-Quality Data into Large Datasets with Exponential Decay","description":"A practical technique for distributing curated records across large datasets using exponential decay, ensuring quality surfaces early without clustering.","datePublished":"2026-01-26","inLanguage":"en","author":{"@type":"Person","@id":"https://shiqimei.github.io/#person","name":"Shiqi Mei","url":"https://shiqimei.github.io/"},"isPartOf":{"@id":"https://shiqimei.github.io/#website"},"workTranslation":{"@type":"BlogPosting","inLanguage":"zh-CN","url":"https://shiqimei.github.io/posts/exponential-decay-data-mixing?lang=zh"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://shiqimei.github.io/posts/exponential-decay-data-mixing#article","mainEntityOfPage":"https://shiqimei.github.io/posts/exponential-decay-data-mixing","url":"https://shiqimei.github.io/posts/exponential-decay-data-mixing","headline":"Mixing High-Quality Data into Large Datasets with Exponential Decay","description":"A practical technique for distributing curated records across large datasets using exponential decay, ensuring quality surfaces early without clustering.","datePublished":"2026-01-26","inLanguage":"en","author":{"@type":"Person","@id":"https://shiqimei.github.io/#person","name":"Shiqi Mei","url":"https://shiqimei.github.io/"},"isPartOf":{"@id":"https://shiqimei.github.io/#website"},"workTranslation":{"@type":"BlogPosting","@id":"https://shiqimei.github.io/zh/posts/exponential-decay-data-mixing#article","inLanguage":"zh-CN","url":"https://shiqimei.github.io/zh/posts/exponential-decay-data-mixing"}}</script>
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -68,8 +68,8 @@
         <p class="post-meta"><span>Jan 26, 2026</span></p>
         <h1 class="post-title">Mixing High-Quality Data into Large Datasets with Exponential Decay</h1>
         <div class="lang-toggle visible" id="langToggle" role="group" aria-label="Language / 语言">
-          <button type="button" data-lang="en" lang="en" class="active" aria-pressed="true">English</button>
-          <button type="button" data-lang="zh" lang="zh-CN" aria-pressed="false">中文</button>
+          <a href="/posts/exponential-decay-data-mixing" hreflang="en" lang="en" class="active" aria-current="page">English</a>
+          <a href="/zh/posts/exponential-decay-data-mixing" hreflang="zh" lang="zh-CN">中文</a>
         </div>
       </header>
 
@@ -374,306 +374,6 @@
 </ol>
 <p>The math is simple. The impact on user experience is significant.</p>
 
-</div><div class="lang-zh" lang="zh-CN">
-<p>你有1000条高质量记录，还有10000条总记录，大部分是噪声。如何混合它们，让用户尽早遇到高质量内容，同时不会在中途就耗尽？</p>
-<p>这个问题随处可见：搜索结果排序、内容信息流、训练数据筛选、标注优先级排序。朴素的方法都会失败：</p>
-<ul>
-<li><strong>前置集中</strong>：把所有高质量放在最前面。深入浏览的用户什么都找不到。</li>
-<li><strong>均匀分布</strong>：到处都是10%的高质量。用户必须在噪声中艰难寻找。</li>
-<li><strong>随机打乱</strong>：不可预测。有时高质量聚集，有时不会。</li>
-</ul>
-<p>指数衰减提供了更好的解决方案。</p>
-<h2>问题定义</h2>
-<p>已知：</p>
-<ul>
-<li>1000条高质量记录（经过筛选、验证、重要的）</li>
-<li>数据集中共10000个位置</li>
-<li>目标：高质量应该早出现，然后逐渐减少</li>
-</ul>
-<p>约束：</p>
-<ul>
-<li>前1000个位置应有约30%的高质量（300条记录）</li>
-<li>高质量永远不应完全消失</li>
-<li>分布应该自然，不要突兀</li>
-</ul>
-<h2>数学原理</h2>
-<p>指数衰减遵循公式：</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>count(bucket_i) = initial_count × decay_factor^i</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-          </svg>
-          <span class="copy-text">Copy</span>
-        </button>
-      </div><p>对于我们的案例，1000条高质量记录分布在10000个位置（10个各1000的桶）：</p>
-<ul>
-<li>我们希望第一个桶有约300条（30%密度）</li>
-<li>我们需要找到一个衰减因子，将剩余700条分布在第2-10个桶</li>
-</ul>
-<p>求解衰减因子<code>k</code>：</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>300 × (1 + k + k² + ... + k⁹) = 1000</span></span>
-<span class="line"><span>300 × (1 - k¹⁰) / (1 - k) = 1000</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-          </svg>
-          <span class="copy-text">Copy</span>
-        </button>
-      </div><p>得到<code>k ≈ 0.72</code>。</p>
-<h2>分布结果</h2>
-<p>初始数量 = 300，衰减因子 = 0.72：</p>
-<table>
-<thead>
-<tr>
-<th>桶</th>
-<th>位置</th>
-<th>高质量记录</th>
-<th>密度</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>1</td>
-<td>1-1000</td>
-<td>300</td>
-<td>30.0%</td>
-</tr>
-<tr>
-<td>2</td>
-<td>1001-2000</td>
-<td>216</td>
-<td>21.6%</td>
-</tr>
-<tr>
-<td>3</td>
-<td>2001-3000</td>
-<td>156</td>
-<td>15.6%</td>
-</tr>
-<tr>
-<td>4</td>
-<td>3001-4000</td>
-<td>112</td>
-<td>11.2%</td>
-</tr>
-<tr>
-<td>5</td>
-<td>4001-5000</td>
-<td>81</td>
-<td>8.1%</td>
-</tr>
-<tr>
-<td>6</td>
-<td>5001-6000</td>
-<td>58</td>
-<td>5.8%</td>
-</tr>
-<tr>
-<td>7</td>
-<td>6001-7000</td>
-<td>42</td>
-<td>4.2%</td>
-</tr>
-<tr>
-<td>8</td>
-<td>7001-8000</td>
-<td>30</td>
-<td>3.0%</td>
-</tr>
-<tr>
-<td>9</td>
-<td>8001-9000</td>
-<td>22</td>
-<td>2.2%</td>
-</tr>
-<tr>
-<td>10</td>
-<td>9001-10000</td>
-<td>16</td>
-<td>1.6%</td>
-</tr>
-<tr>
-<td><strong>总计</strong></td>
-<td></td>
-<td><strong>1033</strong></td>
-<td></td>
-</tr>
-</tbody></table>
-<p>关键特性：</p>
-<ul>
-<li>前3000个位置包含672条高质量记录（67%）</li>
-<li>前5000个位置包含865条高质量记录（87%）</li>
-<li>即使最后一个桶也有16条高质量记录（不是零）</li>
-<li>首尾比例：30% → 1.6%（约20:1）</li>
-</ul>
-<h2>实现</h2>
-<p>算法分三步：</p>
-<p><strong>步骤1：计算各桶目标数量</strong></p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">function</span><span style="color:#6F42C1"> calculateBucketTargets</span><span style="color:#24292E">(</span></span>
-<span class="line"><span style="color:#c25408">  totalPositions</span><span style="color:#d73948">:</span><span style="color:#005CC5"> number</span><span style="color:#24292E">,</span></span>
-<span class="line"><span style="color:#c25408">  totalQuality</span><span style="color:#d73948">:</span><span style="color:#005CC5"> number</span><span style="color:#24292E">,</span></span>
-<span class="line"><span style="color:#c25408">  firstBucketCount</span><span style="color:#d73948">:</span><span style="color:#005CC5"> number</span><span style="color:#24292E">,</span></span>
-<span class="line"><span style="color:#c25408">  decayFactor</span><span style="color:#d73948">:</span><span style="color:#005CC5"> number</span><span style="color:#24292E">,</span></span>
-<span class="line"><span style="color:#c25408">  bucketSize</span><span style="color:#d73948">:</span><span style="color:#005CC5"> number</span></span>
-<span class="line"><span style="color:#24292E">)</span><span style="color:#d73948">:</span><span style="color:#005CC5"> number</span><span style="color:#24292E">[] {</span></span>
-<span class="line"><span style="color:#d73948">  const</span><span style="color:#005CC5"> numBuckets</span><span style="color:#d73948"> =</span><span style="color:#24292E"> Math.</span><span style="color:#6F42C1">ceil</span><span style="color:#24292E">(totalPositions </span><span style="color:#d73948">/</span><span style="color:#24292E"> bucketSize);</span></span>
-<span class="line"><span style="color:#d73948">  const</span><span style="color:#005CC5"> targets</span><span style="color:#d73948">:</span><span style="color:#005CC5"> number</span><span style="color:#24292E">[] </span><span style="color:#d73948">=</span><span style="color:#24292E"> [];</span></span>
-<span class="line"></span>
-<span class="line"><span style="color:#d73948">  let</span><span style="color:#24292E"> count </span><span style="color:#d73948">=</span><span style="color:#24292E"> firstBucketCount;</span></span>
-<span class="line"><span style="color:#d73948">  for</span><span style="color:#24292E"> (</span><span style="color:#d73948">let</span><span style="color:#24292E"> i </span><span style="color:#d73948">=</span><span style="color:#005CC5"> 0</span><span style="color:#24292E">; i </span><span style="color:#d73948">&#x3C;</span><span style="color:#24292E"> numBuckets; i</span><span style="color:#d73948">++</span><span style="color:#24292E">) {</span></span>
-<span class="line"><span style="color:#24292E">    targets.</span><span style="color:#6F42C1">push</span><span style="color:#24292E">(Math.</span><span style="color:#6F42C1">round</span><span style="color:#24292E">(count));</span></span>
-<span class="line"><span style="color:#24292E">    count </span><span style="color:#d73948">*=</span><span style="color:#24292E"> decayFactor;</span></span>
-<span class="line"><span style="color:#24292E">  }</span></span>
-<span class="line"></span>
-<span class="line"><span style="color:#6A737D">  // 缩放以匹配总数</span></span>
-<span class="line"><span style="color:#d73948">  const</span><span style="color:#005CC5"> sum</span><span style="color:#d73948"> =</span><span style="color:#24292E"> targets.</span><span style="color:#6F42C1">reduce</span><span style="color:#24292E">((</span><span style="color:#c25408">a</span><span style="color:#24292E">, </span><span style="color:#c25408">b</span><span style="color:#24292E">) </span><span style="color:#d73948">=></span><span style="color:#24292E"> a </span><span style="color:#d73948">+</span><span style="color:#24292E"> b, </span><span style="color:#005CC5">0</span><span style="color:#24292E">);</span></span>
-<span class="line"><span style="color:#d73948">  const</span><span style="color:#005CC5"> scale</span><span style="color:#d73948"> =</span><span style="color:#24292E"> totalQuality </span><span style="color:#d73948">/</span><span style="color:#24292E"> sum;</span></span>
-<span class="line"><span style="color:#d73948">  return</span><span style="color:#24292E"> targets.</span><span style="color:#6F42C1">map</span><span style="color:#24292E">(</span><span style="color:#c25408">t</span><span style="color:#d73948"> =></span><span style="color:#24292E"> Math.</span><span style="color:#6F42C1">round</span><span style="color:#24292E">(t </span><span style="color:#d73948">*</span><span style="color:#24292E"> scale));</span></span>
-<span class="line"><span style="color:#24292E">}</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-          </svg>
-          <span class="copy-text">Copy</span>
-        </button>
-      </div><p><strong>步骤2：在每个桶内随机分配位置</strong></p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">function</span><span style="color:#6F42C1"> randomPositions</span><span style="color:#24292E">(</span></span>
-<span class="line"><span style="color:#c25408">  start</span><span style="color:#d73948">:</span><span style="color:#005CC5"> number</span><span style="color:#24292E">,</span></span>
-<span class="line"><span style="color:#c25408">  end</span><span style="color:#d73948">:</span><span style="color:#005CC5"> number</span><span style="color:#24292E">,</span></span>
-<span class="line"><span style="color:#c25408">  count</span><span style="color:#d73948">:</span><span style="color:#005CC5"> number</span></span>
-<span class="line"><span style="color:#24292E">)</span><span style="color:#d73948">:</span><span style="color:#005CC5"> number</span><span style="color:#24292E">[] {</span></span>
-<span class="line"><span style="color:#d73948">  const</span><span style="color:#005CC5"> available</span><span style="color:#d73948"> =</span><span style="color:#24292E"> Array.</span><span style="color:#6F42C1">from</span><span style="color:#24292E">(</span></span>
-<span class="line"><span style="color:#24292E">    { length: end </span><span style="color:#d73948">-</span><span style="color:#24292E"> start },</span></span>
-<span class="line"><span style="color:#24292E">    (</span><span style="color:#c25408">_</span><span style="color:#24292E">, </span><span style="color:#c25408">i</span><span style="color:#24292E">) </span><span style="color:#d73948">=></span><span style="color:#24292E"> start </span><span style="color:#d73948">+</span><span style="color:#24292E"> i</span></span>
-<span class="line"><span style="color:#24292E">  );</span></span>
-<span class="line"><span style="color:#d73948">  const</span><span style="color:#005CC5"> selected</span><span style="color:#d73948">:</span><span style="color:#005CC5"> number</span><span style="color:#24292E">[] </span><span style="color:#d73948">=</span><span style="color:#24292E"> [];</span></span>
-<span class="line"></span>
-<span class="line"><span style="color:#d73948">  for</span><span style="color:#24292E"> (</span><span style="color:#d73948">let</span><span style="color:#24292E"> i </span><span style="color:#d73948">=</span><span style="color:#005CC5"> 0</span><span style="color:#24292E">; i </span><span style="color:#d73948">&#x3C;</span><span style="color:#24292E"> count </span><span style="color:#d73948">&#x26;&#x26;</span><span style="color:#24292E"> available.</span><span style="color:#005CC5">length</span><span style="color:#d73948"> ></span><span style="color:#005CC5"> 0</span><span style="color:#24292E">; i</span><span style="color:#d73948">++</span><span style="color:#24292E">) {</span></span>
-<span class="line"><span style="color:#d73948">    const</span><span style="color:#005CC5"> idx</span><span style="color:#d73948"> =</span><span style="color:#24292E"> Math.</span><span style="color:#6F42C1">floor</span><span style="color:#24292E">(Math.</span><span style="color:#6F42C1">random</span><span style="color:#24292E">() </span><span style="color:#d73948">*</span><span style="color:#24292E"> available.</span><span style="color:#005CC5">length</span><span style="color:#24292E">);</span></span>
-<span class="line"><span style="color:#24292E">    selected.</span><span style="color:#6F42C1">push</span><span style="color:#24292E">(available[idx]);</span></span>
-<span class="line"><span style="color:#24292E">    available.</span><span style="color:#6F42C1">splice</span><span style="color:#24292E">(idx, </span><span style="color:#005CC5">1</span><span style="color:#24292E">);</span></span>
-<span class="line"><span style="color:#24292E">  }</span></span>
-<span class="line"></span>
-<span class="line"><span style="color:#d73948">  return</span><span style="color:#24292E"> selected;</span></span>
-<span class="line"><span style="color:#24292E">}</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-          </svg>
-          <span class="copy-text">Copy</span>
-        </button>
-      </div><p><strong>步骤3：构建最终数据集</strong></p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// 将高质量记录分配到位置</span></span>
-<span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> qualityPositions</span><span style="color:#d73948"> =</span><span style="color:#d73948"> new</span><span style="color:#6F42C1"> Set</span><span style="color:#24292E">&#x3C;</span><span style="color:#005CC5">number</span><span style="color:#24292E">>();</span></span>
-<span class="line"><span style="color:#d73948">let</span><span style="color:#24292E"> qualityIdx </span><span style="color:#d73948">=</span><span style="color:#005CC5"> 0</span><span style="color:#24292E">;</span></span>
-<span class="line"></span>
-<span class="line"><span style="color:#d73948">for</span><span style="color:#24292E"> (</span><span style="color:#d73948">let</span><span style="color:#24292E"> bucket </span><span style="color:#d73948">=</span><span style="color:#005CC5"> 0</span><span style="color:#24292E">; bucket </span><span style="color:#d73948">&#x3C;</span><span style="color:#24292E"> bucketTargets.</span><span style="color:#005CC5">length</span><span style="color:#24292E">; bucket</span><span style="color:#d73948">++</span><span style="color:#24292E">) {</span></span>
-<span class="line"><span style="color:#d73948">  const</span><span style="color:#005CC5"> start</span><span style="color:#d73948"> =</span><span style="color:#24292E"> bucket </span><span style="color:#d73948">*</span><span style="color:#005CC5"> BUCKET_SIZE</span><span style="color:#24292E">;</span></span>
-<span class="line"><span style="color:#d73948">  const</span><span style="color:#005CC5"> end</span><span style="color:#d73948"> =</span><span style="color:#24292E"> Math.</span><span style="color:#6F42C1">min</span><span style="color:#24292E">((bucket </span><span style="color:#d73948">+</span><span style="color:#005CC5"> 1</span><span style="color:#24292E">) </span><span style="color:#d73948">*</span><span style="color:#005CC5"> BUCKET_SIZE</span><span style="color:#24292E">, totalPositions);</span></span>
-<span class="line"><span style="color:#d73948">  const</span><span style="color:#005CC5"> count</span><span style="color:#d73948"> =</span><span style="color:#24292E"> bucketTargets[bucket];</span></span>
-<span class="line"></span>
-<span class="line"><span style="color:#d73948">  const</span><span style="color:#005CC5"> positions</span><span style="color:#d73948"> =</span><span style="color:#6F42C1"> randomPositions</span><span style="color:#24292E">(start, end, count);</span></span>
-<span class="line"><span style="color:#24292E">  positions.</span><span style="color:#6F42C1">forEach</span><span style="color:#24292E">(</span><span style="color:#c25408">p</span><span style="color:#d73948"> =></span><span style="color:#24292E"> qualityPositions.</span><span style="color:#6F42C1">add</span><span style="color:#24292E">(p));</span></span>
-<span class="line"><span style="color:#24292E">}</span></span>
-<span class="line"></span>
-<span class="line"><span style="color:#6A737D">// 放置记录</span></span>
-<span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> result</span><span style="color:#d73948"> =</span><span style="color:#d73948"> new</span><span style="color:#6F42C1"> Array</span><span style="color:#24292E">(totalPositions);</span></span>
-<span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> shuffledQuality</span><span style="color:#d73948"> =</span><span style="color:#6F42C1"> shuffle</span><span style="color:#24292E">(qualityRecords);</span></span>
-<span class="line"></span>
-<span class="line"><span style="color:#d73948">let</span><span style="color:#24292E"> qIdx </span><span style="color:#d73948">=</span><span style="color:#005CC5"> 0</span><span style="color:#24292E">;</span></span>
-<span class="line"><span style="color:#d73948">let</span><span style="color:#24292E"> nIdx </span><span style="color:#d73948">=</span><span style="color:#005CC5"> 0</span><span style="color:#24292E">;</span></span>
-<span class="line"></span>
-<span class="line"><span style="color:#d73948">for</span><span style="color:#24292E"> (</span><span style="color:#d73948">let</span><span style="color:#24292E"> i </span><span style="color:#d73948">=</span><span style="color:#005CC5"> 0</span><span style="color:#24292E">; i </span><span style="color:#d73948">&#x3C;</span><span style="color:#24292E"> totalPositions; i</span><span style="color:#d73948">++</span><span style="color:#24292E">) {</span></span>
-<span class="line"><span style="color:#d73948">  if</span><span style="color:#24292E"> (qualityPositions.</span><span style="color:#6F42C1">has</span><span style="color:#24292E">(i)) {</span></span>
-<span class="line"><span style="color:#24292E">    result[i] </span><span style="color:#d73948">=</span><span style="color:#24292E"> shuffledQuality[qIdx</span><span style="color:#d73948">++</span><span style="color:#24292E">];</span></span>
-<span class="line"><span style="color:#24292E">  } </span><span style="color:#d73948">else</span><span style="color:#24292E"> {</span></span>
-<span class="line"><span style="color:#24292E">    result[i] </span><span style="color:#d73948">=</span><span style="color:#24292E"> noiseRecords[nIdx</span><span style="color:#d73948">++</span><span style="color:#24292E">];</span></span>
-<span class="line"><span style="color:#24292E">  }</span></span>
-<span class="line"><span style="color:#24292E">}</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-          </svg>
-          <span class="copy-text">Copy</span>
-        </button>
-      </div><h2>参数调优</h2>
-<p><strong>衰减因子控制曲线陡峭程度：</strong></p>
-<table>
-<thead>
-<tr>
-<th>衰减因子</th>
-<th>第一桶</th>
-<th>最后一桶</th>
-<th>比例</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>0.90</td>
-<td>14%</td>
-<td>5%</td>
-<td>3:1</td>
-</tr>
-<tr>
-<td>0.80</td>
-<td>22%</td>
-<td>2%</td>
-<td>11:1</td>
-</tr>
-<tr>
-<td>0.72</td>
-<td>30%</td>
-<td>1.6%</td>
-<td>19:1</td>
-</tr>
-<tr>
-<td>0.60</td>
-<td>40%</td>
-<td>0.2%</td>
-<td>200:1</td>
-</tr>
-</tbody></table>
-<p><strong>第一桶数量控制起始密度：</strong></p>
-<ul>
-<li>想要激进的前置？从40-50%开始</li>
-<li>想要温和的分布？从15-20%开始</li>
-<li>衰减因子决定下降速度</li>
-</ul>
-<p><strong>桶大小控制粒度：</strong></p>
-<ul>
-<li>较大的桶（1000）：分布更平滑，计算更少</li>
-<li>较小的桶（100）：控制更精细，衰减更自然</li>
-</ul>
-<h2>适用场景</h2>
-<p><strong>适合使用：</strong></p>
-<ul>
-<li>相关性随位置下降的搜索结果</li>
-<li>互动率随滚动深度下降的内容信息流</li>
-<li>希望审核员先看到好样本的标注队列</li>
-<li>课程学习受益于质量梯度的训练数据</li>
-</ul>
-<p><strong>不适合使用：</strong></p>
-<ul>
-<li>位置与消费概率不相关时</li>
-<li>确实需要均匀质量分布时</li>
-<li>高质量记录超过总量50%时（直接按质量排序即可）</li>
-</ul>
-<h2>变体</h2>
-<p><strong>多层质量</strong>：不是二元的质量/噪声，可能有多个层级（优秀、良好、一般、差）。对每个层级使用不同参数应用指数衰减。</p>
-<p><strong>自适应衰减</strong>：如果有互动数据，根据实际用户行为调整衰减因子。如果用户比预期走得更深，就把曲线压平。</p>
-<p><strong>分桶随机化</strong>：不是在桶内纯随机分配，可以按次级属性（日期、来源、主题）进一步分层，确保多样性。</p>
-<h2>核心洞察</h2>
-<p>指数衰减符合人类注意力模式。用户最可能与早期项目互动，后期项目的可能性递减。通过前置高质量内容并逐渐衰减，你可以：</p>
-<ol>
-<li>最大化早期互动（注意力最高时呈现质量）</li>
-<li>保持发现性（质量永不归零）</li>
-<li>感觉自然（渐进下降，没有断崖）</li>
-</ol>
-<p>数学很简单，对用户体验的影响却很显著。</p>
-
 </div>
       </div>
     </article>
@@ -684,7 +384,6 @@
     </footer>
   </div>
   <script src="/js/copy-code.js" defer></script>
-  <script src="/js/lang-toggle.js"></script>
   <script src="/js/search.js"></script>
   <script>
     // Let readers open diagrams full size (wide figures get small on phones)

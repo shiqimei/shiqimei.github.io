@@ -163,10 +163,33 @@ function escapeAttribute(value) {
     .replace(/>/g, '&gt;');
 }
 
+// Languages. English keeps the original addresses; Chinese pages live under /zh/
+// (/zh/, /zh/posts/<slug>, /zh/about.html, ...). The old ?lang=zh links are sent there by a small
+// script in the post's <head> (GitHub Pages cannot redirect on a query string).
+const LANG_INFO = {
+  en: { code: 'en', htmlLang: 'en', hreflang: 'en', ogLocale: 'en_US', prefix: '' },
+  zh: { code: 'zh', htmlLang: 'zh-CN', hreflang: 'zh', ogLocale: 'zh_CN', prefix: '/zh' },
+};
+const otherLang = lang => (lang === 'zh' ? 'en' : 'zh');
+const postPath = (slug, lang = 'en') => `${LANG_INFO[lang].prefix}/posts/${slug}`;
+// Site page path ('/', '/about.html', ...) in a language
+const pagePath = (p, lang = 'en') => LANG_INFO[lang].prefix + p;
+
+// canonical + hreflang links: each version points to itself and to its translation;
+// x-default is the English page.
+function languageLinks(self, en, zh) {
+  return [
+    `<link rel="canonical" href="${self}">`,
+    `<link rel="alternate" hreflang="${LANG_INFO.en.hreflang}" href="${en}">`,
+    `<link rel="alternate" hreflang="${LANG_INFO.zh.hreflang}" href="${zh}">`,
+    `<link rel="alternate" hreflang="x-default" href="${en}">`,
+  ].map(tag => `  ${tag}\n`).join('');
+}
+
 // Share-card metadata (Open Graph + Twitter + meta description) for one page.
-// Crawlers do not run JS and GitHub Pages ignores ?lang=, so every URL of a page gets
-// this one English set; bilingual pages also announce zh_CN as an alternate locale.
-function socialMetaTags({ title, description, url, type = 'website', publishedTime, bilingual = false, image }) {
+// Each language has its own address (/posts/slug, /zh/posts/slug), so crawlers that do not run JS
+// still get the card in the page's language; a page with a translation announces the other locale.
+function socialMetaTags({ title, description, url, type = 'website', publishedTime, locale = 'en_US', alternateLocale, image }) {
   const t = escapeAttribute(title);
   const d = escapeAttribute(description);
   const tags = [
@@ -176,9 +199,9 @@ function socialMetaTags({ title, description, url, type = 'website', publishedTi
     `<meta property="og:title" content="${t}">`,
     `<meta property="og:description" content="${d}">`,
     `<meta property="og:url" content="${url}">`,
-    `<meta property="og:locale" content="en_US">`,
+    `<meta property="og:locale" content="${locale}">`,
   ];
-  if (bilingual) tags.push(`<meta property="og:locale:alternate" content="zh_CN">`);
+  if (alternateLocale) tags.push(`<meta property="og:locale:alternate" content="${alternateLocale}">`);
   if (publishedTime) tags.push(`<meta property="article:published_time" content="${publishedTime}">`);
   if (image) {
     const imageUrl = new URL(image, SITE_URL).href;
@@ -206,8 +229,10 @@ function socialMetaTags({ title, description, url, type = 'website', publishedTi
 // Structured data (schema.org JSON-LD) for search engines. Only facts the site already states:
 // post fields come from the front matter (title, excerpt, date, ogImage, and `updated` when a post has it);
 // the author is the site owner as named on every page, with the GitHub profile and photo from About.
-// Crawlers see the default (English) rendering, so posts are inLanguage "en"; a bilingual post points
-// to its Chinese version at ?lang=zh via workTranslation.
+// The English page is inLanguage "en" and points to its Chinese page via workTranslation; the Chinese
+// page is inLanguage "zh-CN" and points back via translationOfWork. The headline is the front matter
+// title on both (posts have no Chinese title yet) and the Chinese page has no description, because the
+// front matter has no Chinese summary.
 const PERSON_ID = `${SITE_URL}/#person`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
 const AUTHOR = { '@type': 'Person', '@id': PERSON_ID, name: SITE_TITLE, url: `${SITE_URL}/` };
@@ -218,7 +243,7 @@ function jsonLdTag(data) {
   return `  <script type="application/ld+json">${json}</script>\n`;
 }
 
-function postJsonLd(post, url) {
+function postJsonLd(post, url, lang = 'en') {
   const data = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
@@ -227,15 +252,18 @@ function postJsonLd(post, url) {
     url,
     headline: post.title,
   };
-  if (post.excerpt) data.description = post.excerpt;
+  if (post.excerpt && lang === 'en') data.description = post.excerpt;
   data.datePublished = isoDate(post.date);
   if (post.updated) data.dateModified = isoDate(post.updated);
-  data.inLanguage = 'en';
+  data.inLanguage = LANG_INFO[lang].htmlLang;
   data.author = AUTHOR;
   if (post.ogImage) data.image = new URL(post.ogImage, SITE_URL).href;
   data.isPartOf = { '@id': WEBSITE_ID };
-  if (isBilingual(post)) {
-    data.workTranslation = { '@type': 'BlogPosting', inLanguage: 'zh-CN', url: postLangUrl(post, 'zh') };
+  if (isBilingual(post) && lang === 'en') {
+    data.workTranslation = { '@type': 'BlogPosting', '@id': `${postUrl(post, 'zh')}#article`, inLanguage: 'zh-CN', url: postUrl(post, 'zh') };
+  }
+  if (lang === 'zh') {
+    data.translationOfWork = { '@type': 'BlogPosting', '@id': `${postUrl(post, 'en')}#article`, inLanguage: 'en', url: postUrl(post, 'en') };
   }
   return jsonLdTag(data);
 }
@@ -276,7 +304,9 @@ function fixEmphasis(md) {
 // Process markdown body, handling content inside HTML block elements like <div>
 // marked follows CommonMark and skips markdown processing inside HTML blocks.
 // This function splits on div wrappers, processes each section's markdown, and reassembles.
-function processMarkdown(body) {
+// keep: 'en' | 'zh' renders only that language's blocks (plus what sits outside the blocks);
+// each language has its own page, so the other language's text is not sent at all.
+function processMarkdown(body, keep = null) {
   body = fixEmphasis(body);
   const divRegex = /(<div\b[^>]*>)\s*\n([\s\S]*?)\n\s*(<\/div>)/g;
   let lastIndex = 0;
@@ -288,6 +318,12 @@ function processMarkdown(body) {
     const before = body.slice(lastIndex, match.index);
     if (before.trim()) {
       result += marked(before);
+    }
+
+    const blockLang = (match[1].match(/^<div class="lang-(en|zh)">$/) || [])[1];
+    if (keep && blockLang && blockLang !== keep) {
+      lastIndex = match.index + match[0].length;
+      continue;
     }
 
     // Process markdown inside the div block
@@ -327,6 +363,7 @@ function readMarkdownFiles(dir) {
     const { data, content: body } = matter(content);
     const slug = file.replace('.md', '');
 
+    const bilingual = /<div class="lang-en">/.test(body) && /<div class="lang-zh">/.test(body);
     files.push({
       slug,
       title: data.title,
@@ -335,7 +372,8 @@ function readMarkdownFiles(dir) {
       ogImage: data.ogImage || '',
       updated: data.updated || '',
       content: body,
-      html: processMarkdown(body)
+      html: bilingual ? null : processMarkdown(body),
+      htmlByLang: bilingual ? { en: processMarkdown(body, 'en'), zh: processMarkdown(body, 'zh') } : null,
     });
   }
 
@@ -349,89 +387,195 @@ function readTemplate(name) {
   return fs.readFileSync(path.join(ROOT, 'templates', name), 'utf-8');
 }
 
-// Generate post HTML files
-// Creates both /posts/slug.html AND /posts/slug/index.html for extensionless URL support
-function generatePosts(posts) {
-  const template = readTemplate('post.html');
-  const postsDir = path.join(ROOT, 'posts');
-
-  if (!fs.existsSync(postsDir)) {
-    fs.mkdirSync(postsDir, { recursive: true });
-  }
-
-  for (const post of posts) {
-    const postUrl = `${SITE_URL}/posts/${post.slug}`;
-    const title = escapeAttribute(post.title);
-    const description = escapeAttribute(post.excerpt);
-    const socialMeta = (post.ogImage ? `  <link rel="canonical" href="${postUrl}">\n` : '') + socialMetaTags({
-      title: post.title,
-      description: post.excerpt,
-      url: postUrl,
-      type: 'article',
-      publishedTime: isoDate(post.date),
-      bilingual: isBilingual(post),
-      image: postOgImage(post),
-    }) + postJsonLd(post, postUrl);
-    const html = template
-      .replace(/\{\{TITLE\}\}/g, () => title)
-      .replace(/\{\{DESCRIPTION\}\}/g, () => description)
-      .replace(/\{\{URL\}\}/g, postUrl)
-      .replace(/\{\{SOCIAL_META\}\}/g, () => socialMeta)
-      .replace(/\{\{DATE\}\}/g, formatDate(post.date))
-      // The toggle is in place from the first paint when the post has language blocks
-      .replace(/\{\{TOGGLE_CLASS\}\}/g, /<div class="lang-(en|zh)">/.test(post.content) ? ' visible' : '')
-      .replace(/\{\{CONTENT\}\}/g, () => optimizeImages(post.html));
-
-    // Generate /posts/slug.html (traditional)
-    fs.writeFileSync(path.join(postsDir, `${post.slug}.html`), html);
-
-    // Generate /posts/slug/index.html (extensionless URL support)
-    const slugDir = path.join(postsDir, post.slug);
-    if (!fs.existsSync(slugDir)) {
-      fs.mkdirSync(slugDir, { recursive: true });
-    }
-    fs.writeFileSync(path.join(slugDir, 'index.html'), html);
-  }
-
-  console.log(`Generated ${posts.length} posts`);
+// Images shown in both languages carry the English alt plus data-alt-zh in the source;
+// each language page gets just its own alt.
+function resolveSharedAlts(html, lang) {
+  return html.replace(/<img\b[^>]*\sdata-alt-zh="[^"]*"[^>]*>/g, tag => {
+    const zh = tag.match(/\sdata-alt-zh="([^"]*)"/)[1];
+    const plain = tag.replace(/\sdata-alt-zh="[^"]*"/, '');
+    return lang === 'zh' ? plain.replace(/\salt="[^"]*"/, () => ` alt="${zh}"`) : plain;
+  });
 }
 
-// Generate index.html with timeline
+// On a Chinese page, links to other bilingual posts go to their Chinese pages.
+function localizePostLinks(html, zhSlugs) {
+  return html.replace(/href="\/posts\/([\w-]+)(\.html|\/)?(?:\?lang=zh)?(#[^"]*)?"/g,
+    (m, slug, ext = '', hash = '') => (zhSlugs.has(slug) ? `href="/zh/posts/${slug}${ext}${hash}"` : m));
+}
+
+// Header links (brand + nav) of a Chinese page lead to the Chinese pages.
+function localizeHeader(html, lang) {
+  if (lang !== 'zh') return html;
+  return html.replace(/<header class="site-header">[\s\S]*?<\/header>/, header => header
+    .replace(/href="\/"/g, 'href="/zh/"')
+    .replace(/href="\/(gists|projects|about)\.html"/g, 'href="/zh/$1.html"'));
+}
+
+// Language switch on a post: two links that look like the old toggle buttons.
+function langToggle(post, lang) {
+  const link = (l, label) => {
+    const current = l === lang ? ' class="active" aria-current="page"' : '';
+    return `          <a href="${postPath(post.slug, l)}" hreflang="${LANG_INFO[l].hreflang}" lang="${LANG_INFO[l].htmlLang}"${current}>${label}</a>`;
+  };
+  return `        <div class="lang-toggle visible" id="langToggle" role="group" aria-label="Language / 语言">
+${link('en', 'English')}
+${link('zh', '中文')}
+        </div>
+`;
+}
+
+// Old shared links chose the language with ?lang=. Send ?lang=<other> to the other page before
+// anything paints (location.replace keeps the old URL out of the history).
+function langRedirectScript(post, lang) {
+  const other = otherLang(lang);
+  return `  <script>
+    // Old links picked the language with ?lang=; each language now has its own address
+    try {
+      if (new URLSearchParams(location.search).get('lang') === '${other}') location.replace('${postPath(post.slug, other)}' + location.hash);
+    } catch (e) {}
+  </script>
+`;
+}
+
+// Generate post HTML files
+// Creates both /posts/slug.html AND /posts/slug/index.html for extensionless URL support;
+// a bilingual post also gets /zh/posts/slug.html and /zh/posts/slug/index.html.
+function generatePosts(posts) {
+  const template = readTemplate('post.html');
+  const zhSlugs = new Set(posts.filter(isBilingual).map(p => p.slug));
+
+  for (const post of posts) {
+    const bilingual = isBilingual(post);
+    for (const lang of bilingual ? ['en', 'zh'] : ['en']) {
+      const url = postUrl(post, lang);
+      const title = escapeAttribute(post.title);
+      const summary = lang === 'zh' ? (chineseExcerpt(post) || post.excerpt) : post.excerpt;
+      const head = bilingual
+        ? languageLinks(url, postUrl(post, 'en'), postUrl(post, 'zh'))
+        : (post.ogImage ? `  <link rel="canonical" href="${url}">\n` : '');
+      const socialMeta = head + socialMetaTags({
+        title: post.title,
+        description: summary,
+        url,
+        type: 'article',
+        publishedTime: isoDate(post.date),
+        locale: LANG_INFO[lang].ogLocale,
+        alternateLocale: bilingual ? LANG_INFO[otherLang(lang)].ogLocale : null,
+        image: postOgImage(post),
+      }) + postJsonLd(post, url, lang);
+      let content = resolveSharedAlts(bilingual ? post.htmlByLang[lang] : post.html, lang);
+      if (lang === 'zh') content = localizePostLinks(content, zhSlugs);
+      const html = localizeHeader(template, lang)
+        .replace('{{HTML_LANG}}', LANG_INFO[lang].htmlLang)
+        .replace('{{DATA_LANG}}', lang)
+        .replace('{{LANG_REDIRECT}}', () => (bilingual ? langRedirectScript(post, lang) : ''))
+        .replace(/\{\{TITLE\}\}/g, () => title)
+        .replace(/\{\{SOCIAL_META\}\}/g, () => socialMeta)
+        .replace(/\{\{DATE\}\}/g, formatDate(post.date))
+        .replace('{{LANG_TOGGLE}}', () => (bilingual ? langToggle(post, lang) : ''))
+        .replace(/\{\{CONTENT\}\}/g, () => optimizeImages(content));
+
+      const postsDir = path.join(ROOT, LANG_INFO[lang].prefix.slice(1), 'posts');
+      // /posts/slug.html (traditional) and /posts/slug/index.html (extensionless URL support)
+      fs.mkdirSync(path.join(postsDir, post.slug), { recursive: true });
+      fs.writeFileSync(path.join(postsDir, `${post.slug}.html`), html);
+      fs.writeFileSync(path.join(postsDir, post.slug, 'index.html'), html);
+    }
+  }
+
+  console.log(`Generated ${posts.length} posts (${zhSlugs.size} with a Chinese page)`);
+}
+
+// Chinese version of a top-level page, made from the English page: <html lang>, head metadata,
+// header links and <main> are replaced; relative asset paths become root-absolute (the page sits in /zh/).
+function writeZhPage(enHtml, { file, title, description, main, image = SITE_OG_IMAGE }) {
+  const p = '/' + file.replace(/^index\.html$/, '');
+  const head = languageLinks(SITE_URL + pagePath(p, 'zh'), SITE_URL + p, SITE_URL + pagePath(p, 'zh')) + socialMetaTags({
+    title, description, url: SITE_URL + pagePath(p, 'zh'), locale: 'zh_CN', alternateLocale: 'en_US', image,
+  });
+  let html = enHtml
+    .replace('<html lang="en">', '<html lang="zh-CN">')
+    .replace(/<title>[^<]*<\/title>\n/, () => `<title>${escapeAttribute(title)}</title>\n`)
+    // drop the English page's language links, share meta and JSON-LD, then add the Chinese ones after <title>
+    .replace(/^ *<link rel="(?:canonical|alternate)" (?:href|hreflang)=(?![^>]*application\/rss)[^>]*>\n/gm, '')
+    .replace(/^ *<meta (?:name="(?:description|twitter:[^"]*)"|property="(?:og|article):[^"]*")[^>]*>\n/gm, '')
+    .replace(/^ *<script type="application\/ld\+json">.*<\/script>\n/gm, '')
+    .replace(/(<title>[^<]*<\/title>\n)/, (m) => m + head)
+    .replace(/<main>[\s\S]*<\/main>/, () => main)
+    .replace(/\s(href|src)="(?!\/|#|[a-z]+:)([^"]+)"/g, (m, attr, v) => ` ${attr}="/${v}"`);
+  html = localizeHeader(html, 'zh');
+  const out = path.join(ROOT, 'zh', file);
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  fs.writeFileSync(out, html);
+}
+
+// Chinese copy for the pages that have no Markdown source (drafts for the author to review)
+const ZH_HOME = {
+  title: `${SITE_TITLE}`,
+  heroTitle: 'Agent 时代的速写本。',
+  description: '我在做 <a href="https://runta.com">Runta</a> 和 Fennec，记下把工作交给机器、同时让人始终掌控的心得。',
+};
+
+function readZhTemplate(name) {
+  return fs.readFileSync(path.join(ROOT, 'templates', 'zh', name), 'utf-8');
+}
+
+// Generate index.html with timeline (and zh/index.html)
 function generateIndex(posts) {
   const template = readTemplate('index.html');
 
-  const timelineHtml = posts.map((post, i) => {
+  const timeline = lang => posts.map((post, i) => {
     const tint = CARD_TINTS[i % CARD_TINTS.length];
     const doodle = CARD_DOODLES[i % CARD_DOODLES.length].replace(/ACCENT/g, tint.accent);
-    return `      <a class="post-card${i === 0 ? ' featured' : ''}" href="posts/${post.slug}">
+    const zh = lang === 'zh' && isBilingual(post);
+    // Titles are English on both pages; the Chinese card shows the Chinese summary
+    return `      <a class="post-card${i === 0 ? ' featured' : ''}" href="${zh ? `/zh/posts/${post.slug}` : `posts/${post.slug}`}">
         <div class="post-card-thumb" style="background:${tint.bg}" aria-hidden="true">
           <svg class="sketch" viewBox="0 0 160 100">${doodle}</svg>
         </div>
         <div class="post-card-body">
           <time class="post-card-date">${formatDate(post.date)}</time>
-          <h2 class="post-card-title">${post.title}</h2>
-          <p class="post-card-excerpt">${post.excerpt}</p>
+          <h2 class="post-card-title"${lang === 'zh' ? ' lang="en"' : ''}>${post.title}</h2>
+          <p class="post-card-excerpt"${lang === 'zh' && !zh ? ' lang="en"' : ''}>${zh ? escapeAttribute(chineseExcerpt(post) || post.excerpt) : post.excerpt}</p>
         </div>
       </a>`;
   }).join('\n');
 
   const homeDescription = 'I build Runta and Fennec, and write down what I learn about giving work to machines and keeping people in charge.';
-  const socialMeta = socialMetaTags({
+  const socialMeta = languageLinks(`${SITE_URL}/`, `${SITE_URL}/`, `${SITE_URL}/zh/`) + socialMetaTags({
     title: SITE_TITLE,
     description: homeDescription,
     url: `${SITE_URL}/`,
+    alternateLocale: 'zh_CN',
     image: SITE_OG_IMAGE,
   }) + homeJsonLd(homeDescription);
-  const html = template.replace('{{SOCIAL_META}}', () => socialMeta).replace('{{TIMELINE}}', () => timelineHtml);
+  const html = template.replace('{{SOCIAL_META}}', () => socialMeta).replace('{{TIMELINE}}', () => timeline('en'));
   fs.writeFileSync(path.join(ROOT, 'index.html'), html);
-  console.log('Generated index.html');
+
+  // Chinese home: same page, Chinese hero line and summaries
+  const enMain = html.match(/<main>[\s\S]*<\/main>/)[0];
+  const heroTitle = /(<h1 class="hero-title">)[^<]*(<\/h1>)/;
+  const heroText = /(<p class="hero-description">)[\s\S]*?(<\/p>)/;
+  if (!heroTitle.test(enMain) || !heroText.test(enMain)) throw new Error('templates/index.html: hero not found for the Chinese home page');
+  const zhMain = enMain
+    .replace(heroTitle, (m, a, b) => a + ZH_HOME.heroTitle + b)
+    .replace(heroText, (m, a, b) => a + ZH_HOME.description + b)
+    .replace(timeline('en'), () => timeline('zh'));
+  writeZhPage(html, {
+    file: 'index.html',
+    title: ZH_HOME.title,
+    description: markdownToText(ZH_HOME.description),
+    main: zhMain,
+  });
+  console.log('Generated index.html and zh/index.html');
 }
 
-// Generate gists.html
+// Generate gists.html (and zh/gists.html: the gists are English only, so the Chinese page
+// lists them marked lang="en")
 function generateGists(gists) {
   const template = readTemplate('gists.html');
 
-  const gistsHtml = gists.map(gist => `      <article class="gist" id="${gist.slug}">
+  const gistsHtml = lang => gists.map(gist => `      <article class="gist" id="${gist.slug}"${lang === 'zh' ? ' lang="en"' : ''}>
         <header class="gist-header">
           <h2 class="gist-title">${gist.title}</h2>
           <time class="gist-date">${formatDate(gist.date)}</time>
@@ -441,15 +585,36 @@ function generateGists(gists) {
         </div>
       </article>`).join('\n\n');
 
-  const socialMeta = socialMetaTags({
+  const socialMeta = languageLinks(`${SITE_URL}/gists.html`, `${SITE_URL}/gists.html`, `${SITE_URL}/zh/gists.html`) + socialMetaTags({
     title: `Gists - ${SITE_TITLE}`,
     description: 'Short tips and snippets by Shiqi Mei.',
     url: `${SITE_URL}/gists.html`,
+    alternateLocale: 'zh_CN',
     image: SITE_OG_IMAGE,
   });
-  const html = template.replace('{{SOCIAL_META}}', () => socialMeta).replace('{{GISTS}}', () => gistsHtml);
+  const html = template.replace('{{SOCIAL_META}}', () => socialMeta).replace('{{GISTS}}', () => gistsHtml('en'));
   fs.writeFileSync(path.join(ROOT, 'gists.html'), html);
-  console.log(`Generated gists.html with ${gists.length} gists`);
+  writeZhPage(html, {
+    file: 'gists.html',
+    title: `Gists - ${SITE_TITLE}`,
+    description: '石琦（Shiqi Mei）的小技巧和代码片段（英文）。',
+    main: html.match(/<main>[\s\S]*<\/main>/)[0].replace(gistsHtml('en'), () => gistsHtml('zh')),
+  });
+  console.log(`Generated gists.html and zh/gists.html with ${gists.length} gists`);
+}
+
+// zh/about.html and zh/projects.html: the English pages are edited by hand; their Chinese <main>
+// is in templates/zh/, and the rest of the page is taken from the English file.
+function generateZhStaticPages() {
+  const pages = [
+    { file: 'about.html', title: `关于 - ${SITE_TITLE}`, description: '我是一名软件工程师，专注于构建 AI 驱动的开发者工具和基础设施，目前在 Runta 任 Technical Staff。' },
+    { file: 'projects.html', title: `项目 - ${SITE_TITLE}`, description: '石琦（Shiqi Mei）的项目，包括会和你对话的交互式英语老师 LinguaCoach。' },
+  ];
+  for (const page of pages) {
+    const enHtml = fs.readFileSync(path.join(ROOT, page.file), 'utf-8');
+    writeZhPage(enHtml, { ...page, main: readZhTemplate(page.file).trim() });
+  }
+  console.log('Generated zh/about.html and zh/projects.html');
 }
 
 // Generate search-index.json
@@ -465,7 +630,8 @@ function generateSearchIndex(posts, gists) {
       title: match[2],
       excerpt: match[3],
       date: formatDate(new Date()), // Use current date for projects
-      url: `projects.html#${match[1]}`
+      url: `projects.html#${match[1]}`,
+      zhUrl: `zh/projects.html#${match[1]}`
     });
   }
 
@@ -476,14 +642,16 @@ function generateSearchIndex(posts, gists) {
       title: p.title,
       excerpt: p.excerpt,
       date: formatDate(p.date),
-      url: `posts/${p.slug}`
+      url: `posts/${p.slug}`,
+      ...(isBilingual(p) ? { zhUrl: `zh/posts/${p.slug}` } : {})
     })),
     ...gists.map(g => ({
       type: 'gist',
       title: g.title,
       excerpt: g.excerpt || g.title,
       date: formatDate(g.date),
-      url: `gists.html#${g.slug}`
+      url: `gists.html#${g.slug}`,
+      zhUrl: `zh/gists.html#${g.slug}`
     }))
   ];
 
@@ -501,7 +669,7 @@ function generateSearchIndex(posts, gists) {
   console.log(`Generated search-index.json with ${index.length} entries`);
 }
 
-// Bilingual posts are one page; ?lang=en / ?lang=zh picks the language (js/lang-toggle.js).
+// Feeds: one per language.
 const LANGS = [
   { code: 'en', hreflang: 'en', rss: 'en', feedPath: '/feed.xml', feedTitle: `${SITE_TITLE} (English)` },
   { code: 'zh', hreflang: 'zh', rss: 'zh-cn', feedPath: '/zh/feed.xml', feedTitle: `${SITE_TITLE}（中文）` },
@@ -561,8 +729,13 @@ function chineseExcerpt(post) {
   return '';
 }
 
-function postLangUrl(post, lang) {
-  return `${SITE_URL}/posts/${post.slug}?lang=${lang}`;
+function postUrl(post, lang = 'en') {
+  return SITE_URL + postPath(post.slug, lang);
+}
+
+// Address the Chinese version had before it got its own page (still works: it redirects)
+function oldZhUrl(post) {
+  return `${SITE_URL}/posts/${post.slug}?lang=zh`;
 }
 
 // Generate one RSS 2.0 feed per language
@@ -570,12 +743,16 @@ function generateFeeds(posts) {
   for (const lang of LANGS) {
     const feedUrl = SITE_URL + lang.feedPath;
     const items = posts.map(post => {
-      const link = isBilingual(post) ? postLangUrl(post, lang.code) : `${SITE_URL}/posts/${post.slug}`;
+      // English items keep their ?lang=en links. Chinese items link to the Chinese page but keep the
+      // old ?lang=zh address as guid (it still works), so feed readers do not show every post again as new.
+      const zh = lang.code === 'zh' && isBilingual(post);
+      const link = zh ? postUrl(post, 'zh') : isBilingual(post) ? `${postUrl(post)}?lang=en` : postUrl(post);
+      const guid = zh ? oldZhUrl(post) : link;
       const summary = lang.code === 'zh' ? (chineseExcerpt(post) || post.excerpt) : post.excerpt;
       return `    <item>
       <title>${escapeXml(post.title)}</title>
       <link>${escapeXml(link)}</link>
-      <guid isPermaLink="true">${escapeXml(link)}</guid>
+      <guid isPermaLink="true">${escapeXml(guid)}</guid>
       <pubDate>${rfc822(post.date)}</pubDate>
       <description>${escapeXml(summary)}</description>
     </item>`;
@@ -587,7 +764,7 @@ function generateFeeds(posts) {
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>${escapeXml(lang.feedTitle)}</title>
-    <link>${SITE_URL}/</link>
+    <link>${SITE_URL}${lang.code === 'zh' ? '/zh/' : '/'}</link>
     <description>${escapeXml(SITE_DESCRIPTION)}</description>
     <language>${lang.rss}</language>
     <lastBuildDate>${updated}</lastBuildDate>
@@ -604,27 +781,27 @@ ${items}
 }
 
 // Generate sitemap.xml
-// Each bilingual post is listed as the English and Chinese versions plus the
-// language-neutral URL (x-default), all linked to each other with hreflang.
+// Every page that has a Chinese version is listed twice (English and /zh/ address), each entry
+// carrying the full hreflang set (en, zh, x-default = English).
 function generateSitemap(posts) {
   const entry = (loc, extra = '') => `  <url>
     <loc>${escapeXml(loc)}</loc>
 ${extra}  </url>`;
+  const pair = (en, zh, lastmod = '') => {
+    const alternates = [
+      `    <xhtml:link rel="alternate" hreflang="${LANG_INFO.en.hreflang}" href="${escapeXml(en)}"/>\n`,
+      `    <xhtml:link rel="alternate" hreflang="${LANG_INFO.zh.hreflang}" href="${escapeXml(zh)}"/>\n`,
+      `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(en)}"/>\n`,
+    ].join('');
+    return [entry(en, lastmod + alternates), entry(zh, lastmod + alternates)];
+  };
 
-  const pages = ['/', '/about.html', '/gists.html', '/projects.html'].map(p => entry(SITE_URL + p));
+  const pages = ['/', '/about.html', '/gists.html', '/projects.html'].flatMap(p => pair(SITE_URL + p, SITE_URL + pagePath(p, 'zh')));
 
   const postEntries = posts.flatMap(post => {
     const lastmod = `    <lastmod>${isoDate(post.date)}</lastmod>\n`;
-    const neutral = `${SITE_URL}/posts/${post.slug}`;
-    if (!isBilingual(post)) return [entry(neutral, lastmod)];
-    const alternates = [
-      ...LANGS.map(lang => `    <xhtml:link rel="alternate" hreflang="${lang.hreflang}" href="${escapeXml(postLangUrl(post, lang.code))}"/>\n`),
-      `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(neutral)}"/>\n`,
-    ].join('');
-    return [
-      ...LANGS.map(lang => entry(postLangUrl(post, lang.code), lastmod + alternates)),
-      entry(neutral, lastmod + alternates),
-    ];
+    if (!isBilingual(post)) return [entry(postUrl(post), lastmod)];
+    return pair(postUrl(post, 'en'), postUrl(post, 'zh'), lastmod);
   });
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -688,6 +865,7 @@ function build() {
   generatePosts(posts);
   generateIndex(posts);
   generateGists(gists);
+  generateZhStaticPages();
   generateSearchIndex(posts, gists);
   generateSitemap(posts);
   generateFeeds(posts);

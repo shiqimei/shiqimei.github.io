@@ -4,8 +4,8 @@
       "staticDistDir": ".",
       "url": [
         "http://localhost/index.html",
-        "http://localhost/posts/rag-architectures-overview.html?lang=zh",
-        "http://localhost/posts/the-living-kernel.html?lang=en"
+        "http://localhost/zh/posts/rag-architectures-overview.html",
+        "http://localhost/posts/the-living-kernel.html"
       ],
       "numberOfRuns": 3,
       "settings": {

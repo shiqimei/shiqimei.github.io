@@ -23,9 +23,9 @@ Static blog site for Shiqi Mei hosted at https://shiqimei.github.io
 ├── index.html           # Generated homepage
 ├── gists.html           # Generated gists page
 ├── search-index.json    # Generated search index
-├── sitemap.xml          # Generated sitemap (EN/ZH post URLs linked with hreflang)
+├── sitemap.xml          # Generated sitemap (English and /zh/ addresses linked with hreflang)
 ├── feed.xml             # Generated RSS, English
-├── zh/feed.xml          # Generated RSS, Chinese
+├── zh/                  # Generated Chinese pages: index/about/projects/gists.html, posts/<slug>(.html|/index.html), feed.xml
 ├── robots.txt           # Generated robots file
 ├── llms.txt             # Generated AI-friendly description
 ├── css/style.css        # Shared styles (Sketchbook theme)
@@ -77,8 +77,9 @@ This generates:
 - `index.html` with timeline entries
 - `gists.html` with all gists
 - `search-index.json` from all content
-- `sitemap.xml` with all URLs; each bilingual post is listed as `?lang=en`, `?lang=zh` and the plain URL (x-default), linked with `xhtml:link hreflang`
-- `feed.xml` (English) and `zh/feed.xml` (Chinese) RSS 2.0 feeds; the Chinese summary is the first prose paragraph of the `lang-zh` block
+- `zh/posts/<slug>.html` + `zh/posts/<slug>/index.html` for every bilingual post, and `zh/index.html`, `zh/gists.html`, `zh/about.html`, `zh/projects.html` (Chinese `<main>` of about/projects is in `templates/zh/`, the rest is copied from the English file)
+- `sitemap.xml` with all URLs; every page with a Chinese version is listed at both addresses, each entry carrying hreflang en / zh / x-default (English)
+- `feed.xml` (English, links `?lang=en`, unchanged) and `zh/feed.xml` (Chinese, links `/zh/posts/<slug>`; guid stays the old `?lang=zh` address so readers do not re-list every post); the Chinese summary is the first prose paragraph of the `lang-zh` block
 - `robots.txt` and `llms.txt`
 
 ## Conventions
@@ -106,14 +107,14 @@ This generates:
 
 ### Share metadata (Open Graph / Twitter)
 - `socialMetaTags()` in `scripts/build.js` writes meta description, og:title/description/url/type/site_name/locale, twitter:card (and article:published_time + og:locale:alternate zh_CN on posts) into posts, `index.html` and `gists.html` via `{{SOCIAL_META}}`; `about.html` / `projects.html` carry the same tags by hand
-- og:url is the absolute plain URL (`https://shiqimei.github.io/posts/slug`). Tags are English: `?lang=zh` serves the same HTML and crawlers do not run JS
+- Each language has its own address: og:url / canonical are the page's own absolute URL (`/posts/slug` or `/zh/posts/slug`), og:locale en_US or zh_CN with the other as og:locale:alternate, plus `<link rel=alternate hreflang>` en / zh / x-default. The Chinese page's description is the Chinese summary; title and card image are still English (posts have no Chinese title yet)
 - `scripts/check-meta.js` (`npm run check-meta`, end of `npm run build`, and CI) fails if any page lacks a tag or has a relative og:url; `--show <slug|file>` prints a page's tags
 - Every page has a 1200x630 preview image (`summary_large_image`). `scripts/og-images.js` (first step of `npm run build`) draws `images/og/<slug>.png` for each post (title, doodle, byline, date) and `images/og/site.png` (home, gists, about, projects) in headless Chrome with the site fonts, no network. A post's own `ogImage` front matter wins
 - The PNGs are committed with `images/og/manifest.json` (a hash of each card's inputs), so a build only redraws cards whose title, date or design changed; CI runs `npm run check-og-images`, which compares hashes without Chrome. After changing a title, run `npm run build` and commit `images/og/`
 - Card layout rules: WeChat crops the middle 630x630 square (keep the doodle frame inside x 285-915), X lays the title over the bottom-left (keep the bottom ~80px free of text). English cards only for now
 
 ### Structured data (JSON-LD)
-- `postJsonLd()` / `homeJsonLd()` in `scripts/build.js` append a `<script type="application/ld+json">` to `{{SOCIAL_META}}`: posts get a BlogPosting (headline, description, datePublished, inLanguage en, author, url, plus image from `ogImage`, dateModified from an optional `updated:` frontmatter date, and workTranslation to `?lang=zh` when bilingual); the home page gets WebSite + Person
+- `postJsonLd()` / `homeJsonLd()` in `scripts/build.js` append a `<script type="application/ld+json">` to `{{SOCIAL_META}}`: posts get a BlogPosting (headline, description, datePublished, inLanguage en, author, url, plus image from `ogImage`, dateModified from an optional `updated:` frontmatter date, and workTranslation to `/zh/posts/slug` when bilingual); the Chinese page gets its own BlogPosting (inLanguage zh-CN, translationOfWork back to the English page, no description: the front matter has no Chinese summary); the home page gets WebSite + Person
 - Only frontmatter facts: do not add fields the frontmatter does not state. `scripts/check-jsonld.js` (`npm run check-jsonld`, end of `npm run build`, and CI) fails on invalid JSON, a missing BlogPosting, values that differ from the frontmatter, or unknown fields; `--show <slug|index>` prints the JSON
 
 ### Page speed (phones)
@@ -125,12 +126,12 @@ This generates:
 - Favicon is `favicon.png` (64px), not `avatar.png`
 - `scripts/check-perf.js` (`npm run check-perf`, end of `npm run build`, and CI) enforces these rules on the built pages without network: every `<img>` has width/height matching the file's shape; only a page's first image may load eagerly; no third-party fonts/scripts/styles, CSS `@import` or blocking `<head>` scripts; `font-display: swap`; favicon at most 16 KB; photos wider than 1600px or over 300 KB need a same-shape smaller `srcset` copy; budgets per page (first-load requests, first-load bytes without images, first image bytes, image bytes for one language). `--report` prints each page's numbers. Raise a budget only on purpose, in the commit that needs it
 - `.github/workflows/lighthouse.yml` runs Lighthouse mobile (performance) on the home page and two image-heavy posts, served locally, and fails if the median of 3 runs scores below the threshold in `lighthouserc.json`
-- Post language is chosen before the first paint: an inline `<script>` in the `<head>` of `templates/post.html` sets `<html data-lang>` from `?lang=` or the saved choice, CSS shows the matching `.lang-en`/`.lang-zh` blocks, and the build adds `visible` to the toggle. Without it the article is empty until `js/lang-toggle.js` runs, then everything jumps (CLS 0.56 on a cold load). `setLanguage` keeps `data-lang` in sync
+- Language = address. English pages keep the old URLs and carry only the `lang-en` blocks; `/zh/` pages carry only the `lang-zh` blocks. `<html lang data-lang>` is set by the build. The toggle is two links (`.lang-toggle a`, same look as the old buttons). Old `?lang=zh` links: an inline `<script>` at the top of the post's `<head>` does `location.replace('/zh/posts/slug' + hash)` (GitHub Pages cannot redirect on a query string); `/zh/...?lang=en` goes back. `js/lang-toggle.js` and the saved `preferredLang` choice are gone
 
 ### Accessibility (screen readers, language, valid HTML)
-- `npm run build` and CI run `npm run check-html` (html-validate, `.htmlvalidate.json`) and `npm run check-a11y` (`scripts/check-a11y.js`: axe-core in headless Chrome on every page, posts at `?lang=en` and `?lang=zh`; fails only on the rules in its `BLOCKING` list). `npm run check-a11y:all` also lists colour contrast and other findings that would need a visual change
-- Every image needs `alt`. Inside a language block, write it in that language. An image outside the blocks (hero, shared figure) gets the English `alt` plus `data-alt-zh="…"`; `js/lang-toggle.js` swaps them
-- `js/lang-toggle.js` sets `<html lang>` (`en` / `zh-CN`); the build adds `lang` to each `lang-en` / `lang-zh` block
+- `npm run build` and CI run `npm run check-html` (html-validate, `.htmlvalidate.json`) and `npm run check-a11y` (`scripts/check-a11y.js`: axe-core in headless Chrome on every English and `/zh/` page; also opens every old `?lang=` address and fails if it does not land on the right page; fails only on the rules in its `BLOCKING` list). `npm run check-a11y:all` also lists colour contrast and other findings that would need a visual change
+- Every image needs `alt`. Inside a language block, write it in that language. An image outside the blocks (hero, shared figure) gets the English `alt` plus `data-alt-zh="…"` in the source; the build puts the right one on each language's page
+- The build sets `<html lang>` (`en` / `zh-CN`) per page and adds `lang` to each `lang-en` / `lang-zh` block. On a `/zh/` page, links to other bilingual posts are rewritten to `/zh/posts/...`; `scripts/check-links.js` fails on a page that carries the other language's blocks or links across languages (except hreflang links)
 - Keep heading levels in order (no h2 → h4) and one `<main>` per page
 
 ### Slug Conventions

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>项目 - Shiqi Mei</title>
+  <link rel="canonical" href="https://shiqimei.github.io/zh/projects.html">
+  <link rel="alternate" hreflang="en" href="https://shiqimei.github.io/projects.html">
+  <link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/projects.html">
+  <link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/projects.html">
+  <meta name="description" content="石琦（Shiqi Mei）的项目，包括会和你对话的交互式英语老师 LinguaCoach。">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Shiqi Mei">
+  <meta property="og:title" content="项目 - Shiqi Mei">
+  <meta property="og:description" content="石琦（Shiqi Mei）的项目，包括会和你对话的交互式英语老师 LinguaCoach。">
+  <meta property="og:url" content="https://shiqimei.github.io/zh/projects.html">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:image" content="https://shiqimei.github.io/images/og/site.png">
+  <meta property="og:image:secure_url" content="https://shiqimei.github.io/images/og/site.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="项目 - Shiqi Mei">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="项目 - Shiqi Mei">
+  <meta name="twitter:description" content="石琦（Shiqi Mei）的项目，包括会和你对话的交互式英语老师 LinguaCoach。">
+  <meta name="twitter:image" content="https://shiqimei.github.io/images/og/site.png">
+  <meta name="twitter:image:alt" content="项目 - Shiqi Mei">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="alternate" type="application/rss+xml" hreflang="en" title="Shiqi Mei (English)" href="/feed.xml">
+  <link rel="alternate" type="application/rss+xml" hreflang="zh" title="Shiqi Mei（中文）" href="/zh/feed.xml">
+</head>
+<body>
+  <div class="container">
+    <header class="site-header">
+      <a class="brand" href="/zh/">
+        <svg class="brand-mark sketch" viewBox="0 0 32 32" aria-hidden="true"><path class="clay" d="M28.3 16.1l-.5 2.5 -1 2.5 -1.3 2.1 -1.7 1.9 -2 1.5 -2.2 1.2 -2.3 .8 -2.1 .1 -2.2-.4 -2.1-1 -1.9-1.3 -1.8-1.7 -1.5-2.1 -1.1-2.3 -.6-2.6 -.2-2.4 .4-2.5 .8-2.4 1.4-2.2 1.9-2 2.2-1.4 2.4-.9 2.5-.2 2.4 .3 2.6 .8 2.2 1.3 2.1 1.6 1.7 1.9 1.2 2.1 .6 2.4z"/><path d="M9.7 18.3l.2-.5 .3-.5 .2-.5 .3-.4 .3-.5 .4-.4 .4-.4 .4-.4 .5-.3 .5-.3 .5-.3 .6-.2 .5-.1 .6-.1 .6-.1 .6 0 .5 .1 .6 .2 .6 .2 .5 .3 .5 .3 .4 .3 .5 .4 .4 .4 .3 .4 .3 .5 .3 .4 .3 .5 .2 .5 .2 .5"/></svg>
+        <span>Shiqi Mei</span>
+      </a>
+      <nav class="site-nav">
+        <a href="/zh/" class="nav-link">Writing</a>
+        <a href="/zh/gists.html" class="nav-link">Gists</a>
+        <a href="/zh/projects.html" class="nav-link active">Projects</a>
+        <a href="/zh/about.html" class="nav-link">About</a>
+      </nav>
+      <button type="button" class="search-btn" id="searchBtn" aria-label="Search" aria-keyshortcuts="Meta+K">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+        <span class="search-label">Search</span>
+        <kbd aria-hidden="true">⌘K</kbd>
+      </button>
+    </header>
+
+    <main>
+    <h1 class="page-title">项目</h1>
+    <div class="projects">
+      <article class="project" id="linguacoach">
+        <header class="project-header">
+          <h2 class="project-title" lang="en">LinguaCoach</h2>
+          <p class="project-tagline">会和你对话的交互式英语老师</p>
+        </header>
+        <div class="project-content">
+          <div class="project-video">
+            <video controls playsinline>
+              <source src="/public/videos/linguacoach.mp4" type="video/mp4">
+              你的浏览器不支持播放视频。
+            </video>
+          </div>
+          <div class="project-details">
+            <h3>技术栈</h3>
+            <ul>
+              <li>OpenAI Realtime API 与工具调用（draw_on_blackboard、play_gesture 等）</li>
+              <li>TalkingHead 实现口型同步和手势</li>
+              <li>Pipecat 处理实时音频</li>
+              <li>支持字幕</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+    </div>
+    </main>
+
+    <footer class="site-footer">
+      <p>&copy; 2026 Shiqi Mei</p>
+    </footer>
+  </div>
+  <script src="/js/search.js"></script>
+</body>
+</html>

@@ -1,19 +1,19 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Building a Better Remote Terminal: Clipboard, Multiline, and Image Paste in xterm.js - Shiqi Mei</title>
   <script>
-    // Pick the language before the first paint, so the post does not appear empty and then jump
-    // when js/lang-toggle.js runs (?lang= wins, then the saved choice, then English)
+    // Old links picked the language with ?lang=; each language now has its own address
     try {
-      var q = new URLSearchParams(location.search).get('lang');
-      var l = q === 'zh' || q === 'en' ? q : localStorage.getItem('preferredLang') === 'zh' ? 'zh' : 'en';
-    } catch (e) { l = 'en'; }
-    document.documentElement.setAttribute('data-lang', l);
-    if (l === 'zh') document.documentElement.lang = 'zh-CN';
+      if (new URLSearchParams(location.search).get('lang') === 'zh') location.replace('/zh/posts/xterm-remote-terminal-clipboard-ux' + location.hash);
+    } catch (e) {}
   </script>
+  <link rel="canonical" href="https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux">
+  <link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux">
+  <link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/xterm-remote-terminal-clipboard-ux">
+  <link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux">
   <meta name="description" content="How to implement Shift+Enter multiline input, tmux yank to local clipboard via OSC 52, and Ctrl+V image paste for Claude Code in a web-based terminal.">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Shiqi Mei">
@@ -34,7 +34,7 @@
   <meta name="twitter:description" content="How to implement Shift+Enter multiline input, tmux yank to local clipboard via OSC 52, and Ctrl+V image paste for Claude Code in a web-based terminal.">
   <meta name="twitter:image" content="https://shiqimei.github.io/images/og/xterm-remote-terminal-clipboard-ux.png">
   <meta name="twitter:image:alt" content="Building a Better Remote Terminal: Clipboard, Multiline, and Image Paste in xterm.js">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux#article","mainEntityOfPage":"https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux","url":"https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux","headline":"Building a Better Remote Terminal: Clipboard, Multiline, and Image Paste in xterm.js","description":"How to implement Shift+Enter multiline input, tmux yank to local clipboard via OSC 52, and Ctrl+V image paste for Claude Code in a web-based terminal.","datePublished":"2026-01-29","inLanguage":"en","author":{"@type":"Person","@id":"https://shiqimei.github.io/#person","name":"Shiqi Mei","url":"https://shiqimei.github.io/"},"isPartOf":{"@id":"https://shiqimei.github.io/#website"},"workTranslation":{"@type":"BlogPosting","inLanguage":"zh-CN","url":"https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux?lang=zh"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux#article","mainEntityOfPage":"https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux","url":"https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux","headline":"Building a Better Remote Terminal: Clipboard, Multiline, and Image Paste in xterm.js","description":"How to implement Shift+Enter multiline input, tmux yank to local clipboard via OSC 52, and Ctrl+V image paste for Claude Code in a web-based terminal.","datePublished":"2026-01-29","inLanguage":"en","author":{"@type":"Person","@id":"https://shiqimei.github.io/#person","name":"Shiqi Mei","url":"https://shiqimei.github.io/"},"isPartOf":{"@id":"https://shiqimei.github.io/#website"},"workTranslation":{"@type":"BlogPosting","@id":"https://shiqimei.github.io/zh/posts/xterm-remote-terminal-clipboard-ux#article","inLanguage":"zh-CN","url":"https://shiqimei.github.io/zh/posts/xterm-remote-terminal-clipboard-ux"}}</script>
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -68,8 +68,8 @@
         <p class="post-meta"><span>Jan 29, 2026</span></p>
         <h1 class="post-title">Building a Better Remote Terminal: Clipboard, Multiline, and Image Paste in xterm.js</h1>
         <div class="lang-toggle visible" id="langToggle" role="group" aria-label="Language / 语言">
-          <button type="button" data-lang="en" lang="en" class="active" aria-pressed="true">English</button>
-          <button type="button" data-lang="zh" lang="zh-CN" aria-pressed="false">中文</button>
+          <a href="/posts/xterm-remote-terminal-clipboard-ux" hreflang="en" lang="en" class="active" aria-current="page">English</a>
+          <a href="/zh/posts/xterm-remote-terminal-clipboard-ux" hreflang="zh" lang="zh-CN">中文</a>
         </div>
       </header>
 
@@ -115,31 +115,7 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><div class="lang-zh" lang="zh-CN">
-<p>使用 xterm.js 构建连接远程服务器的 Web 终端时，你会发现基本的终端功能并不是开箱即用的。用户期望：</p>
-<ol>
-<li><strong>Shift+Enter</strong> 插入换行而不执行命令</li>
-<li><strong>tmux 复制模式</strong> 能将内容复制到本地剪贴板</li>
-<li><strong>Ctrl+V</strong> 粘贴图片（用于 Claude Code 等工具）</li>
-</ol>
-<p>本文涵盖这三个功能的实现，包括过程中遇到的隐蔽 bug。</p>
-<h2>架构概述</h2>
-<p>整体架构：浏览器中的 xterm.js 通过 WebSocket 连接到后端，后端运行带 PTY 的 <code>docker exec</code>。容器内，tmux 提供会话持久化，Claude Code 作为主要应用运行。</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>浏览器 (xterm.js) &#x3C;--WebSocket--> API 服务器 &#x3C;--docker exec--> 容器 (tmux + Claude Code)</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-          </svg>
-          <span class="copy-text">Copy</span>
-        </button>
-      </div><p>挑战在于打通浏览器 API 和远程终端环境之间的鸿沟。</p>
-<h2>1. Shift+Enter 多行输入</h2>
-<p>用户期望 Shift+Enter 能插入换行而不执行命令。这在聊天应用和代码编辑器中是标准行为。</p>
-<h3>解决方案：映射到 Alt+Enter</h3>
-<p>Zsh 原生支持 Alt+Enter（Esc+Return）插入字面换行符。转义序列是 <code>\x1b\r</code>。</p>
-
-</div><div class="lang-en" lang="en">
+      </div><div class="lang-en" lang="en">
 <h3>The Double Newline Bug</h3>
 <p>The first implementation only blocked <code>keydown</code>:</p>
 
@@ -158,11 +134,7 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><div class="lang-zh" lang="zh-CN">
-<h3>双重换行的 Bug</h3>
-<p>最初的实现只阻止了 <code>keydown</code>：</p>
-
-</div><div class="lang-en" lang="en">
+      </div><div class="lang-en" lang="en">
 <p><strong>Problem:</strong> Two newlines appeared instead of one.</p>
 <p><strong>Why:</strong> The handler only blocked <code>keydown</code>, but <code>keypress</code> and <code>keyup</code> events still fired, triggering additional input processing.</p>
 <p><strong>Fix:</strong> Block all event types, but only send the escape sequence on <code>keydown</code>:</p>
@@ -184,12 +156,7 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><div class="lang-zh" lang="zh-CN">
-<p><strong>问题：</strong> 出现两个换行而不是一个。</p>
-<p><strong>原因：</strong> 处理程序只阻止了 <code>keydown</code>，但 <code>keypress</code> 和 <code>keyup</code> 事件仍然触发，导致额外的输入处理。</p>
-<p><strong>修复：</strong> 阻止所有事件类型，但只在 <code>keydown</code> 时发送转义序列。</p>
-
-</div><div class="lang-en" lang="en">
+      </div><div class="lang-en" lang="en">
 <h2>2. tmux Yank to Local Clipboard</h2>
 <p>When you select text in tmux copy mode and press <code>y</code> to yank, you expect it in your system clipboard. But by default, tmux&#39;s clipboard is isolated inside the container.</p>
 <h3>The Solution: OSC 52 Escape Sequences</h3>
@@ -205,14 +172,7 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><div class="lang-zh" lang="zh-CN">
-<h2>2. tmux 复制到本地剪贴板</h2>
-<p>在 tmux 复制模式中选择文本并按 <code>y</code> 复制时，你期望内容出现在系统剪贴板中。但默认情况下，tmux 的剪贴板被隔离在容器内。</p>
-<h3>解决方案：OSC 52 转义序列</h3>
-<p>OSC 52 是一种终端转义序列，告诉终端模拟器设置系统剪贴板。现代终端（iTerm2、Windows Terminal 等）都支持它，xterm.js 通过 <code>@xterm/addon-clipboard</code> 也支持。</p>
-<p><strong>第一步：</strong> 配置 tmux 发送 OSC 52：</p>
-
-</div><div class="lang-en" lang="en">
+      </div><div class="lang-en" lang="en">
 <p><strong>Step 2:</strong> Add the ClipboardAddon to xterm.js:</p>
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">import</span><span style="color:#24292E"> { ClipboardAddon } </span><span style="color:#d73948">from</span><span style="color:#032F62"> "@xterm/addon-clipboard"</span><span style="color:#24292E">;</span></span>
@@ -238,10 +198,7 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><div class="lang-zh" lang="zh-CN">
-<p><strong>第二步：</strong> 在 xterm.js 中添加 ClipboardAddon：</p>
-
-</div><div class="lang-en" lang="en">
+      </div><div class="lang-en" lang="en">
 <h3>The Selection Type Gotcha</h3>
 <p>The default ClipboardAddon only accepts selection type <code>&quot;c&quot;</code> (clipboard). But tmux sends an empty selection type. The custom provider above accepts any selection type, which fixes the issue.</p>
 <p><strong>Debugging tip:</strong> Add logging to see what tmux sends:</p>
@@ -257,12 +214,7 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><div class="lang-zh" lang="zh-CN">
-<h3>选择类型的坑</h3>
-<p>默认的 ClipboardAddon 只接受选择类型 <code>&quot;c&quot;</code>（剪贴板）。但 tmux 发送的是空的选择类型。上面的自定义 provider 接受任何选择类型，解决了这个问题。</p>
-<p><strong>调试技巧：</strong> 添加日志查看 tmux 发送的内容。</p>
-
-</div><div class="lang-en" lang="en">
+      </div><div class="lang-en" lang="en">
 <h2>3. Ctrl+V Image Paste for Claude Code</h2>
 <p>Claude Code supports pasting images with Ctrl+V. On a local terminal, it reads from the system clipboard. But in a web terminal, we need to:</p>
 <ol>
@@ -284,20 +236,7 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><div class="lang-zh" lang="zh-CN">
-<h2>3. Ctrl+V 图片粘贴支持 Claude Code</h2>
-<p>Claude Code 支持用 Ctrl+V 粘贴图片。在本地终端，它从系统剪贴板读取。但在 Web 终端中，我们需要：</p>
-<ol>
-<li>在浏览器中拦截 Ctrl+V</li>
-<li>从浏览器剪贴板读取图片</li>
-<li>传输到容器</li>
-<li>设置容器的 X 剪贴板</li>
-<li>向 Claude Code 发送 Ctrl+V</li>
-</ol>
-<h3>容器配置</h3>
-<p>容器需要 X 剪贴板支持，即使在无头模式下：</p>
-
-</div><div class="lang-en" lang="en">
+      </div><div class="lang-en" lang="en">
 <h3>Frontend: Intercept Ctrl+V</h3>
 <p>On Mac, Cmd+V is for text paste, Ctrl+V is for image paste to Claude Code:</p>
 
@@ -330,11 +269,7 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><div class="lang-zh" lang="zh-CN">
-<h3>前端：拦截 Ctrl+V</h3>
-<p>在 Mac 上，Cmd+V 用于文本粘贴，Ctrl+V 用于向 Claude Code 粘贴图片。</p>
-
-</div><div class="lang-en" lang="en">
+      </div><div class="lang-en" lang="en">
 <h3>Backend: Set Container Clipboard</h3>
 <p>The backend receives the image, copies it to the container, and sets the X clipboard:</p>
 
@@ -367,11 +302,7 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><div class="lang-zh" lang="zh-CN">
-<h3>后端：设置容器剪贴板</h3>
-<p>后端接收图片，复制到容器，并设置 X 剪贴板。</p>
-
-</div><div class="lang-en" lang="en">
+      </div><div class="lang-en" lang="en">
 <h3>Critical: DISPLAY Environment Variable</h3>
 <p>The shell session must have <code>DISPLAY=:99</code> set so Claude Code can find the X clipboard:</p>
 
@@ -384,11 +315,7 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><div class="lang-zh" lang="zh-CN">
-<h3>关键：DISPLAY 环境变量</h3>
-<p>shell 会话必须设置 <code>DISPLAY=:99</code>，这样 Claude Code 才能找到 X 剪贴板。</p>
-
-</div><div class="lang-en" lang="en">
+      </div><div class="lang-en" lang="en">
 <h3>The xclip Persistence Problem</h3>
 <p>When you run <code>docker exec ... xclip -i</code>, xclip forks into the background to serve clipboard requests. But when docker exec exits, the forked process may be killed.</p>
 <p><strong>Solution:</strong> Use detached mode (<code>docker exec -d</code>) so xclip persists:</p>
@@ -406,18 +333,9 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><div class="lang-zh" lang="zh-CN">
-<h3>xclip 持久化问题</h3>
-<p>当运行 <code>docker exec ... xclip -i</code> 时，xclip 会 fork 到后台来响应剪贴板请求。但当 docker exec 退出时，fork 的进程可能被杀死。</p>
-<p><strong>解决方案：</strong> 使用分离模式（<code>docker exec -d</code>）让 xclip 持续运行。</p>
-
-</div><div class="lang-en" lang="en">
+      </div><div class="lang-en" lang="en">
 <h2>Complete Key Handler</h2>
 <p>Here&#39;s the full <code>attachCustomKeyEventHandler</code> implementation combining all three features:</p>
-
-</div><div class="lang-zh" lang="zh-CN">
-<h2>完整的按键处理器</h2>
-<p>以下是结合三个功能的完整 <code>attachCustomKeyEventHandler</code> 实现：</p>
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">terminal.</span><span style="color:#6F42C1">attachCustomKeyEventHandler</span><span style="color:#24292E">((</span><span style="color:#c25408">ev</span><span style="color:#24292E">) </span><span style="color:#d73948">=></span><span style="color:#24292E"> {</span></span>
 <span class="line"><span style="color:#6A737D">  // 1. Shift+Enter for multiline input</span></span>
@@ -498,21 +416,6 @@
 </li>
 </ol>
 
-</div><div class="lang-zh" lang="zh-CN">
-<h2>要点总结</h2>
-<ol>
-<li><p><strong>使用原生 shell 绑定</strong> - Zsh 的 Alt+Enter（<code>\x1b\r</code>）是实现多行输入的正确方式。</p>
-</li>
-<li><p><strong>阻止所有事件类型</strong> - 拦截按键时，对所有事件类型（keydown、keyup、keypress）返回 <code>false</code>，不仅仅是 keydown。</p>
-</li>
-<li><p><strong>OSC 52 打通剪贴板</strong> - tmux 的 <code>set-clipboard on</code> 加上 xterm.js ClipboardAddon 实现复制到系统剪贴板。</p>
-</li>
-<li><p><strong>Xvfb + xclip 实现无头剪贴板</strong> - 容器需要虚拟 X 服务器来进行剪贴板操作。</p>
-</li>
-<li><p><strong>docker exec -d 保持进程存活</strong> - 通过 docker exec 启动的后台进程可能在 exec 返回时死掉。使用 <code>-d</code> 让需要持续运行的进程存活。</p>
-</li>
-</ol>
-
 </div>
       </div>
     </article>
@@ -523,7 +426,6 @@
     </footer>
   </div>
   <script src="/js/copy-code.js" defer></script>
-  <script src="/js/lang-toggle.js"></script>
   <script src="/js/search.js"></script>
   <script>
     // Let readers open diagrams full size (wide figures get small on phones)

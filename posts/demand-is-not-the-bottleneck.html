@@ -1,20 +1,19 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Demand Isn't Scarce. Saying It Is. - Shiqi Mei</title>
   <script>
-    // Pick the language before the first paint, so the post does not appear empty and then jump
-    // when js/lang-toggle.js runs (?lang= wins, then the saved choice, then English)
+    // Old links picked the language with ?lang=; each language now has its own address
     try {
-      var q = new URLSearchParams(location.search).get('lang');
-      var l = q === 'zh' || q === 'en' ? q : localStorage.getItem('preferredLang') === 'zh' ? 'zh' : 'en';
-    } catch (e) { l = 'en'; }
-    document.documentElement.setAttribute('data-lang', l);
-    if (l === 'zh') document.documentElement.lang = 'zh-CN';
+      if (new URLSearchParams(location.search).get('lang') === 'zh') location.replace('/zh/posts/demand-is-not-the-bottleneck' + location.hash);
+    } catch (e) {}
   </script>
   <link rel="canonical" href="https://shiqimei.github.io/posts/demand-is-not-the-bottleneck">
+  <link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/demand-is-not-the-bottleneck">
+  <link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/demand-is-not-the-bottleneck">
+  <link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/demand-is-not-the-bottleneck">
   <meta name="description" content="Agents today are a donkey at a millstone: one lash, one lap. It looks like human demand is the limit. It isn't. Demand is everywhere. What's scarce is the human bandwidth to say it.">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Shiqi Mei">
@@ -35,7 +34,7 @@
   <meta name="twitter:description" content="Agents today are a donkey at a millstone: one lash, one lap. It looks like human demand is the limit. It isn't. Demand is everywhere. What's scarce is the human bandwidth to say it.">
   <meta name="twitter:image" content="https://shiqimei.github.io/images/demand-is-not-the-bottleneck/social-card.png">
   <meta name="twitter:image:alt" content="Demand Isn't Scarce. Saying It Is.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://shiqimei.github.io/posts/demand-is-not-the-bottleneck#article","mainEntityOfPage":"https://shiqimei.github.io/posts/demand-is-not-the-bottleneck","url":"https://shiqimei.github.io/posts/demand-is-not-the-bottleneck","headline":"Demand Isn't Scarce. Saying It Is.","description":"Agents today are a donkey at a millstone: one lash, one lap. It looks like human demand is the limit. It isn't. Demand is everywhere. What's scarce is the human bandwidth to say it.","datePublished":"2026-11-29","inLanguage":"en","author":{"@type":"Person","@id":"https://shiqimei.github.io/#person","name":"Shiqi Mei","url":"https://shiqimei.github.io/"},"image":"https://shiqimei.github.io/images/demand-is-not-the-bottleneck/social-card.png","isPartOf":{"@id":"https://shiqimei.github.io/#website"},"workTranslation":{"@type":"BlogPosting","inLanguage":"zh-CN","url":"https://shiqimei.github.io/posts/demand-is-not-the-bottleneck?lang=zh"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://shiqimei.github.io/posts/demand-is-not-the-bottleneck#article","mainEntityOfPage":"https://shiqimei.github.io/posts/demand-is-not-the-bottleneck","url":"https://shiqimei.github.io/posts/demand-is-not-the-bottleneck","headline":"Demand Isn't Scarce. Saying It Is.","description":"Agents today are a donkey at a millstone: one lash, one lap. It looks like human demand is the limit. It isn't. Demand is everywhere. What's scarce is the human bandwidth to say it.","datePublished":"2026-11-29","inLanguage":"en","author":{"@type":"Person","@id":"https://shiqimei.github.io/#person","name":"Shiqi Mei","url":"https://shiqimei.github.io/"},"image":"https://shiqimei.github.io/images/demand-is-not-the-bottleneck/social-card.png","isPartOf":{"@id":"https://shiqimei.github.io/#website"},"workTranslation":{"@type":"BlogPosting","@id":"https://shiqimei.github.io/zh/posts/demand-is-not-the-bottleneck#article","inLanguage":"zh-CN","url":"https://shiqimei.github.io/zh/posts/demand-is-not-the-bottleneck"}}</script>
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -69,8 +68,8 @@
         <p class="post-meta"><span>Nov 29, 2026</span></p>
         <h1 class="post-title">Demand Isn't Scarce. Saying It Is.</h1>
         <div class="lang-toggle visible" id="langToggle" role="group" aria-label="Language / 语言">
-          <button type="button" data-lang="en" lang="en" class="active" aria-pressed="true">English</button>
-          <button type="button" data-lang="zh" lang="zh-CN" aria-pressed="false">中文</button>
+          <a href="/posts/demand-is-not-the-bottleneck" hreflang="en" lang="en" class="active" aria-current="page">English</a>
+          <a href="/zh/posts/demand-is-not-the-bottleneck" hreflang="zh" lang="zh-CN">中文</a>
         </div>
       </header>
 
@@ -128,59 +127,6 @@
 <p>Once agents are proactive, the biggest risk is busywork: padding the task count, polishing things nobody cares about.</p>
 <p>So only look at outcomes and acceptance rate. When acceptance drops, turn the agent&#39;s proactivity down automatically.</p>
 
-</div><div class="lang-zh" lang="zh-CN">
-<h2>瓶颈换地方了</h2>
-<p>半年前，甚至一年前，用 agent 最难的是两件事：说清楚要什么，确认它做对了。</p>
-<p>现在这个问题基本解决了。Orca、Herdr、Fennec、T3Code 这类 ADE 把任务派发变成了异步的：派出去，去忙别的，回来看结果。说清楚和验收还是要人做，但已经不卡人了。</p>
-<p>那现在卡在哪？</p>
-<h2>拉磨的驴</h2>
-<p>现在的 agent 就和拉磨的驴一样。打一鞭子，走一圈；再打一鞭子，再走一圈。</p>
-<p>只要人停下来，agent 就不会真的推进这件事。人睡觉，它停；人开会，它停；人想不出下一个需求，它也停。</p>
-<p>所以看起来，瓶颈是人的需求有限，人的产能也有限。</p>
-<img class="illustration" src="/images/demand-is-not-the-bottleneck/donkey-millstone.svg" alt="左：人挥一鞭子，驴绕着磨盘走一圈。右：人睡着了，驴就站着不动。" width="760" height="330" loading="lazy" decoding="async">
-
-<h2>需求真的有限吗？</h2>
-<p>我一开始也是这么想的。但仔细看一下，需求其实到处都是：</p>
-<ul>
-<li>用户反馈，Discord 里的抱怨</li>
-<li>崩溃日志、报错</li>
-<li>往下掉的指标</li>
-<li>挂掉的 CI</li>
-<li>该升级的依赖</li>
-<li>竞品刚发的功能</li>
-<li>代码里越堆越多的坏味道</li>
-</ul>
-<p>这些全都是真实的需求。问题是，它们要变成 agent 的任务，必须先经过一个人：<strong>看到它，想清楚，写下来</strong>。</p>
-<p>所以有限的不是需求，是<strong>人“说出需求”的带宽</strong>。所有任务都要挤过这一根细管子。</p>
-<img class="illustration" src="/images/demand-is-not-the-bottleneck/narrow-pipe.svg" alt="反馈、崩溃、下滑的指标、失败的 CI、过期的依赖都涌进一个漏斗，漏斗的细颈是一个人，只有一点点流到 agent 那里，agent 们闲着。" width="760" height="330" loading="lazy" decoding="async">
-
-<h2>那 ralph loop 和 goal 呢？</h2>
-<p>有人会问：不是已经有 ralph loop、goal 这种驱动 agent 长期执行的范式了吗？</p>
-<p>这个有两个问题。</p>
-<p>首先，goal 要定义得特别清楚。清楚的 goal 从哪来？还是来自人，还是要人把需求说清楚。管子还是那根管子。</p>
-<p>其次，goal 跑久了会跑偏。一个长循环里，agent 只看得到自己的上下文，自己给自己打分，跑得越久，离你真正想要的越远。</p>
-<h2>让 agent 自己去接需求</h2>
-<p>所以解法不是让人说出更多需求，而是绕开这根管子：让 agent 直接接上需求的源头。</p>
-<p>人从“写需求”变成“挑需求”。agent 盯着这些信号，不停地提案；人只需要批准、否决，或者补一句。</p>
-<p>这样的好处是？</p>
-<p>第一，挑比写便宜太多了。写一个需求要把前因后果想清楚；挑一个只要看一眼，手机上划一下就行。</p>
-<p>第二，人停下来，事情不停。人睡觉的时候，提案在排队；人醒了，花五分钟挑一遍，agent 又能跑一整天。</p>
-<p>第三，每次否决附一句理由，就会沉淀成品味。时间长了，agent 提的越来越对胃口，要否的越来越少。</p>
-<p>人最后只保留两样东西：方向和否决权。</p>
-<img class="illustration" src="/images/demand-is-not-the-bottleneck/human-picks.svg" alt="拿着章程的 owner agent 读取信号，把提案卡片递给拿着手机的人。批准的卡片交给干活的 agent，否决的卡片连同理由记进品味笔记本。" width="760" height="360" loading="lazy" decoding="async">
-
-<h2>怎么不跑偏</h2>
-<p>goal 的两个问题，用同一个办法解决：</p>
-<ul>
-<li>不写一个精确的 goal，写一份章程：为谁做、什么重要、什么不做。章程不用很精确，具体做什么交给信号决定。</li>
-<li>不跑一个长循环，跑很多短任务，每个做完都对一遍章程。</li>
-<li>每个提案必须引用触发它的真实信号：哪条反馈、哪个崩溃、哪个指标。没有信号，就不提。</li>
-<li>成败看外部结果和人的采纳率，不看 agent 自己说“做完了”。</li>
-</ul>
-<h2>要防驴自己转圈</h2>
-<p>agent 主动起来以后，最大的风险是瞎忙：刷任务数，改没人在乎的东西。</p>
-<p>所以只看结果和采纳率。采纳率掉下来，就自动调低它的主动程度。</p>
-
 </div>
       </div>
     </article>
@@ -191,7 +137,6 @@
     </footer>
   </div>
   <script src="/js/copy-code.js" defer></script>
-  <script src="/js/lang-toggle.js"></script>
   <script src="/js/search.js"></script>
   <script>
     // Let readers open diagrams full size (wide figures get small on phones)

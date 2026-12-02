@@ -49,12 +49,14 @@
     fetch(basePath + 'search-index.json')
       .then(res => res.json())
       .then(data => {
+        // On a Chinese page (under /zh/), results open the Chinese version when there is one
+        const zh = document.documentElement.lang.startsWith('zh');
         data.forEach(item => {
           searchIndex.push({
             title: item.title,
             excerpt: item.excerpt,
             date: item.date,
-            url: basePath + item.url
+            url: basePath + (zh && item.zhUrl ? item.zhUrl : item.url)
           });
         });
       })

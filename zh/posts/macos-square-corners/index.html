@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Removing Rounded Corners and Window Borders on macOS - Shiqi Mei</title>
+  <script>
+    // Old links picked the language with ?lang=; each language now has its own address
+    try {
+      if (new URLSearchParams(location.search).get('lang') === 'en') location.replace('/posts/macos-square-corners' + location.hash);
+    } catch (e) {}
+  </script>
+  <link rel="canonical" href="https://shiqimei.github.io/zh/posts/macos-square-corners">
+  <link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/macos-square-corners">
+  <link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/macos-square-corners">
+  <link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/macos-square-corners">
+  <meta name="description" content="macOS 以其圆角窗口和微妙的 1px 窗口边框著称。虽然对大多数用户来说这很美观，但有些人更喜欢更锐利、更实用的外观——尤其是在使用 WezTerm 等深色主题终端模拟器时。">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Shiqi Mei">
+  <meta property="og:title" content="Removing Rounded Corners and Window Borders on macOS">
+  <meta property="og:description" content="macOS 以其圆角窗口和微妙的 1px 窗口边框著称。虽然对大多数用户来说这很美观，但有些人更喜欢更锐利、更实用的外观——尤其是在使用 WezTerm 等深色主题终端模拟器时。">
+  <meta property="og:url" content="https://shiqimei.github.io/zh/posts/macos-square-corners">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="article:published_time" content="2026-01-03">
+  <meta property="og:image" content="https://shiqimei.github.io/images/og/macos-square-corners.png">
+  <meta property="og:image:secure_url" content="https://shiqimei.github.io/images/og/macos-square-corners.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Removing Rounded Corners and Window Borders on macOS">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Removing Rounded Corners and Window Borders on macOS">
+  <meta name="twitter:description" content="macOS 以其圆角窗口和微妙的 1px 窗口边框著称。虽然对大多数用户来说这很美观，但有些人更喜欢更锐利、更实用的外观——尤其是在使用 WezTerm 等深色主题终端模拟器时。">
+  <meta name="twitter:image" content="https://shiqimei.github.io/images/og/macos-square-corners.png">
+  <meta name="twitter:image:alt" content="Removing Rounded Corners and Window Borders on macOS">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://shiqimei.github.io/zh/posts/macos-square-corners#article","mainEntityOfPage":"https://shiqimei.github.io/zh/posts/macos-square-corners","url":"https://shiqimei.github.io/zh/posts/macos-square-corners","headline":"Removing Rounded Corners and Window Borders on macOS","datePublished":"2026-01-03","inLanguage":"zh-CN","author":{"@type":"Person","@id":"https://shiqimei.github.io/#person","name":"Shiqi Mei","url":"https://shiqimei.github.io/"},"isPartOf":{"@id":"https://shiqimei.github.io/#website"},"translationOfWork":{"@type":"BlogPosting","@id":"https://shiqimei.github.io/posts/macos-square-corners#article","inLanguage":"en","url":"https://shiqimei.github.io/posts/macos-square-corners"}}</script>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="alternate" type="application/rss+xml" hreflang="en" title="Shiqi Mei (English)" href="/feed.xml">
+  <link rel="alternate" type="application/rss+xml" hreflang="zh" title="Shiqi Mei（中文）" href="/zh/feed.xml">
+</head>
+<body>
+  <div class="container">
+    <header class="site-header">
+      <a class="brand" href="/zh/">
+        <svg class="brand-mark sketch" viewBox="0 0 32 32" aria-hidden="true"><path class="clay" d="M28.3 16.1l-.5 2.5 -1 2.5 -1.3 2.1 -1.7 1.9 -2 1.5 -2.2 1.2 -2.3 .8 -2.1 .1 -2.2-.4 -2.1-1 -1.9-1.3 -1.8-1.7 -1.5-2.1 -1.1-2.3 -.6-2.6 -.2-2.4 .4-2.5 .8-2.4 1.4-2.2 1.9-2 2.2-1.4 2.4-.9 2.5-.2 2.4 .3 2.6 .8 2.2 1.3 2.1 1.6 1.7 1.9 1.2 2.1 .6 2.4z"/><path d="M9.7 18.3l.2-.5 .3-.5 .2-.5 .3-.4 .3-.5 .4-.4 .4-.4 .4-.4 .5-.3 .5-.3 .5-.3 .6-.2 .5-.1 .6-.1 .6-.1 .6 0 .5 .1 .6 .2 .6 .2 .5 .3 .5 .3 .4 .3 .5 .4 .4 .4 .3 .4 .3 .5 .3 .4 .3 .5 .2 .5 .2 .5"/></svg>
+        <span>Shiqi Mei</span>
+      </a>
+      <nav class="site-nav">
+        <a href="/zh/" class="nav-link active">Writing</a>
+        <a href="/zh/gists.html" class="nav-link">Gists</a>
+        <a href="/zh/projects.html" class="nav-link">Projects</a>
+        <a href="/zh/about.html" class="nav-link">About</a>
+      </nav>
+      <button type="button" class="search-btn" id="searchBtn" aria-label="Search" aria-keyshortcuts="Meta+K">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+        <span class="search-label">Search</span>
+        <kbd aria-hidden="true">⌘K</kbd>
+      </button>
+    </header>
+
+    <main class="post-main">
+    <article>
+      <header class="post-header">
+        <p class="post-meta"><span>Jan 3, 2026</span></p>
+        <h1 class="post-title">Removing Rounded Corners and Window Borders on macOS</h1>
+        <div class="lang-toggle visible" id="langToggle" role="group" aria-label="Language / 语言">
+          <a href="/posts/macos-square-corners" hreflang="en" lang="en">English</a>
+          <a href="/zh/posts/macos-square-corners" hreflang="zh" lang="zh-CN" class="active" aria-current="page">中文</a>
+        </div>
+      </header>
+
+      <div class="post-content">
+        <img src="/images/macos-square-corners.webp" alt="直角窗口的 macOS" class="post-hero" width="1325" height="834" fetchpriority="high" decoding="async">
+
+<div class="lang-zh" lang="zh-CN">
+<p>macOS 以其圆角窗口和微妙的 1px 窗口边框著称。虽然对大多数用户来说这很美观，但有些人更喜欢更锐利、更实用的外观——尤其是在使用 WezTerm 等深色主题终端模拟器时。</p>
+<p>本指南记录了修改 macOS 系统资源以实现方角窗口和移除窗口边框的过程。</p>
+<h2>前提条件</h2>
+<p>此修改需要禁用 macOS 安全功能。<strong>风险自负。</strong></p>
+<ol>
+<li>启动进入恢复模式（Apple Silicon 按住电源键，Intel 按 Cmd+R）</li>
+<li>从实用工具菜单打开终端</li>
+<li>禁用 SIP：<code>csrutil disable</code></li>
+<li>禁用 Authenticated Root：<code>csrutil authenticated-root disable</code></li>
+<li>重启</li>
+</ol>
+<h2>所需工具</h2>
+<ul>
+<li><strong>ThemeEngine</strong> - 用于编辑 .car（编译资源目录）文件的工具。<a href="https://github.com/jslegendre/ThemeEngine/releases/download/v1.0.0(119)/ThemeEngine.zip">下载</a>。</li>
+<li><strong>ImageMagick</strong> - 用于批量编辑图片：<code>brew install imagemagick</code></li>
+</ul>
+<h2>理解资源结构</h2>
+<p>窗口外观由以下位置的资源控制：</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>/System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car</span></span></code></pre>
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>窗口圆角相关的关键资源：</p>
+<table>
+<thead>
+<tr>
+<th>资源名称</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>WindowFrame_WindowShapeEdges_Regular</code></td>
+<td>标准窗口圆角形状 (1x)</td>
+</tr>
+<tr>
+<td><code>WindowFrame_WindowShapeEdges_Regular@2x</code></td>
+<td>Retina 窗口圆角形状 (2x)</td>
+</tr>
+<tr>
+<td><code>WindowFrame_WindowShapeEdges_Small</code></td>
+<td>小窗口变体</td>
+</tr>
+</tbody></table>
+<h2>提取和修改资源</h2>
+<h3>步骤 1：备份原始文件</h3>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">cp</span><span style="color:#032F62"> /System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car</span><span style="color:#032F62"> ~/Downloads/Aqua.car</span></span></code></pre>
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><h3>步骤 2：在 ThemeEngine 中打开</h3>
+<p>在 ThemeEngine 中打开 <code>~/Downloads/Aqua.car</code>，找到 WindowFrame_WindowShapeEdges 资源。</p>
+<h3>步骤 3：导出并编辑图片</h3>
+<p>导出每个 WindowShapeEdges 图片。原始图片包含：</p>
+<ul>
+<li>透明的中心区域（窗口内容区）</li>
+<li>半透明的角落（产生圆角效果）</li>
+</ul>
+<p>要创建方角，用角落颜色填充整个图片。使用 ImageMagick：</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># 形状图片（用角落颜色填充）</span></span>
+<span class="line"><span style="color:#6F42C1">magick</span><span style="color:#005CC5"> -size</span><span style="color:#032F62"> 54x54</span><span style="color:#032F62"> xc:'graya(255,0.54902)'</span><span style="color:#032F62"> output.png</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 基础图片（完全透明）</span></span>
+<span class="line"><span style="color:#6F42C1">magick</span><span style="color:#005CC5"> -size</span><span style="color:#032F62"> 54x54</span><span style="color:#032F62"> xc:'rgba(0,0,0,0)'</span><span style="color:#032F62"> output.png</span></span></code></pre>
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><h3>步骤 4：导入回 ThemeEngine</h3>
+<p>将编辑后的 PNG 拖回 ThemeEngine 对应的资源槽位，保存（Cmd+Shift+S）。</p>
+<h2>应用修改后的资源</h2>
+<p>在禁用 SIP 和 Authenticated Root 的情况下：</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># 1. 备份当前系统文件</span></span>
+<span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> cp</span><span style="color:#032F62"> /System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car</span><span style="color:#032F62"> ~/Documents/Aqua.car.backup</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 2. 查找并挂载根磁盘</span></span>
+<span class="line"><span style="color:#24292E">ROOT_DISK</span><span style="color:#d73948">=</span><span style="color:#24292E">$(</span><span style="color:#6F42C1">df</span><span style="color:#032F62"> /</span><span style="color:#d73948"> |</span><span style="color:#6F42C1"> tail</span><span style="color:#005CC5"> -1</span><span style="color:#d73948"> |</span><span style="color:#6F42C1"> awk</span><span style="color:#032F62"> '{print $1}'</span><span style="color:#24292E">)</span></span>
+<span class="line"><span style="color:#24292E">BASE_DISK</span><span style="color:#d73948">=</span><span style="color:#24292E">$(</span><span style="color:#005CC5">echo</span><span style="color:#24292E"> $ROOT_DISK </span><span style="color:#d73948">|</span><span style="color:#6F42C1"> sed</span><span style="color:#032F62"> 's/s[0-9]*$//'</span><span style="color:#24292E">)</span></span>
+<span class="line"><span style="color:#6F42C1">mkdir</span><span style="color:#005CC5"> -p</span><span style="color:#032F62"> ~/live_disk_mnt</span></span>
+<span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> mount</span><span style="color:#005CC5"> -o</span><span style="color:#032F62"> nobrowse</span><span style="color:#005CC5"> -t</span><span style="color:#032F62"> apfs</span><span style="color:#24292E"> $BASE_DISK </span><span style="color:#032F62">~/live_disk_mnt</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 3. 复制修改后的 Aqua.car</span></span>
+<span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> cp</span><span style="color:#032F62"> ~/Downloads/Aqua.car</span><span style="color:#032F62"> ~/live_disk_mnt/System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 4. 创建可启动快照</span></span>
+<span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> bless</span><span style="color:#005CC5"> --mount</span><span style="color:#032F62"> ~/live_disk_mnt</span><span style="color:#005CC5"> --bootefi</span><span style="color:#005CC5"> --create-snapshot</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 5. 重启</span></span>
+<span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> shutdown</span><span style="color:#005CC5"> -r</span><span style="color:#032F62"> now</span></span></code></pre>
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><h2>还原修改</h2>
+<p>要恢复原始外观：</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># 复制备份</span></span>
+<span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> cp</span><span style="color:#032F62"> ~/Documents/Aqua.car.backup</span><span style="color:#032F62"> ~/live_disk_mnt/System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 重新 bless 并重启</span></span>
+<span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> bless</span><span style="color:#005CC5"> --mount</span><span style="color:#032F62"> ~/live_disk_mnt</span><span style="color:#005CC5"> --bootefi</span><span style="color:#005CC5"> --create-snapshot</span></span>
+<span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> shutdown</span><span style="color:#005CC5"> -r</span><span style="color:#032F62"> now</span></span></code></pre>
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><p>或者在恢复模式中重新启用 SIP 和 Authenticated Root 来恢复系统完整性。</p>
+<h2>替代方案：JankyBorders</h2>
+<p>如果想要侵入性更小的方法，<a href="https://github.com/FelixKratz/JankyBorders">JankyBorders</a> 可以添加自定义窗口边框（但无法移除原生边框）：</p>
+<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">brew</span><span style="color:#032F62"> install</span><span style="color:#032F62"> FelixKratz/formulae/borders</span></span>
+<span class="line"><span style="color:#6F42C1">borders</span><span style="color:#032F62"> style=square</span><span style="color:#032F62"> active_color=</span><span style="color:#005CC5">0xff000000</span><span style="color:#032F62"> width=</span><span style="color:#005CC5">2.0</span></span></code></pre>
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><h2>参考资料</h2>
+<ul>
+<li><a href="https://github.com/ZimengXiong/osx-square-window-corners">osx-square-window-corners</a></li>
+<li><a href="https://github.com/andres1138/macOS_DisableRoundedWindowCorners">macOS_DisableRoundedWindowCorners</a></li>
+<li><a href="https://github.com/jslegendre/ThemeEngine">ThemeEngine</a></li>
+</ul>
+
+</div>
+      </div>
+    </article>
+    </main>
+
+    <footer class="site-footer">
+      <p>&copy; 2026 Shiqi Mei</p>
+    </footer>
+  </div>
+  <script src="/js/copy-code.js" defer></script>
+  <script src="/js/search.js"></script>
+  <script>
+    // Let readers open diagrams full size (wide figures get small on phones)
+    document.querySelectorAll('.post-content img').forEach(function (img) {
+      if (img.closest('a')) return;
+      var a = document.createElement('a');
+      a.href = img.getAttribute('src');
+      a.className = 'figure-link';
+      a.target = '_blank';
+      a.rel = 'noopener';
+      img.replaceWith(a);
+      a.appendChild(img);
+    });
+  </script>
+</body>
+</html>

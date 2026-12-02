@@ -1,20 +1,19 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Let Agents Act. Humans Decide. - Shiqi Mei</title>
   <script>
-    // Pick the language before the first paint, so the post does not appear empty and then jump
-    // when js/lang-toggle.js runs (?lang= wins, then the saved choice, then English)
+    // Old links picked the language with ?lang=; each language now has its own address
     try {
-      var q = new URLSearchParams(location.search).get('lang');
-      var l = q === 'zh' || q === 'en' ? q : localStorage.getItem('preferredLang') === 'zh' ? 'zh' : 'en';
-    } catch (e) { l = 'en'; }
-    document.documentElement.setAttribute('data-lang', l);
-    if (l === 'zh') document.documentElement.lang = 'zh-CN';
+      if (new URLSearchParams(location.search).get('lang') === 'zh') location.replace('/zh/posts/let-agents-act-humans-decide' + location.hash);
+    } catch (e) {}
   </script>
   <link rel="canonical" href="https://shiqimei.github.io/posts/let-agents-act-humans-decide">
+  <link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/let-agents-act-humans-decide">
+  <link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/let-agents-act-humans-decide">
+  <link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/let-agents-act-humans-decide">
   <meta name="description" content="An agent-native product model developed at Runta: agents own execution, humans own authority, and the system enforces the boundary.">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Shiqi Mei">
@@ -35,7 +34,7 @@
   <meta name="twitter:description" content="An agent-native product model developed at Runta: agents own execution, humans own authority, and the system enforces the boundary.">
   <meta name="twitter:image" content="https://shiqimei.github.io/images/let-agents-act-humans-decide/social-card.png">
   <meta name="twitter:image:alt" content="Let Agents Act. Humans Decide.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://shiqimei.github.io/posts/let-agents-act-humans-decide#article","mainEntityOfPage":"https://shiqimei.github.io/posts/let-agents-act-humans-decide","url":"https://shiqimei.github.io/posts/let-agents-act-humans-decide","headline":"Let Agents Act. Humans Decide.","description":"An agent-native product model developed at Runta: agents own execution, humans own authority, and the system enforces the boundary.","datePublished":"2026-08-12","inLanguage":"en","author":{"@type":"Person","@id":"https://shiqimei.github.io/#person","name":"Shiqi Mei","url":"https://shiqimei.github.io/"},"image":"https://shiqimei.github.io/images/let-agents-act-humans-decide/social-card.png","isPartOf":{"@id":"https://shiqimei.github.io/#website"},"workTranslation":{"@type":"BlogPosting","inLanguage":"zh-CN","url":"https://shiqimei.github.io/posts/let-agents-act-humans-decide?lang=zh"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://shiqimei.github.io/posts/let-agents-act-humans-decide#article","mainEntityOfPage":"https://shiqimei.github.io/posts/let-agents-act-humans-decide","url":"https://shiqimei.github.io/posts/let-agents-act-humans-decide","headline":"Let Agents Act. Humans Decide.","description":"An agent-native product model developed at Runta: agents own execution, humans own authority, and the system enforces the boundary.","datePublished":"2026-08-12","inLanguage":"en","author":{"@type":"Person","@id":"https://shiqimei.github.io/#person","name":"Shiqi Mei","url":"https://shiqimei.github.io/"},"image":"https://shiqimei.github.io/images/let-agents-act-humans-decide/social-card.png","isPartOf":{"@id":"https://shiqimei.github.io/#website"},"workTranslation":{"@type":"BlogPosting","@id":"https://shiqimei.github.io/zh/posts/let-agents-act-humans-decide#article","inLanguage":"zh-CN","url":"https://shiqimei.github.io/zh/posts/let-agents-act-humans-decide"}}</script>
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -69,8 +68,8 @@
         <p class="post-meta"><span>Aug 12, 2026</span></p>
         <h1 class="post-title">Let Agents Act. Humans Decide.</h1>
         <div class="lang-toggle visible" id="langToggle" role="group" aria-label="Language / 语言">
-          <button type="button" data-lang="en" lang="en" class="active" aria-pressed="true">English</button>
-          <button type="button" data-lang="zh" lang="zh-CN" aria-pressed="false">中文</button>
+          <a href="/posts/let-agents-act-humans-decide" hreflang="en" lang="en" class="active" aria-current="page">English</a>
+          <a href="/zh/posts/let-agents-act-humans-decide" hreflang="zh" lang="zh-CN">中文</a>
         </div>
       </header>
 
@@ -89,29 +88,12 @@
 <h2>What Agent-Native Actually Means</h2>
 <p>Human-native software routes work through a person-driven UI.</p>
 
-</div><div class="lang-zh" lang="zh-CN">
-<h2>聊天框里的 API Key</h2>
-<p>今天的 Agent 已经能执行命令和调用工具。但注册账号、寻找设置页、复制 key，以及回到聊天框回复「好了」，仍然要靠用户完成。</p>
-<p>瓶颈已经不在 Agent 的执行能力，而在于人类原生的产品仍然让用户充当集成层。</p>
-<p>在 <a href="https://runta.com">Runta</a>，我是从一个简单前提开始的：去掉这层人工接力。Agent 应该持续执行，直到遇到一个只能由用户决定的节点。</p>
-<p>这套分工贯穿 device login、secret authorization 和 onboarding：</p>
-<ul>
-<li>Agent 执行。</li>
-<li>人类授权。</li>
-<li>Runta 强制执行边界。</li>
-</ul>
-<h2>Agent 原生到底是什么</h2>
-<p>人类原生的软件通过人来驾驶 UI。</p>
-
-</div><img class="on-paper" src="/images/let-agents-act-humans-decide/human-native-path.svg" alt="Human-native control path: the human carries the workflow through the UI to the backend" data-alt-zh="以人为本的控制路径：人通过界面把工作流交给后端执行" style="width:100%;max-width:700px;margin:1.5rem 0;" width="1072" height="250" fetchpriority="high" decoding="async">
+</div><img class="on-paper" src="/images/let-agents-act-humans-decide/human-native-path.svg" alt="Human-native control path: the human carries the workflow through the UI to the backend" style="width:100%;max-width:700px;margin:1.5rem 0;" width="1072" height="250" fetchpriority="high" decoding="async">
 
 <div class="lang-en" lang="en">
 <p>Agent-native software moves execution to machine interfaces. The agent stays on the main path. When a step needs a credential or approval, Runta opens a UI for the human, then returns control to the agent.</p>
 
-</div><div class="lang-zh" lang="zh-CN">
-<p>Agent 原生软件则把执行交给机器接口，Agent 始终在主路径上。遇到需要 credential 或 approval 的节点时，Runta 为用户打开 UI；用户完成操作后，控制权回到 Agent。</p>
-
-</div><img class="on-paper" src="/images/let-agents-act-humans-decide/agent-native-path.svg" alt="Agent-native control path: the agent works through a CLI or API, Runta gates execution, and the human approves in the UI" data-alt-zh="以 agent 为本的控制路径：agent 通过 CLI 或 API 执行，Runta 把关，人在界面里批准" style="width:100%;max-width:700px;margin:1.5rem 0;" width="1072" height="330" loading="lazy" decoding="async">
+</div><img class="on-paper" src="/images/let-agents-act-humans-decide/agent-native-path.svg" alt="Agent-native control path: the agent works through a CLI or API, Runta gates execution, and the human approves in the UI" style="width:100%;max-width:700px;margin:1.5rem 0;" width="1072" height="330" loading="lazy" decoding="async">
 
 <div class="lang-en" lang="en">
 <h2>Identity Without Credential Copy-Paste</h2>
@@ -119,37 +101,19 @@
 <p>The old flow sent the user to the Runta dashboard to find the settings page, create an API key, copy it into a terminal, run <code>export RUNTA_TOKEN=...</code>, and only then use the CLI. The user carried state between the product and the agent, while a long-lived credential passed through both the clipboard and agent context. It was the opposite of agent-native.</p>
 <p>The agent runs <code>runta login</code>. The CLI creates a short-lived request, opens a trusted Runta page, and polls. The user approves or denies it. On approval, Runta performs a one-time exchange and the CLI stores the credential with owner-only permissions. It never prints the credential.</p>
 
-</div><div class="lang-zh" lang="zh-CN">
-<h2>不复制 Credential 的身份授权</h2>
-<p>我先从 <code>runta login</code> 开始落地。</p>
-<p>旧流程要求用户打开 Runta Dashboard，找到设置页，创建 API key，把它复制到终端，执行 <code>export RUNTA_TOKEN=...</code>，然后才能使用 CLI。用户负责在产品与 Agent 之间搬运状态，长期 credential 也同时经过剪贴板和 Agent 上下文。这恰恰是最不 Agent-native 的流程。</p>
-<p>Agent 执行 <code>runta login</code>。CLI 创建短期请求，打开可信的 Runta 页面并持续轮询。用户批准或拒绝。批准后，Runta 完成一次性交换，CLI 以仅文件所有者可读的权限保存 credential，并且从不打印它。</p>
-
 </div><div class="lang-en" lang="en">
 <h2>Capabilities, Not Credentials</h2>
 <p>External APIs exposed the harder problem. A key in an environment variable or <code>.env</code> file is still visible to an agent with shell access. “Do not print the key” is a prompt instruction, not a security boundary.</p>
 <p>For Runta secret authorization, the agent defines the secret&#39;s intended use and opens an approval page containing only that metadata. The user reviews the scope and enters the value directly into Runta. The credential never returns to the CLI or agent.</p>
 <p>The agent waits on structured status and resumes when the user finishes. The human makes the decision; the system carries the state. A secret store answers where a key is. A capability defines what a workload may do.</p>
 
-</div><div class="lang-zh" lang="zh-CN">
-<h2>Capability，而不是 Credential</h2>
-<p>外部 API 暴露了更难的问题。只要 Agent 拥有 shell，把 key 放进环境变量或 <code>.env</code> 文件就仍然对它可见。「不要输出 key」只是一条提示词，不是安全边界。</p>
-<p>在 Runta secret authorization 中，Agent 定义 secret 的用途，并打开只包含这些元数据的审批页。用户检查范围，直接在 Runta 中填写真实值。Credential 永远不会返回 CLI 或 Agent。</p>
-<p>Agent 等待结构化状态，并在用户完成操作后继续。人类负责决定，系统负责传递状态。Secret store 解决 key 放在哪里；capability 限制 workload 能做什么。</p>
-
-</div><img class="on-paper" src="/images/let-agents-act-humans-decide/capability-not-credential.svg" alt="Capabilities, not credentials: the human enters the secret, Runta passes it to the external API, and the secret never reaches the agent" data-alt-zh="给能力，不给凭证：人输入密钥，Runta 交给外部 API，密钥从不经过 agent" style="width:100%;max-width:700px;margin:1.5rem 0;" width="1060" height="430" loading="lazy" decoding="async">
+</div><img class="on-paper" src="/images/let-agents-act-humans-decide/capability-not-credential.svg" alt="Capabilities, not credentials: the human enters the secret, Runta passes it to the external API, and the secret never reaches the agent" style="width:100%;max-width:700px;margin:1.5rem 0;" width="1060" height="430" loading="lazy" decoding="async">
 
 <div class="lang-en" lang="en">
 <p>The agent invokes tools, waits on state, retries, verifies readiness, and carries the task to completion. The human sets the goal and approves changes in authority.</p>
 <p>Runta turns those decisions into enforced capabilities without exposing credentials or making the user carry workflow state.</p>
 <p>At Runta, I led this model from premise to implementation:</p>
 <p><strong>Agents execute. Humans authorize. Runta enforces.</strong></p>
-
-</div><div class="lang-zh" lang="zh-CN">
-<p>Agent 调用工具、等待状态、重试、验证 readiness，并把任务推进到完成。人类设定目标，并批准权限变化。</p>
-<p>Runta 把这些决定变成系统实际执行的 capability，同时避免 credential 暴露，也不让用户负责传递工作流状态。</p>
-<p>这套模型最终由我在 Runta 主导落地：</p>
-<p><strong>Agent 执行。人类授权。Runta 强制执行。</strong></p>
 
 </div>
       </div>
@@ -161,7 +125,6 @@
     </footer>
   </div>
   <script src="/js/copy-code.js" defer></script>
-  <script src="/js/lang-toggle.js"></script>
   <script src="/js/search.js"></script>
   <script>
     // Let readers open diagrams full size (wide figures get small on phones)

@@ -2,581 +2,428 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://shiqimei.github.io/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/"/>
+  </url>
+  <url>
+    <loc>https://shiqimei.github.io/zh/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/"/>
   </url>
   <url>
     <loc>https://shiqimei.github.io/about.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/about.html"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/about.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/about.html"/>
+  </url>
+  <url>
+    <loc>https://shiqimei.github.io/zh/about.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/about.html"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/about.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/about.html"/>
   </url>
   <url>
     <loc>https://shiqimei.github.io/gists.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/gists.html"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/gists.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/gists.html"/>
+  </url>
+  <url>
+    <loc>https://shiqimei.github.io/zh/gists.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/gists.html"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/gists.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/gists.html"/>
   </url>
   <url>
     <loc>https://shiqimei.github.io/projects.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/projects.html"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/projects.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/projects.html"/>
   </url>
   <url>
-    <loc>https://shiqimei.github.io/posts/demand-is-not-the-bottleneck?lang=en</loc>
-    <lastmod>2026-11-29</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/demand-is-not-the-bottleneck?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/demand-is-not-the-bottleneck?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/demand-is-not-the-bottleneck"/>
-  </url>
-  <url>
-    <loc>https://shiqimei.github.io/posts/demand-is-not-the-bottleneck?lang=zh</loc>
-    <lastmod>2026-11-29</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/demand-is-not-the-bottleneck?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/demand-is-not-the-bottleneck?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/demand-is-not-the-bottleneck"/>
+    <loc>https://shiqimei.github.io/zh/projects.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/projects.html"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/projects.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/projects.html"/>
   </url>
   <url>
     <loc>https://shiqimei.github.io/posts/demand-is-not-the-bottleneck</loc>
     <lastmod>2026-11-29</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/demand-is-not-the-bottleneck?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/demand-is-not-the-bottleneck?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/demand-is-not-the-bottleneck"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/demand-is-not-the-bottleneck"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/demand-is-not-the-bottleneck"/>
   </url>
   <url>
-    <loc>https://shiqimei.github.io/posts/let-agents-act-humans-decide?lang=en</loc>
-    <lastmod>2026-08-12</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/let-agents-act-humans-decide?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/let-agents-act-humans-decide?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/let-agents-act-humans-decide"/>
-  </url>
-  <url>
-    <loc>https://shiqimei.github.io/posts/let-agents-act-humans-decide?lang=zh</loc>
-    <lastmod>2026-08-12</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/let-agents-act-humans-decide?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/let-agents-act-humans-decide?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/let-agents-act-humans-decide"/>
+    <loc>https://shiqimei.github.io/zh/posts/demand-is-not-the-bottleneck</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/demand-is-not-the-bottleneck"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/demand-is-not-the-bottleneck"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/demand-is-not-the-bottleneck"/>
   </url>
   <url>
     <loc>https://shiqimei.github.io/posts/let-agents-act-humans-decide</loc>
     <lastmod>2026-08-12</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/let-agents-act-humans-decide?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/let-agents-act-humans-decide?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/let-agents-act-humans-decide"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/let-agents-act-humans-decide"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/let-agents-act-humans-decide"/>
   </url>
   <url>
-    <loc>https://shiqimei.github.io/posts/rsync-fuzzy-gzip-rsyncable?lang=en</loc>
-    <lastmod>2026-04-17</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/rsync-fuzzy-gzip-rsyncable?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/rsync-fuzzy-gzip-rsyncable?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/rsync-fuzzy-gzip-rsyncable"/>
-  </url>
-  <url>
-    <loc>https://shiqimei.github.io/posts/rsync-fuzzy-gzip-rsyncable?lang=zh</loc>
-    <lastmod>2026-04-17</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/rsync-fuzzy-gzip-rsyncable?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/rsync-fuzzy-gzip-rsyncable?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/rsync-fuzzy-gzip-rsyncable"/>
+    <loc>https://shiqimei.github.io/zh/posts/let-agents-act-humans-decide</loc>
+    <lastmod>2026-08-12</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/let-agents-act-humans-decide"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/let-agents-act-humans-decide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/let-agents-act-humans-decide"/>
   </url>
   <url>
     <loc>https://shiqimei.github.io/posts/rsync-fuzzy-gzip-rsyncable</loc>
     <lastmod>2026-04-17</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/rsync-fuzzy-gzip-rsyncable?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/rsync-fuzzy-gzip-rsyncable?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/rsync-fuzzy-gzip-rsyncable"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/rsync-fuzzy-gzip-rsyncable"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/rsync-fuzzy-gzip-rsyncable"/>
   </url>
   <url>
-    <loc>https://shiqimei.github.io/posts/onboard-agents-as-teammates?lang=en</loc>
-    <lastmod>2026-03-09</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/onboard-agents-as-teammates?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/onboard-agents-as-teammates?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/onboard-agents-as-teammates"/>
-  </url>
-  <url>
-    <loc>https://shiqimei.github.io/posts/onboard-agents-as-teammates?lang=zh</loc>
-    <lastmod>2026-03-09</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/onboard-agents-as-teammates?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/onboard-agents-as-teammates?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/onboard-agents-as-teammates"/>
+    <loc>https://shiqimei.github.io/zh/posts/rsync-fuzzy-gzip-rsyncable</loc>
+    <lastmod>2026-04-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/rsync-fuzzy-gzip-rsyncable"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/rsync-fuzzy-gzip-rsyncable"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/rsync-fuzzy-gzip-rsyncable"/>
   </url>
   <url>
     <loc>https://shiqimei.github.io/posts/onboard-agents-as-teammates</loc>
     <lastmod>2026-03-09</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/onboard-agents-as-teammates?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/onboard-agents-as-teammates?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/onboard-agents-as-teammates"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/onboard-agents-as-teammates"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/onboard-agents-as-teammates"/>
   </url>
   <url>
-    <loc>https://shiqimei.github.io/posts/the-living-kernel?lang=en</loc>
-    <lastmod>2026-02-24</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/the-living-kernel?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/the-living-kernel?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/the-living-kernel"/>
-  </url>
-  <url>
-    <loc>https://shiqimei.github.io/posts/the-living-kernel?lang=zh</loc>
-    <lastmod>2026-02-24</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/the-living-kernel?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/the-living-kernel?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/the-living-kernel"/>
+    <loc>https://shiqimei.github.io/zh/posts/onboard-agents-as-teammates</loc>
+    <lastmod>2026-03-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/onboard-agents-as-teammates"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/onboard-agents-as-teammates"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/onboard-agents-as-teammates"/>
   </url>
   <url>
     <loc>https://shiqimei.github.io/posts/the-living-kernel</loc>
     <lastmod>2026-02-24</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/the-living-kernel?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/the-living-kernel?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/the-living-kernel"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/the-living-kernel"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/the-living-kernel"/>
   </url>
   <url>
-    <loc>https://shiqimei.github.io/posts/end-of-human-bandwidth?lang=en</loc>
-    <lastmod>2026-02-21</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/end-of-human-bandwidth?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/end-of-human-bandwidth?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/end-of-human-bandwidth"/>
-  </url>
-  <url>
-    <loc>https://shiqimei.github.io/posts/end-of-human-bandwidth?lang=zh</loc>
-    <lastmod>2026-02-21</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/end-of-human-bandwidth?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/end-of-human-bandwidth?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/end-of-human-bandwidth"/>
+    <loc>https://shiqimei.github.io/zh/posts/the-living-kernel</loc>
+    <lastmod>2026-02-24</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/the-living-kernel"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/the-living-kernel"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/the-living-kernel"/>
   </url>
   <url>
     <loc>https://shiqimei.github.io/posts/end-of-human-bandwidth</loc>
     <lastmod>2026-02-21</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/end-of-human-bandwidth?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/end-of-human-bandwidth?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/end-of-human-bandwidth"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/end-of-human-bandwidth"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/end-of-human-bandwidth"/>
   </url>
   <url>
-    <loc>https://shiqimei.github.io/posts/the-bootstrap-spiral?lang=en</loc>
+    <loc>https://shiqimei.github.io/zh/posts/end-of-human-bandwidth</loc>
     <lastmod>2026-02-21</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/the-bootstrap-spiral?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/the-bootstrap-spiral?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/the-bootstrap-spiral"/>
-  </url>
-  <url>
-    <loc>https://shiqimei.github.io/posts/the-bootstrap-spiral?lang=zh</loc>
-    <lastmod>2026-02-21</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/the-bootstrap-spiral?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/the-bootstrap-spiral?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/the-bootstrap-spiral"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/end-of-human-bandwidth"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/end-of-human-bandwidth"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/end-of-human-bandwidth"/>
   </url>
   <url>
     <loc>https://shiqimei.github.io/posts/the-bootstrap-spiral</loc>
     <lastmod>2026-02-21</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/the-bootstrap-spiral?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/the-bootstrap-spiral?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/the-bootstrap-spiral"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/the-bootstrap-spiral"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/the-bootstrap-spiral"/>
   </url>
   <url>
-    <loc>https://shiqimei.github.io/posts/the-context-protocol?lang=en</loc>
+    <loc>https://shiqimei.github.io/zh/posts/the-bootstrap-spiral</loc>
     <lastmod>2026-02-21</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/the-context-protocol?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/the-context-protocol?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/the-context-protocol"/>
-  </url>
-  <url>
-    <loc>https://shiqimei.github.io/posts/the-context-protocol?lang=zh</loc>
-    <lastmod>2026-02-21</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/the-context-protocol?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/the-context-protocol?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/the-context-protocol"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/the-bootstrap-spiral"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/the-bootstrap-spiral"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/the-bootstrap-spiral"/>
   </url>
   <url>
     <loc>https://shiqimei.github.io/posts/the-context-protocol</loc>
     <lastmod>2026-02-21</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/the-context-protocol?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/the-context-protocol?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/the-context-protocol"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/the-context-protocol"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/the-context-protocol"/>
   </url>
   <url>
-    <loc>https://shiqimei.github.io/posts/websocket-cold-start-react-strictmode?lang=en</loc>
-    <lastmod>2026-02-08</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/websocket-cold-start-react-strictmode?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/websocket-cold-start-react-strictmode?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/websocket-cold-start-react-strictmode"/>
-  </url>
-  <url>
-    <loc>https://shiqimei.github.io/posts/websocket-cold-start-react-strictmode?lang=zh</loc>
-    <lastmod>2026-02-08</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/websocket-cold-start-react-strictmode?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/websocket-cold-start-react-strictmode?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/websocket-cold-start-react-strictmode"/>
+    <loc>https://shiqimei.github.io/zh/posts/the-context-protocol</loc>
+    <lastmod>2026-02-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/the-context-protocol"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/the-context-protocol"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/the-context-protocol"/>
   </url>
   <url>
     <loc>https://shiqimei.github.io/posts/websocket-cold-start-react-strictmode</loc>
     <lastmod>2026-02-08</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/websocket-cold-start-react-strictmode?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/websocket-cold-start-react-strictmode?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/websocket-cold-start-react-strictmode"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/websocket-cold-start-react-strictmode"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/websocket-cold-start-react-strictmode"/>
   </url>
   <url>
-    <loc>https://shiqimei.github.io/posts/ralph-wiggum-loop-claude-code?lang=en</loc>
-    <lastmod>2026-02-03</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/ralph-wiggum-loop-claude-code?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/ralph-wiggum-loop-claude-code?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/ralph-wiggum-loop-claude-code"/>
-  </url>
-  <url>
-    <loc>https://shiqimei.github.io/posts/ralph-wiggum-loop-claude-code?lang=zh</loc>
-    <lastmod>2026-02-03</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/ralph-wiggum-loop-claude-code?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/ralph-wiggum-loop-claude-code?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/ralph-wiggum-loop-claude-code"/>
+    <loc>https://shiqimei.github.io/zh/posts/websocket-cold-start-react-strictmode</loc>
+    <lastmod>2026-02-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/websocket-cold-start-react-strictmode"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/websocket-cold-start-react-strictmode"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/websocket-cold-start-react-strictmode"/>
   </url>
   <url>
     <loc>https://shiqimei.github.io/posts/ralph-wiggum-loop-claude-code</loc>
     <lastmod>2026-02-03</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/ralph-wiggum-loop-claude-code?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/ralph-wiggum-loop-claude-code?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/ralph-wiggum-loop-claude-code"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/ralph-wiggum-loop-claude-code"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/ralph-wiggum-loop-claude-code"/>
   </url>
   <url>
-    <loc>https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux?lang=en</loc>
-    <lastmod>2026-01-29</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux"/>
-  </url>
-  <url>
-    <loc>https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux?lang=zh</loc>
-    <lastmod>2026-01-29</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux"/>
+    <loc>https://shiqimei.github.io/zh/posts/ralph-wiggum-loop-claude-code</loc>
+    <lastmod>2026-02-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/ralph-wiggum-loop-claude-code"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/ralph-wiggum-loop-claude-code"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/ralph-wiggum-loop-claude-code"/>
   </url>
   <url>
     <loc>https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux</loc>
     <lastmod>2026-01-29</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/xterm-remote-terminal-clipboard-ux"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux"/>
   </url>
   <url>
-    <loc>https://shiqimei.github.io/posts/xterm-unicode-docker-exec-locale?lang=en</loc>
-    <lastmod>2026-01-28</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/xterm-unicode-docker-exec-locale?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/xterm-unicode-docker-exec-locale?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/xterm-unicode-docker-exec-locale"/>
-  </url>
-  <url>
-    <loc>https://shiqimei.github.io/posts/xterm-unicode-docker-exec-locale?lang=zh</loc>
-    <lastmod>2026-01-28</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/xterm-unicode-docker-exec-locale?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/xterm-unicode-docker-exec-locale?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/xterm-unicode-docker-exec-locale"/>
+    <loc>https://shiqimei.github.io/zh/posts/xterm-remote-terminal-clipboard-ux</loc>
+    <lastmod>2026-01-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/xterm-remote-terminal-clipboard-ux"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux"/>
   </url>
   <url>
     <loc>https://shiqimei.github.io/posts/xterm-unicode-docker-exec-locale</loc>
     <lastmod>2026-01-28</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/xterm-unicode-docker-exec-locale?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/xterm-unicode-docker-exec-locale?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/xterm-unicode-docker-exec-locale"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/xterm-unicode-docker-exec-locale"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/xterm-unicode-docker-exec-locale"/>
   </url>
   <url>
-    <loc>https://shiqimei.github.io/posts/exponential-decay-data-mixing?lang=en</loc>
-    <lastmod>2026-01-26</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/exponential-decay-data-mixing?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/exponential-decay-data-mixing?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/exponential-decay-data-mixing"/>
-  </url>
-  <url>
-    <loc>https://shiqimei.github.io/posts/exponential-decay-data-mixing?lang=zh</loc>
-    <lastmod>2026-01-26</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/exponential-decay-data-mixing?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/exponential-decay-data-mixing?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/exponential-decay-data-mixing"/>
+    <loc>https://shiqimei.github.io/zh/posts/xterm-unicode-docker-exec-locale</loc>
+    <lastmod>2026-01-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/xterm-unicode-docker-exec-locale"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/xterm-unicode-docker-exec-locale"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/xterm-unicode-docker-exec-locale"/>
   </url>
   <url>
     <loc>https://shiqimei.github.io/posts/exponential-decay-data-mixing</loc>
     <lastmod>2026-01-26</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/exponential-decay-data-mixing?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/exponential-decay-data-mixing?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/exponential-decay-data-mixing"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/exponential-decay-data-mixing"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/exponential-decay-data-mixing"/>
   </url>
   <url>
-    <loc>https://shiqimei.github.io/posts/claude-code-data-analysis-codebases-all-you-need?lang=en</loc>
-    <lastmod>2026-01-18</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/claude-code-data-analysis-codebases-all-you-need?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/claude-code-data-analysis-codebases-all-you-need?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/claude-code-data-analysis-codebases-all-you-need"/>
-  </url>
-  <url>
-    <loc>https://shiqimei.github.io/posts/claude-code-data-analysis-codebases-all-you-need?lang=zh</loc>
-    <lastmod>2026-01-18</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/claude-code-data-analysis-codebases-all-you-need?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/claude-code-data-analysis-codebases-all-you-need?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/claude-code-data-analysis-codebases-all-you-need"/>
+    <loc>https://shiqimei.github.io/zh/posts/exponential-decay-data-mixing</loc>
+    <lastmod>2026-01-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/exponential-decay-data-mixing"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/exponential-decay-data-mixing"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/exponential-decay-data-mixing"/>
   </url>
   <url>
     <loc>https://shiqimei.github.io/posts/claude-code-data-analysis-codebases-all-you-need</loc>
     <lastmod>2026-01-18</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/claude-code-data-analysis-codebases-all-you-need?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/claude-code-data-analysis-codebases-all-you-need?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/claude-code-data-analysis-codebases-all-you-need"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/claude-code-data-analysis-codebases-all-you-need"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/claude-code-data-analysis-codebases-all-you-need"/>
   </url>
   <url>
-    <loc>https://shiqimei.github.io/posts/web-scraping-infrastructure-complexity?lang=en</loc>
-    <lastmod>2026-01-16</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/web-scraping-infrastructure-complexity?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/web-scraping-infrastructure-complexity?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/web-scraping-infrastructure-complexity"/>
-  </url>
-  <url>
-    <loc>https://shiqimei.github.io/posts/web-scraping-infrastructure-complexity?lang=zh</loc>
-    <lastmod>2026-01-16</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/web-scraping-infrastructure-complexity?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/web-scraping-infrastructure-complexity?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/web-scraping-infrastructure-complexity"/>
+    <loc>https://shiqimei.github.io/zh/posts/claude-code-data-analysis-codebases-all-you-need</loc>
+    <lastmod>2026-01-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/claude-code-data-analysis-codebases-all-you-need"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/claude-code-data-analysis-codebases-all-you-need"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/claude-code-data-analysis-codebases-all-you-need"/>
   </url>
   <url>
     <loc>https://shiqimei.github.io/posts/web-scraping-infrastructure-complexity</loc>
     <lastmod>2026-01-16</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/web-scraping-infrastructure-complexity?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/web-scraping-infrastructure-complexity?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/web-scraping-infrastructure-complexity"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/web-scraping-infrastructure-complexity"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/web-scraping-infrastructure-complexity"/>
   </url>
   <url>
-    <loc>https://shiqimei.github.io/posts/rag-architectures-overview?lang=en</loc>
-    <lastmod>2026-01-13</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/rag-architectures-overview?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/rag-architectures-overview?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/rag-architectures-overview"/>
-  </url>
-  <url>
-    <loc>https://shiqimei.github.io/posts/rag-architectures-overview?lang=zh</loc>
-    <lastmod>2026-01-13</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/rag-architectures-overview?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/rag-architectures-overview?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/rag-architectures-overview"/>
+    <loc>https://shiqimei.github.io/zh/posts/web-scraping-infrastructure-complexity</loc>
+    <lastmod>2026-01-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/web-scraping-infrastructure-complexity"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/web-scraping-infrastructure-complexity"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/web-scraping-infrastructure-complexity"/>
   </url>
   <url>
     <loc>https://shiqimei.github.io/posts/rag-architectures-overview</loc>
     <lastmod>2026-01-13</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/rag-architectures-overview?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/rag-architectures-overview?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/rag-architectures-overview"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/rag-architectures-overview"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/rag-architectures-overview"/>
   </url>
   <url>
-    <loc>https://shiqimei.github.io/posts/human-ai-production-era?lang=en</loc>
-    <lastmod>2026-01-12</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/human-ai-production-era?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/human-ai-production-era?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/human-ai-production-era"/>
-  </url>
-  <url>
-    <loc>https://shiqimei.github.io/posts/human-ai-production-era?lang=zh</loc>
-    <lastmod>2026-01-12</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/human-ai-production-era?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/human-ai-production-era?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/human-ai-production-era"/>
+    <loc>https://shiqimei.github.io/zh/posts/rag-architectures-overview</loc>
+    <lastmod>2026-01-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/rag-architectures-overview"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/rag-architectures-overview"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/rag-architectures-overview"/>
   </url>
   <url>
     <loc>https://shiqimei.github.io/posts/human-ai-production-era</loc>
     <lastmod>2026-01-12</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/human-ai-production-era?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/human-ai-production-era?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/human-ai-production-era"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/human-ai-production-era"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/human-ai-production-era"/>
   </url>
   <url>
-    <loc>https://shiqimei.github.io/posts/claude-code-fork-agent-subagents?lang=en</loc>
-    <lastmod>2026-01-11</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/claude-code-fork-agent-subagents?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/claude-code-fork-agent-subagents?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/claude-code-fork-agent-subagents"/>
-  </url>
-  <url>
-    <loc>https://shiqimei.github.io/posts/claude-code-fork-agent-subagents?lang=zh</loc>
-    <lastmod>2026-01-11</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/claude-code-fork-agent-subagents?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/claude-code-fork-agent-subagents?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/claude-code-fork-agent-subagents"/>
+    <loc>https://shiqimei.github.io/zh/posts/human-ai-production-era</loc>
+    <lastmod>2026-01-12</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/human-ai-production-era"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/human-ai-production-era"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/human-ai-production-era"/>
   </url>
   <url>
     <loc>https://shiqimei.github.io/posts/claude-code-fork-agent-subagents</loc>
     <lastmod>2026-01-11</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/claude-code-fork-agent-subagents?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/claude-code-fork-agent-subagents?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/claude-code-fork-agent-subagents"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/claude-code-fork-agent-subagents"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/claude-code-fork-agent-subagents"/>
   </url>
   <url>
-    <loc>https://shiqimei.github.io/posts/agent-skill-vs-mcp-context-efficiency?lang=en</loc>
-    <lastmod>2026-01-07</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/agent-skill-vs-mcp-context-efficiency?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/agent-skill-vs-mcp-context-efficiency?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/agent-skill-vs-mcp-context-efficiency"/>
-  </url>
-  <url>
-    <loc>https://shiqimei.github.io/posts/agent-skill-vs-mcp-context-efficiency?lang=zh</loc>
-    <lastmod>2026-01-07</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/agent-skill-vs-mcp-context-efficiency?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/agent-skill-vs-mcp-context-efficiency?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/agent-skill-vs-mcp-context-efficiency"/>
+    <loc>https://shiqimei.github.io/zh/posts/claude-code-fork-agent-subagents</loc>
+    <lastmod>2026-01-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/claude-code-fork-agent-subagents"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/claude-code-fork-agent-subagents"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/claude-code-fork-agent-subagents"/>
   </url>
   <url>
     <loc>https://shiqimei.github.io/posts/agent-skill-vs-mcp-context-efficiency</loc>
     <lastmod>2026-01-07</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/agent-skill-vs-mcp-context-efficiency?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/agent-skill-vs-mcp-context-efficiency?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/agent-skill-vs-mcp-context-efficiency"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/agent-skill-vs-mcp-context-efficiency"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/agent-skill-vs-mcp-context-efficiency"/>
   </url>
   <url>
-    <loc>https://shiqimei.github.io/posts/macos-square-corners?lang=en</loc>
-    <lastmod>2026-01-03</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/macos-square-corners?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/macos-square-corners?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/macos-square-corners"/>
-  </url>
-  <url>
-    <loc>https://shiqimei.github.io/posts/macos-square-corners?lang=zh</loc>
-    <lastmod>2026-01-03</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/macos-square-corners?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/macos-square-corners?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/macos-square-corners"/>
+    <loc>https://shiqimei.github.io/zh/posts/agent-skill-vs-mcp-context-efficiency</loc>
+    <lastmod>2026-01-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/agent-skill-vs-mcp-context-efficiency"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/agent-skill-vs-mcp-context-efficiency"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/agent-skill-vs-mcp-context-efficiency"/>
   </url>
   <url>
     <loc>https://shiqimei.github.io/posts/macos-square-corners</loc>
     <lastmod>2026-01-03</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/macos-square-corners?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/macos-square-corners?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/macos-square-corners"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/macos-square-corners"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/macos-square-corners"/>
   </url>
   <url>
-    <loc>https://shiqimei.github.io/posts/claude-code-zero-tokens-hang?lang=en</loc>
-    <lastmod>2025-12-16</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/claude-code-zero-tokens-hang?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/claude-code-zero-tokens-hang?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/claude-code-zero-tokens-hang"/>
-  </url>
-  <url>
-    <loc>https://shiqimei.github.io/posts/claude-code-zero-tokens-hang?lang=zh</loc>
-    <lastmod>2025-12-16</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/claude-code-zero-tokens-hang?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/claude-code-zero-tokens-hang?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/claude-code-zero-tokens-hang"/>
+    <loc>https://shiqimei.github.io/zh/posts/macos-square-corners</loc>
+    <lastmod>2026-01-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/macos-square-corners"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/macos-square-corners"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/macos-square-corners"/>
   </url>
   <url>
     <loc>https://shiqimei.github.io/posts/claude-code-zero-tokens-hang</loc>
     <lastmod>2025-12-16</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/claude-code-zero-tokens-hang?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/claude-code-zero-tokens-hang?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/claude-code-zero-tokens-hang"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/claude-code-zero-tokens-hang"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/claude-code-zero-tokens-hang"/>
   </url>
   <url>
-    <loc>https://shiqimei.github.io/posts/ai-agents-code-universal-tool?lang=en</loc>
-    <lastmod>2025-08-07</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/ai-agents-code-universal-tool?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/ai-agents-code-universal-tool?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/ai-agents-code-universal-tool"/>
-  </url>
-  <url>
-    <loc>https://shiqimei.github.io/posts/ai-agents-code-universal-tool?lang=zh</loc>
-    <lastmod>2025-08-07</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/ai-agents-code-universal-tool?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/ai-agents-code-universal-tool?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/ai-agents-code-universal-tool"/>
+    <loc>https://shiqimei.github.io/zh/posts/claude-code-zero-tokens-hang</loc>
+    <lastmod>2025-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/claude-code-zero-tokens-hang"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/claude-code-zero-tokens-hang"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/claude-code-zero-tokens-hang"/>
   </url>
   <url>
     <loc>https://shiqimei.github.io/posts/ai-agents-code-universal-tool</loc>
     <lastmod>2025-08-07</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/ai-agents-code-universal-tool?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/ai-agents-code-universal-tool?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/ai-agents-code-universal-tool"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/ai-agents-code-universal-tool"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/ai-agents-code-universal-tool"/>
   </url>
   <url>
-    <loc>https://shiqimei.github.io/posts/information-distribution-cognition?lang=en</loc>
-    <lastmod>2023-11-29</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/information-distribution-cognition?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/information-distribution-cognition?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/information-distribution-cognition"/>
-  </url>
-  <url>
-    <loc>https://shiqimei.github.io/posts/information-distribution-cognition?lang=zh</loc>
-    <lastmod>2023-11-29</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/information-distribution-cognition?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/information-distribution-cognition?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/information-distribution-cognition"/>
+    <loc>https://shiqimei.github.io/zh/posts/ai-agents-code-universal-tool</loc>
+    <lastmod>2025-08-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/ai-agents-code-universal-tool"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/ai-agents-code-universal-tool"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/ai-agents-code-universal-tool"/>
   </url>
   <url>
     <loc>https://shiqimei.github.io/posts/information-distribution-cognition</loc>
     <lastmod>2023-11-29</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/information-distribution-cognition?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/information-distribution-cognition?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/information-distribution-cognition"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/information-distribution-cognition"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/information-distribution-cognition"/>
   </url>
   <url>
-    <loc>https://shiqimei.github.io/posts/tech-company-going-global-guide?lang=en</loc>
-    <lastmod>2023-11-12</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/tech-company-going-global-guide?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/tech-company-going-global-guide?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/tech-company-going-global-guide"/>
-  </url>
-  <url>
-    <loc>https://shiqimei.github.io/posts/tech-company-going-global-guide?lang=zh</loc>
-    <lastmod>2023-11-12</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/tech-company-going-global-guide?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/tech-company-going-global-guide?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/tech-company-going-global-guide"/>
+    <loc>https://shiqimei.github.io/zh/posts/information-distribution-cognition</loc>
+    <lastmod>2023-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/information-distribution-cognition"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/information-distribution-cognition"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/information-distribution-cognition"/>
   </url>
   <url>
     <loc>https://shiqimei.github.io/posts/tech-company-going-global-guide</loc>
     <lastmod>2023-11-12</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/tech-company-going-global-guide?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/tech-company-going-global-guide?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/tech-company-going-global-guide"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/tech-company-going-global-guide"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/tech-company-going-global-guide"/>
   </url>
   <url>
-    <loc>https://shiqimei.github.io/posts/karabiner-elements-advanced-rules?lang=en</loc>
-    <lastmod>2021-11-03</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/karabiner-elements-advanced-rules?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/karabiner-elements-advanced-rules?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/karabiner-elements-advanced-rules"/>
-  </url>
-  <url>
-    <loc>https://shiqimei.github.io/posts/karabiner-elements-advanced-rules?lang=zh</loc>
-    <lastmod>2021-11-03</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/karabiner-elements-advanced-rules?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/karabiner-elements-advanced-rules?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/karabiner-elements-advanced-rules"/>
+    <loc>https://shiqimei.github.io/zh/posts/tech-company-going-global-guide</loc>
+    <lastmod>2023-11-12</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/tech-company-going-global-guide"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/tech-company-going-global-guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/tech-company-going-global-guide"/>
   </url>
   <url>
     <loc>https://shiqimei.github.io/posts/karabiner-elements-advanced-rules</loc>
     <lastmod>2021-11-03</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/karabiner-elements-advanced-rules?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/karabiner-elements-advanced-rules?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/karabiner-elements-advanced-rules"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/karabiner-elements-advanced-rules"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/karabiner-elements-advanced-rules"/>
   </url>
   <url>
-    <loc>https://shiqimei.github.io/posts/deepin-boot-maker-usb-not-recognized?lang=en</loc>
-    <lastmod>2018-02-21</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/deepin-boot-maker-usb-not-recognized?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/deepin-boot-maker-usb-not-recognized?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/deepin-boot-maker-usb-not-recognized"/>
-  </url>
-  <url>
-    <loc>https://shiqimei.github.io/posts/deepin-boot-maker-usb-not-recognized?lang=zh</loc>
-    <lastmod>2018-02-21</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/deepin-boot-maker-usb-not-recognized?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/deepin-boot-maker-usb-not-recognized?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/deepin-boot-maker-usb-not-recognized"/>
+    <loc>https://shiqimei.github.io/zh/posts/karabiner-elements-advanced-rules</loc>
+    <lastmod>2021-11-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/karabiner-elements-advanced-rules"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/karabiner-elements-advanced-rules"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/karabiner-elements-advanced-rules"/>
   </url>
   <url>
     <loc>https://shiqimei.github.io/posts/deepin-boot-maker-usb-not-recognized</loc>
     <lastmod>2018-02-21</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/deepin-boot-maker-usb-not-recognized?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/deepin-boot-maker-usb-not-recognized?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/deepin-boot-maker-usb-not-recognized"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/deepin-boot-maker-usb-not-recognized"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/deepin-boot-maker-usb-not-recognized"/>
   </url>
   <url>
-    <loc>https://shiqimei.github.io/posts/fixing-boot-issues-mbr-pbr-bcd?lang=en</loc>
+    <loc>https://shiqimei.github.io/zh/posts/deepin-boot-maker-usb-not-recognized</loc>
     <lastmod>2018-02-21</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/fixing-boot-issues-mbr-pbr-bcd?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/fixing-boot-issues-mbr-pbr-bcd?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/fixing-boot-issues-mbr-pbr-bcd"/>
-  </url>
-  <url>
-    <loc>https://shiqimei.github.io/posts/fixing-boot-issues-mbr-pbr-bcd?lang=zh</loc>
-    <lastmod>2018-02-21</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/fixing-boot-issues-mbr-pbr-bcd?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/fixing-boot-issues-mbr-pbr-bcd?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/fixing-boot-issues-mbr-pbr-bcd"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/deepin-boot-maker-usb-not-recognized"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/deepin-boot-maker-usb-not-recognized"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/deepin-boot-maker-usb-not-recognized"/>
   </url>
   <url>
     <loc>https://shiqimei.github.io/posts/fixing-boot-issues-mbr-pbr-bcd</loc>
     <lastmod>2018-02-21</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/fixing-boot-issues-mbr-pbr-bcd?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/posts/fixing-boot-issues-mbr-pbr-bcd?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/fixing-boot-issues-mbr-pbr-bcd"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/fixing-boot-issues-mbr-pbr-bcd"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/fixing-boot-issues-mbr-pbr-bcd"/>
+  </url>
+  <url>
+    <loc>https://shiqimei.github.io/zh/posts/fixing-boot-issues-mbr-pbr-bcd</loc>
+    <lastmod>2018-02-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/fixing-boot-issues-mbr-pbr-bcd"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/fixing-boot-issues-mbr-pbr-bcd"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/fixing-boot-issues-mbr-pbr-bcd"/>
   </url>
 </urlset>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The New Engine: The Living Kernel - Shiqi Mei</title>
+  <script>
+    // Old links picked the language with ?lang=; each language now has its own address
+    try {
+      if (new URLSearchParams(location.search).get('lang') === 'en') location.replace('/posts/the-living-kernel' + location.hash);
+    } catch (e) {}
+  </script>
+  <link rel="canonical" href="https://shiqimei.github.io/zh/posts/the-living-kernel">
+  <link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/the-living-kernel">
+  <link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/the-living-kernel">
+  <link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/the-living-kernel">
+  <meta name="description" content="第一篇论证了当智能体取代人类进入主执行路径时，补偿结构会蒸发。第二篇论证了上下文基础设施填补了真空——让智能体跨会话积累智慧的协议。第三篇论证了智能体利用这些基础设施递归自举，通过基底协调，以测试为支撑。">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Shiqi Mei">
+  <meta property="og:title" content="The New Engine: The Living Kernel">
+  <meta property="og:description" content="第一篇论证了当智能体取代人类进入主执行路径时，补偿结构会蒸发。第二篇论证了上下文基础设施填补了真空——让智能体跨会话积累智慧的协议。第三篇论证了智能体利用这些基础设施递归自举，通过基底协调，以测试为支撑。">
+  <meta property="og:url" content="https://shiqimei.github.io/zh/posts/the-living-kernel">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="article:published_time" content="2026-02-24">
+  <meta property="og:image" content="https://shiqimei.github.io/images/og/the-living-kernel.png">
+  <meta property="og:image:secure_url" content="https://shiqimei.github.io/images/og/the-living-kernel.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The New Engine: The Living Kernel">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="The New Engine: The Living Kernel">
+  <meta name="twitter:description" content="第一篇论证了当智能体取代人类进入主执行路径时，补偿结构会蒸发。第二篇论证了上下文基础设施填补了真空——让智能体跨会话积累智慧的协议。第三篇论证了智能体利用这些基础设施递归自举，通过基底协调，以测试为支撑。">
+  <meta name="twitter:image" content="https://shiqimei.github.io/images/og/the-living-kernel.png">
+  <meta name="twitter:image:alt" content="The New Engine: The Living Kernel">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://shiqimei.github.io/zh/posts/the-living-kernel#article","mainEntityOfPage":"https://shiqimei.github.io/zh/posts/the-living-kernel","url":"https://shiqimei.github.io/zh/posts/the-living-kernel","headline":"The New Engine: The Living Kernel","datePublished":"2026-02-24","inLanguage":"zh-CN","author":{"@type":"Person","@id":"https://shiqimei.github.io/#person","name":"Shiqi Mei","url":"https://shiqimei.github.io/"},"isPartOf":{"@id":"https://shiqimei.github.io/#website"},"translationOfWork":{"@type":"BlogPosting","@id":"https://shiqimei.github.io/posts/the-living-kernel#article","inLanguage":"en","url":"https://shiqimei.github.io/posts/the-living-kernel"}}</script>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="alternate" type="application/rss+xml" hreflang="en" title="Shiqi Mei (English)" href="/feed.xml">
+  <link rel="alternate" type="application/rss+xml" hreflang="zh" title="Shiqi Mei（中文）" href="/zh/feed.xml">
+</head>
+<body>
+  <div class="container">
+    <header class="site-header">
+      <a class="brand" href="/zh/">
+        <svg class="brand-mark sketch" viewBox="0 0 32 32" aria-hidden="true"><path class="clay" d="M28.3 16.1l-.5 2.5 -1 2.5 -1.3 2.1 -1.7 1.9 -2 1.5 -2.2 1.2 -2.3 .8 -2.1 .1 -2.2-.4 -2.1-1 -1.9-1.3 -1.8-1.7 -1.5-2.1 -1.1-2.3 -.6-2.6 -.2-2.4 .4-2.5 .8-2.4 1.4-2.2 1.9-2 2.2-1.4 2.4-.9 2.5-.2 2.4 .3 2.6 .8 2.2 1.3 2.1 1.6 1.7 1.9 1.2 2.1 .6 2.4z"/><path d="M9.7 18.3l.2-.5 .3-.5 .2-.5 .3-.4 .3-.5 .4-.4 .4-.4 .4-.4 .5-.3 .5-.3 .5-.3 .6-.2 .5-.1 .6-.1 .6-.1 .6 0 .5 .1 .6 .2 .6 .2 .5 .3 .5 .3 .4 .3 .5 .4 .4 .4 .3 .4 .3 .5 .3 .4 .3 .5 .2 .5 .2 .5"/></svg>
+        <span>Shiqi Mei</span>
+      </a>
+      <nav class="site-nav">
+        <a href="/zh/" class="nav-link active">Writing</a>
+        <a href="/zh/gists.html" class="nav-link">Gists</a>
+        <a href="/zh/projects.html" class="nav-link">Projects</a>
+        <a href="/zh/about.html" class="nav-link">About</a>
+      </nav>
+      <button type="button" class="search-btn" id="searchBtn" aria-label="Search" aria-keyshortcuts="Meta+K">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+        <span class="search-label">Search</span>
+        <kbd aria-hidden="true">⌘K</kbd>
+      </button>
+    </header>
+
+    <main class="post-main">
+    <article>
+      <header class="post-header">
+        <p class="post-meta"><span>Feb 24, 2026</span></p>
+        <h1 class="post-title">The New Engine: The Living Kernel</h1>
+        <div class="lang-toggle visible" id="langToggle" role="group" aria-label="Language / 语言">
+          <a href="/posts/the-living-kernel" hreflang="en" lang="en">English</a>
+          <a href="/zh/posts/the-living-kernel" hreflang="zh" lang="zh-CN" class="active" aria-current="page">中文</a>
+        </div>
+      </header>
+
+      <div class="post-content">
+        <img src="/images/the-living-kernel/kernel-architecture.svg" class="post-hero on-paper" alt="活的内核：agent 提出修改，上下文内核的治理模块校验后提交到只追加的提交 DAG" width="700" height="420" fetchpriority="high" decoding="async">
+
+<div class="lang-zh" lang="zh-CN">
+<p class="series-nav"><em><a href="/zh/posts/end-of-human-bandwidth">&larr; 第一篇：范式翻转</a> | <a href="/zh/posts/the-context-protocol">第二篇：上下文协议</a> | <a href="/zh/posts/the-bootstrap-spiral">第三篇：自举螺旋</a></em></p>
+
+<p><a href="/zh/posts/end-of-human-bandwidth">第一篇</a>论证了当智能体取代人类进入主执行路径时，补偿结构会蒸发。<a href="/zh/posts/the-context-protocol">第二篇</a>论证了上下文基础设施填补了真空——让智能体跨会话积累智慧的协议。<a href="/zh/posts/the-bootstrap-spiral">第三篇</a>论证了智能体利用这些基础设施递归自举，通过基底协调，以测试为支撑。</p>
+<p>但基底始终是个抽象概念。「上下文协议」。「共享状态」。「螺旋下的地面」。这些词语指向一个尚未存在的东西。</p>
+<p>本篇把它具象化。基底是一个内核——一个版本化、受治理、可重放的状态引擎，上下文是第一公民，智能体是临时算力。内核不只是服务于智能体。它本身也由智能体管理，在自己的 DAG 中版本化，通过自己的治理机制自举。这个递归不是比喻，是架构。</p>
+<h2>从协议到基底</h2>
+<p>第二篇描述了四个操作：发布、查询、订阅、失效。这些是动词。但动词需要名词——一个它们操作的对象。底层的数据结构是什么？</p>
+<p>不是数据库。不是文档存储。不是键值缓存。基底是一个<strong>版本化上下文图</strong> (Versioned Context Graph)：节点代表信念、目标、技能、痕迹和记忆；边代表论证、分解、因果引用和所有权。对这个图的每一次变更都走同一条路径：智能体提出补丁 (Patch)，治理层验证，内核提交到追加写入的 DAG。</p>
+<p>这与 Git 和文件系统的关系相同。文件系统存储二进制对象。Git 赋予它们分支、合并、历史和分布式协作。Postgres 存储行。内核赋予它们版本化、治理、确定性重放和语义结构。</p>
+<p>内核是让协议的动词有意义的名词。</p>
+<h2>上下文是一张图</h2>
+<p>第二篇论证了上下文有三个数据库无法处理的属性：相关性不是谓词，上下文有出处和衰减，上下文是异构的。图模型回应了这三点。</p>
+<p><strong>相关性变为结构性的。</strong> 当智能体为某个任务需要上下文时，系统围绕焦点节点计算 k 跳闭包——k 条边内可达的所有节点。目标节点连接其子目标，子目标连接尝试执行它们的智能体运行记录，运行记录连接其产出的记忆。「继续这个目标」所需的相关上下文不是一条 SQL 查询，而是一个子图。</p>
+<p><strong>出处是一条边。</strong> 每个信念节点都有论证边指向其证据。每个痕迹节点都有因果边指向触发该操作的节点。出处不是元数据——它是一等公民的图结构。当一条论证被废止，它支撑的信念自动转入暂停状态。这是真值维护系统 (Truth Maintenance System)，不是垃圾回收器。</p>
+<p><strong>异构性通过类型化节点处理。</strong> 目标、信念、技能、痕迹、记忆、智能体——各有模式 (Schema)。图把它们统一在一个可查询的界面上。目标可以连接到信念，信念连接到痕迹，痕迹连接到记忆。不需要外键杂技，不需要多表联接。只需要边。</p>
+<p>图在提交层面是追加写入的。智能体永远不直接修改它。它们提出<strong>补丁</strong>——一组操作（添加节点、更新节点、添加边、删除边）——内核要么提交，要么拒绝。每个已提交的状态都是快照。每个快照都可复现。检出任意提交，就能得到那个时刻的精确图。同一提交，同一视图，同一决策。</p>
+<h2>治理之门</h2>
+<p>第三篇说「测试即治理」。本节让它成为承重结构。</p>
+<p>在智能体的提案与内核的提交之间，是治理之门——一个在任何变更到达图之前执行不变量的验证层。协议分两阶段：</p>
+<ol>
+<li>智能体调用 <code>propose_patch(operations, causal_refs)</code></li>
+<li>治理层验证：模式检查、不变量执行、冲突检测</li>
+<li>若通过：内核提交到 DAG</li>
+<li>若冲突：内核创建决议节点 (Resolution Node)——一条冲突发生及其解决方式的一等记录</li>
+</ol>
+<img class="on-paper" src="/images/the-living-kernel/governance-gate.svg" alt="治理之门" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="340" loading="lazy" decoding="async">
+
+<p>治理之门执行一组最低限度的不变量。它们不是建议，是承重墙。移除任何一条，系统就从「自主」坍塌为「幻觉」：</p>
+<p><strong>禁止直接写入。</strong> 智能体只能提案，内核负责提交。这是关注点分离应用于变更：产生变化的实体不是接受变化的实体。每次提交都有审计追踪。</p>
+<p><strong>信念必须有论证。</strong> 没有论证边的信念节点是孤儿断言——与幻觉无异。治理之门拒绝任何未经论证的信念。这是抵御虚构的免疫系统。</p>
+<p><strong>目标不能无主。</strong> 每个目标必须有拥有者——某个智能体角色或人类委托人。无主目标是僵尸进程：消耗注意力却无人问责。</p>
+<p><strong>技能调用必须留痕。</strong> 当智能体调用技能时，必须产出一个痕迹节点，记录输入哈希、输出哈希和执行时长。没有痕迹，系统就无法审计、重放或从自身行为中学习。</p>
+<p><strong>运行中的智能体必须持有活跃租约。</strong> 智能体必须在租约窗口内更新心跳。如果智能体无声地失败——没有崩溃报告、没有补丁、没有完成信号——租约过期，调度器将其驱逐。杜绝僵尸进程。</p>
+<p>五条不变量。五面承重墙。它们不让系统变聪明。它们让系统<em>不发疯</em>。</p>
+<p>信念修正从论证不变量中自然推出。内核维护一张依赖图：信念 B 依赖于论证 J1 和 J2。如果 J1 被废止，B 转为 <code>suspended</code> 状态。如果 B 支撑了下游信念，它们也级联进入 <code>suspended</code>。重算是增量的——只涉及受影响的子图，而非整个存储。这与增量构建系统的算法相同：只重建变化的部分。</p>
+<h2>注入契约</h2>
+<p>第二篇描述了上下文循环——行动前注入，行动后提取。注入端有一份契约：<strong>ContextView</strong>。</p>
+<p>ContextView 不是「把整张图塞进提示词」。它是图的一个有界、确定性、角色限定的切片，专为一个智能体当前的任务构建：</p>
+<ul>
+<li><strong>焦点节点</strong> — 智能体正在处理的事</li>
+<li><strong>结构闭包</strong> — 焦点的 k 跳邻居</li>
+<li><strong>记忆包</strong> — 语义相关的过往经验</li>
+<li><strong>技能清单</strong> — 该智能体被允许调用的能力，按角色过滤</li>
+<li><strong>不变量</strong> — 智能体不可违反的规则</li>
+<li><strong>预算</strong> — 硬性上限：最大节点数、最大 token 数、最大不确定度</li>
+</ul>
+<p>视图在交付前被冻结并计算哈希。这意味着：给定同一提交和同一焦点，两次注入产出相同的视图。确定性注入使确定性重放成为可能。你总能回答：「这个智能体做出那个决策时，看到的是什么？」</p>
+<p>构建目标是 10k 节点图上 20 毫秒。这不是锦上添花。注入慢了，智能体就得等。智能体等了，自举螺旋就停滞。快速注入是第三篇所描述的「常驻」活系统的前提。</p>
+<p>算法：</p>
+<ol>
+<li>从焦点节点计算 k 跳结构闭包</li>
+<li>排列语义邻居（有向量索引用向量索引，否则以结构距离兜底）</li>
+<li>施加多样性约束（防止过度集中在某个子图）</li>
+<li>按智能体角色挂载技能清单</li>
+<li>执行预算裁剪（token 预算、节点预算、不确定度上限）</li>
+<li>冻结视图，计算哈希，写入痕迹</li>
+</ol>
+<p>这是第二篇与第三篇之间的桥梁。第二篇说「行动前注入相关上下文」。第三篇说「智能体在彼此的工作上递进」。ContextView 就是机制：每个智能体看到的是一个经过策展的、可追溯的、确定性的窗口，通向之前每个智能体积累的集体智慧。</p>
+<h2>自举</h2>
+<p>这里是 ContextOS 区别于「加了花活的数据库」的核心主张：<strong>系统用自己的基底管理自己的开发。</strong></p>
+<p>系统的根级目标——它需要变成什么——以目标节点的形式存储在上下文图中：</p>
+<ul>
+<li><strong>G0：持久化内核</strong> — 存储、版本化、重放</li>
+<li><strong>G1：智能体运行时</strong> — 生成、租约、驱逐、恢复</li>
+<li><strong>G2：上下文注入</strong> — 带预算和确定性的 build_view</li>
+<li><strong>G3：能力市场</strong> — 技能注册、调用追踪、角色权限</li>
+<li><strong>G4：治理</strong> — 两阶段提交、不变量、冲突解决</li>
+<li><strong>G5：经验提取</strong> — 情景记忆、会话蒸馏、注入反馈</li>
+</ul>
+<p>每个目标分解为子目标。每个子目标分配给构建者智能体。每个构建者智能体提出补丁——新表、新不变量、新 API 端点、新技能定义——通过治理之门。治理之门验证。内核提交。版本 DAG 记录系统自身的演化。</p>
+<p>这是自举托管 (Self-hosting)。GCC 编译 GCC。Git 追踪 Git 的仓库。ContextOS 通过自己的治理引擎治理自己的开发。系统的待办事项 (Backlog) 就是它自己的上下文图。系统的持续集成就是它自己的治理之门。系统的提交历史就是它自己的版本 DAG。</p>
+<p>但自举托管需要引导序列。在 GCC 存在之前你无法用 GCC 编译 GCC。引导分三个阶段：</p>
+<img class="on-paper" src="/images/the-living-kernel/bootstrap-phases.svg" alt="自举阶段" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="360" loading="lazy" decoding="async">
+
+<p><strong>第一阶段：骨架。</strong> 构建 G0（内核）+ G1（运行时）+ 最小 G2（注入）。这足以跑通一次循环：生成智能体、注入视图、收集补丁、提交。还没有治理——骨架信任它的构建者。这是胚胎阶段。脆弱，但活着。</p>
+<p><strong>第二阶段：免疫系统。</strong> 加入 G4（治理）+ G5（经验提取）。现在系统能拒绝坏补丁、从运行中学习。治理防止污染。经验提取闭合反馈回路。每次运行让下次运行更好。骨架到这里才变成有机体。</p>
+<p><strong>第三阶段：加速。</strong> 构建者智能体使用已有治理和经验积累的系统来完成 G3（能力市场）并增强 G2（语义检索、多样性约束、预算优化）。每项增强本身都是一个通过治理之门的补丁。系统的开发与系统的运行已无法区分。</p>
+<p>验收标准——不靠感觉，靠数字：</p>
+<ol>
+<li><strong>闭环吞吐</strong>：每次运行产出可用的记忆或补丁，而非噪声</li>
+<li><strong>可重放性</strong>：任意提交都能解释「系统为什么现在长这样」</li>
+<li><strong>污染可控</strong>：无效补丁在到达主线前被拦截</li>
+</ol>
+<p>三条全部成立时，系统就是自举托管的。自举螺旋不再是比喻——它是一个带提交日志的工程产物。</p>
+<h2>最小可运行循环</h2>
+<p>以上都是架构。真正重要的问题是：最小能跑的东西是什么？</p>
+<p>不是功能清单。是一个<strong>循环</strong>：</p>
+<blockquote>
+<p>触发 &rarr; 生成智能体 &rarr; 注入视图 &rarr; 智能体产出补丁 &rarr; 治理验证 &rarr; 内核提交 &rarr; 提取经验 &rarr; 影响下次注入 &rarr; 循环</p>
+</blockquote>
+<p>这个循环端到端跑通一次，ContextOS 就活了。不完整。不能上生产。但是活着——每次迭代都在改善下次迭代的条件。系统在积累，不是在归零。</p>
+<p>第一次循环之后的一切，都是循环在自己身上运行。构建者智能体就是智能体。它们的补丁通过治理。它们的经验被提取。它们的上下文视图包含前几轮构建者运行的记忆。造系统的系统就是系统本身。</p>
+<p>左脚踩右脚直接升天。但这次脚是真的。左脚是内核——版本化、追加写入、可重放。右脚是治理——不变量强制、冲突感知、审计可追溯。地面依旧是测试套件。永远是测试套件。</p>
+<h2>它不是什么</h2>
+<p>ContextOS 不是提示词框架。它不做提示词模板，不做思维链包装。它管理状态。</p>
+<p>它不是记忆包装层。它不是在聊天循环上嫁接 RAG。它版本化、治理并重放结构化上下文。</p>
+<p>它不是智能体编排工具。它不为聊天机器人排会议。它提供的是基底——编排式、痕迹式、进化式，任何协作模型都可以在其上运行。</p>
+<p>它是：一个以上下文为原生的操作系统。版本化状态。受治理的变更。临时算力。确定性重放。</p>
+<p>它与当今智能体工具的关系，就是操作系统与 shell 脚本的关系。两者都运行程序。一个有进程隔离、内存管理、文件系统和调度器。另一个只有 <code>bash -c</code>。</p>
+<h2>地面</h2>
+<p>第三篇结尾：「地面就是测试套件。」</p>
+<p>第四篇在更深处加了一层。测试套件定义了什么是正确的。内核提供了检验正确性的表面。没有内核，就没有可测试的版本化状态，没有可重放的提交，没有可执行的治理之门。测试套件是法律。内核是法庭。</p>
+<p>测试、智能体、技能、记忆、信念、目标——全部是同一个状态机的一等公民。不是拼凑在一起的独立系统。不是记忆模块通过消息传递与技能模块对话、技能模块再与智能体模块对话。一张图。一条提交 DAG。一道治理之门。</p>
+<p>管理智能体的系统由智能体管理。版本化上下文的系统自身也被版本化为上下文。治理变更的系统自身也受同样不变量的治理。</p>
+<p>递归就是架构。地面稳固。</p>
+<h3>参考资料</h3>
+<ul>
+<li><a href="/zh/posts/end-of-human-bandwidth">新引擎：范式翻转</a>——关于补偿结构与范式翻转</li>
+<li><a href="/zh/posts/the-context-protocol">新引擎：上下文协议</a>——关于上下文基础设施与四个操作</li>
+<li><a href="/zh/posts/the-bootstrap-spiral">新引擎：自举螺旋</a>——关于递归自我改进与测试即治理</li>
+</ul>
+
+</div>
+      </div>
+    </article>
+    </main>
+
+    <footer class="site-footer">
+      <p>&copy; 2026 Shiqi Mei</p>
+    </footer>
+  </div>
+  <script src="/js/copy-code.js" defer></script>
+  <script src="/js/search.js"></script>
+  <script>
+    // Let readers open diagrams full size (wide figures get small on phones)
+    document.querySelectorAll('.post-content img').forEach(function (img) {
+      if (img.closest('a')) return;
+      var a = document.createElement('a');
+      a.href = img.getAttribute('src');
+      a.className = 'figure-link';
+      a.target = '_blank';
+      a.rel = 'noopener';
+      img.replaceWith(a);
+      a.appendChild(img);
+    });
+  </script>
+</body>
+</html>
