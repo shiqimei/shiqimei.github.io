@@ -36,25 +36,26 @@
         <a href="/projects.html" class="nav-link">Projects</a>
         <a href="/about.html" class="nav-link">About</a>
       </nav>
-      <button class="search-btn" id="searchBtn" aria-label="Search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+      <button type="button" class="search-btn" id="searchBtn" aria-label="Search" aria-keyshortcuts="Meta+K">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
         <span class="search-label">Search</span>
-        <kbd>⌘K</kbd>
+        <kbd aria-hidden="true">⌘K</kbd>
       </button>
     </header>
 
+    <main class="post-main">
     <article>
       <header class="post-header">
         <p class="post-meta"><span>Nov 3, 2021</span></p>
         <h1 class="post-title">How to Add Karabiner Elements Advanced Mapping Rules</h1>
-        <div class="lang-toggle" id="langToggle">
-          <button data-lang="en" class="active">English</button>
-          <button data-lang="zh">中文</button>
+        <div class="lang-toggle" id="langToggle" role="group" aria-label="Language / 语言">
+          <button type="button" data-lang="en" lang="en" class="active" aria-pressed="true">English</button>
+          <button type="button" data-lang="zh" lang="zh-CN" aria-pressed="false">中文</button>
         </div>
       </header>
 
       <div class="post-content">
-        <div class="lang-en">
+        <div class="lang-en" lang="en">
 <p>I&#39;ve been using <a href="https://karabiner-elements.pqrs.org/">Karabiner Elements</a> as my Mac&#39;s key remapping tool. My personal preference is to swap left-command and left-control, which works well for most applications. However, there are some applications where I don&#39;t want this swap to happen. This is where Karabiner Elements&#39; advanced rules come in.</p>
 <h2>The Problem</h2>
 <p>Simple key remapping works globally across all applications. But what if you need:</p>
@@ -118,8 +119,8 @@
 <span class="line"><span style="color:#24292E">    }</span></span>
 <span class="line"><span style="color:#24292E">  ]</span></span>
 <span class="line"><span style="color:#24292E">}</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -138,8 +139,8 @@
 <p>To get any application&#39;s bundle identifier, use this script:</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">osascript</span><span style="color:#005CC5"> -e</span><span style="color:#032F62"> 'id of app "After Effects"'</span></span>
 <span class="line"><span style="color:#6A737D"># Output: com.adobe.AfterEffects</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -187,7 +188,7 @@
 <li><code>variable_if</code>: Based on custom variables (for modal behavior)</li>
 </ul>
 
-</div><div class="lang-zh">
+</div><div class="lang-zh" lang="zh-CN">
 <p>我一直在使用 <a href="https://karabiner-elements.pqrs.org/">Karabiner Elements</a> 作为 Mac 的按键映射工具。我个人偏好是交换左 Command 和左 Control，这在大多数应用中效果很好。然而，有些应用我不希望进行这种交换。这就是 Karabiner Elements 高级规则发挥作用的地方。</p>
 <h2>问题</h2>
 <p>简单的按键映射在所有应用中全局生效。但如果你需要：</p>
@@ -251,8 +252,8 @@
 <span class="line"><span style="color:#24292E">    }</span></span>
 <span class="line"><span style="color:#24292E">  ]</span></span>
 <span class="line"><span style="color:#24292E">}</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -271,8 +272,8 @@
 <p>要获取任何应用的 bundle identifier，使用此脚本：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">osascript</span><span style="color:#005CC5"> -e</span><span style="color:#032F62"> 'id of app "After Effects"'</span></span>
 <span class="line"><span style="color:#6A737D"># 输出: com.adobe.AfterEffects</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -323,6 +324,7 @@
 </div>
       </div>
     </article>
+    </main>
 
     <footer class="site-footer">
       <p>&copy; 2026 Shiqi Mei</p>

@@ -36,27 +36,28 @@
         <a href="/projects.html" class="nav-link">Projects</a>
         <a href="/about.html" class="nav-link">About</a>
       </nav>
-      <button class="search-btn" id="searchBtn" aria-label="Search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+      <button type="button" class="search-btn" id="searchBtn" aria-label="Search" aria-keyshortcuts="Meta+K">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
         <span class="search-label">Search</span>
-        <kbd>⌘K</kbd>
+        <kbd aria-hidden="true">⌘K</kbd>
       </button>
     </header>
 
+    <main class="post-main">
     <article>
       <header class="post-header">
         <p class="post-meta"><span>Feb 21, 2026</span></p>
         <h1 class="post-title">The New Engine: The Context Protocol</h1>
-        <div class="lang-toggle" id="langToggle">
-          <button data-lang="en" class="active">English</button>
-          <button data-lang="zh">中文</button>
+        <div class="lang-toggle" id="langToggle" role="group" aria-label="Language / 语言">
+          <button type="button" data-lang="en" lang="en" class="active" aria-pressed="true">English</button>
+          <button type="button" data-lang="zh" lang="zh-CN" aria-pressed="false">中文</button>
         </div>
       </header>
 
       <div class="post-content">
-        <img src="/images/the-context-protocol/context-stack.svg" class="post-hero on-paper" width="700" height="420" fetchpriority="high" decoding="async">
+        <img src="/images/the-context-protocol/context-stack.svg" class="post-hero on-paper" alt="The context stack: agents on top, the context protocol as the missing middle layer, retrieval modes below it, and storage engines such as Postgres at the bottom" data-alt-zh="上下文栈：最上层是 agent，中间缺失的一层是上下文协议，下面是检索方式，最底层是 Postgres 等存储引擎" width="700" height="420" fetchpriority="high" decoding="async">
 
-<div class="lang-en">
+<div class="lang-en" lang="en">
 <p class="series-nav"><em><a href="/posts/end-of-human-bandwidth">&larr; Part I: The Paradigm Flip</a> | <a href="/posts/the-bootstrap-spiral">Part III: The Bootstrap Spiral &rarr;</a> | <a href="/posts/the-living-kernel">Part IV: The Living Kernel &rarr;</a></em></p>
 
 <p><a href="/posts/end-of-human-bandwidth">Part I</a> argued that compensatory structures -- meetings, specs, approvals, UIs -- evaporate when agents replace humans on the main execution path. The paradigm flips. The translation layer disappears.</p>
@@ -150,7 +151,7 @@
 <li><a href="https://docs.anthropic.com/en/docs/claude-code/memory">CLAUDE.md</a> -- primitive context files for Claude Code</li>
 </ul>
 
-</div><div class="lang-zh">
+</div><div class="lang-zh" lang="zh-CN">
 <p class="series-nav"><em><a href="/posts/end-of-human-bandwidth">&larr; 第一篇：范式翻转</a> | <a href="/posts/the-bootstrap-spiral">第三篇：自举螺旋 &rarr;</a> | <a href="/posts/the-living-kernel">第四篇：活内核 &rarr;</a></em></p>
 
 <p><a href="/posts/end-of-human-bandwidth">第一篇</a>论证了补偿结构——会议、规格说明、审批流程、用户界面——在智能体取代人类进入主执行路径时会蒸发。范式翻转。翻译层消失。</p>
@@ -247,6 +248,7 @@
 </div>
       </div>
     </article>
+    </main>
 
     <footer class="site-footer">
       <p>&copy; 2026 Shiqi Mei</p>

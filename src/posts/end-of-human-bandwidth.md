@@ -4,7 +4,7 @@ date: 2026-02-21
 excerpt: Meetings, specs, UIs, alignment reviews — none of these are natural law. They're compensatory structures for human bandwidth. When agents replace humans on the main execution path, those structures don't get optimized — they evaporate.
 ---
 
-<img src="/images/end-of-human-bandwidth/paradigm-flip.svg" class="post-hero on-paper">
+<img src="/images/end-of-human-bandwidth/paradigm-flip.svg" class="post-hero on-paper" alt="The paradigm flip: human-centralized work needs four nodes and a translation at every step; agent-centralized work needs two nodes and none" data-alt-zh="范式翻转：以人为中心要经过四个节点、每一步都要翻译；以 agent 为中心只有两个节点，不需要翻译">
 
 <div class="lang-en">
 
@@ -30,7 +30,7 @@ This explains why most AI products feel subtly conservative. They compress chang
 
 A stronger engine on the old transmission shaft produces smoother old motions, not new ones.
 
-<img class="on-paper" src="/images/end-of-human-bandwidth/compensatory-structures.svg" alt="What Evaporates" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/end-of-human-bandwidth/compensatory-structures.svg" alt="What evaporates: with agents working with agents, UI design, specs, code review, meetings, docs and user testing fall away, leaving a goal and a test suite" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 ## The Faster Horse-Carriage and the Red Flag
 
@@ -141,7 +141,7 @@ Ivan Zhao 最近写了蒸汽机进入纺织工厂的[那段历史](https://www.n
 
 更强的引擎接在旧传动轴上，得到的往往只是更顺滑的旧动作。
 
-<img class="on-paper" src="/images/end-of-human-bandwidth/compensatory-structures.svg" alt="What Evaporates" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/end-of-human-bandwidth/compensatory-structures.svg" alt="会消失的东西：agent 直接对接 agent 后，界面设计、写规格、代码评审、对齐会、文档和用户测试都不再需要，只剩目标和测试集" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 ## 更快的马车与红旗
 

@@ -45,25 +45,26 @@
         <a href="/projects.html" class="nav-link">Projects</a>
         <a href="/about.html" class="nav-link">About</a>
       </nav>
-      <button class="search-btn" id="searchBtn" aria-label="Search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+      <button type="button" class="search-btn" id="searchBtn" aria-label="Search" aria-keyshortcuts="Meta+K">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
         <span class="search-label">Search</span>
-        <kbd>⌘K</kbd>
+        <kbd aria-hidden="true">⌘K</kbd>
       </button>
     </header>
 
+    <main class="post-main">
     <article>
       <header class="post-header">
         <p class="post-meta"><span>Nov 29, 2026</span></p>
         <h1 class="post-title">Demand Isn't Scarce. Saying It Is.</h1>
-        <div class="lang-toggle" id="langToggle">
-          <button data-lang="en" class="active">English</button>
-          <button data-lang="zh">中文</button>
+        <div class="lang-toggle" id="langToggle" role="group" aria-label="Language / 语言">
+          <button type="button" data-lang="en" lang="en" class="active" aria-pressed="true">English</button>
+          <button type="button" data-lang="zh" lang="zh-CN" aria-pressed="false">中文</button>
         </div>
       </header>
 
       <div class="post-content">
-        <div class="lang-en">
+        <div class="lang-en" lang="en">
 <h2>The bottleneck moved</h2>
 <p>Six months ago, maybe a year ago, two things made agents hard to use: saying clearly what you want, and checking that it was done right.</p>
 <p>That part is mostly solved now. ADEs like Orca, Herdr, Fennec and T3Code made dispatch async. You send a task off, go do something else, come back and look at the result. You still specify and you still review, but neither one blocks you anymore.</p>
@@ -116,7 +117,7 @@
 <p>Once agents are proactive, the biggest risk is busywork: padding the task count, polishing things nobody cares about.</p>
 <p>So only look at outcomes and acceptance rate. When acceptance drops, turn the agent&#39;s proactivity down automatically.</p>
 
-</div><div class="lang-zh">
+</div><div class="lang-zh" lang="zh-CN">
 <h2>瓶颈换地方了</h2>
 <p>半年前，甚至一年前，用 agent 最难的是两件事：说清楚要什么，确认它做对了。</p>
 <p>现在这个问题基本解决了。Orca、Herdr、Fennec、T3Code 这类 ADE 把任务派发变成了异步的：派出去，去忙别的，回来看结果。说清楚和验收还是要人做，但已经不卡人了。</p>
@@ -172,6 +173,7 @@
 </div>
       </div>
     </article>
+    </main>
 
     <footer class="site-footer">
       <p>&copy; 2026 Shiqi Mei</p>

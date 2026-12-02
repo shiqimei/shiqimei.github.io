@@ -4,7 +4,7 @@ date: 2026-02-21
 excerpt: "Humans build tools for humans. Humans build tools for agents. Agents build tools for agents. Agents build agents that build agents. The bootstrap spiral is the phase transition where agents step on their own output and rise -- left foot on right foot, straight to the sky."
 ---
 
-<img src="/images/the-bootstrap-spiral/bootstrap-ladder.svg" class="post-hero on-paper">
+<img src="/images/the-bootstrap-spiral/bootstrap-ladder.svg" class="post-hero on-paper" alt="The tool-building ladder: humans build for humans, humans build for agents (we are here), agents build for agents, and agents build agents" data-alt-zh="造工具的阶梯：人为人造工具，人为 agent 造工具（我们在这里），agent 为 agent 造工具，agent 造 agent">
 
 <div class="lang-en">
 

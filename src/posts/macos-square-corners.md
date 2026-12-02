@@ -4,7 +4,7 @@ date: 2026-01-03
 excerpt: A deep dive into modifying macOS system assets to achieve square window corners and remove the 1px window border.
 ---
 
-<img src="/images/macos-square-corners.webp" alt="macOS window with square corners" class="post-hero">
+<img src="/images/macos-square-corners.webp" alt="macOS window with square corners" data-alt-zh="直角窗口的 macOS" class="post-hero">
 
 <div class="lang-en">
 

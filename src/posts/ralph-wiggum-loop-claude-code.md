@@ -4,7 +4,7 @@ date: 2026-02-03
 excerpt: Inside the Ralph Wiggum plugin for Claude Code -- the stop hook architecture, completion promises, and the debate over independent context windows vs continuous sessions.
 ---
 
-<img src="/images/ralph-wiggum/stop-hook-flow.svg" class="post-hero on-paper">
+<img src="/images/ralph-wiggum/stop-hook-flow.svg" class="post-hero on-paper" alt="Stop hook loop lifecycle: when Claude tries to exit, the hook allows it if the promise is found or the iteration limit is reached, otherwise it blocks the exit and starts the next iteration" data-alt-zh="Stop Hook 循环生命周期：Claude 想退出时，找到 promise 或达到最大轮数就放行，否则拦下退出、开始下一轮">
 
 <div class="lang-en">
 

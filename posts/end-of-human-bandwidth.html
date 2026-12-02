@@ -36,27 +36,28 @@
         <a href="/projects.html" class="nav-link">Projects</a>
         <a href="/about.html" class="nav-link">About</a>
       </nav>
-      <button class="search-btn" id="searchBtn" aria-label="Search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+      <button type="button" class="search-btn" id="searchBtn" aria-label="Search" aria-keyshortcuts="Meta+K">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
         <span class="search-label">Search</span>
-        <kbd>⌘K</kbd>
+        <kbd aria-hidden="true">⌘K</kbd>
       </button>
     </header>
 
+    <main class="post-main">
     <article>
       <header class="post-header">
         <p class="post-meta"><span>Feb 21, 2026</span></p>
         <h1 class="post-title">The New Engine: The Paradigm Flip</h1>
-        <div class="lang-toggle" id="langToggle">
-          <button data-lang="en" class="active">English</button>
-          <button data-lang="zh">中文</button>
+        <div class="lang-toggle" id="langToggle" role="group" aria-label="Language / 语言">
+          <button type="button" data-lang="en" lang="en" class="active" aria-pressed="true">English</button>
+          <button type="button" data-lang="zh" lang="zh-CN" aria-pressed="false">中文</button>
         </div>
       </header>
 
       <div class="post-content">
-        <img src="/images/end-of-human-bandwidth/paradigm-flip.svg" class="post-hero on-paper" width="700" height="400" fetchpriority="high" decoding="async">
+        <img src="/images/end-of-human-bandwidth/paradigm-flip.svg" class="post-hero on-paper" alt="The paradigm flip: human-centralized work needs four nodes and a translation at every step; agent-centralized work needs two nodes and none" data-alt-zh="范式翻转：以人为中心要经过四个节点、每一步都要翻译；以 agent 为中心只有两个节点，不需要翻译" width="700" height="400" fetchpriority="high" decoding="async">
 
-<div class="lang-en">
+<div class="lang-en" lang="en">
 <p class="series-nav"><em>Part I of the New Engine series. <a href="/posts/the-context-protocol">Part II: The Context Protocol &rarr;</a> | <a href="/posts/the-bootstrap-spiral">Part III: The Bootstrap Spiral &rarr;</a> | <a href="/posts/the-living-kernel">Part IV: The Living Kernel &rarr;</a></em></p>
 
 <p>Ivan Zhao recently wrote about the <a href="https://www.notion.com/blog/steam-steel-and-infinite-minds-ai">steam engine&#39;s arrival at textile factories</a>. When it first appeared, factory owners swapped out the waterwheel and kept everything else the same. Same floor plan, same layout, same workflow. Productivity gains were modest.</p>
@@ -69,7 +70,7 @@
 <p>Stable is not the same as inevitable. And inevitable is not the same as permanent.</p>
 <p>This explains why most AI products feel subtly conservative. They compress change into an intelligent button placed next to the old workflow. The sidebar summary. The chat assistant on the workbench. Familiar. Comfortable. But familiarity means the same constraint is still in force: the human is still on the main path, reading, understanding, supplying context, judging step by step.</p>
 <p>A stronger engine on the old transmission shaft produces smoother old motions, not new ones.</p>
-<img class="on-paper" src="/images/end-of-human-bandwidth/compensatory-structures.svg" alt="What Evaporates" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="340" loading="lazy" decoding="async">
+<img class="on-paper" src="/images/end-of-human-bandwidth/compensatory-structures.svg" alt="What evaporates: with agents working with agents, UI design, specs, code review, meetings, docs and user testing fall away, leaving a goal and a test suite" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="340" loading="lazy" decoding="async">
 
 <h2>The Faster Horse-Carriage and the Red Flag</h2>
 <p>Everyone knows the horse-carriage metaphor. People think they want a faster horse, until the car appears.</p>
@@ -117,7 +118,7 @@
 <li><a href="/posts/ralph-wiggum-loop-claude-code.html">The Ralph Wiggum Loop</a> -- on agents running autonomously in loops</li>
 </ul>
 
-</div><div class="lang-zh">
+</div><div class="lang-zh" lang="zh-CN">
 <p class="series-nav"><em>本文是「新引擎」系列第一篇。<a href="/posts/the-context-protocol">第二篇：上下文协议 &rarr;</a> | <a href="/posts/the-bootstrap-spiral">第三篇：自举螺旋 &rarr;</a> | <a href="/posts/the-living-kernel">第四篇：活内核 &rarr;</a></em></p>
 
 <p>Ivan Zhao 最近写了蒸汽机进入纺织工厂的<a href="https://www.notion.com/blog/steam-steel-and-infinite-minds-ai">那段历史</a>。蒸汽机刚出现时，工厂主把水轮换掉，其他一切照旧——同样的厂房布局，同样的工作流程。生产力提升微乎其微。</p>
@@ -130,7 +131,7 @@
 <p>稳定不等于必然。必然不等于永恒。</p>
 <p>这也解释了为什么大多数 AI 产品看起来先进，骨子里却保守。它们把改变压缩成旧流程旁的一个智能按钮——侧边栏的摘要、工作台上的聊天助手。看起来熟悉，用起来舒服。但熟悉意味着同一条约束仍在：人依旧在主链路里读、理解、补上下文、逐步判断。</p>
 <p>更强的引擎接在旧传动轴上，得到的往往只是更顺滑的旧动作。</p>
-<img class="on-paper" src="/images/end-of-human-bandwidth/compensatory-structures.svg" alt="What Evaporates" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="340" loading="lazy" decoding="async">
+<img class="on-paper" src="/images/end-of-human-bandwidth/compensatory-structures.svg" alt="会消失的东西：agent 直接对接 agent 后，界面设计、写规格、代码评审、对齐会、文档和用户测试都不再需要，只剩目标和测试集" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="340" loading="lazy" decoding="async">
 
 <h2>更快的马车与红旗</h2>
 <p>马车的比喻人人都知道。人以为想要的是更快的马车，直到汽车出现。</p>
@@ -181,6 +182,7 @@
 </div>
       </div>
     </article>
+    </main>
 
     <footer class="site-footer">
       <p>&copy; 2026 Shiqi Mei</p>

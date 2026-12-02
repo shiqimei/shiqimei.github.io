@@ -36,25 +36,26 @@
         <a href="/projects.html" class="nav-link">Projects</a>
         <a href="/about.html" class="nav-link">About</a>
       </nav>
-      <button class="search-btn" id="searchBtn" aria-label="Search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+      <button type="button" class="search-btn" id="searchBtn" aria-label="Search" aria-keyshortcuts="Meta+K">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
         <span class="search-label">Search</span>
-        <kbd>⌘K</kbd>
+        <kbd aria-hidden="true">⌘K</kbd>
       </button>
     </header>
 
+    <main class="post-main">
     <article>
       <header class="post-header">
         <p class="post-meta"><span>Jan 11, 2026</span></p>
         <h1 class="post-title">Claude Code's Fork and Agent Arguments: Running Skills in Sub-Agents</h1>
-        <div class="lang-toggle" id="langToggle">
-          <button data-lang="en" class="active">English</button>
-          <button data-lang="zh">中文</button>
+        <div class="lang-toggle" id="langToggle" role="group" aria-label="Language / 语言">
+          <button type="button" data-lang="en" lang="en" class="active" aria-pressed="true">English</button>
+          <button type="button" data-lang="zh" lang="zh-CN" aria-pressed="false">中文</button>
         </div>
       </header>
 
       <div class="post-content">
-        <div class="lang-en">
+        <div class="lang-en" lang="en">
 <p>In a <a href="/posts/agent-skill-vs-mcp-context-efficiency.html">previous post</a>, I discussed how Agent Skills achieve context efficiency through progressive disclosure and script execution. But I noted a limitation: no nested skill support. Complex workflows couldn&#39;t delegate to sub-skills without polluting the main context.</p>
 <p>Claude Code now addresses this with two new skill arguments: <code>context: fork</code> and <code>agent: &lt;type&gt;</code>.</p>
 <h2>The Problem: Skill Execution Pollutes Context</h2>
@@ -74,8 +75,8 @@
 <span class="line"><span style="color:#22863A">description</span><span style="color:#24292E">: </span><span style="color:#032F62">Analyze codebase architecture and patterns</span></span>
 <span class="line"><span style="color:#22863A">context</span><span style="color:#24292E">: </span><span style="color:#032F62">fork</span></span>
 <span class="line"><span style="color:#6F42C1">---</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -97,8 +98,8 @@
 <span class="line"><span style="color:#22863A">context</span><span style="color:#24292E">: </span><span style="color:#032F62">fork</span></span>
 <span class="line"><span style="color:#22863A">agent</span><span style="color:#24292E">: </span><span style="color:#032F62">Explore</span></span>
 <span class="line"><span style="color:#6F42C1">---</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -148,8 +149,8 @@
 <span class="line"><span>[Reasoning about the auth flow...]</span></span>
 <span class="line"><span></span></span>
 <span class="line"><span>Answer: "Authentication uses JWT tokens with OAuth providers..."</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -163,8 +164,8 @@
 <span class="line"><span>[Sub-agent spawns, explores independently]</span></span>
 <span class="line"><span></span></span>
 <span class="line"><span>Answer: "Authentication uses JWT tokens with OAuth providers..."</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -203,8 +204,8 @@
 <span class="line"><span style="color:#22863A">context</span><span style="color:#24292E">: </span><span style="color:#032F62">fork</span><span style="color:#6A737D">          # Run in isolated sub-agent</span></span>
 <span class="line"><span style="color:#22863A">agent</span><span style="color:#24292E">: </span><span style="color:#032F62">Explore</span><span style="color:#6A737D">         # Use the Explore agent type</span></span>
 <span class="line"><span style="color:#6F42C1">---</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -215,7 +216,7 @@
 <p>The <code>context: fork</code> and <code>agent: &lt;type&gt;</code> arguments solve the nested skill problem. Complex skills can now run sophisticated, multi-step operations without consuming main conversation context.</p>
 <p>The pattern is simple: isolate expensive operations, return only results. Context is the bottleneck - these tools help you respect it.</p>
 
-</div><div class="lang-zh">
+</div><div class="lang-zh" lang="zh-CN">
 <p>在<a href="/posts/agent-skill-vs-mcp-context-efficiency.html">上一篇文章</a>中，我讨论了 Agent Skills 如何通过渐进式披露和脚本执行实现上下文效率。但我指出了一个局限性：不支持嵌套技能。复杂工作流无法委托给子技能而不污染主上下文。</p>
 <p>Claude Code 现在通过两个新的技能参数解决了这个问题：<code>context: fork</code> 和 <code>agent: &lt;type&gt;</code>。</p>
 <h2>问题：技能执行污染上下文</h2>
@@ -235,8 +236,8 @@
 <span class="line"><span style="color:#22863A">description</span><span style="color:#24292E">: </span><span style="color:#032F62">Analyze codebase architecture and patterns</span></span>
 <span class="line"><span style="color:#22863A">context</span><span style="color:#24292E">: </span><span style="color:#032F62">fork</span></span>
 <span class="line"><span style="color:#6F42C1">---</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -258,8 +259,8 @@
 <span class="line"><span style="color:#22863A">context</span><span style="color:#24292E">: </span><span style="color:#032F62">fork</span></span>
 <span class="line"><span style="color:#22863A">agent</span><span style="color:#24292E">: </span><span style="color:#032F62">Explore</span></span>
 <span class="line"><span style="color:#6F42C1">---</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -309,8 +310,8 @@
 <span class="line"><span>[关于认证流程的推理...]</span></span>
 <span class="line"><span></span></span>
 <span class="line"><span>答案："认证使用带 OAuth 提供者的 JWT tokens..."</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -324,8 +325,8 @@
 <span class="line"><span>[子智能体生成，独立探索]</span></span>
 <span class="line"><span></span></span>
 <span class="line"><span>答案："认证使用带 OAuth 提供者的 JWT tokens..."</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -364,8 +365,8 @@
 <span class="line"><span style="color:#22863A">context</span><span style="color:#24292E">: </span><span style="color:#032F62">fork</span><span style="color:#6A737D">          # 在隔离的子智能体中运行</span></span>
 <span class="line"><span style="color:#22863A">agent</span><span style="color:#24292E">: </span><span style="color:#032F62">Explore</span><span style="color:#6A737D">         # 使用 Explore 智能体类型</span></span>
 <span class="line"><span style="color:#6F42C1">---</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -379,6 +380,7 @@
 </div>
       </div>
     </article>
+    </main>
 
     <footer class="site-footer">
       <p>&copy; 2026 Shiqi Mei</p>

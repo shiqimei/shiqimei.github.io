@@ -36,25 +36,26 @@
         <a href="/projects.html" class="nav-link">Projects</a>
         <a href="/about.html" class="nav-link">About</a>
       </nav>
-      <button class="search-btn" id="searchBtn" aria-label="Search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+      <button type="button" class="search-btn" id="searchBtn" aria-label="Search" aria-keyshortcuts="Meta+K">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
         <span class="search-label">Search</span>
-        <kbd>⌘K</kbd>
+        <kbd aria-hidden="true">⌘K</kbd>
       </button>
     </header>
 
+    <main class="post-main">
     <article>
       <header class="post-header">
         <p class="post-meta"><span>Mar 9, 2026</span></p>
         <h1 class="post-title">Onboard Agents as Your Teammates</h1>
-        <div class="lang-toggle" id="langToggle">
-          <button data-lang="en" class="active">English</button>
-          <button data-lang="zh">中文</button>
+        <div class="lang-toggle" id="langToggle" role="group" aria-label="Language / 语言">
+          <button type="button" data-lang="en" lang="en" class="active" aria-pressed="true">English</button>
+          <button type="button" data-lang="zh" lang="zh-CN" aria-pressed="false">中文</button>
         </div>
       </header>
 
       <div class="post-content">
-        <div class="lang-en">
+        <div class="lang-en" lang="en">
 <h2>The Intern Model</h2>
 <p>Every agent framework today works the same way. You describe a task. The agent executes it. You get a result. The agent disappears.</p>
 <p>This is the intern model. Interns are useful — they do what you tell them. But you would never say an intern is your teammate. Teammates don&#39;t wait for assignments. They own things. They notice problems before you do. They generate work, not just consume it.</p>
@@ -88,8 +89,8 @@
 <span class="line"><span>       └── Intent generation</span></span>
 <span class="line"><span>            ├── Task (small — just do it)</span></span>
 <span class="line"><span>            └── Mission (big — plan, break down, execute)</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -154,8 +155,8 @@
 <span class="line"><span>Contracts       →  Type checks, schema validation, API conformance</span></span>
 <span class="line"><span>Constraints     →  Property tests, invariant assertions, boundary checks</span></span>
 <span class="line"><span>Transformations →  Input→output tests, integration tests, before/after diffs</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -172,8 +173,8 @@
 <span class="line"><span>  → Tests run</span></span>
 <span class="line"><span>  → Pass? → TaskComplete event → Agent wakes</span></span>
 <span class="line"><span>  → Fail? → TaskFailed event → Agent wakes, adjusts approach</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -200,7 +201,7 @@
 <p>This is exactly the model. The agent&#39;s scope is their job description. The tools (Task, Mission, Schedule) are their agency. CCT acceptance criteria are the shared definition of quality. The context store is their growing expertise. And the event loop is their presence — always there, always aware of their domain, always ready to act.</p>
 <p>The question isn&#39;t &quot;what task should I give my agent?&quot; The question is &quot;what should my agent own?&quot;</p>
 
-</div><div class="lang-zh">
+</div><div class="lang-zh" lang="zh-CN">
 <h2>实习生模型</h2>
 <p>当下所有的智能体框架都是同一套逻辑：你描述任务，智能体执行，返回结果，然后消失。</p>
 <p>这就是实习生模型。实习生有用——你说什么他们做什么。但你不会说实习生是你的队友。队友不会等着被分配任务。他们拥有自己负责的领域。他们比你更早发现问题。他们创造工作，而不只是消费工作。</p>
@@ -234,8 +235,8 @@
 <span class="line"><span>       └── 意图生成</span></span>
 <span class="line"><span>            ├── Task（小事——直接做）</span></span>
 <span class="line"><span>            └── Mission（大事——规划、拆解、执行）</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -300,8 +301,8 @@
 <span class="line"><span>Contracts    →  类型检查、Schema 验证、API 一致性</span></span>
 <span class="line"><span>Constraints  →  属性测试、不变量断言、边界检查</span></span>
 <span class="line"><span>Transformations →  输入→输出测试、集成测试、前后差异对比</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -318,8 +319,8 @@
 <span class="line"><span>  → 运行测试</span></span>
 <span class="line"><span>  → 通过？ → TaskComplete 事件 → 智能体被唤醒</span></span>
 <span class="line"><span>  → 失败？ → TaskFailed 事件 → 智能体被唤醒，调整方案</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -349,6 +350,7 @@
 </div>
       </div>
     </article>
+    </main>
 
     <footer class="site-footer">
       <p>&copy; 2026 Shiqi Mei</p>

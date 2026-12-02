@@ -36,25 +36,26 @@
         <a href="/projects.html" class="nav-link">Projects</a>
         <a href="/about.html" class="nav-link">About</a>
       </nav>
-      <button class="search-btn" id="searchBtn" aria-label="Search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+      <button type="button" class="search-btn" id="searchBtn" aria-label="Search" aria-keyshortcuts="Meta+K">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
         <span class="search-label">Search</span>
-        <kbd>⌘K</kbd>
+        <kbd aria-hidden="true">⌘K</kbd>
       </button>
     </header>
 
+    <main class="post-main">
     <article>
       <header class="post-header">
         <p class="post-meta"><span>Nov 29, 2023</span></p>
         <h1 class="post-title">Information Distribution, Deep Thinking, and Building Cognition</h1>
-        <div class="lang-toggle" id="langToggle">
-          <button data-lang="en" class="active">English</button>
-          <button data-lang="zh">中文</button>
+        <div class="lang-toggle" id="langToggle" role="group" aria-label="Language / 语言">
+          <button type="button" data-lang="en" lang="en" class="active" aria-pressed="true">English</button>
+          <button type="button" data-lang="zh" lang="zh-CN" aria-pressed="false">中文</button>
         </div>
       </header>
 
       <div class="post-content">
-        <div class="lang-en">
+        <div class="lang-en" lang="en">
 <p>A few months ago, I wrote an article discussing a topic: <strong>&quot;Information quality determines decision quality.&quot;</strong> Every decision we make is based on our &quot;cognition&quot; - the information we&#39;ve already acquired. The quality of this information directly determines what we choose to do and whether we can succeed. I want to explore this topic further.</p>
 <h2>The Inequality of Information Distribution</h2>
 <p>Wealth inequality in this world is merely a surface-level outcome. The root causes are the <strong>unequal distribution of information</strong> and the <strong>cognitive differences</strong> that form based on the information each person possesses.</p>
@@ -98,7 +99,7 @@
 </blockquote>
 <p>Build your world model. Think deeply. And remember: the quality of your decisions will never exceed the quality of your information.</p>
 
-</div><div class="lang-zh">
+</div><div class="lang-zh" lang="zh-CN">
 <p>几个月前，我写了一篇文章讨论一个话题：<strong>&quot;信息质量决定决策质量。&quot;</strong> 我们做的每一个决定都基于我们的&quot;认知&quot;——我们已经获得的信息。这些信息的质量直接决定了我们选择做什么以及是否能成功。我想进一步探讨这个话题。</p>
 <h2>信息分配的不平等</h2>
 <p>这个世界上的财富不平等只是表面现象。根本原因是<strong>信息分配的不平等</strong>和基于每个人拥有的信息形成的<strong>认知差异</strong>。</p>
@@ -145,6 +146,7 @@
 </div>
       </div>
     </article>
+    </main>
 
     <footer class="site-footer">
       <p>&copy; 2026 Shiqi Mei</p>

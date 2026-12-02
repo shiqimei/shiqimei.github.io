@@ -4,7 +4,7 @@ date: 2023-11-12
 excerpt: A practical guide covering corporate structure, payment infrastructure, banking, team management, cloud services, and visa options for tech founders expanding to North America.
 ---
 
-<img src="/images/tech-company-going-global.jpg" alt="Container ship representing global expansion" class="post-hero">
+<img src="/images/tech-company-going-global.jpg" alt="Container ship representing global expansion" data-alt-zh="一艘集装箱船，象征出海" class="post-hero">
 
 <div class="lang-en">
 

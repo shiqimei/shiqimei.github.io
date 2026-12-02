@@ -22,5 +22,9 @@ jobs:
       - run: command -v xmllint || (sudo apt-get update -q && sudo apt-get install -y -q libxml2-utils)
       - run: xmllint --noout --schema scripts/schemas/sitemap-hreflang.xsd sitemap.xml
       - run: xmllint --noout feed.xml zh/feed.xml
+      # HTML is valid (html-validate standard + a11y presets, config in .htmlvalidate.json)
+      - run: npm run check-html
+      # Screen readers: axe-core on every page, posts in both ?lang=en and ?lang=zh (fails only on rules already fixed; see scripts/check-a11y.js)
+      - run: npm run check-a11y
       # The committed HTML must match the Markdown sources
       - run: node scripts/build.js && git diff --exit-code

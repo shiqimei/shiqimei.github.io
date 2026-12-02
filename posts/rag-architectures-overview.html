@@ -36,27 +36,28 @@
         <a href="/projects.html" class="nav-link">Projects</a>
         <a href="/about.html" class="nav-link">About</a>
       </nav>
-      <button class="search-btn" id="searchBtn" aria-label="Search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+      <button type="button" class="search-btn" id="searchBtn" aria-label="Search" aria-keyshortcuts="Meta+K">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
         <span class="search-label">Search</span>
-        <kbd>⌘K</kbd>
+        <kbd aria-hidden="true">⌘K</kbd>
       </button>
     </header>
 
+    <main class="post-main">
     <article>
       <header class="post-header">
         <p class="post-meta"><span>Jan 13, 2026</span></p>
         <h1 class="post-title">From Chunks to Graphs: An Overview of RAG Architectures</h1>
-        <div class="lang-toggle" id="langToggle">
-          <button data-lang="en" class="active">English</button>
-          <button data-lang="zh">中文</button>
+        <div class="lang-toggle" id="langToggle" role="group" aria-label="Language / 语言">
+          <button type="button" data-lang="en" lang="en" class="active" aria-pressed="true">English</button>
+          <button type="button" data-lang="zh" lang="zh-CN" aria-pressed="false">中文</button>
         </div>
       </header>
 
       <div class="post-content">
-        <img src="/images/rag-architectures-overview.svg" class="post-hero on-paper" width="1200" height="630" fetchpriority="high" decoding="async">
+        <img src="/images/rag-architectures-overview.svg" class="post-hero on-paper" alt="RAG architectures overview: traditional RAG (chunks to vectors, about 1K tokens per query), GraphRAG (communities and map-reduce, about 610K) and LightRAG (key-value index and vector search, about 100)" data-alt-zh="RAG 架构总览：传统 RAG（分块转向量，每次查询约 1K token）、GraphRAG（社区加 map-reduce，约 610K）、LightRAG（键值索引加向量检索，约 100）" width="1200" height="630" fetchpriority="high" decoding="async">
 
-<div class="lang-en">
+<div class="lang-en" lang="en">
 <p>Retrieval-Augmented Generation has become the default architecture for grounding LLM responses in external knowledge. According to Forrester&#39;s 2025 analysis, RAG is now the standard for enterprise knowledge assistants. But RAG is not monolithic - it has evolved significantly.</p>
 <p>In this post, I&#39;ll walk through three distinct approaches: Traditional RAG, GraphRAG, and LightRAG. We&#39;ll look at how each works, when to use them, and the real trade-offs you&#39;ll face in production.</p>
 <h2>1. The Problem Space</h2>
@@ -342,8 +343,8 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 <p>The extraction prompt uses a structured format with delimiters:</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>entity&#x3C;|#|>entity_name&#x3C;|#|>entity_type&#x3C;|#|>description</span></span>
 <span class="line"><span>relation&#x3C;|#|>source&#x3C;|#|>target&#x3C;|#|>keywords&#x3C;|#|>description</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -362,8 +363,8 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 <span class="line"><span>MAX_RELATION_TOKENS=8000 # Relation context budget</span></span>
 <span class="line"><span>MAX_TOTAL_TOKENS=30000   # Total including chunks</span></span>
 <span class="line"><span>TOP_K=40                 # Entities/relations retrieved</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -376,8 +377,8 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 <span class="line"><span style="color:#6A737D"># Local mode: uses ll_keywords (specific entities)</span></span>
 <span class="line"><span style="color:#6A737D"># Global mode: uses hl_keywords (concepts/themes)</span></span>
 <span class="line"><span style="color:#6A737D"># Hybrid mode: combines both</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -436,8 +437,8 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 <span class="line"><span>                           → Get node degrees (rank by connectivity)</span></span>
 <span class="line"><span>                           → Fan out to connected edges (1-hop)</span></span>
 <span class="line"><span>                           → Get relationship data (keywords, descriptions)</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -518,8 +519,8 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 <p><strong>The Query Flow Comparison:</strong></p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>GraphRAG:  Query → [LLM × N communities] → Aggregate → Answer</span></span>
 <span class="line"><span>LightRAG:  Query → [LLM keywords] → Vector search → [LLM generate]</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -830,7 +831,7 @@ RAG as a tool within an agent framework. Agent decides when to retrieve, which R
 <hr>
 <p><em>The field is moving fast. GraphRAG established that graphs matter for RAG. LightRAG proved you don&#39;t need to pay GraphRAG prices to get graph benefits. The next iteration will likely push both dimensions further.</em></p>
 
-</div><div class="lang-zh">
+</div><div class="lang-zh" lang="zh-CN">
 <p>检索增强生成（RAG）已成为将LLM响应锚定于外部知识的默认架构。根据Forrester 2025年的分析，RAG现已成为企业知识助手的标准方案。但RAG并非铁板一块——它已经历了显著的演进。</p>
 <p>在这篇文章中，我将介绍三种不同的方法：传统RAG、GraphRAG和LightRAG。我们将探讨每种方法的工作原理、适用场景，以及生产环境中真正面临的权衡。</p>
 <h2>1. 问题空间</h2>
@@ -1084,8 +1085,8 @@ LLM为每个实体/关系生成键：</p>
 <p>提取提示使用带分隔符的结构化格式：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>entity&#x3C;|#|>entity_name&#x3C;|#|>entity_type&#x3C;|#|>description</span></span>
 <span class="line"><span>relation&#x3C;|#|>source&#x3C;|#|>target&#x3C;|#|>keywords&#x3C;|#|>description</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -1104,8 +1105,8 @@ LLM为每个实体/关系生成键：</p>
 <span class="line"><span>MAX_RELATION_TOKENS=8000 # 关系上下文预算</span></span>
 <span class="line"><span>MAX_TOTAL_TOKENS=30000   # 包含块的总预算</span></span>
 <span class="line"><span>TOP_K=40                 # 检索的实体/关系数</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -1118,8 +1119,8 @@ LLM为每个实体/关系生成键：</p>
 <span class="line"><span style="color:#6A737D"># Local模式：使用 ll_keywords（具体实体）</span></span>
 <span class="line"><span style="color:#6A737D"># Global模式：使用 hl_keywords（概念/主题）</span></span>
 <span class="line"><span style="color:#6A737D"># Hybrid模式：两者结合</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -1178,8 +1179,8 @@ LLM为每个实体/关系生成键：</p>
 <span class="line"><span>                       → 获取节点度数（按连接度排序）</span></span>
 <span class="line"><span>                       → 扩展到连接的边（1跳）</span></span>
 <span class="line"><span>                       → 获取关系数据（关键词、描述）</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -1260,8 +1261,8 @@ LLM为每个实体/关系生成键：</p>
 <p><strong>查询流程对比：</strong></p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>GraphRAG:  查询 → [LLM × N个社区] → 聚合 → 答案</span></span>
 <span class="line"><span>LightRAG:  查询 → [LLM提取关键词] → 向量搜索 → [LLM生成]</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -1537,6 +1538,7 @@ LLM为每个实体/关系生成键：</p>
 </div>
       </div>
     </article>
+    </main>
 
     <footer class="site-footer">
       <p>&copy; 2026 Shiqi Mei</p>

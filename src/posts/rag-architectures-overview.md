@@ -4,7 +4,7 @@ date: 2026-01-13
 excerpt: A comprehensive comparison of Traditional RAG, GraphRAG, and LightRAG - their architectures, trade-offs, and when to use each.
 ---
 
-<img src="/images/rag-architectures-overview.svg" class="post-hero on-paper">
+<img src="/images/rag-architectures-overview.svg" class="post-hero on-paper" alt="RAG architectures overview: traditional RAG (chunks to vectors, about 1K tokens per query), GraphRAG (communities and map-reduce, about 610K) and LightRAG (key-value index and vector search, about 100)" data-alt-zh="RAG 架构总览：传统 RAG（分块转向量，每次查询约 1K token）、GraphRAG（社区加 map-reduce，约 610K）、LightRAG（键值索引加向量检索，约 100）">
 
 <div class="lang-en">
 

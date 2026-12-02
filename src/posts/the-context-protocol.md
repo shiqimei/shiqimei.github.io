@@ -4,7 +4,7 @@ date: 2026-02-21
 excerpt: "Skills tell agents how. Context tells agents what. But nothing tells agents what happened before. Every agent interaction is a first date -- polite, careful, and completely ignorant of history. The context protocol is the missing infrastructure."
 ---
 
-<img src="/images/the-context-protocol/context-stack.svg" class="post-hero on-paper">
+<img src="/images/the-context-protocol/context-stack.svg" class="post-hero on-paper" alt="The context stack: agents on top, the context protocol as the missing middle layer, retrieval modes below it, and storage engines such as Postgres at the bottom" data-alt-zh="上下文栈：最上层是 agent，中间缺失的一层是上下文协议，下面是检索方式，最底层是 Postgres 等存储引擎">
 
 <div class="lang-en">
 

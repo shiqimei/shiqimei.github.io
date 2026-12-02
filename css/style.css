@@ -883,12 +883,12 @@ article { max-width: 700px; margin: 0 auto; }
 .about-avatar { width: 112px; height: 112px; flex-shrink: 0; border-radius: 50%; overflow: hidden; background: var(--oat); }
 .about-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .about-bio { flex: 1; }
-.about-bio h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 7vw, 2.75rem); margin-bottom: 1rem; }
+.about-bio h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 7vw, 2.75rem); margin-bottom: 1rem; }
 .about-bio p { margin-bottom: 1rem; color: var(--ink-2); font-size: 1.0625rem; }
 .about-bio p:last-child { margin-bottom: 0; }
 .about-bio a, .about-list a { border-bottom: 1px solid var(--clay); color: var(--ink); }
 .about-section { margin-top: 2.25rem; }
-.about-section h3 { font-family: var(--serif); font-size: 1.25rem; font-weight: 600; margin-bottom: 0.9rem; }
+.about-section h2 { font-family: var(--serif); font-size: 1.25rem; font-weight: 600; margin-bottom: 0.9rem; }
 .about-list { list-style: none; }
 .about-list li { margin-bottom: 0.7rem; padding-left: 1.1rem; position: relative; color: var(--ink-2); }
 .about-list li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 6px; height: 6px; border-radius: 50%; background: var(--clay); }
@@ -936,7 +936,7 @@ article { max-width: 700px; margin: 0 auto; }
   font-size: 0.8125rem;
   color: var(--ink-3);
 }
-article + .site-footer { max-width: 700px; margin-left: auto; margin-right: auto; }
+article + .site-footer, .post-main + .site-footer { max-width: 700px; margin-left: auto; margin-right: auto; }
 
 /* Search modal */
 .search-modal { display: none; position: fixed; inset: 0; z-index: 1000; }

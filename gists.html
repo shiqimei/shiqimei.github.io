@@ -34,15 +34,16 @@
         <a href="/projects.html" class="nav-link">Projects</a>
         <a href="/about.html" class="nav-link">About</a>
       </nav>
-      <button class="search-btn" id="searchBtn" aria-label="Search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+      <button type="button" class="search-btn" id="searchBtn" aria-label="Search" aria-keyshortcuts="Meta+K">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
         <span class="search-label">Search</span>
-        <kbd>⌘K</kbd>
+        <kbd aria-hidden="true">⌘K</kbd>
       </button>
     </header>
 
+    <main>
     <h1 class="page-title">Gists</h1>
-    <main class="gists">
+    <div class="gists">
       <article class="gist" id="disable-input-switch-animation">
         <header class="gist-header">
           <h2 class="gist-title">Disable Input Method Switch Animation</h2>
@@ -51,8 +52,8 @@
         <div class="gist-content">
           <p>Disable the slow input source popup on macOS Sonoma+:</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">defaults</span><span style="color:#032F62"> write</span><span style="color:#032F62"> kCFPreferencesAnyApplication</span><span style="color:#032F62"> TSMLanguageIndicatorEnabled</span><span style="color:#005CC5"> 0</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -73,8 +74,8 @@
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">set-hook</span><span style="color:#005CC5"> -g</span><span style="color:#032F62"> session-created</span><span style="color:#032F62"> 'select-pane -T "tmux"'</span></span>
 <span class="line"><span style="color:#6F42C1">set-hook</span><span style="color:#005CC5"> -g</span><span style="color:#032F62"> after-new-window</span><span style="color:#032F62"> 'select-pane -T "tmux"'</span></span>
 <span class="line"><span style="color:#6F42C1">set-hook</span><span style="color:#005CC5"> -g</span><span style="color:#032F62"> after-split-window</span><span style="color:#032F62"> 'select-pane -T "tmux"'</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -92,8 +93,8 @@
         <div class="gist-content">
           <p>Keep your Mac awake (display, disk, system):</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">caffeinate</span><span style="color:#005CC5"> -dimsu</span><span style="color:#24292E"> &#x26;</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -111,8 +112,8 @@
         <div class="gist-content">
           <p>When using an iPhone as a hotspot, get the gateway IP:</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">route</span><span style="color:#005CC5"> -n</span><span style="color:#032F62"> get</span><span style="color:#032F62"> default</span><span style="color:#D73A49"> |</span><span style="color:#6F42C1"> grep</span><span style="color:#032F62"> gateway</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -120,8 +121,8 @@
         </button>
       </div><p>Output:</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>    gateway: 192.168.3.37</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -130,6 +131,7 @@
       </div>
         </div>
       </article>
+    </div>
     </main>
 
     <footer class="site-footer">

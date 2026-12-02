@@ -36,27 +36,28 @@
         <a href="/projects.html" class="nav-link">Projects</a>
         <a href="/about.html" class="nav-link">About</a>
       </nav>
-      <button class="search-btn" id="searchBtn" aria-label="Search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+      <button type="button" class="search-btn" id="searchBtn" aria-label="Search" aria-keyshortcuts="Meta+K">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
         <span class="search-label">Search</span>
-        <kbd>⌘K</kbd>
+        <kbd aria-hidden="true">⌘K</kbd>
       </button>
     </header>
 
+    <main class="post-main">
     <article>
       <header class="post-header">
         <p class="post-meta"><span>Feb 21, 2026</span></p>
         <h1 class="post-title">The New Engine: The Bootstrap Spiral</h1>
-        <div class="lang-toggle" id="langToggle">
-          <button data-lang="en" class="active">English</button>
-          <button data-lang="zh">中文</button>
+        <div class="lang-toggle" id="langToggle" role="group" aria-label="Language / 语言">
+          <button type="button" data-lang="en" lang="en" class="active" aria-pressed="true">English</button>
+          <button type="button" data-lang="zh" lang="zh-CN" aria-pressed="false">中文</button>
         </div>
       </header>
 
       <div class="post-content">
-        <img src="/images/the-bootstrap-spiral/bootstrap-ladder.svg" class="post-hero on-paper" width="700" height="420" fetchpriority="high" decoding="async">
+        <img src="/images/the-bootstrap-spiral/bootstrap-ladder.svg" class="post-hero on-paper" alt="The tool-building ladder: humans build for humans, humans build for agents (we are here), agents build for agents, and agents build agents" data-alt-zh="造工具的阶梯：人为人造工具，人为 agent 造工具（我们在这里），agent 为 agent 造工具，agent 造 agent" width="700" height="420" fetchpriority="high" decoding="async">
 
-<div class="lang-en">
+<div class="lang-en" lang="en">
 <p class="series-nav"><em><a href="/posts/end-of-human-bandwidth">&larr; Part I: The Paradigm Flip</a> | <a href="/posts/the-context-protocol">Part II: The Context Protocol</a> | <a href="/posts/the-living-kernel">Part IV: The Living Kernel &rarr;</a></em></p>
 
 <p><a href="/posts/end-of-human-bandwidth">Part I</a> argued that compensatory structures evaporate when agents replace humans on the main execution path. <a href="/posts/the-context-protocol">Part II</a> argued that what replaces them is context infrastructure -- the protocol that lets agents accumulate intelligence across sessions instead of starting from zero every time.</p>
@@ -136,7 +137,7 @@
 <li>Stigmergy -- <a href="https://en.wikipedia.org/wiki/Stigmergy">Wikipedia</a>, indirect coordination through shared environment</li>
 </ul>
 
-</div><div class="lang-zh">
+</div><div class="lang-zh" lang="zh-CN">
 <p class="series-nav"><em><a href="/posts/end-of-human-bandwidth">&larr; 第一篇：范式翻转</a> | <a href="/posts/the-context-protocol">第二篇：上下文协议</a> | <a href="/posts/the-living-kernel">第四篇：活内核 &rarr;</a></em></p>
 
 <p><a href="/posts/end-of-human-bandwidth">第一篇</a>论证了当智能体取代人类进入主执行路径时，补偿结构会蒸发。<a href="/posts/the-context-protocol">第二篇</a>论证了取代它们的是上下文基础设施——让智能体跨会话积累智慧而不是每次从零开始的协议。</p>
@@ -219,6 +220,7 @@
 </div>
       </div>
     </article>
+    </main>
 
     <footer class="site-footer">
       <p>&copy; 2026 Shiqi Mei</p>

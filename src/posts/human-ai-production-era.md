@@ -4,7 +4,7 @@ date: 2026-01-12
 excerpt: On the paradigm shift from human-centric to agent-centric tools, the progressive automation of work, and what it means for human society.
 ---
 
-<img src="/images/human-ai-production-era.jpg" srcset="/images/human-ai-production-era-1408.jpg 1408w, /images/human-ai-production-era.jpg 3840w" sizes="(min-width: 740px) 700px, calc(100vw - 40px)" class="post-hero">
+<img src="/images/human-ai-production-era.jpg" srcset="/images/human-ai-production-era-1408.jpg 1408w, /images/human-ai-production-era.jpg 3840w" sizes="(min-width: 740px) 700px, calc(100vw - 40px)" class="post-hero" alt="Glossy white humanoid robots against a dark blue background" data-alt-zh="深蓝背景前一群光亮的白色人形机器人">
 
 <div class="lang-en">
 

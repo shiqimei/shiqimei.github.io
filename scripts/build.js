@@ -42,8 +42,8 @@ function fenceLanguages() {
 const highlighter = await createHighlighter({ themes: [SHIKI_THEME], langs: fenceLanguages() });
 
 const COPY_BUTTON = `
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -65,7 +65,7 @@ const renderer = {
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#039;');
-    return `<pre><code class="language-${language}">${escaped}</code></pre>`;
+    return `<pre tabindex="0"><code class="language-${language}">${escaped}</code></pre>`;
   }
 };
 marked.use({ renderer });
@@ -199,7 +199,9 @@ function processMarkdown(body) {
     }
 
     // Process markdown inside the div block
-    const openTag = match[1];
+    const openTag = match[1]
+      .replace(/^<div class="lang-en">$/, '<div class="lang-en" lang="en">')
+      .replace(/^<div class="lang-zh">$/, '<div class="lang-zh" lang="zh-CN">');
     const innerMarkdown = match[2];
     const closeTag = match[3];
     result += openTag + '\n' + marked(innerMarkdown.trim()) + '\n' + closeTag;
@@ -278,10 +280,10 @@ function generatePosts(posts) {
       image: post.ogImage,
     });
     const html = template
-      .replace(/\{\{TITLE\}\}/g, title)
-      .replace(/\{\{DESCRIPTION\}\}/g, description)
+      .replace(/\{\{TITLE\}\}/g, () => title)
+      .replace(/\{\{DESCRIPTION\}\}/g, () => description)
       .replace(/\{\{URL\}\}/g, postUrl)
-      .replace(/\{\{SOCIAL_META\}\}/g, socialMeta)
+      .replace(/\{\{SOCIAL_META\}\}/g, () => socialMeta)
       .replace(/\{\{DATE\}\}/g, formatDate(post.date))
       .replace(/\{\{CONTENT\}\}/g, () => optimizeImages(post.html));
 
@@ -339,7 +341,7 @@ function generateIndex(posts) {
     description: 'I build Runta and Fennec, and write down what I learn about giving work to machines and keeping people in charge.',
     url: `${SITE_URL}/`,
   });
-  const html = template.replace('{{SOCIAL_META}}', socialMeta).replace('{{TIMELINE}}', () => timelineHtml);
+  const html = template.replace('{{SOCIAL_META}}', () => socialMeta).replace('{{TIMELINE}}', () => timelineHtml);
   fs.writeFileSync(path.join(ROOT, 'index.html'), html);
   console.log('Generated index.html');
 }
@@ -363,7 +365,7 @@ function generateGists(gists) {
     description: 'Short tips and snippets by Shiqi Mei.',
     url: `${SITE_URL}/gists.html`,
   });
-  const html = template.replace('{{SOCIAL_META}}', socialMeta).replace('{{GISTS}}', () => gistsHtml);
+  const html = template.replace('{{SOCIAL_META}}', () => socialMeta).replace('{{GISTS}}', () => gistsHtml);
   fs.writeFileSync(path.join(ROOT, 'gists.html'), html);
   console.log(`Generated gists.html with ${gists.length} gists`);
 }

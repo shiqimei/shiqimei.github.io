@@ -36,25 +36,26 @@
         <a href="/projects.html" class="nav-link">Projects</a>
         <a href="/about.html" class="nav-link">About</a>
       </nav>
-      <button class="search-btn" id="searchBtn" aria-label="Search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+      <button type="button" class="search-btn" id="searchBtn" aria-label="Search" aria-keyshortcuts="Meta+K">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
         <span class="search-label">Search</span>
-        <kbd>⌘K</kbd>
+        <kbd aria-hidden="true">⌘K</kbd>
       </button>
     </header>
 
+    <main class="post-main">
     <article>
       <header class="post-header">
         <p class="post-meta"><span>Jan 29, 2026</span></p>
         <h1 class="post-title">Building a Better Remote Terminal: Clipboard, Multiline, and Image Paste in xterm.js</h1>
-        <div class="lang-toggle" id="langToggle">
-          <button data-lang="en" class="active">English</button>
-          <button data-lang="zh">中文</button>
+        <div class="lang-toggle" id="langToggle" role="group" aria-label="Language / 语言">
+          <button type="button" data-lang="en" lang="en" class="active" aria-pressed="true">English</button>
+          <button type="button" data-lang="zh" lang="zh-CN" aria-pressed="false">中文</button>
         </div>
       </header>
 
       <div class="post-content">
-        <div class="lang-en">
+        <div class="lang-en" lang="en">
 <p>When building a web terminal with xterm.js that connects to a remote server via PTY, you quickly discover that basic terminal features don&#39;t work out of the box. Users expect:</p>
 <ol>
 <li><strong>Shift+Enter</strong> to insert newlines without executing</li>
@@ -65,8 +66,8 @@
 <h2>Architecture Overview</h2>
 <p>The setup: xterm.js in the browser connects via WebSocket to a backend that runs <code>docker exec</code> with PTY allocation. Inside the container, tmux provides session persistence, and Claude Code runs as the primary application.</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Browser (xterm.js) &#x3C;--WebSocket--> API Server &#x3C;--docker exec--> Container (tmux + Claude Code)</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -88,14 +89,14 @@
 <span class="line"><span style="color:#24292E">  }</span></span>
 <span class="line"><span style="color:#D73A49">  return</span><span style="color:#005CC5"> true</span><span style="color:#24292E">;</span></span>
 <span class="line"><span style="color:#24292E">});</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><div class="lang-zh">
+      </div><div class="lang-zh" lang="zh-CN">
 <p>使用 xterm.js 构建连接远程服务器的 Web 终端时，你会发现基本的终端功能并不是开箱即用的。用户期望：</p>
 <ol>
 <li><strong>Shift+Enter</strong> 插入换行而不执行命令</li>
@@ -106,8 +107,8 @@
 <h2>架构概述</h2>
 <p>整体架构：浏览器中的 xterm.js 通过 WebSocket 连接到后端，后端运行带 PTY 的 <code>docker exec</code>。容器内，tmux 提供会话持久化，Claude Code 作为主要应用运行。</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>浏览器 (xterm.js) &#x3C;--WebSocket--> API 服务器 &#x3C;--docker exec--> 容器 (tmux + Claude Code)</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -119,7 +120,7 @@
 <h3>解决方案：映射到 Alt+Enter</h3>
 <p>Zsh 原生支持 Alt+Enter（Esc+Return）插入字面换行符。转义序列是 <code>\x1b\r</code>。</p>
 
-</div><div class="lang-en">
+</div><div class="lang-en" lang="en">
 <h3>The Double Newline Bug</h3>
 <p>The first implementation only blocked <code>keydown</code>:</p>
 
@@ -131,18 +132,18 @@
 <span class="line"><span style="color:#24292E">  }</span></span>
 <span class="line"><span style="color:#D73A49">  return</span><span style="color:#005CC5"> true</span><span style="color:#24292E">;</span></span>
 <span class="line"><span style="color:#24292E">});</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><div class="lang-zh">
+      </div><div class="lang-zh" lang="zh-CN">
 <h3>双重换行的 Bug</h3>
 <p>最初的实现只阻止了 <code>keydown</code>：</p>
 
-</div><div class="lang-en">
+</div><div class="lang-en" lang="en">
 <p><strong>Problem:</strong> Two newlines appeared instead of one.</p>
 <p><strong>Why:</strong> The handler only blocked <code>keydown</code>, but <code>keypress</code> and <code>keyup</code> events still fired, triggering additional input processing.</p>
 <p><strong>Fix:</strong> Block all event types, but only send the escape sequence on <code>keydown</code>:</p>
@@ -157,19 +158,19 @@
 <span class="line"><span style="color:#24292E">  }</span></span>
 <span class="line"><span style="color:#D73A49">  return</span><span style="color:#005CC5"> true</span><span style="color:#24292E">;</span></span>
 <span class="line"><span style="color:#24292E">});</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><div class="lang-zh">
+      </div><div class="lang-zh" lang="zh-CN">
 <p><strong>问题：</strong> 出现两个换行而不是一个。</p>
 <p><strong>原因：</strong> 处理程序只阻止了 <code>keydown</code>，但 <code>keypress</code> 和 <code>keyup</code> 事件仍然触发，导致额外的输入处理。</p>
 <p><strong>修复：</strong> 阻止所有事件类型，但只在 <code>keydown</code> 时发送转义序列。</p>
 
-</div><div class="lang-en">
+</div><div class="lang-en" lang="en">
 <h2>2. tmux Yank to Local Clipboard</h2>
 <p>When you select text in tmux copy mode and press <code>y</code> to yank, you expect it in your system clipboard. But by default, tmux&#39;s clipboard is isolated inside the container.</p>
 <h3>The Solution: OSC 52 Escape Sequences</h3>
@@ -178,21 +179,21 @@
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># ~/.tmux.conf</span></span>
 <span class="line"><span style="color:#005CC5">set</span><span style="color:#005CC5"> -g</span><span style="color:#032F62"> set-clipboard</span><span style="color:#032F62"> on</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><div class="lang-zh">
+      </div><div class="lang-zh" lang="zh-CN">
 <h2>2. tmux 复制到本地剪贴板</h2>
 <p>在 tmux 复制模式中选择文本并按 <code>y</code> 复制时，你期望内容出现在系统剪贴板中。但默认情况下，tmux 的剪贴板被隔离在容器内。</p>
 <h3>解决方案：OSC 52 转义序列</h3>
 <p>OSC 52 是一种终端转义序列，告诉终端模拟器设置系统剪贴板。现代终端（iTerm2、Windows Terminal 等）都支持它，xterm.js 通过 <code>@xterm/addon-clipboard</code> 也支持。</p>
 <p><strong>第一步：</strong> 配置 tmux 发送 OSC 52：</p>
 
-</div><div class="lang-en">
+</div><div class="lang-en" lang="en">
 <p><strong>Step 2:</strong> Add the ClipboardAddon to xterm.js:</p>
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">import</span><span style="color:#24292E"> { ClipboardAddon } </span><span style="color:#D73A49">from</span><span style="color:#032F62"> "@xterm/addon-clipboard"</span><span style="color:#24292E">;</span></span>
@@ -211,17 +212,17 @@
 <span class="line"></span>
 <span class="line"><span style="color:#D73A49">const</span><span style="color:#005CC5"> clipboardAddon</span><span style="color:#D73A49"> =</span><span style="color:#D73A49"> new</span><span style="color:#6F42C1"> ClipboardAddon</span><span style="color:#24292E">(</span><span style="color:#005CC5">undefined</span><span style="color:#24292E">, clipboardProvider);</span></span>
 <span class="line"><span style="color:#24292E">terminal.</span><span style="color:#6F42C1">loadAddon</span><span style="color:#24292E">(clipboardAddon);</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><div class="lang-zh">
+      </div><div class="lang-zh" lang="zh-CN">
 <p><strong>第二步：</strong> 在 xterm.js 中添加 ClipboardAddon：</p>
 
-</div><div class="lang-en">
+</div><div class="lang-en" lang="en">
 <h3>The Selection Type Gotcha</h3>
 <p>The default ClipboardAddon only accepts selection type <code>&quot;c&quot;</code> (clipboard). But tmux sends an empty selection type. The custom provider above accepts any selection type, which fixes the issue.</p>
 <p><strong>Debugging tip:</strong> Add logging to see what tmux sends:</p>
@@ -230,19 +231,19 @@
 <span class="line"><span style="color:#24292E">  console.</span><span style="color:#6F42C1">log</span><span style="color:#24292E">(</span><span style="color:#032F62">`[Clipboard] selection: ${</span><span style="color:#24292E">selection</span><span style="color:#032F62">}, text length: ${</span><span style="color:#24292E">text</span><span style="color:#032F62">.</span><span style="color:#005CC5">length</span><span style="color:#032F62">}`</span><span style="color:#24292E">);</span></span>
 <span class="line"><span style="color:#D73A49">  await</span><span style="color:#24292E"> navigator.clipboard.</span><span style="color:#6F42C1">writeText</span><span style="color:#24292E">(text);</span></span>
 <span class="line"><span style="color:#24292E">}</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><div class="lang-zh">
+      </div><div class="lang-zh" lang="zh-CN">
 <h3>选择类型的坑</h3>
 <p>默认的 ClipboardAddon 只接受选择类型 <code>&quot;c&quot;</code>（剪贴板）。但 tmux 发送的是空的选择类型。上面的自定义 provider 接受任何选择类型，解决了这个问题。</p>
 <p><strong>调试技巧：</strong> 添加日志查看 tmux 发送的内容。</p>
 
-</div><div class="lang-en">
+</div><div class="lang-en" lang="en">
 <h2>3. Ctrl+V Image Paste for Claude Code</h2>
 <p>Claude Code supports pasting images with Ctrl+V. On a local terminal, it reads from the system clipboard. But in a web terminal, we need to:</p>
 <ol>
@@ -257,14 +258,14 @@
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># Dockerfile</span></span>
 <span class="line"><span style="color:#D73A49">RUN</span><span style="color:#24292E"> apk add --no-cache xclip xvfb</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><div class="lang-zh">
+      </div><div class="lang-zh" lang="zh-CN">
 <h2>3. Ctrl+V 图片粘贴支持 Claude Code</h2>
 <p>Claude Code 支持用 Ctrl+V 粘贴图片。在本地终端，它从系统剪贴板读取。但在 Web 终端中，我们需要：</p>
 <ol>
@@ -277,7 +278,7 @@
 <h3>容器配置</h3>
 <p>容器需要 X 剪贴板支持，即使在无头模式下：</p>
 
-</div><div class="lang-en">
+</div><div class="lang-en" lang="en">
 <h3>Frontend: Intercept Ctrl+V</h3>
 <p>On Mac, Cmd+V is for text paste, Ctrl+V is for image paste to Claude Code:</p>
 
@@ -303,18 +304,18 @@
 <span class="line"><span style="color:#24292E">  });</span></span>
 <span class="line"><span style="color:#D73A49">  return</span><span style="color:#005CC5"> false</span><span style="color:#24292E">;</span></span>
 <span class="line"><span style="color:#24292E">}</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><div class="lang-zh">
+      </div><div class="lang-zh" lang="zh-CN">
 <h3>前端：拦截 Ctrl+V</h3>
 <p>在 Mac 上，Cmd+V 用于文本粘贴，Ctrl+V 用于向 Claude Code 粘贴图片。</p>
 
-</div><div class="lang-en">
+</div><div class="lang-en" lang="en">
 <h3>Backend: Set Container Clipboard</h3>
 <p>The backend receives the image, copies it to the container, and sets the X clipboard:</p>
 
@@ -340,35 +341,35 @@
 <span class="line"><span style="color:#D73A49">  await</span><span style="color:#24292E"> docker.</span><span style="color:#6F42C1">exec</span><span style="color:#24292E">(</span><span style="color:#032F62">"-d"</span><span style="color:#24292E">, containerName, </span><span style="color:#032F62">"Xvfb"</span><span style="color:#24292E">, </span><span style="color:#032F62">":99"</span><span style="color:#24292E">, </span><span style="color:#032F62">"-screen"</span><span style="color:#24292E">, </span><span style="color:#032F62">"0"</span><span style="color:#24292E">, </span><span style="color:#032F62">"1024x768x24"</span><span style="color:#24292E">);</span></span>
 <span class="line"><span style="color:#D73A49">  await</span><span style="color:#6F42C1"> sleep</span><span style="color:#24292E">(</span><span style="color:#005CC5">500</span><span style="color:#24292E">); </span><span style="color:#6A737D">// Wait for Xvfb to start</span></span>
 <span class="line"><span style="color:#24292E">}</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><div class="lang-zh">
+      </div><div class="lang-zh" lang="zh-CN">
 <h3>后端：设置容器剪贴板</h3>
 <p>后端接收图片，复制到容器，并设置 X 剪贴板。</p>
 
-</div><div class="lang-en">
+</div><div class="lang-en" lang="en">
 <h3>Critical: DISPLAY Environment Variable</h3>
 <p>The shell session must have <code>DISPLAY=:99</code> set so Claude Code can find the X clipboard:</p>
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// When spawning the interactive shell</span></span>
 <span class="line"><span style="color:#24292E">docker.</span><span style="color:#6F42C1">exec</span><span style="color:#24292E">(</span><span style="color:#032F62">"-e"</span><span style="color:#24292E">, </span><span style="color:#032F62">"DISPLAY=:99"</span><span style="color:#24292E">, containerName, </span><span style="color:#032F62">"tmux"</span><span style="color:#24292E">, </span><span style="color:#032F62">"attach"</span><span style="color:#24292E">);</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><div class="lang-zh">
+      </div><div class="lang-zh" lang="zh-CN">
 <h3>关键：DISPLAY 环境变量</h3>
 <p>shell 会话必须设置 <code>DISPLAY=:99</code>，这样 Claude Code 才能找到 X 剪贴板。</p>
 
-</div><div class="lang-en">
+</div><div class="lang-en" lang="en">
 <h3>The xclip Persistence Problem</h3>
 <p>When you run <code>docker exec ... xclip -i</code>, xclip forks into the background to serve clipboard requests. But when docker exec exits, the forked process may be killed.</p>
 <p><strong>Solution:</strong> Use detached mode (<code>docker exec -d</code>) so xclip persists:</p>
@@ -379,23 +380,23 @@
 <span class="line"><span style="color:#6A737D">// With -d: xclip stays running to serve clipboard requests</span></span>
 <span class="line"><span style="color:#24292E">docker.</span><span style="color:#6F42C1">exec</span><span style="color:#24292E">(</span><span style="color:#032F62">"-d"</span><span style="color:#24292E">, </span><span style="color:#032F62">"-e"</span><span style="color:#24292E">, </span><span style="color:#032F62">"DISPLAY=:99"</span><span style="color:#24292E">, container,</span></span>
 <span class="line"><span style="color:#032F62">  "sh"</span><span style="color:#24292E">, </span><span style="color:#032F62">"-c"</span><span style="color:#24292E">, </span><span style="color:#032F62">`xclip -selection clipboard -t image/png -i ${</span><span style="color:#24292E">file</span><span style="color:#032F62">}`</span><span style="color:#24292E">);</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><div class="lang-zh">
+      </div><div class="lang-zh" lang="zh-CN">
 <h3>xclip 持久化问题</h3>
 <p>当运行 <code>docker exec ... xclip -i</code> 时，xclip 会 fork 到后台来响应剪贴板请求。但当 docker exec 退出时，fork 的进程可能被杀死。</p>
 <p><strong>解决方案：</strong> 使用分离模式（<code>docker exec -d</code>）让 xclip 持续运行。</p>
 
-</div><div class="lang-en">
+</div><div class="lang-en" lang="en">
 <h2>Complete Key Handler</h2>
 <p>Here&#39;s the full <code>attachCustomKeyEventHandler</code> implementation combining all three features:</p>
 
-</div><div class="lang-zh">
+</div><div class="lang-zh" lang="zh-CN">
 <h2>完整的按键处理器</h2>
 <p>以下是结合三个功能的完整 <code>attachCustomKeyEventHandler</code> 实现：</p>
 
@@ -456,14 +457,14 @@
 <span class="line"></span>
 <span class="line"><span style="color:#D73A49">  return</span><span style="color:#005CC5"> true</span><span style="color:#24292E">;</span></span>
 <span class="line"><span style="color:#24292E">});</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><div class="lang-en">
+      </div><div class="lang-en" lang="en">
 <h2>Key Takeaways</h2>
 <ol>
 <li><p><strong>Use native shell bindings</strong> - Zsh&#39;s Alt+Enter (<code>\x1b\r</code>) is the right way to do multiline input.</p>
@@ -478,7 +479,7 @@
 </li>
 </ol>
 
-</div><div class="lang-zh">
+</div><div class="lang-zh" lang="zh-CN">
 <h2>要点总结</h2>
 <ol>
 <li><p><strong>使用原生 shell 绑定</strong> - Zsh 的 Alt+Enter（<code>\x1b\r</code>）是实现多行输入的正确方式。</p>
@@ -496,6 +497,7 @@
 </div>
       </div>
     </article>
+    </main>
 
     <footer class="site-footer">
       <p>&copy; 2026 Shiqi Mei</p>

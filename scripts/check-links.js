@@ -62,7 +62,7 @@ function idsOf(file) {
 // Language blocks (<div class="lang-en|lang-zh">) with their character ranges, for posts.
 function langRanges(html) {
   const ranges = [];
-  const re = /<div class="lang-(en|zh)">|<\/?div\b[^>]*>/g;
+  const re = /<div class="lang-(en|zh)"[^>]*>|<\/?div\b[^>]*>/g;
   const stack = [];
   let m;
   while ((m = re.exec(html))) {

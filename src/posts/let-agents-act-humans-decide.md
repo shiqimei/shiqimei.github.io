@@ -49,7 +49,7 @@ Human-native software routes work through a person-driven UI.
 
 </div>
 
-<img class="on-paper" src="/images/let-agents-act-humans-decide/human-native-path.svg" alt="Human-native control path" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/let-agents-act-humans-decide/human-native-path.svg" alt="Human-native control path: the human carries the workflow through the UI to the backend" data-alt-zh="以人为本的控制路径：人通过界面把工作流交给后端执行" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <div class="lang-en">
 
@@ -63,7 +63,7 @@ Agent 原生软件则把执行交给机器接口，Agent 始终在主路径上�
 
 </div>
 
-<img class="on-paper" src="/images/let-agents-act-humans-decide/agent-native-path.svg" alt="Agent-native control path" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/let-agents-act-humans-decide/agent-native-path.svg" alt="Agent-native control path: the agent works through a CLI or API, Runta gates execution, and the human approves in the UI" data-alt-zh="以 agent 为本的控制路径：agent 通过 CLI 或 API 执行，Runta 把关，人在界面里批准" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <div class="lang-en">
 
@@ -113,7 +113,7 @@ Agent 等待结构化状态，并在用户完成操作后继续。人类负责�
 
 </div>
 
-<img class="on-paper" src="/images/let-agents-act-humans-decide/capability-not-credential.svg" alt="Runta capability instead of credential architecture" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/let-agents-act-humans-decide/capability-not-credential.svg" alt="Capabilities, not credentials: the human enters the secret, Runta passes it to the external API, and the secret never reaches the agent" data-alt-zh="给能力，不给凭证：人输入密钥，Runta 交给外部 API，密钥从不经过 agent" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 <div class="lang-en">
 

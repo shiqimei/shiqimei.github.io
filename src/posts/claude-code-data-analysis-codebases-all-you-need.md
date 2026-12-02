@@ -4,7 +4,7 @@ date: 2026-01-18
 excerpt: How to use Claude Code for enterprise data analysis by transforming the problem into codebase file editing. Covers embeddings + clustering limitations, the IR workflow pattern, parallel Task agents, and report validation to prevent hallucinations.
 ---
 
-<img src="/images/claude-code-data-analysis-pipeline.svg" class="post-hero on-paper">
+<img src="/images/claude-code-data-analysis-pipeline.svg" class="post-hero on-paper" alt="News intelligence processing pipeline: load and pre-classify data, embed and cluster, summarize clusters with small models, deduplicate and merge with Claude Code, then generate reports with agent skills" data-alt-zh="新闻情报处理流水线：加载并预分类数据，向量化并聚类，小模型摘要各簇，Claude Code 去重合并，再用 agent skills 生成报告">
 
 <div class="lang-en">
 
@@ -494,7 +494,7 @@ Claude Code Skills 是封装领域专业知识的可复用指令集。
 
 </div>
 
-<img class="on-paper" src="/images/claude-code-data-analysis-architecture.svg" style="width:100%;max-width:700px;margin:1.5rem auto;display:block;">
+<img class="on-paper" src="/images/claude-code-data-analysis-architecture.svg" alt="Complete architecture: raw JSON datasets, preprocessing scripts, ten parallel task agents tagging articles, a PostgreSQL database, and two-phase IR generation" data-alt-zh="完整架构：原始 JSON 数据集、预处理脚本、十个并行打标签的 task agent、PostgreSQL 数据库和两阶段 IR 生成" style="width:100%;max-width:700px;margin:1.5rem auto;display:block;">
 
 <div class="lang-en">
 

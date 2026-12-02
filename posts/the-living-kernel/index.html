@@ -36,27 +36,28 @@
         <a href="/projects.html" class="nav-link">Projects</a>
         <a href="/about.html" class="nav-link">About</a>
       </nav>
-      <button class="search-btn" id="searchBtn" aria-label="Search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+      <button type="button" class="search-btn" id="searchBtn" aria-label="Search" aria-keyshortcuts="Meta+K">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
         <span class="search-label">Search</span>
-        <kbd>⌘K</kbd>
+        <kbd aria-hidden="true">⌘K</kbd>
       </button>
     </header>
 
+    <main class="post-main">
     <article>
       <header class="post-header">
         <p class="post-meta"><span>Feb 24, 2026</span></p>
         <h1 class="post-title">The New Engine: The Living Kernel</h1>
-        <div class="lang-toggle" id="langToggle">
-          <button data-lang="en" class="active">English</button>
-          <button data-lang="zh">中文</button>
+        <div class="lang-toggle" id="langToggle" role="group" aria-label="Language / 语言">
+          <button type="button" data-lang="en" lang="en" class="active" aria-pressed="true">English</button>
+          <button type="button" data-lang="zh" lang="zh-CN" aria-pressed="false">中文</button>
         </div>
       </header>
 
       <div class="post-content">
-        <img src="/images/the-living-kernel/kernel-architecture.svg" class="post-hero on-paper" width="700" height="420" fetchpriority="high" decoding="async">
+        <img src="/images/the-living-kernel/kernel-architecture.svg" class="post-hero on-paper" alt="The living kernel: agents propose changes, the context kernel's governance validates them and commits to an append-only commit DAG" data-alt-zh="活的内核：agent 提出修改，上下文内核的治理模块校验后提交到只追加的提交 DAG" width="700" height="420" fetchpriority="high" decoding="async">
 
-<div class="lang-en">
+<div class="lang-en" lang="en">
 <p class="series-nav"><em><a href="/posts/end-of-human-bandwidth">&larr; Part I: The Paradigm Flip</a> | <a href="/posts/the-context-protocol">Part II: The Context Protocol</a> | <a href="/posts/the-bootstrap-spiral">Part III: The Bootstrap Spiral</a></em></p>
 
 <p><a href="/posts/end-of-human-bandwidth">Part I</a> argued that compensatory structures evaporate when agents replace humans on the main execution path. <a href="/posts/the-context-protocol">Part II</a> argued that context infrastructure fills the vacuum — the protocol that lets agents accumulate intelligence across sessions. <a href="/posts/the-bootstrap-spiral">Part III</a> argued that agents use that infrastructure to bootstrap recursively, coordinating through the substrate and grounded by test suites.</p>
@@ -169,7 +170,7 @@
 <li><a href="/posts/the-bootstrap-spiral">The New Engine: The Bootstrap Spiral</a> — on recursive self-improvement and tests as governance</li>
 </ul>
 
-</div><div class="lang-zh">
+</div><div class="lang-zh" lang="zh-CN">
 <p class="series-nav"><em><a href="/posts/end-of-human-bandwidth">&larr; 第一篇：范式翻转</a> | <a href="/posts/the-context-protocol">第二篇：上下文协议</a> | <a href="/posts/the-bootstrap-spiral">第三篇：自举螺旋</a></em></p>
 
 <p><a href="/posts/end-of-human-bandwidth">第一篇</a>论证了当智能体取代人类进入主执行路径时，补偿结构会蒸发。<a href="/posts/the-context-protocol">第二篇</a>论证了上下文基础设施填补了真空——让智能体跨会话积累智慧的协议。<a href="/posts/the-bootstrap-spiral">第三篇</a>论证了智能体利用这些基础设施递归自举，通过基底协调，以测试为支撑。</p>
@@ -285,6 +286,7 @@
 </div>
       </div>
     </article>
+    </main>
 
     <footer class="site-footer">
       <p>&copy; 2026 Shiqi Mei</p>

@@ -116,6 +116,12 @@ This generates:
 - Insert content into templates with a function (`.replace(x, () => html)`): a string replacement treats `$&`, `$$` and `` $` `` in posts as patterns
 - Favicon is `favicon.png` (64px), not `avatar.png`
 
+### Accessibility (screen readers, language, valid HTML)
+- `npm run build` and CI run `npm run check-html` (html-validate, `.htmlvalidate.json`) and `npm run check-a11y` (`scripts/check-a11y.js`: axe-core in headless Chrome on every page, posts at `?lang=en` and `?lang=zh`; fails only on the rules in its `BLOCKING` list). `npm run check-a11y:all` also lists colour contrast and other findings that would need a visual change
+- Every image needs `alt`. Inside a language block, write it in that language. An image outside the blocks (hero, shared figure) gets the English `alt` plus `data-alt-zh="…"`; `js/lang-toggle.js` swaps them
+- `js/lang-toggle.js` sets `<html lang>` (`en` / `zh-CN`); the build adds `lang` to each `lang-en` / `lang-zh` block
+- Keep heading levels in order (no h2 → h4) and one `<main>` per page
+
 ### Slug Conventions
 - Lowercase, hyphenated: `macos-square-corners.md`
 - Becomes: `posts/macos-square-corners.html`
@@ -159,7 +165,7 @@ For technical/survey blog posts, follow this workflow:
 ### 4. Write Blog Post
 - Create markdown in `src/posts/<slug>.md`
 - Include bilingual content (EN in `<div class="lang-en">`, ZH in `<div class="lang-zh">`)
-- Reference SVG figures with: `<img src="../images/<folder>/<file>.svg" style="width:100%;max-width:700px;margin:1.5rem 0;">`
+- Reference SVG figures with: `<img class="on-paper" src="/images/<folder>/<file>.svg" alt="<one sentence, in the block's language>" style="width:100%;max-width:700px;margin:1.5rem 0;">`
 
 ### 5. Build & Publish
 ```bash

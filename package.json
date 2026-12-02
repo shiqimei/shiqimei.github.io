@@ -4,15 +4,23 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/build.js && node scripts/check-links.js && node scripts/check-meta.js",
+    "build": "node scripts/build.js && node scripts/check-links.js && node scripts/check-meta.js && npm run check-html && npm run check-a11y",
     "check-meta": "node scripts/check-meta.js",
     "check-links": "node scripts/check-links.js",
-    "check-links:external": "node scripts/check-links.js --external"
+    "check-links:external": "node scripts/check-links.js --external",
+    "check-html": "html-validate .",
+    "check-a11y": "node scripts/check-a11y.js",
+    "check-a11y:all": "node scripts/check-a11y.js --all"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",
     "image-size": "1.2.1",
     "marked": "^15.0.0",
     "shiki": "3.0.0"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "html-validate": "^11.24.0",
+    "puppeteer-core": "^25.19.0"
   }
 }

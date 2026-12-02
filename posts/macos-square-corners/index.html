@@ -36,27 +36,28 @@
         <a href="/projects.html" class="nav-link">Projects</a>
         <a href="/about.html" class="nav-link">About</a>
       </nav>
-      <button class="search-btn" id="searchBtn" aria-label="Search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+      <button type="button" class="search-btn" id="searchBtn" aria-label="Search" aria-keyshortcuts="Meta+K">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
         <span class="search-label">Search</span>
-        <kbd>⌘K</kbd>
+        <kbd aria-hidden="true">⌘K</kbd>
       </button>
     </header>
 
+    <main class="post-main">
     <article>
       <header class="post-header">
         <p class="post-meta"><span>Jan 3, 2026</span></p>
         <h1 class="post-title">Removing Rounded Corners and Window Borders on macOS</h1>
-        <div class="lang-toggle" id="langToggle">
-          <button data-lang="en" class="active">English</button>
-          <button data-lang="zh">中文</button>
+        <div class="lang-toggle" id="langToggle" role="group" aria-label="Language / 语言">
+          <button type="button" data-lang="en" lang="en" class="active" aria-pressed="true">English</button>
+          <button type="button" data-lang="zh" lang="zh-CN" aria-pressed="false">中文</button>
         </div>
       </header>
 
       <div class="post-content">
-        <img src="/images/macos-square-corners.webp" alt="macOS window with square corners" class="post-hero" width="1325" height="834" fetchpriority="high" decoding="async">
+        <img src="/images/macos-square-corners.webp" alt="macOS window with square corners" data-alt-zh="直角窗口的 macOS" class="post-hero" width="1325" height="834" fetchpriority="high" decoding="async">
 
-<div class="lang-en">
+<div class="lang-en" lang="en">
 <p>macOS has a distinctive look with its rounded window corners and subtle 1px window border. While aesthetically pleasing for most users, some prefer a sharper, more utilitarian appearance—especially when using terminal emulators like WezTerm with dark themes.</p>
 <p>This guide documents the process of modifying macOS system assets to achieve square window corners and remove the window border.</p>
 <h2>Prerequisites</h2>
@@ -76,8 +77,8 @@
 <h2>Understanding the Asset Structure</h2>
 <p>Window appearance is controlled by assets in:</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>/System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -107,8 +108,8 @@
 <h2>Extracting and Modifying Assets</h2>
 <h3>Step 1: Backup the Original</h3>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">cp</span><span style="color:#032F62"> /System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car</span><span style="color:#032F62"> ~/Downloads/Aqua.car</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -128,8 +129,8 @@
 <span class="line"></span>
 <span class="line"><span style="color:#6A737D"># For base images (make fully transparent)</span></span>
 <span class="line"><span style="color:#6F42C1">magick</span><span style="color:#005CC5"> -size</span><span style="color:#032F62"> 54x54</span><span style="color:#032F62"> xc:'rgba(0,0,0,0)'</span><span style="color:#032F62"> output.png</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -156,8 +157,8 @@
 <span class="line"></span>
 <span class="line"><span style="color:#6A737D"># 5. Restart</span></span>
 <span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> shutdown</span><span style="color:#005CC5"> -r</span><span style="color:#032F62"> now</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -171,8 +172,8 @@
 <span class="line"><span style="color:#6A737D"># Re-bless and restart</span></span>
 <span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> bless</span><span style="color:#005CC5"> --mount</span><span style="color:#032F62"> ~/live_disk_mnt</span><span style="color:#005CC5"> --bootefi</span><span style="color:#005CC5"> --create-snapshot</span></span>
 <span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> shutdown</span><span style="color:#005CC5"> -r</span><span style="color:#032F62"> now</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -183,8 +184,8 @@
 <p>For a less invasive approach, <a href="https://github.com/FelixKratz/JankyBorders">JankyBorders</a> can add custom window borders (but cannot remove the native border):</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">brew</span><span style="color:#032F62"> install</span><span style="color:#032F62"> FelixKratz/formulae/borders</span></span>
 <span class="line"><span style="color:#6F42C1">borders</span><span style="color:#032F62"> style=square</span><span style="color:#032F62"> active_color=</span><span style="color:#005CC5">0xff000000</span><span style="color:#032F62"> width=</span><span style="color:#005CC5">2.0</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -197,7 +198,7 @@
 <li><a href="https://github.com/jslegendre/ThemeEngine">ThemeEngine</a></li>
 </ul>
 
-</div><div class="lang-zh">
+</div><div class="lang-zh" lang="zh-CN">
 <p>macOS 以其圆角窗口和微妙的 1px 窗口边框著称。虽然对大多数用户来说这很美观，但有些人更喜欢更锐利、更实用的外观——尤其是在使用 WezTerm 等深色主题终端模拟器时。</p>
 <p>本指南记录了修改 macOS 系统资源以实现方角窗口和移除窗口边框的过程。</p>
 <h2>前提条件</h2>
@@ -217,8 +218,8 @@
 <h2>理解资源结构</h2>
 <p>窗口外观由以下位置的资源控制：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>/System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -248,8 +249,8 @@
 <h2>提取和修改资源</h2>
 <h3>步骤 1：备份原始文件</h3>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">cp</span><span style="color:#032F62"> /System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car</span><span style="color:#032F62"> ~/Downloads/Aqua.car</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -269,8 +270,8 @@
 <span class="line"></span>
 <span class="line"><span style="color:#6A737D"># 基础图片（完全透明）</span></span>
 <span class="line"><span style="color:#6F42C1">magick</span><span style="color:#005CC5"> -size</span><span style="color:#032F62"> 54x54</span><span style="color:#032F62"> xc:'rgba(0,0,0,0)'</span><span style="color:#032F62"> output.png</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -297,8 +298,8 @@
 <span class="line"></span>
 <span class="line"><span style="color:#6A737D"># 5. 重启</span></span>
 <span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> shutdown</span><span style="color:#005CC5"> -r</span><span style="color:#032F62"> now</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -312,8 +313,8 @@
 <span class="line"><span style="color:#6A737D"># 重新 bless 并重启</span></span>
 <span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> bless</span><span style="color:#005CC5"> --mount</span><span style="color:#032F62"> ~/live_disk_mnt</span><span style="color:#005CC5"> --bootefi</span><span style="color:#005CC5"> --create-snapshot</span></span>
 <span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> shutdown</span><span style="color:#005CC5"> -r</span><span style="color:#032F62"> now</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -324,8 +325,8 @@
 <p>如果想要侵入性更小的方法，<a href="https://github.com/FelixKratz/JankyBorders">JankyBorders</a> 可以添加自定义窗口边框（但无法移除原生边框）：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">brew</span><span style="color:#032F62"> install</span><span style="color:#032F62"> FelixKratz/formulae/borders</span></span>
 <span class="line"><span style="color:#6F42C1">borders</span><span style="color:#032F62"> style=square</span><span style="color:#032F62"> active_color=</span><span style="color:#005CC5">0xff000000</span><span style="color:#032F62"> width=</span><span style="color:#005CC5">2.0</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -341,6 +342,7 @@
 </div>
       </div>
     </article>
+    </main>
 
     <footer class="site-footer">
       <p>&copy; 2026 Shiqi Mei</p>

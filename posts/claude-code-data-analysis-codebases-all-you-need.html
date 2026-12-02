@@ -36,27 +36,28 @@
         <a href="/projects.html" class="nav-link">Projects</a>
         <a href="/about.html" class="nav-link">About</a>
       </nav>
-      <button class="search-btn" id="searchBtn" aria-label="Search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+      <button type="button" class="search-btn" id="searchBtn" aria-label="Search" aria-keyshortcuts="Meta+K">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
         <span class="search-label">Search</span>
-        <kbd>⌘K</kbd>
+        <kbd aria-hidden="true">⌘K</kbd>
       </button>
     </header>
 
+    <main class="post-main">
     <article>
       <header class="post-header">
         <p class="post-meta"><span>Jan 18, 2026</span></p>
         <h1 class="post-title">Claude Code for Data Analysis: Large Datasets as Codebases is All You Need</h1>
-        <div class="lang-toggle" id="langToggle">
-          <button data-lang="en" class="active">English</button>
-          <button data-lang="zh">中文</button>
+        <div class="lang-toggle" id="langToggle" role="group" aria-label="Language / 语言">
+          <button type="button" data-lang="en" lang="en" class="active" aria-pressed="true">English</button>
+          <button type="button" data-lang="zh" lang="zh-CN" aria-pressed="false">中文</button>
         </div>
       </header>
 
       <div class="post-content">
-        <img src="/images/claude-code-data-analysis-pipeline.svg" class="post-hero on-paper" width="1400" height="1150" fetchpriority="high" decoding="async">
+        <img src="/images/claude-code-data-analysis-pipeline.svg" class="post-hero on-paper" alt="News intelligence processing pipeline: load and pre-classify data, embed and cluster, summarize clusters with small models, deduplicate and merge with Claude Code, then generate reports with agent skills" data-alt-zh="新闻情报处理流水线：加载并预分类数据，向量化并聚类，小模型摘要各簇，Claude Code 去重合并，再用 agent skills 生成报告" width="1400" height="1150" fetchpriority="high" decoding="async">
 
-<div class="lang-en">
+<div class="lang-en" lang="en">
 <p>Working with large datasets (100K-1M records) for consulting and analysis presents unique challenges. Traditional approaches often fall short when you need to extract the top 100 themes, generate insights, and produce enterprise-quality reports.</p>
 <p>This post documents our approach using Claude Code for a real enterprise project: generating biweekly media monitoring reports from 25,000+ news articles across global markets.</p>
 <h2>The Problem: Large-Scale Data Analysis</h2>
@@ -78,7 +79,7 @@
 <li>Use small models for cluster summaries</li>
 </ol>
 
-</div><div class="lang-zh">
+</div><div class="lang-zh" lang="zh-CN">
 <p>处理大规模数据集（10万-100万条记录）进行咨询和分析面临独特挑战。当你需要提取前100个主题、生成洞察并产出企业级报告时，传统方法往往力不从心。</p>
 <p>本文记录了我们使用 Claude Code 完成一个真实企业项目的方法：从全球市场的2.5万多篇新闻文章中生成双周舆情监测报告。</p>
 <h2>问题：大规模数据分析</h2>
@@ -109,14 +110,14 @@
 <span class="line"><span>L2/L3 Sub-clusters</span></span>
 <span class="line"><span>    ↓ [Qwen3-30B summaries]</span></span>
 <span class="line"><span>Cluster Summaries</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><div class="lang-en">
+      </div><div class="lang-en" lang="en">
 <p><strong>Why it fails:</strong> News data is sparse, not dense. HDBSCAN works well when data naturally forms clusters. But news articles cover diverse topics with weak semantic connections.</p>
 <p>Results:</p>
 <ul>
@@ -137,7 +138,7 @@
 <li><strong>Chunking</strong>: Split into multiple sub-datasets, process separately</li>
 </ol>
 
-</div><div class="lang-zh">
+</div><div class="lang-zh" lang="zh-CN">
 <p><strong>失败原因：</strong> 新闻数据是稀疏的，而非稠密的。HDBSCAN 在数据自然形成簇时效果好。但新闻文章涵盖多样主题，语义关联较弱。</p>
 <p>结果：</p>
 <ul>
@@ -158,7 +159,7 @@
 <li><strong>分块</strong>：拆分成多个子数据集，分别处理</li>
 </ol>
 
-</div><div class="lang-en">
+</div><div class="lang-en" lang="en">
 <p><strong>Why it fails:</strong> Hallucination compounds with context length.</p>
 <p>As token consumption grows, the model&#39;s attention to facts weakens. Errors accumulate:</p>
 <ul>
@@ -180,7 +181,7 @@
 </ul>
 <p>The reframe: convert your dataset problem into a codebase problem.</p>
 
-</div><div class="lang-zh">
+</div><div class="lang-zh" lang="zh-CN">
 <p><strong>失败原因：</strong> 幻觉随上下文长度累积。</p>
 <p>随着 token 消耗增长，模型对事实的注意力减弱。错误不断累积：</p>
 <ul>
@@ -209,14 +210,14 @@
 <span class="line"><span>200 lines per file × N files</span></span>
 <span class="line"><span>    ↓ [Claude Code operates on files]</span></span>
 <span class="line"><span>Tagged/Labeled/Merged CSV Files</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><div class="lang-en">
+      </div><div class="lang-en" lang="en">
 <h3>The Conversion</h3>
 <ol>
 <li><strong>Dump data to CSV</strong>: Export from Excel/JSON to row-based CSV</li>
@@ -227,7 +228,7 @@
 <p>A 200K record dataset becomes ~1000 CSV files. This is normal codebase size. Claude Code handles this naturally.</p>
 <h3>Example: Labeling at Scale</h3>
 
-</div><div class="lang-zh">
+</div><div class="lang-zh" lang="zh-CN">
 <h3>转换方法</h3>
 <ol>
 <li><strong>导出为 CSV</strong>：从 Excel/JSON 导出为行式 CSV</li>
@@ -240,19 +241,19 @@
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#B31D28">- Column A|Column B|...</span></span>
 <span class="line"><span style="color:#22863A">+ Tag1,Tag2,Tag3|Column A|Column B|...</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><div class="lang-en">
+      </div><div class="lang-en" lang="en">
 <p>Claude Code edits each CSV file, adding classification tags to each row. The operation is familiar - it&#39;s just file editing.</p>
 <h2>Parallel Task Agents</h2>
 <p>Claude Code can run up to 10 Task agents simultaneously. For labeling tasks, assign one agent per CSV chunk:</p>
 
-</div><div class="lang-zh">
+</div><div class="lang-zh" lang="zh-CN">
 <p>Claude Code 编辑每个 CSV 文件，为每行添加分类标签。这个操作很熟悉——只是文件编辑而已。</p>
 <h2>并行 Task 智能体</h2>
 <p>Claude Code 可以同时运行最多10个 Task 智能体。对于标注任务，为每个 CSV 块分配一个智能体：</p>
@@ -278,19 +279,19 @@
 <span class="line"><span>   │  ⎿  Processing summary_09.csv...</span></span>
 <span class="line"><span>   └─ Tag batch 10 summaries · 6 tool uses</span></span>
 <span class="line"><span>      ⎿  Processing summary_10.csv...</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><div class="lang-en">
+      </div><div class="lang-en" lang="en">
 <p>This is 10x parallelism for data processing tasks. The Task tool is one of Claude Code&#39;s most powerful features for consulting work.</p>
 <h2>The IR Workflow Pattern</h2>
 <p>IR = Intermediate Representation. This is the key architectural pattern for reliable report generation.</p>
 
-</div><div class="lang-zh">
+</div><div class="lang-zh" lang="zh-CN">
 <p>这是数据处理任务的10倍并行度。Task 工具是 Claude Code 在咨询工作中最强大的功能之一。</p>
 <h2>IR 工作流模式</h2>
 <p>IR = 中间表示。这是可靠报告生成的关键架构模式。</p>
@@ -304,14 +305,14 @@
 <span class="line"><span>Normalized IR (deduplicated, translated)</span></span>
 <span class="line"><span>    ↓ [Report generation scripts]</span></span>
 <span class="line"><span>Final Reports (Markdown → XLSX/PPT/PDF)</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><div class="lang-en">
+      </div><div class="lang-en" lang="en">
 <h3>Why IR Matters</h3>
 <p>IR provides a checkpoint between data processing and report generation:</p>
 <ol>
@@ -336,7 +337,7 @@
 <h2>Report Validation: Preventing Hallucinations</h2>
 <p>The critical innovation: <strong>validate every fact in the report has a source reference.</strong></p>
 
-</div><div class="lang-zh">
+</div><div class="lang-zh" lang="zh-CN">
 <h3>为什么 IR 重要</h3>
 <p>IR 在数据处理和报告生成之间提供了一个检查点：</p>
 <ol>
@@ -368,14 +369,14 @@
 <span class="line"><span>Source references added</span></span>
 <span class="line"><span>    ↓ [Verification script]</span></span>
 <span class="line"><span>Check for NOT_FOUND entries</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><div class="lang-en">
+      </div><div class="lang-en" lang="en">
 <h3>The report-validator Skill</h3>
 <p>A 3-step workflow:</p>
 <ol>
@@ -400,7 +401,7 @@
 <h2>Agent Skills: Encapsulating Expertise</h2>
 <p>Claude Code skills are reusable instruction sets that encapsulate domain expertise.</p>
 
-</div><div class="lang-zh">
+</div><div class="lang-zh" lang="zh-CN">
 <h3>report-validator Skill</h3>
 <p>3步工作流：</p>
 <ol>
@@ -431,14 +432,14 @@
 <span class="line"><span>├── report-validator/    # Fact verification</span></span>
 <span class="line"><span>├── xlsx/                # Excel generation with formulas</span></span>
 <span class="line"><span>└── analyze-cluster/     # Cluster metadata extraction</span></span></code></pre>
-        <button class="copy-btn" aria-label="Copy code">
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><div class="lang-en">
+      </div><div class="lang-en" lang="en">
 <h3>Key Skills for Data Analysis</h3>
 <p><strong>generate-report</strong>: Orchestrates the full pipeline</p>
 <ul>
@@ -462,7 +463,7 @@
 </ul>
 <h2>The Complete Architecture</h2>
 
-</div><div class="lang-zh">
+</div><div class="lang-zh" lang="zh-CN">
 <h3>数据分析的关键 Skills</h3>
 <p><strong>generate-report</strong>：编排完整流程</p>
 <ul>
@@ -486,9 +487,9 @@
 </ul>
 <h2>完整架构</h2>
 
-</div><img class="on-paper" src="/images/claude-code-data-analysis-architecture.svg" style="width:100%;max-width:700px;margin:1.5rem auto;display:block;" width="800" height="700" loading="lazy" decoding="async">
+</div><img class="on-paper" src="/images/claude-code-data-analysis-architecture.svg" alt="Complete architecture: raw JSON datasets, preprocessing scripts, ten parallel task agents tagging articles, a PostgreSQL database, and two-phase IR generation" data-alt-zh="完整架构：原始 JSON 数据集、预处理脚本、十个并行打标签的 task agent、PostgreSQL 数据库和两阶段 IR 生成" style="width:100%;max-width:700px;margin:1.5rem auto;display:block;" width="800" height="700" loading="lazy" decoding="async">
 
-<div class="lang-en">
+<div class="lang-en" lang="en">
 <h2>Key Takeaways</h2>
 <ol>
 <li><p><strong>Reframe the problem</strong>: Data analysis becomes codebase file editing. Claude Code is optimized for this.</p>
@@ -507,7 +508,7 @@
 <p>The result: enterprise-quality reports from 25K+ articles, with every fact traceable to source data.</p>
 <p>Claude Code isn&#39;t just for writing code. It&#39;s a general-purpose agent for any task that can be expressed as file operations. Data analysis is a perfect fit.</p>
 
-</div><div class="lang-zh">
+</div><div class="lang-zh" lang="zh-CN">
 <h2>关键要点</h2>
 <ol>
 <li><p><strong>重新定义问题</strong>：数据分析 → 代码库文件编辑。Claude Code 针对此做了优化。</p>
@@ -529,6 +530,7 @@
 </div>
       </div>
     </article>
+    </main>
 
     <footer class="site-footer">
       <p>&copy; 2026 Shiqi Mei</p>

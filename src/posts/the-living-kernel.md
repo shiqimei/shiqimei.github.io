@@ -4,7 +4,7 @@ date: 2026-02-24
 excerpt: "The context protocol described the water. The bootstrap spiral described the motion. Neither exists without the pipe — a versioned, governed, replayable runtime where context is the primary citizen and agents are ephemeral compute. ContextOS is that pipe. And its deepest proof of concept is that it builds itself."
 ---
 
-<img src="/images/the-living-kernel/kernel-architecture.svg" class="post-hero on-paper">
+<img src="/images/the-living-kernel/kernel-architecture.svg" class="post-hero on-paper" alt="The living kernel: agents propose changes, the context kernel's governance validates them and commits to an append-only commit DAG" data-alt-zh="活的内核：agent 提出修改，上下文内核的治理模块校验后提交到只追加的提交 DAG">
 
 <div class="lang-en">
 

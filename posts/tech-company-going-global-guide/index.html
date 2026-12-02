@@ -36,27 +36,28 @@
         <a href="/projects.html" class="nav-link">Projects</a>
         <a href="/about.html" class="nav-link">About</a>
       </nav>
-      <button class="search-btn" id="searchBtn" aria-label="Search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+      <button type="button" class="search-btn" id="searchBtn" aria-label="Search" aria-keyshortcuts="Meta+K">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
         <span class="search-label">Search</span>
-        <kbd>⌘K</kbd>
+        <kbd aria-hidden="true">⌘K</kbd>
       </button>
     </header>
 
+    <main class="post-main">
     <article>
       <header class="post-header">
         <p class="post-meta"><span>Nov 12, 2023</span></p>
         <h1 class="post-title">The Complete Guide to Taking Your Tech Startup Global</h1>
-        <div class="lang-toggle" id="langToggle">
-          <button data-lang="en" class="active">English</button>
-          <button data-lang="zh">中文</button>
+        <div class="lang-toggle" id="langToggle" role="group" aria-label="Language / 语言">
+          <button type="button" data-lang="en" lang="en" class="active" aria-pressed="true">English</button>
+          <button type="button" data-lang="zh" lang="zh-CN" aria-pressed="false">中文</button>
         </div>
       </header>
 
       <div class="post-content">
-        <img src="/images/tech-company-going-global.jpg" alt="Container ship representing global expansion" class="post-hero" width="1200" height="799" fetchpriority="high" decoding="async">
+        <img src="/images/tech-company-going-global.jpg" alt="Container ship representing global expansion" data-alt-zh="一艘集装箱船，象征出海" class="post-hero" width="1200" height="799" fetchpriority="high" decoding="async">
 
-<div class="lang-en">
+<div class="lang-en" lang="en">
 <p>This guide is for tech founders, indie developers, and startup teams looking to expand into the North American market. The core strategy: export engineering resources as software services to North America, replicating the success model of cross-border e-commerce but for digital products.</p>
 <h2>Corporate Structure</h2>
 <p>First, let&#39;s be clear about the core logic. When a tech company goes global targeting the North American market, you&#39;re essentially exporting domestic engineering resources in the form of software services and products. While many tech startups already operate as global teams with fully remote setups, the advantage of having bilingual capabilities and cross-cultural experience allows you to integrate engineering resources more efficiently than English-only companies. Think of Zoom&#39;s early model.</p>
@@ -180,7 +181,7 @@
 </tbody></table>
 <p>Building a global tech company is complex but achievable. Start with proper corporate structure, leverage every startup benefit available, and plan your immigration pathway early. The infrastructure has never been better for founders going global.</p>
 
-</div><div class="lang-zh">
+</div><div class="lang-zh" lang="zh-CN">
 <p>本指南适用于希望进入北美市场的科技创始人、独立开发者和创业团队。核心策略：将工程资源以软件服务的形式输出到北美，复制跨境电商的成功模式，但用于数字产品。</p>
 <h2>公司架构</h2>
 <p>首先，让我们明确核心逻辑。当一家科技公司出海瞄准北美市场时，你本质上是以软件服务和产品的形式输出国内工程资源。虽然许多科技创业公司已经作为全球团队以完全远程的方式运营，但拥有双语能力和跨文化经验的优势让你能比纯英语公司更高效地整合工程资源。想想 Zoom 的早期模式。</p>
@@ -307,6 +308,7 @@
 </div>
       </div>
     </article>
+    </main>
 
     <footer class="site-footer">
       <p>&copy; 2026 Shiqi Mei</p>

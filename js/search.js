@@ -19,16 +19,16 @@
   // Create modal HTML
   function createModal() {
     const modalHTML = `
-      <div class="search-modal" id="searchModal">
+      <div class="search-modal" id="searchModal" role="dialog" aria-label="Search">
         <div class="search-backdrop"></div>
         <div class="search-container">
           <div class="search-input-wrapper">
-            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg class="search-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="11" cy="11" r="8"></circle>
               <path d="M21 21l-4.35-4.35"></path>
             </svg>
-            <input type="text" class="search-input" id="searchInput" placeholder="Search..." autocomplete="off">
-            <kbd class="search-kbd">ESC</kbd>
+            <input type="search" class="search-input" id="searchInput" placeholder="Search..." aria-label="Search posts, gists and projects" autocomplete="off">
+            <kbd class="search-kbd" aria-hidden="true">ESC</kbd>
           </div>
           <div class="search-results" id="searchResults"></div>
         </div>
