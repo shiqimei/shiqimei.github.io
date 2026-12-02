@@ -46,7 +46,7 @@ test('new-post writes one bilingual source with every front matter field and rep
   assert.match(text, /^date: 2026-12-02$/m);
   assert.match(text, /<div class="lang-en">[\s\S]*<div class="lang-zh">/);
   assert.match(text, /claude-code/, 'the topics comment lists topics in use');
-  assert.doesNotMatch(text, /src=/, 'the figure note has no img src the link checker would follow');
+  assert.match(text, /<!--[^]*<img class="illustration" src="\/images\/my-new-post\/<name>\.svg"[^]*-->/, 'the figure note shows the img tag (checks skip comments, BLO-28)');
   assert.ok(fs.statSync(path.join(root, 'images/my-new-post')).isDirectory());
   assert.match(out, /to fill: line 2: title:/);
   assert.match(out, /no errors; \d+ placeholders left to fill/);

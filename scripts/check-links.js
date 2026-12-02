@@ -11,12 +11,17 @@
 // other way round), except for the language switch (links with hreflang).
 // It also reports posts whose English or Chinese version is missing (warnings, not failures), and
 // checks the previous / next and related links at the end of every post (BLO-23).
+// HTML comments (<!-- ... -->) are skipped: a src or href in a comment is a note, not a link (BLO-28).
+//
+//   --root DIR   check the site in DIR instead of this repo (used by the tests)
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { execFile } from 'child_process';
+import { blankComments } from './html-comments.js';
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const rootArg = process.argv.indexOf('--root');
+const ROOT = rootArg > 0 ? path.resolve(process.argv[rootArg + 1]) : path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_ORIGIN = 'https://shiqimei.github.io';
 const SKIP_DIRS = new Set(['.git', 'node_modules', 'src', 'templates', 'scripts', '.claude', '.github']);
 const CHECK_EXTERNAL = process.argv.includes('--external');
@@ -50,12 +55,15 @@ function servedUrls(file) {
   return ['/' + file];
 }
 
+// A page's HTML with its comments blanked out (same length and line numbers, see html-comments.js)
+const readPage = file => blankComments(fs.readFileSync(path.join(ROOT, file), 'utf-8'));
+
 const decode = s => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#039;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 
 const idCache = new Map();
 function idsOf(file) {
   if (!idCache.has(file)) {
-    const html = fs.readFileSync(path.join(ROOT, file), 'utf-8');
+    const html = readPage(file);
     const ids = new Set();
     for (const m of html.matchAll(/<[a-zA-Z][^>]*?\s(?:id|name)="([^"]+)"/g)) ids.add(decode(m[1]));
     idCache.set(file, ids);
@@ -116,7 +124,7 @@ function checkRef(raw, baseUrl, where, langCtx) {
   // Old ?lang= addresses still work: the post's <head> sends ?lang=zh to /zh/posts/slug
   if (lang && target.startsWith('posts/')) {
     const langFile = lang === 'zh' ? 'zh/' + target : target;
-    const html = files.has(langFile) ? fs.readFileSync(path.join(ROOT, langFile), 'utf-8') : '';
+    const html = files.has(langFile) ? readPage(langFile) : '';
     if (!html.includes(`class="lang-${lang}"`)) errors.push(`${where}: ${ref} asks for ?lang=${lang} but ${langFile} has no ${lang} version`);
   }
   return target;
@@ -126,7 +134,7 @@ const pageLang = file => (file.startsWith('zh/') ? 'zh' : 'en');
 const isPost = file => /^(zh\/)?posts\//.test(file);
 
 for (const file of htmlFiles) {
-  const html = fs.readFileSync(path.join(ROOT, file), 'utf-8');
+  const html = readPage(file);
   const ranges = isPost(file) ? langRanges(html) : [];
   const langAt = idx => (ranges.find(r => idx >= r.start && idx < r.end) || {}).lang;
   const own = pageLang(file);
@@ -189,10 +197,10 @@ for (const f of ['sitemap.xml', 'llms.txt', 'feed.xml', 'zh/feed.xml']) {
 // Bilingual posts: both versions present (English page + /zh/ page) and paired.
 const CJK = /[一-鿿]/g;
 for (const file of htmlFiles.filter(f => /^posts\/[^/]+\.html$/.test(f))) {
-  const enHtml = fs.readFileSync(path.join(ROOT, file), 'utf-8');
+  const enHtml = readPage(file);
   if (/<meta http-equiv="refresh"/i.test(enHtml)) continue; // redirect stub for a moved post
   const zhFile = 'zh/' + file;
-  const zhHtml = files.has(zhFile) ? fs.readFileSync(path.join(ROOT, zhFile), 'utf-8') : '';
+  const zhHtml = files.has(zhFile) ? readPage(zhFile) : '';
   const en = langRanges(enHtml).filter(r => r.lang === 'en').map(r => ({ ...r, html: enHtml }));
   const zh = langRanges(zhHtml).filter(r => r.lang === 'zh').map(r => ({ ...r, html: zhHtml }));
   const html = enHtml;
@@ -227,7 +235,7 @@ const FOOTER = { en: '&copy; 2026 Shiqi Mei', zh: '&copy; 2026 石琦' };
 for (const [enFile, enHref, zhHref] of SWITCH_PAGES) {
   for (const [file, lang] of [[enFile, 'en'], ['zh/' + enFile, 'zh']]) {
     if (!files.has(file)) { errors.push(`${file}: page missing`); continue; }
-    const html = fs.readFileSync(path.join(ROOT, file), 'utf-8');
+    const html = readPage(file);
     const sw = html.match(/<div class="lang-toggle[^"]*"[^>]*>([\s\S]*?)<\/div>/);
     if (!sw) { errors.push(`${file}: no language switch`); continue; }
     const links = [...sw[1].matchAll(/<a\b([^>]*)>([^<]*)<\/a>/g)].map(m => ({
@@ -238,7 +246,7 @@ for (const [enFile, enHref, zhHref] of SWITCH_PAGES) {
   }
 }
 for (const file of htmlFiles) {
-  const html = fs.readFileSync(path.join(ROOT, file), 'utf-8');
+  const html = readPage(file);
   const nav = html.match(/<nav class="site-nav">([\s\S]*?)<\/nav>/);
   if (!nav) continue; // redirect stubs
   const lang = pageLang(file);
@@ -266,7 +274,7 @@ for (const lang of ['en', 'zh']) {
   const t = READ_NEXT[lang];
   const pages = new Map();
   for (const file of htmlFiles.filter(f => (lang === 'zh' ? /^zh\/posts\/[^/]+\.html$/ : /^posts\/[^/]+\.html$/).test(f))) {
-    const html = fs.readFileSync(path.join(ROOT, file), 'utf-8');
+    const html = readPage(file);
     if (/<meta http-equiv="refresh"/i.test(html)) continue; // redirect stub
     const slug = path.basename(file, '.html');
     const h1 = stripTags((html.match(/<h1 class="post-title">([\s\S]*?)<\/h1>/) || [, ''])[1]);

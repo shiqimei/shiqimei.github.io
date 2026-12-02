@@ -64,8 +64,8 @@ excerpt: ${excerpt ? q(excerpt) : '"TODO One or two sentences for the home card,
 <!-- TODO delete this note when the figures are in.
 Figures go in /images/${slug}/ as hand-drawn SVG: plain vector paths drawn on paper (#faf7f0), no black background,
 no SVG filter element and no CSS filter (they blur on phones; bake the wobble with ~/.local/share/blog-tools/bake-rough-svg.js).
-At least 700 wide. Put an img tag with class "illustration" and the root-absolute path /images/${slug}/<name>.svg
-in each language block, with alt text written in that block's language.
+At least 700 wide. Put one in each language block, with alt text written in that block's language:
+<img class="illustration" src="/images/${slug}/<name>.svg" alt="…">
 -->
 
 <div class="lang-en">

@@ -6,6 +6,7 @@ import { marked } from 'marked';
 import { createHighlighter, bundledLanguages } from 'shiki';
 import imageSize from 'image-size';
 import { CARD_TINTS, CARD_DOODLES } from './sketch-art.js';
+import { COMMENT } from './html-comments.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -136,7 +137,10 @@ function intrinsicSize(src) {
 
 function optimizeImages(html) {
   let first = true;
-  return html.replace(/<img\b[^>]*>/g, tag => {
+  // An <img> inside an HTML comment is a note (e.g. the new-post figure note), not a figure: leave it as written
+  // so it does not take the first image's fetchpriority (BLO-28)
+  return html.replace(new RegExp(`${COMMENT.source}|<img\\b[^>]*>`, 'g'), tag => {
+    if (tag.startsWith('<!--')) return tag;
     const isFirst = first;
     first = false;
     const src = (tag.match(/\ssrc="([^"]+)"/) || [])[1];
@@ -827,6 +831,7 @@ function generateSearchBody(posts) {
 function htmlToText(html) {
   const named = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rarr: '→', larr: '←', mdash: '—', ndash: '–', hellip: '…', times: '×' };
   return html
+    .replace(COMMENT, ' ') // author notes are not post text (BLO-28)
     .replace(/<(pre|script|style|svg)\b[\s\S]*?<\/\1>/gi, ' ')
     .replace(/<button\b[\s\S]*?<\/button>/gi, ' ')
     .replace(/<\/?(p|div|h[1-6]|li|ul|ol|tr|td|th|table|blockquote|figure|figcaption|br|hr)\b[^>]*>/gi, ' ')
