@@ -11,6 +11,7 @@ exclude:
   - package-lock.json
   - lighthouserc.json
   - node_modules/
+  - images/og/manifest.json
 
 # No Jekyll theme: no page uses a layout, so the default theme only added an unused assets/css/style.css.
 theme: null
