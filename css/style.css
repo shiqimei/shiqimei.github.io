@@ -76,7 +76,6 @@ a:focus-visible, button:focus-visible {
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
-  filter: url(#rough);
 }
 .sketch .clay { stroke: var(--clay); }
 .sketch .sage { stroke: var(--sage); }

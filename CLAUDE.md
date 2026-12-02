@@ -81,7 +81,7 @@ This generates:
 ### Theme (Sketchbook, since 2026-11-29)
 - Warm cream paper (`--cream #faf7f0`, `--oat #efe8da`), ink text, clay accent `#d0704a` (plus sage and sky for variety)
 - Source Serif 4 for headings and post body, Inter for UI; code in SF Mono / JetBrains Mono
-- Hand-drawn line art: inline SVG with class `sketch` (the `#rough` filter is in every page header). Rounded cards and pill buttons, no emojis
+- Hand-drawn line art: inline SVG with class `sketch`, with the wobble baked into the path coordinates (no SVG filters: they blur on mobile WebKit). Bake new doodles with `~/.local/share/blog-tools/bake-inline-sketch.js`. Rounded cards and pill buttons, no emojis
 - Home page cards get a tint and doodle automatically (`CARD_TINTS` / `CARD_DOODLES` in `scripts/build.js`)
 - Mobile first: check every change at 390px wide as well as desktop. Nav scrolls sideways on phones, long code scrolls inside its block, tables scroll sideways, and post images open full size on tap
 
