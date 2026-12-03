@@ -48,8 +48,15 @@ jobs:
       - run: xmllint --noout feed.xml zh/feed.xml
       # HTML is valid (html-validate standard + a11y presets, config in .htmlvalidate.json)
       - run: npm run check-html
-      # Screen readers and WCAG AA text contrast: axe-core on every page, English and /zh/, and the old ?lang= links land on the right page (fails only on rules already fixed; see scripts/check-a11y.js)
+      # Screen readers (BLO-10, BLO-60): axe-core with every rule but the AAA ones on every page, English and /zh/, in light
+      # (desktop and phone) and dark (phone), also with the search palette, contents list, copy button, section link and figure
+      # viewer open; any serious or critical finding fails. Dark mode contrast and figures on paper (BLO-57); old ?lang= links
       - run: npm run check-a11y
+      # Keyboard (BLO-60, Playwright, the runner's Chrome): skip link, visible clay focus ring and Tab order, search (Tab kept
+      # inside, Esc gives focus back, arrow keys, result count announced), copy buttons, section links, figure viewer, contents
+      # list, topic filter and language switch, English and /zh/; landmarks, one h1, names in the page language.
+      # npm test above also breaks each of these on purpose and checks the tests fail (scripts/tests/keyboard.test.js)
+      - run: npm run test:keyboard
       # Search palette: post text in both languages is found, loads only when the palette opens, title > summary > text order, works without the text file (BLO-22)
       # BLO-51: fixed Chinese and English queries find the expected posts (words split at spaces and between Chinese and English,
       # Chinese pieces, word starts, plurals, hyphens), hits marked, own language first, no-results hint; on a 390px phone a tap

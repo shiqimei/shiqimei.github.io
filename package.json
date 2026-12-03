@@ -27,6 +27,7 @@
     "check-html": "html-validate .",
     "check-a11y": "node scripts/check-a11y.js",
     "check-a11y:all": "node scripts/check-a11y.js --all",
+    "test:keyboard": "playwright test",
     "check-search": "node scripts/check-search.js",
     "check-overflow": "node scripts/check-overflow.js",
     "check-topics": "node scripts/check-topics.js",
@@ -44,6 +45,7 @@
     "shiki": "4.6.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
     "axe-core": "^4.14.1",
     "html-validate": "^11.24.0",
     "lxgw-wenkai-webfont": "1.7.0",

@@ -52,6 +52,7 @@
 <body>
   <div class="container">
     <header class="site-header">
+      <a class="skip-link" href="#main">Skip to content</a>
       <a class="brand" href="/">
         <svg class="brand-mark sketch" viewBox="0 0 32 32" aria-hidden="true"><path class="clay" d="M28.3 16.1l-.5 2.5 -1 2.5 -1.3 2.1 -1.7 1.9 -2 1.5 -2.2 1.2 -2.3 .8 -2.1 .1 -2.2-.4 -2.1-1 -1.9-1.3 -1.8-1.7 -1.5-2.1 -1.1-2.3 -.6-2.6 -.2-2.4 .4-2.5 .8-2.4 1.4-2.2 1.9-2 2.2-1.4 2.4-.9 2.5-.2 2.4 .3 2.6 .8 2.2 1.3 2.1 1.6 1.7 1.9 1.2 2.1 .6 2.4z"/><path d="M9.7 18.3l.2-.5 .3-.5 .2-.5 .3-.4 .3-.5 .4-.4 .4-.4 .4-.4 .5-.3 .5-.3 .5-.3 .6-.2 .5-.1 .6-.1 .6-.1 .6 0 .5 .1 .6 .2 .6 .2 .5 .3 .5 .3 .4 .3 .5 .4 .4 .4 .3 .4 .3 .5 .3 .4 .3 .5 .2 .5 .2 .5"/></svg>
         <span>Shiqi Mei</span>
@@ -62,14 +63,14 @@
         <a href="/projects.html" class="nav-link">Projects</a>
         <a href="/about.html" class="nav-link">About</a>
       </nav>
-      <button type="button" class="search-btn" id="searchBtn" aria-label="Search" aria-keyshortcuts="Meta+K">
+      <button type="button" class="search-btn" id="searchBtn" aria-keyshortcuts="Meta+K">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
         <span class="search-label">Search</span>
         <kbd aria-hidden="true">⌘K</kbd>
       </button>
     </header>
 
-    <main class="post-main">
+    <main id="main" class="post-main">
     <article>
       <header class="post-header">
         <p class="post-meta"><span><span class="post-meta-items"><time datetime="2026-01-13">Jan 13, 2026</time> <span class="reading-time">10 min read</span></span></span></p>
@@ -209,7 +210,7 @@
 <li>Cost-effective for simple queries</li>
 </ul>
 <div class="section-heading section-h3"><h3 id="weaknesses">Weaknesses</h3><a class="section-link" href="#weaknesses" aria-label="Link to section: Weaknesses" title="Copy link to this section" data-pair="劣势"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
-<table>
+<table tabindex="0">
 <thead>
 <tr>
 <th>Limitation</th>
@@ -347,7 +348,7 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 <a class="figure-link" href="/images/rag-figures/lightrag-dual-level.svg" aria-label="View full screen: LightRAG's two retrieval levels: low-level retrieval matches keywords against direct one-hop connections for precise facts (who is the CEO of Tesla?); high-level retrieval expands two or three hops by meaning for broad context (how does the EV industry affect climate?). Both use vector search only."><img class="on-paper" src="/images/rag-figures/lightrag-dual-level.svg" alt="LightRAG's two retrieval levels: low-level retrieval matches keywords against direct one-hop connections for precise facts (who is the CEO of Tesla?); high-level retrieval expands two or three hops by meaning for broad context (how does the EV industry affect climate?). Both use vector search only." style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="420" loading="lazy" decoding="async"></a>
 
 <p><strong>Low-Level Retrieval (Precision)</strong></p>
-<table>
+<table tabindex="0">
 <thead>
 <tr>
 <th>Aspect</th>
@@ -372,7 +373,7 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 </tr>
 </tbody></table>
 <p><strong>High-Level Retrieval (Context)</strong></p>
-<table>
+<table tabindex="0">
 <thead>
 <tr>
 <th>Aspect</th>
@@ -416,7 +417,7 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 <div class="section-heading section-h3"><h3 id="technical-deep-dive-2">Technical Deep Dive</h3><a class="section-link" href="#technical-deep-dive-2" aria-label="Link to section: Technical Deep Dive" title="Copy link to this section" data-pair="技术实现细节"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p><strong>Three Storage Backends:</strong></p>
 <p>LightRAG uses a pluggable storage architecture with three distinct backends:</p>
-<table>
+<table tabindex="0">
 <thead>
 <tr>
 <th>Storage Type</th>
@@ -503,7 +504,7 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 <div class="section-heading section-h3"><h3 id="why-lightrag-still-has-graph-storage">Why LightRAG Still Has Graph Storage</h3><a class="section-link" href="#why-lightrag-still-has-graph-storage" aria-label="Link to section: Why LightRAG Still Has Graph Storage" title="Copy link to this section" data-pair="为何lightrag仍需要图存储"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>If LightRAG doesn&#39;t use community detection, why does it need a graph at all?</p>
 <p><strong>Different Purpose: Local Traversal vs Global Analysis</strong></p>
-<table>
+<table tabindex="0">
 <thead>
 <tr>
 <th>Aspect</th>
@@ -584,7 +585,7 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 </ol>
 <p>This is why global search costs ~610K tokens per query.</p>
 <div class="section-heading section-h3"><h3 id="lightrags-key-optimizations">LightRAG&#39;s Key Optimizations</h3><a class="section-link" href="#lightrags-key-optimizations" aria-label="Link to section: LightRAG's Key Optimizations" title="Copy link to this section" data-pair="lightrag的关键优化"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
-<table>
+<table tabindex="0">
 <thead>
 <tr>
 <th>Problem</th>
@@ -641,7 +642,7 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 <div class="section-heading section-h3"><h3 id="llm-usage-comparison">LLM Usage Comparison</h3><a class="section-link" href="#llm-usage-comparison" aria-label="Link to section: LLM Usage Comparison" title="Copy link to this section" data-pair="llm使用对比"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <a class="figure-link" href="/images/rag-figures/llm-usage-comparison.svg" aria-label="View full screen: Where GraphRAG and LightRAG spend LLM calls: extraction and index generation cost about the same in both; the whole difference is in the query phase, where GraphRAG uses about 610,000 tokens and hundreds of calls and LightRAG about 100 tokens and one call."><img class="on-paper" src="/images/rag-figures/llm-usage-comparison.svg" alt="Where GraphRAG and LightRAG spend LLM calls: extraction and index generation cost about the same in both; the whole difference is in the query phase, where GraphRAG uses about 610,000 tokens and hundreds of calls and LightRAG about 100 tokens and one call." style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="380" loading="lazy" decoding="async"></a>
 
-<table>
+<table tabindex="0">
 <thead>
 <tr>
 <th>Phase</th>
@@ -674,7 +675,7 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 <div class="section-heading section-h3"><h3 id="performance-metrics">Performance Metrics</h3><a class="section-link" href="#performance-metrics" aria-label="Link to section: Performance Metrics" title="Copy link to this section" data-pair="性能指标"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <a class="figure-link" href="/images/rag-figures/performance-comparison.svg" aria-label="View full screen: GraphRAG against LightRAG per query: about 610K tokens against about 100, hundreds of API calls against one, LightRAG answers about 30% faster and appends new data instead of rebuilding. GraphRAG is still better for global questions about communities."><img class="on-paper" src="/images/rag-figures/performance-comparison.svg" alt="GraphRAG against LightRAG per query: about 610K tokens against about 100, hundreds of API calls against one, LightRAG answers about 30% faster and appends new data instead of rebuilding. GraphRAG is still better for global questions about communities." style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="500" loading="lazy" decoding="async"></a>
 
-<table>
+<table tabindex="0">
 <thead>
 <tr>
 <th>Metric</th>
@@ -715,7 +716,7 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 </tr>
 </tbody></table>
 <div class="section-heading section-h3"><h3 id="capability-matrix">Capability Matrix</h3><a class="section-link" href="#capability-matrix" aria-label="Link to section: Capability Matrix" title="Copy link to this section" data-pair="能力矩阵"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
-<table>
+<table tabindex="0">
 <thead>
 <tr>
 <th>Capability</th>
@@ -821,7 +822,7 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 </ul>
 <div class="section-heading section-h2"><h2 id="8-implementation-considerations">8. Implementation Considerations</h2><a class="section-link" href="#8-implementation-considerations" aria-label="Link to section: 8. Implementation Considerations" title="Copy link to this section" data-pair="8-实施考虑"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <div class="section-heading section-h3"><h3 id="infrastructure-requirements">Infrastructure Requirements</h3><a class="section-link" href="#infrastructure-requirements" aria-label="Link to section: Infrastructure Requirements" title="Copy link to this section" data-pair="基础设施需求"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
-<table>
+<table tabindex="0">
 <thead>
 <tr>
 <th>Component</th>
@@ -897,7 +898,7 @@ RAG as a tool within an agent framework. Agent decides when to retrieve, which R
 <div class="section-heading section-h2"><h2 id="10-conclusion">10. Conclusion</h2><a class="section-link" href="#10-conclusion" aria-label="Link to section: 10. Conclusion" title="Copy link to this section" data-pair="10-结论"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>RAG is not one thing. Traditional RAG offers simplicity and speed. GraphRAG provides deep relational understanding at high cost. LightRAG balances graph-based reasoning with practical economics.</p>
 <p>The right choice depends on your constraints:</p>
-<table>
+<table tabindex="0">
 <thead>
 <tr>
 <th>Scenario</th>

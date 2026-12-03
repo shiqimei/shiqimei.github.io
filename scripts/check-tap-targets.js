@@ -45,6 +45,8 @@ try {
         const s = getComputedStyle(el);
         if (s.display === 'none' || s.visibility === 'hidden' || !el.getClientRects().length) return false;
         if (el.closest('[hidden], dialog:not([open]), details:not([open]) > :not(summary)')) return false;
+        // The skip link is for the keyboard: out of sight until focused, then 44px tall (BLO-60)
+        if (el.matches('.skip-link')) return false;
         // a link inside running text, unless it is the whole of a list item (a list of links)
         const text = el.parentElement.closest(RUNNING_TEXT);
         if (text && s.display === 'inline' && !(text.matches('li') && el.closest('.read-next-related'))) {

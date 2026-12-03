@@ -154,6 +154,12 @@ for (const file of htmlFiles) {
         const where = `${base} (${file}:${lineOf(html, tag.index)})`;
         const values = m[1].toLowerCase() === 'srcset' ? m[2].split(',').map(s => s.trim().split(/\s+/)[0]) : [m[2]];
         for (const v of values) {
+          // A bare #fragment stays in this document wherever it is served (the 404 page's skip link to #main, BLO-60)
+          if (/^#./.test(v)) {
+            const id = decodeURIComponent(decode(v).slice(1));
+            if (!idsOf(file).has(id)) errors.push(`${where}: missing anchor ${v} (no id="${id}" in ${file})`);
+            continue;
+          }
           const target = checkRef(v, base, where, langAt(tag.index) || (isPost(file) ? own : undefined));
           // A link on a page should stay in the page's language when the target has that version
           // (the language switch and <link rel=alternate> carry hreflang and are meant to cross over)

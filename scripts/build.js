@@ -420,7 +420,9 @@ function processMarkdown(body, keep = null) {
     result += marked(remaining);
   }
 
-  return result || marked(body);
+  // Wide tables scroll sideways on phones (css: display block, overflow-x auto); tabindex lets a keyboard
+  // reader reach and scroll them, as the code blocks' <pre tabindex="0"> (axe scrollable-region-focusable, BLO-60)
+  return (result || marked(body)).replace(/<table>/g, '<table tabindex="0">');
 }
 
 // Read and parse markdown files
@@ -493,6 +495,7 @@ const ZH_CHROME = {
   nav: { Writing: '文章', Gists: '小记', Projects: '项目', About: '关于' },
   siteNav: '网站', // the header nav's name on post pages, where a long post's contents list is a second <nav> (BLO-38)
   search: '搜索',
+  skip: '跳到正文', // the skip link, first stop of the Tab key on every page (BLO-60)
   footer: '&copy; 2026 世祺',
 };
 
@@ -507,7 +510,7 @@ function localizeHeader(html, lang) {
     .replace(/href="\/"/g, 'href="/zh/"')
     .replace(/href="\/(gists|projects|about)\.html"/g, 'href="/zh/$1.html"')
     .replace(/(class="nav-link[^"]*">)(\w+)(<\/a>)/g, (m, a, label, b) => a + (ZH_CHROME.nav[label] || label) + b)
-    .replace(/aria-label="Search"/, `aria-label="${ZH_CHROME.search}"`)
+    .replace(/(<a class="skip-link" href="#main">)Skip to content(<\/a>)/, (m, a, b) => a + ZH_CHROME.skip + b)
     .replace('<nav class="site-nav" aria-label="Site">', `<nav class="site-nav" aria-label="${ZH_CHROME.siteNav}">`)
     .replace(/(<span class="search-label">)Search(<\/span>)/, (m, a, b) => a + ZH_CHROME.search + b))
     .replace(/(<footer class="site-footer">\s*<p>)&copy; 2026 Shiqi Mei(<\/p>)/, (m, a, b) => a + ZH_CHROME.footer + b);
@@ -753,7 +756,7 @@ function writeZhPage(enHtml, { file, title, description, main, image = SITE_OG_I
     .replace(/^ *<meta (?:name="(?:description|twitter:[^"]*)"|property="(?:og|article):[^"]*")[^>]*>\n/gm, '')
     .replace(/^ *<script type="application\/ld\+json">.*<\/script>\n/gm, '')
     .replace(/(<title>[^<]*<\/title>\n)/, (m) => m + head)
-    .replace(/<main>[\s\S]*<\/main>/, () => main)
+    .replace(/<main id="main">[\s\S]*<\/main>/, () => main)
     .replace(/\s(href|src)="(?!\/|#|[a-z]+:)([^"]+)"/g, (m, attr, v) => ` ${attr}="/${v}"`);
   html = localizeCopyButtons(localizeHeader(html, 'zh'), 'zh');
   const out = path.join(ROOT, 'zh', file);
@@ -857,7 +860,7 @@ function generateIndex(posts) {
   fs.writeFileSync(path.join(ROOT, 'index.html'), html);
 
   // Chinese home: same page, Chinese hero line and summaries
-  const enMain = html.match(/<main>[\s\S]*<\/main>/)[0];
+  const enMain = html.match(/<main id="main">[\s\S]*<\/main>/)[0];
   const heroTitle = /(<h1 class="hero-title">)[^<]*(<\/h1>)/;
   const heroText = /(<p class="hero-description">)[\s\S]*?(<\/p>)/;
   if (!heroTitle.test(enMain) || !heroText.test(enMain)) throw new Error('templates/index.html: hero not found for the Chinese home page');
@@ -905,7 +908,7 @@ function generateGists(gists) {
     file: 'gists.html',
     title: `${ZH_CHROME.nav.Gists} - ${SITE_TITLE}`,
     description: '世祺（Shiqi Mei）的小技巧和代码片段（英文）。',
-    main: html.match(/<main>[\s\S]*<\/main>/)[0].replace(gistsHtml('en'), () => gistsHtml('zh'))
+    main: html.match(/<main id="main">[\s\S]*<\/main>/)[0].replace(gistsHtml('en'), () => gistsHtml('zh'))
       .replace('<h1 class="page-title">Gists</h1>', () => `<h1 class="page-title">${ZH_CHROME.nav.Gists}</h1>`),
   });
   console.log(`Generated gists.html and zh/gists.html with ${gists.length} gists`);
@@ -1310,9 +1313,9 @@ function generate404(posts) {
     .replace('<a class="brand" href="/">', '<a class="brand" href="/" data-zh-href="/zh/">')
     .replace(/<a href="(\/(?:(gists|projects|about)\.html)?)" class="nav-link">(\w+)<\/a>/g,
       (m, href, page, label) => `<a href="${href}" data-zh-href="${pagePath(href, 'zh')}" data-zh="${ZH_CHROME.nav[label]}" class="nav-link">${label}</a>`)
-    .replace('aria-label="Search"', `aria-label="Search" data-zh-label="${ZH_CHROME.search}"`)
+    .replace('<a class="skip-link" href="#main">', `<a class="skip-link" href="#main" data-zh="${ZH_CHROME.skip}">`)
     .replace('<span class="search-label">', `<span class="search-label" data-zh="${ZH_CHROME.search}">`);
-  if (!/data-zh-label/.test(header) || (header.match(/data-zh-href/g) || []).length !== 5) throw new Error('templates/post.html: header not as expected for 404.html');
+  if (!/skip-link" href="#main" data-zh=/.test(header) || (header.match(/data-zh-href/g) || []).length !== 5) throw new Error('templates/post.html: header not as expected for 404.html');
   const recent = posts.slice(0, NOT_FOUND_RECENT).map(p => {
     const zh = isBilingual(p);
     const title = escapeAttribute(postTitle(p, 'en'));

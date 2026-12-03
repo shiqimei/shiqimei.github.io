@@ -14,7 +14,8 @@
   let bodyState = 'idle'; // idle | loading | ready | error
 
   // DOM elements
-  let modal, input, results, status;
+  let modal, input, results, status, count;
+  let opener = null; // what had focus before the palette opened; it gets focus back on close (BLO-60)
   let composing = false; // a Chinese/Japanese input method is composing in the search input
 
   // Initialize search
@@ -27,11 +28,13 @@
   const zhPage = document.documentElement.lang.startsWith('zh');
   const text = zhPage
     ? { dialog: '搜索', placeholder: '搜索…', input: '搜索文章、小记和项目', empty: '没有找到结果', close: '取消',
-        none: q => `没有找到与「${q}」相关的内容`, hint: '试试少输几个字、换个说法，或搜英文关键词，比如 Agent、RAG。',
+        none: q => `没有找到与「${q}」相关的内容`, list: '搜索结果',
+        found: n => n ? `找到 ${n} 条结果` : '没有找到结果', hint: '试试少输几个字、换个说法，或搜英文关键词，比如 Agent、RAG。',
         other: '英文：',
         loading: '正文还在加载，暂时只搜标题和摘要', error: '正文暂时搜不到，只搜了标题和摘要' }
     : { dialog: 'Search', placeholder: 'Search...', input: 'Search posts, gists and projects', empty: 'No results found', close: 'Cancel',
-        none: q => `No results for “${q}”`, hint: 'Try fewer or shorter words, or a different spelling.',
+        none: q => `No results for “${q}”`, list: 'Search results',
+        found: n => n === 1 ? '1 result' : n ? `${n} results` : 'No results', hint: 'Try fewer or shorter words, or a different spelling.',
         other: 'Chinese: ',
         loading: 'Full text still loading: titles and summaries only for now', error: 'Full text unavailable: searched titles and summaries only' };
   const bodyLang = zhPage ? 'zh' : 'en';
@@ -39,7 +42,7 @@
   // Create modal HTML
   function createModal() {
     const modalHTML = `
-      <div class="search-modal" id="searchModal" role="dialog" aria-label="${text.dialog}">
+      <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-label="${text.dialog}">
         <div class="search-backdrop"></div>
         <div class="search-container">
           <div class="search-input-wrapper">
@@ -47,10 +50,11 @@
               <circle cx="11" cy="11" r="8"></circle>
               <path d="M21 21l-4.35-4.35"></path>
             </svg>
-            <input type="search" class="search-input" id="searchInput" placeholder="${text.placeholder}" aria-label="${text.input}" autocomplete="off" enterkeyhint="search">
+            <input type="search" class="search-input" id="searchInput" placeholder="${text.placeholder}" aria-label="${text.input}" role="combobox" aria-autocomplete="list" aria-controls="searchResults" aria-expanded="false" autocomplete="off" enterkeyhint="search">
             <button type="button" class="search-close" id="searchClose"><kbd class="search-kbd" aria-hidden="true">ESC</kbd><span class="search-close-text">${text.close}</span></button>
           </div>
           <div class="search-status" id="searchStatus" role="status"></div>
+          <p class="search-count" id="searchCount" role="status"></p>
           <div class="search-results" id="searchResults"></div>
         </div>
       </div>
@@ -61,6 +65,7 @@
     input = document.getElementById('searchInput');
     results = document.getElementById('searchResults');
     status = document.getElementById('searchStatus');
+    count = document.getElementById('searchCount');
   }
 
   // Fetch the post text for this page's language (again after a failure, on the next open)
@@ -139,6 +144,14 @@
       if (e.key === 'Escape' && modal.classList.contains('active')) {
         closeModal();
       }
+      // While the palette is open, Tab and Shift+Tab go round its input and close button (results are
+      // picked with the arrow keys), never to the page behind it (BLO-60)
+      if (e.key === 'Tab' && modal.classList.contains('active')) {
+        const stops = [input, modal.querySelector('#searchClose')];
+        const at = stops.indexOf(document.activeElement);
+        e.preventDefault();
+        stops[(at + (e.shiftKey ? stops.length - 1 : 1)) % stops.length].focus();
+      }
     });
 
     // Click backdrop to close
@@ -178,12 +191,14 @@
 
   // Open modal
   function openModal() {
+    if (!modal.classList.contains('active')) opener = document.activeElement;
     modal.classList.add('active');
     input.value = '';
     input.focus();
     warmUp();
     renderResults(searchIndex);
     setStatus('');
+    count.textContent = '';
     document.body.style.overflow = 'hidden';
     fitViewport();
   }
@@ -194,6 +209,11 @@
     document.body.style.overflow = '';
     modal.style.top = modal.style.height = '';
     composing = false;
+    count.textContent = '';
+    // Back to where the reader was (the search button, or the 404 page's search button)
+    const back = opener && opener !== document.body && document.contains(opener) ? opener : document.getElementById('searchBtn');
+    opener = null;
+    if (back && (modal.contains(document.activeElement) || document.activeElement === document.body)) back.focus({ preventScroll: true });
   }
 
   // The palette covers the visual viewport, which shrinks when the on-screen keyboard is up, so
@@ -401,6 +421,21 @@
 
   // Render results with highlighting
   function renderResults(items, query = '') {
+    // Screen readers hear how many results a query found (the list itself is not announced)
+    if (query && indexState !== 'loading') {
+      const said = text.found(items.length);
+      if (count.textContent !== said) count.textContent = said;
+    }
+    const listed = items.length > 0;
+    input.setAttribute('aria-expanded', String(listed));
+    if (listed) {
+      results.setAttribute('role', 'listbox');
+      results.setAttribute('aria-label', text.list);
+    } else {
+      results.removeAttribute('role');
+      results.removeAttribute('aria-label');
+      input.removeAttribute('aria-activedescendant');
+    }
     if (items.length === 0) {
       // Nothing yet while the index is still on its way (it is redrawn when it arrives)
       results.innerHTML = indexState === 'loading' ? ''
@@ -419,13 +454,14 @@
           ? `<div class="search-result-excerpt">${text.other}<span lang="${otherLang}">${highlight(entry.other, terms)}</span></div>`
           : `<div class="search-result-excerpt">${highlight(item.excerpt, terms)}</div>`;
       return `
-      <a href="${escapeHtml(item.url)}" class="search-result-item${index === 0 ? ' active' : ''}"${entry.match ? ` data-match="${entry.match}"` : ''}>
+      <a href="${escapeHtml(item.url)}" class="search-result-item${index === 0 ? ' active' : ''}" id="searchResult${index}" role="option" aria-selected="${index === 0}" tabindex="-1"${entry.match ? ` data-match="${entry.match}"` : ''}>
         <div class="search-result-title">${highlight(item.title, terms)}</div>
         ${below}
         ${item.date ? `<div class="search-result-date">${escapeHtml(item.date)}</div>` : ''}
       </a>
     `;
     }).join('');
+    input.setAttribute('aria-activedescendant', 'searchResult0');
   }
 
   // Mark every hit of the terms (text is escaped; only <mark> is added)
@@ -471,9 +507,13 @@
       return;
     }
 
-    items.forEach(item => item.classList.remove('active'));
-    items[index]?.classList.add('active');
-    items[index]?.scrollIntoView({ block: 'nearest' });
+    items.forEach(item => { item.classList.remove('active'); item.setAttribute('aria-selected', 'false'); });
+    if (!items[index]) return;
+    items[index].classList.add('active');
+    items[index].setAttribute('aria-selected', 'true');
+    // The input keeps focus; screen readers follow the active result through aria-activedescendant
+    input.setAttribute('aria-activedescendant', items[index].id);
+    items[index].scrollIntoView({ block: 'nearest' });
   }
 
   // Debounce helper

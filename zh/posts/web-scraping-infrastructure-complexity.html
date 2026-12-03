@@ -52,6 +52,7 @@
 <body>
   <div class="container">
     <header class="site-header">
+      <a class="skip-link" href="#main">跳到正文</a>
       <a class="brand" href="/zh/">
         <svg class="brand-mark sketch" viewBox="0 0 32 32" aria-hidden="true"><path class="clay" d="M28.3 16.1l-.5 2.5 -1 2.5 -1.3 2.1 -1.7 1.9 -2 1.5 -2.2 1.2 -2.3 .8 -2.1 .1 -2.2-.4 -2.1-1 -1.9-1.3 -1.8-1.7 -1.5-2.1 -1.1-2.3 -.6-2.6 -.2-2.4 .4-2.5 .8-2.4 1.4-2.2 1.9-2 2.2-1.4 2.4-.9 2.5-.2 2.4 .3 2.6 .8 2.2 1.3 2.1 1.6 1.7 1.9 1.2 2.1 .6 2.4z"/><path d="M9.7 18.3l.2-.5 .3-.5 .2-.5 .3-.4 .3-.5 .4-.4 .4-.4 .4-.4 .5-.3 .5-.3 .5-.3 .6-.2 .5-.1 .6-.1 .6-.1 .6 0 .5 .1 .6 .2 .6 .2 .5 .3 .5 .3 .4 .3 .5 .4 .4 .4 .3 .4 .3 .5 .3 .4 .3 .5 .2 .5 .2 .5"/></svg>
         <span>Shiqi Mei</span>
@@ -62,14 +63,14 @@
         <a href="/zh/projects.html" class="nav-link">项目</a>
         <a href="/zh/about.html" class="nav-link">关于</a>
       </nav>
-      <button type="button" class="search-btn" id="searchBtn" aria-label="搜索" aria-keyshortcuts="Meta+K">
+      <button type="button" class="search-btn" id="searchBtn" aria-keyshortcuts="Meta+K">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
         <span class="search-label">搜索</span>
         <kbd aria-hidden="true">⌘K</kbd>
       </button>
     </header>
 
-    <main class="post-main">
+    <main id="main" class="post-main">
     <article>
       <header class="post-header">
         <p class="post-meta"><span><span class="post-meta-items"><time datetime="2026-01-16">2026 年 1 月 16 日</time> <span class="reading-time">约 6 分钟</span></span></span></p>
@@ -136,7 +137,7 @@
 <p>当你向任何正规网站发送超过几个请求时，你就会被封禁。你的IP地址就是你的身份，网站会追踪它。</p>
 <div class="section-heading section-h3"><h3 id="ip等级制度">IP等级制度</h3><a class="section-link" href="#ip等级制度" aria-label="本节链接：IP等级制度" title="复制本节链接" data-pair="the-ip-hierarchy"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>代理并非生而平等。有明确的等级：</p>
-<table>
+<table tabindex="0">
 <thead>
 <tr>
 <th>代理类型</th>
@@ -350,7 +351,7 @@
 </ul>
 <div class="section-heading section-h2"><h2 id="7-结论">7. 结论</h2><a class="section-link" href="#7-结论" aria-label="本节链接：7. 结论" title="复制本节链接" data-pair="7-conclusion"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>网络爬取看起来简单，直到你尝试规模化。真正的基础设施包括：</p>
-<table>
+<table tabindex="0">
 <thead>
 <tr>
 <th>层级</th>

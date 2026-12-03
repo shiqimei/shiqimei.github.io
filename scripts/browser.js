@@ -20,7 +20,8 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
   '.json': 'application/json', '.woff2': 'font/woff2', '.xml': 'application/xml' };
 
 // `files` maps a site path to a file served in its place (check-search tests a broken js/search.js this way).
-export function serve(ROOT, files = {}) {
+// `port` 0 picks a free one.
+export function serve(ROOT, files = {}, port = 0) {
   const server = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     let file = files[p] || path.join(ROOT, p);
@@ -36,6 +37,6 @@ export function serve(ROOT, files = {}) {
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
   });
-  return new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(server)));
+  return new Promise(resolve => server.listen(port, '127.0.0.1', () => resolve(server)));
 }
 
