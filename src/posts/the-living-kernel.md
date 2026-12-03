@@ -54,7 +54,7 @@ Between the agent's proposal and the kernel's commit sits the governance gate �
 3. If valid: kernel commits to DAG
 4. If conflict: kernel creates a resolution node — a first-class record that a conflict occurred and how it was resolved
 
-<img class="on-paper" src="/images/the-living-kernel/governance-gate.svg" alt="The Governance Gate" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/the-living-kernel/governance-gate.svg" alt="The governance gate: an agent proposes a patch, the gate runs schema, invariant, conflict and belief-revision checks, and a valid patch is committed to the DAG while a conflict becomes a resolution node. Below are the five invariants: no direct writes, justified beliefs, owned goals, traced invocations and active leases." style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 The gate enforces a minimum set of invariants. These are not suggestions. They are load-bearing walls. Remove any one and the system collapses from "autonomous" to "hallucinating":
 
@@ -119,7 +119,7 @@ This is self-hosting. GCC compiles GCC. Git tracks Git's repository. ContextOS g
 
 But self-hosting requires a bootstrap sequence. You can't compile GCC with GCC before GCC exists. The bootstrap has three phases:
 
-<img class="on-paper" src="/images/the-living-kernel/bootstrap-phases.svg" alt="The Self-Bootstrap" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/the-living-kernel/bootstrap-phases.svg" alt="Three phases of the self-bootstrap: a fragile skeleton (kernel, runtime, minimal injection), an immune system that rejects bad patches and learns, then acceleration where builders extend the system until it hosts itself. Below is the minimal loop that makes it alive: trigger, spawn, inject a view, propose a patch, validate and commit, extract memory." style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 **Phase 1: The Skeleton.** Build G0 (kernel) + G1 (runtime) + minimal G2 (injection). This is enough to run one loop: spawn an agent, inject a view, collect a patch, commit. No governance yet — the skeleton trusts its builders. This is the embryonic stage. Fragile, but alive.
 
@@ -224,7 +224,7 @@ The recursion is the architecture. And the ground holds.
 3. 若通过：内核提交到 DAG
 4. 若冲突：内核创建决议节点 (Resolution Node)——一条冲突发生及其解决方式的一等记录
 
-<img class="on-paper" src="/images/the-living-kernel/governance-gate.svg" alt="治理之门" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/the-living-kernel/governance-gate.svg" alt="治理之门：智能体提出补丁，治理之门依次做模式检查、不变量执行、冲突检测和信念修正级联，通过的提交到 DAG，冲突的生成决议节点。下方是五条不变量：不直接写入、信念有论证、目标有归属、调用可追踪、租约要续期。" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 治理之门执行一组最低限度的不变量。它们不是建议，是承重墙。移除任何一条，系统就从「自主」坍塌为「幻觉」：
 
@@ -289,7 +289,7 @@ ContextView 不是「把整张图塞进提示词」。它是图的一个有界�
 
 但自举托管需要引导序列。在 GCC 存在之前你无法用 GCC 编译 GCC。引导分三个阶段：
 
-<img class="on-paper" src="/images/the-living-kernel/bootstrap-phases.svg" alt="自举阶段" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/the-living-kernel/bootstrap-phases.svg" alt="自举的三个阶段：脆弱但能跑的骨架（内核、运行时、最小注入），能拒绝坏补丁并学习的免疫系统，再到构建者扩展系统、最终自托管的加速期。下方是让系统活起来的最小循环：触发、启动、注入视图、提出补丁、校验提交、提取记忆。" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 **第一阶段：骨架。** 构建 G0（内核）+ G1（运行时）+ 最小 G2（注入）。这足以跑通一次循环：生成智能体、注入视图、收集补丁、提交。还没有治理——骨架信任它的构建者。这是胚胎阶段。脆弱，但活着。
 

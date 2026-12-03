@@ -7,7 +7,7 @@ excerpt: A practical guide covering corporate structure, payment infrastructure,
 description: "A practical guide for tech founders expanding to North America: company structure, payments, banking, teams, cloud services and visas."
 ---
 
-<img src="/images/tech-company-going-global.jpg" srcset="/images/tech-company-going-global-802.jpg 802w, /images/tech-company-going-global.jpg 1200w" sizes="(min-width: 740px) 700px, calc(100vw - 40px)" alt="Container ship representing global expansion" data-alt-zh="一艘集装箱船，象征出海" class="post-hero">
+<img src="/images/tech-company-going-global.jpg" srcset="/images/tech-company-going-global-802.jpg 802w, /images/tech-company-going-global.jpg 1200w" sizes="(min-width: 740px) 700px, calc(100vw - 40px)" alt="A container ship seen from above, heading out across open sea: a picture of taking a company global" data-alt-zh="俯瞰一艘满载集装箱的货船驶向远海，象征公司出海" class="post-hero">
 
 <div class="lang-en">
 

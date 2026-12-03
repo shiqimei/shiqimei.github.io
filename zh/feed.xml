@@ -400,7 +400,7 @@ Transformations →  输入→输出测试、集成测试、前后差异对比</
 <li>若通过：内核提交到 DAG</li>
 <li>若冲突：内核创建决议节点 (Resolution Node)——一条冲突发生及其解决方式的一等记录</li>
 </ol>
-<img src="https://shiqimei.github.io/images/feed/the-living-kernel/governance-gate.png" alt="治理之门">
+<img src="https://shiqimei.github.io/images/feed/the-living-kernel/governance-gate.png" alt="治理之门：智能体提出补丁，治理之门依次做模式检查、不变量执行、冲突检测和信念修正级联，通过的提交到 DAG，冲突的生成决议节点。下方是五条不变量：不直接写入、信念有论证、目标有归属、调用可追踪、租约要续期。">
 
 <p>治理之门执行一组最低限度的不变量。它们不是建议，是承重墙。移除任何一条，系统就从「自主」坍塌为「幻觉」：</p>
 <p><strong>禁止直接写入。</strong> 智能体只能提案，内核负责提交。这是关注点分离应用于变更：产生变化的实体不是接受变化的实体。每次提交都有审计追踪。</p>
@@ -447,7 +447,7 @@ Transformations →  输入→输出测试、集成测试、前后差异对比</
 <p>每个目标分解为子目标。每个子目标分配给构建者智能体。每个构建者智能体提出补丁——新表、新不变量、新 API 端点、新技能定义——通过治理之门。治理之门验证。内核提交。版本 DAG 记录系统自身的演化。</p>
 <p>这是自举托管 (Self-hosting)。GCC 编译 GCC。Git 追踪 Git 的仓库。ContextOS 通过自己的治理引擎治理自己的开发。系统的待办事项 (Backlog) 就是它自己的上下文图。系统的持续集成就是它自己的治理之门。系统的提交历史就是它自己的版本 DAG。</p>
 <p>但自举托管需要引导序列。在 GCC 存在之前你无法用 GCC 编译 GCC。引导分三个阶段：</p>
-<img src="https://shiqimei.github.io/images/feed/the-living-kernel/bootstrap-phases.png" alt="自举阶段">
+<img src="https://shiqimei.github.io/images/feed/the-living-kernel/bootstrap-phases.png" alt="自举的三个阶段：脆弱但能跑的骨架（内核、运行时、最小注入），能拒绝坏补丁并学习的免疫系统，再到构建者扩展系统、最终自托管的加速期。下方是让系统活起来的最小循环：触发、启动、注入视图、提出补丁、校验提交、提取记忆。">
 
 <p><strong>第一阶段：骨架。</strong> 构建 G0（内核）+ G1（运行时）+ 最小 G2（注入）。这足以跑通一次循环：生成智能体、注入视图、收集补丁、提交。还没有治理——骨架信任它的构建者。这是胚胎阶段。脆弱，但活着。</p>
 <p><strong>第二阶段：免疫系统。</strong> 加入 G4（治理）+ G5（经验提取）。现在系统能拒绝坏补丁、从运行中学习。治理防止污染。经验提取闭合反馈回路。每次运行让下次运行更好。骨架到这里才变成有机体。</p>
@@ -585,7 +585,7 @@ Transformations →  输入→输出测试、集成测试、前后差异对比</
 <p>但——这是关键——螺旋只在每一步都有支撑时才行得通。上下文协议就是支撑。没有积累的记忆，第 N 次迭代的智能体不知道第 N-1 次迭代学到了什么。没有上下文基底，就是土拨鼠之日 (Groundhog Day)。同样的错误、同样的缺口、同样的平循环。有了记忆，就是进化。</p>
 <h2>三种协作模型</h2>
 <p>当智能体开始协作，它们不必模仿人类组织。事实上，最有趣的协作模型恰恰是人类无法使用的，因为它们依赖人类不具备的能力：共享状态 (Shared State)、即时上下文传输 (Instant Context Transfer)、可消耗的身份 (Expendable Identity)。</p>
-<img src="https://shiqimei.github.io/images/feed/the-bootstrap-spiral/three-models.png" alt="三种协作模型">
+<img src="https://shiqimei.github.io/images/feed/the-bootstrap-spiral/three-models.png" alt="智能体协作的三种模型：编排式，由一个主智能体指挥工人，照搬人类组织，有单点故障；痕迹式，智能体只通过共享的上下文基底协调，像蚂蚁靠信息素；进化式，多个版本竞争，由测试选出胜者。每往前一步，就少一层人为设计。">
 
 <h3>编排式 (Orchestrated)</h3>
 <p>主导智能体分解任务，将子任务分派给工作智能体，收集结果，进行综合。这是大多数多智能体框架今天的工作方式——Claude Code 团队、AutoGen、CrewAI。这是人类组织结构翻译成智能体拓扑。主导智能体是经理。工作者是直属下级。消息在层级中上下流动。</p>
@@ -602,7 +602,7 @@ Transformations →  输入→输出测试、集成测试、前后差异对比</
 <p><strong>这个递进讲述了一个故事。</strong> 编排式：人设计协调者。痕迹式：人设计基底。进化式：人设计测试套件。每个阶段从系统中移除一层人类设计。最终，人类唯一的贡献是“正确”的定义。</p>
 <h2>活系统</h2>
 <p>稳态智能体系统长什么样？不是原型。不是演示。是大规模持续运行、主路径上没有人类干预的东西。</p>
-<img src="https://shiqimei.github.io/images/feed/the-bootstrap-spiral/live-system.png" alt="活系统">
+<img src="https://shiqimei.github.io/images/feed/the-bootstrap-spiral/live-system.png" alt="活系统：常驻的智能体盯着共享的上下文基底，一个停了，接替者带着前任的上下文接着干。人守在关键阀门处设定根目标，旁边是运行时发现的能力市场和递归的目标分解。">
 
 <h3>常驻而非会话制</h3>
 <p>今天的智能体启动、执行任务、死亡。每次会话都是冷启动。即使有了上下文协议，智能体也必须查询基底、重构状态、自我定位。这就像每天晚上关闭工厂、每天早上重建一样。</p>
@@ -658,7 +658,7 @@ Transformations →  输入→输出测试、集成测试、前后差异对比</
 <p>拆除为人类速度设计的管道，你需要为智能体速度设计的新管道。这就是上下文协议 (Context Protocol)。</p>
 <h2>三个层次</h2>
 <p>今天的智能体系统有三个层次，处于不同的存在状态。</p>
-<img src="https://shiqimei.github.io/images/feed/the-context-protocol/three-layers.png" alt="技能 vs 上下文 vs 记忆">
+<img src="https://shiqimei.github.io/images/feed/the-context-protocol/three-layers.png" alt="技能、上下文、记忆三者对比：技能讲怎么做，今天已经有了；上下文讲什么是真的，只有一部分（如 CLAUDE.md）；记忆记下发生过什么，还完全缺失。技能是骨架，上下文是肌肉，记忆是神经。">
 
 <p><strong>技能 (Skills)</strong>是程序。「这样创建博客文章：写 Markdown，加 frontmatter，运行构建。」技能编码的是步骤。它是静态的，由人编写，按需触发。大多数智能体框架都有这一层——Claude Code 有 <code>.claude/skills/</code>，Cursor 有 rules，Copilot 有 instructions。</p>
 <p><strong>上下文 (Context)</strong>是事实。「这个项目使用等宽字体，不用 emoji，日期格式是 YYYY-MM-DD。」上下文编码的是关于环境的真相。今天部分实现了——<code>CLAUDE.md</code> 文件、<code>.cursorrules</code>、系统提示词。但这些是静态的、手动维护的、在会话开始时加载后再也不更新的。</p>
@@ -696,7 +696,7 @@ Transformations →  输入→输出测试、集成测试、前后差异对比</
 <h2>主动上下文：缺失的循环</h2>
 <p>最难的问题不是存储或检索。而是：智能体不知道自己不知道什么。</p>
 <p>数据库等待查询。技能等待触发。但一个即将犯错的智能体不知道要问「我以前犯过这个错误吗？」上下文协议的真正工作不是数据管理，而是弥合智能体即将做的事和它做之前应该知道的事之间的差距。</p>
-<img src="https://shiqimei.github.io/images/feed/the-context-protocol/context-loop.png" alt="上下文循环">
+<img src="https://shiqimei.github.io/images/feed/the-context-protocol/context-loop.png" alt="围绕智能体每次行动的上下文循环：行动前注入，按意图检索过往经验交给智能体；行动后提取，问学到了什么、有什么意外，再发布回上下文存储。两半都必须自动进行。">
 
 <p>两个循环，不是一个。行动前的<strong>注入</strong>和行动后的<strong>提取</strong>。两者都必须是自动的。如果任一个需要智能体明确决定去做，它就不会持续发生——原因和开发者不更新文档一样。</p>
 <p><strong>注入</strong>通过拦截意图来工作。在智能体编辑 <code>package.json</code> 之前，系统问：「鉴于这个智能体即将做的事，它应该知道什么上下文？」它将意图编码为嵌入向量 (Embedding)，检索语义相似的过往经验，检查持续订阅，评估置信度和新鲜度，并注入相关上下文。智能体现在知道上次 marked 升级破坏了标题 ID——不是因为有人告诉它，而是因为协议浮现了相关经验。</p>
@@ -908,7 +908,7 @@ const warmResults = await Promise.all(
 <p>Anthropic 工程师 Daisy Hollman 和 Boris Cherny 将这个模式正式化为 Claude Code 插件。插件不使用外部 bash 循环重启进程，而是利用 Claude Code 的 stop hook 机制来阻止会话结束。</p>
 <p>流程如下：用户使用 <code>/ralph-loop</code> 命令加上任务描述和可选的 <code>--max-iterations</code> 标志。命令运行一个设置脚本，在 <code>.claude/ralph-loop.local.md</code> 创建包含提示、迭代计数和最大迭代次数的 YAML 状态文件。然后 Claude 开始处理任务。</p>
 <p>当 Claude 完成一个工作单元并尝试退出时，stop hook 拦截退出。Hook 从 stdin 读取 Claude 的输出，检查是否有 <code>&lt;promise&gt;</code> 标签——这是 Claude 表示所有工作已完成的信号。如果没有找到 promise 且迭代限制未达到，hook 返回退出码 2，阻止退出并重新传入提示。Claude 被唤醒，重新读取状态文件，继续工作。</p>
-<img src="https://shiqimei.github.io/images/feed/ralph-wiggum/stop-hook-flow.png" alt="Stop Hook 循环生命周期">
+<img src="https://shiqimei.github.io/images/feed/ralph-wiggum/stop-hook-flow.png" alt="Stop Hook 循环生命周期：Claude 想退出时，找到 promise 或达到最大轮数就放行，否则拦下退出、开始下一轮">
 
 <p>典型调用方式：</p>
 <pre><code>/ralph-loop Build a REST API with CRUD endpoints for a user model.
@@ -927,7 +927,7 @@ Run the test suite after each change. --max-iterations 20</code></pre>
 └── scripts/
     └── setup-ralph-loop.sh # 创建状态文件</code></pre>
 
-      <img src="https://shiqimei.github.io/images/feed/ralph-wiggum/component-map.png" alt="插件文件结构">
+      <img src="https://shiqimei.github.io/images/feed/ralph-wiggum/component-map.png" alt="插件各文件之间的关系：/ralph-loop 命令运行 setup 脚本，写出状态文件 .claude/ralph-loop.local.md；会话输出传给 stop-hook.sh，它读取状态、把轮数加一，并以退出码 2 拦下退出、重新送入提示。">
 
 <p><code>.claude/ralph-loop.local.md</code> 状态文件使用 YAML frontmatter 跟踪循环状态：</p>
 <pre><code>---
@@ -940,7 +940,7 @@ promise: null
       <p>三个斜杠命令控制循环：<code>/ralph-loop</code> 启动循环，<code>/cancel-ralph</code> 删除状态文件让下次退出成功，<code>/help</code> 显示使用文档。</p>
 <h2>Stop Hook 决策逻辑</h2>
 <p>stop hook 脚本（<code>stop-hook.sh</code>）在 Claude 每次尝试退出时从 stdin 接收输出。其决策树非常直观：</p>
-<img src="https://shiqimei.github.io/images/feed/ralph-wiggum/decision-flowchart.png" alt="Stop Hook 决策流程图">
+<img src="https://shiqimei.github.io/images/feed/ralph-wiggum/decision-flowchart.png" alt="stop-hook.sh 的判断逻辑：没有状态文件、输出里有 promise、或达到最大轮数，都以退出码 0 放行；否则以退出码 2 拦下退出，计数加一并重新送入提示。">
 
 <ol>
 <li><p><strong>状态文件是否存在？</strong> 如果未找到 <code>.claude/ralph-loop.local.md</code>，循环未激活，正常允许退出（代码 0）。</p>
@@ -955,7 +955,7 @@ promise: null
 <p>优雅之处在于退出码的使用。Claude Code 的 hook 系统采用简单的约定：0 表示继续，2 表示阻止。没有 IPC，没有 socket，没有守护进程。只是一个读取 stdin 并返回整数的 shell 脚本。</p>
 <h2>上下文窗口之争</h2>
 <p>这是原始 bash 循环与官方插件在架构上分歧的地方，也是社区存在争议的地方。</p>
-<img src="https://shiqimei.github.io/images/feed/ralph-wiggum/original-vs-plugin.png" alt="Bash 循环与 Stop Hook 插件对比">
+<img src="https://shiqimei.github.io/images/feed/ralph-wiggum/original-vs-plugin.png" alt="原始的 bash while true 循环每次都启动新进程，只能看到文件和 git 记录；stop hook 插件始终是同一个会话，每次被拦下退出，对话历史就继续累积。">
 
 <p>原始 <code>while :;</code> 循环每次迭代启动一个<strong>新进程</strong>。每次 Claude Code 调用获得全新的上下文窗口。它只能看到代码库、git 历史和提示文件——没有其他内容。不记得之前尝试过什么，没有累积的对话。如果上一次迭代写了有问题的代码，这次迭代会像新开发者一样发现它：通过阅读文件和运行测试。</p>
 <p>插件保持<strong>单一会话</strong>存活。对话历史在迭代间累积。Claude 记得它尝试过什么、什么失败了、做了什么决定。上下文窗口随时间填满。</p>
@@ -1074,7 +1074,7 @@ promise: null
 <p>项目的成功标准：出现在 Stack Overflow 开发者调查中，成为最受欢迎或最受厌恶的语言。下一个目标是自举——用 CURSED 重写 CURSED 编译器本身。</p>
 <h2>编写有效的 Ralph 提示</h2>
 <p>循环的效果取决于驱动它的提示质量。好的提示有共同特征：定义可衡量的完成标准、将工作分解为阶段、包含验证命令。</p>
-<img src="https://shiqimei.github.io/images/feed/ralph-wiggum/best-practices.png" alt="用例矩阵">
+<img src="https://shiqimei.github.io/images/feed/ralph-wiggum/best-practices.png" alt="什么时候用 Ralph 循环：适合 TDD、从零搭建、大规模重构、批量处理和能用测试验证的任务；不适合需要人判断的事、完成标准不清、一次性操作、线上排障和设计决策。能为“完成”写出测试，Ralph 就能一轮轮逼近它。">
 
 <p><strong>差的提示：</strong></p>
 <pre><code>Make the app better. Fix any bugs you find
@@ -1983,7 +1983,7 @@ Check for NOT_FOUND entries</code></pre>
 </ul>
 <h2>完整架构</h2>
 
-<img src="https://shiqimei.github.io/images/feed/claude-code-data-analysis-architecture.png" alt="完整架构：原始 JSON 数据集、预处理脚本、十个并行打标签的 task agent、PostgreSQL 数据库和两阶段 IR 生成">
+<img src="https://shiqimei.github.io/images/feed/claude-code-data-analysis-architecture.png" alt="完整架构：2.5 万多篇原始 JSON 文章经预处理切成 CSV 块，由十个并行 task agent 打标签后存进 PostgreSQL；再分两阶段生成 IR，用 generate-report skill 生成 Excel 报告，最后由 report-validator skill 逐条对照来源核实。">
 
 <h2>关键要点</h2>
 <ol>
@@ -2301,7 +2301,7 @@ Check for NOT_FOUND entries</code></pre>
 <p>不同的RAG架构在这些维度上做出不同的权衡。</p>
 <h2>2. 传统RAG</h2>
 <p>原始RAG架构遵循线性流水线。</p>
-<img src="https://shiqimei.github.io/images/feed/rag-figures/traditional-rag-pipeline.png" alt="传统RAG流水线">
+<img src="https://shiqimei.github.io/images/feed/rag-figures/traditional-rag-pipeline.png" alt="传统 RAG 是一条直线：文档切块、向量化后存进向量库，查询时按相似度取前 k 块交给 LLM 生成答案。块与块之间的关系看不到，只能单跳。">
 
 <h3>处理流程</h3>
 <ol>
@@ -2369,7 +2369,7 @@ Check for NOT_FOUND entries</code></pre>
 <p>问“这个数据集的主要主题是什么？”传统RAG无法给出好的答案——它只能返回最相似的块，而不能跨所有块进行综合。</p>
 <h2>3. 方案一：GraphRAG</h2>
 <p>微软研究院于2024年发布GraphRAG来解决这些局限。核心洞察：知识图谱保留了分块所破坏的关系结构。</p>
-<img src="https://shiqimei.github.io/images/feed/rag-figures/graphrag-pipeline.png" alt="GraphRAG流水线">
+<img src="https://shiqimei.github.io/images/feed/rag-figures/graphrag-pipeline.png" alt="GraphRAG 的流水线：切块、抽取实体和关系、用 Leiden 算法聚成分层社区、为每个社区写摘要报告，再做全局或局部查询。靠这些社区，它能看清整个数据集里的主题。">
 
 <h3>处理流程</h3>
 <p><strong>阶段1：分块</strong>
@@ -2383,7 +2383,7 @@ LLM为每个社区生成多层次的摘要报告，从细粒度到高层主题�
 <p><strong>阶段5：查询处理</strong>
 根据查询类型有两种不同模式。</p>
 <h3>查询模式</h3>
-<img src="https://shiqimei.github.io/images/feed/rag-figures/graphrag-query-modes.png" alt="GraphRAG查询模式">
+<img src="https://shiqimei.github.io/images/feed/rag-figures/graphrag-query-modes.png" alt="GraphRAG 的两种查询模式：全局搜索对所有社区摘要做 map-reduce，回答关于整个数据集的问题（约 61 万 token、上百次 API 调用）；局部搜索先找相关实体再向邻居扩展，回答多跳问题，便宜一些但仍不低。">
 
 <p><strong>全局搜索</strong>处理关于整个数据集的整体性问题：</p>
 <ol>
@@ -2421,7 +2421,7 @@ LLM为每个社区生成多层次的摘要报告，从细粒度到高层主题�
 </ul>
 <h2>4. 方案二：LightRAG</h2>
 <p>2024年10月，香港大学的研究人员发布了LightRAG，专门解决GraphRAG的成本和更新局限。</p>
-<img src="https://shiqimei.github.io/images/feed/rag-figures/lightrag-pipeline.png" alt="LightRAG流水线">
+<img src="https://shiqimei.github.io/images/feed/rag-figures/lightrag-pipeline.png" alt="LightRAG 的流水线：建索引时用 LLM 从每块抽取实体和关系，存进键值、向量、图三种存储；查询时只用向量和图检索，再调用一次 LLM 生成，约 100 个 token，GraphRAG 要 61 万。">
 
 <h3>核心方法</h3>
 <p>LightRAG使用双层键值对将知识图谱与向量检索相结合。这实现了快速、低成本的检索，无需昂贵的社区聚类。</p>
@@ -2446,7 +2446,7 @@ LLM为每个实体/关系生成键：</p>
 <p><strong>阶段4：查询处理</strong>
 向量搜索检索相关实体/关系。检索阶段不需要LLM，最终答案生成仅需一次LLM调用。</p>
 <h3>双层检索</h3>
-<img src="https://shiqimei.github.io/images/feed/rag-figures/lightrag-dual-level.png" alt="LightRAG双层检索">
+<img src="https://shiqimei.github.io/images/feed/rag-figures/lightrag-dual-level.png" alt="LightRAG 的双层检索：低层按关键词匹配一跳内的直接关系，给出精确事实（谁是特斯拉的 CEO？）；高层按语义扩展两到三跳，给出整体背景（电动车产业如何影响气候？）。两层都只用向量检索。">
 
 <p><strong>低层检索（精确）</strong></p>
 <table>
@@ -2692,10 +2692,10 @@ LightRAG:  查询 → [LLM提取关键词] → 向量搜索 → [LLM生成]</cod
 </ul>
 <p>权衡：LightRAG无法像GraphRAG那样有效回答“整个语料库中存在什么模式？”，但以0.01%的成本处理99%的查询。</p>
 <h2>6. 对比分析</h2>
-<img src="https://shiqimei.github.io/images/feed/rag-figures/architecture-comparison.png" alt="RAG架构对比">
+<img src="https://shiqimei.github.io/images/feed/rag-figures/architecture-comparison.png" alt="三种架构并排对比：传统 RAG 从扁平的分块经向量库到一次 LLM 调用；GraphRAG 构建实体、关系和分层社区，用多次 LLM 调用做 map-reduce（每次查询约 61 万 token）；LightRAG 把实体和关系放进键值索引，双层检索后调用一次 LLM（约 100 token）。">
 
 <h3>LLM使用对比</h3>
-<img src="https://shiqimei.github.io/images/feed/rag-figures/llm-usage-comparison.png" alt="LLM使用对比">
+<img src="https://shiqimei.github.io/images/feed/rag-figures/llm-usage-comparison.png" alt="GraphRAG 和 LightRAG 的 LLM 调用花在哪里：抽取和建索引两者差不多；差别全在查询阶段，GraphRAG 约 61 万 token、上百次调用，LightRAG 约 100 token、一次调用。">
 
 <table>
 <thead>
@@ -2728,7 +2728,7 @@ LightRAG:  查询 → [LLM提取关键词] → 向量搜索 → [LLM生成]</cod
 </tbody></table>
 <p>每天1000次查询，token成本是$600 vs $0.10。</p>
 <h3>性能指标</h3>
-<img src="https://shiqimei.github.io/images/feed/rag-figures/performance-comparison.png" alt="性能对比">
+<img src="https://shiqimei.github.io/images/feed/rag-figures/performance-comparison.png" alt="GraphRAG 与 LightRAG 每次查询的对比：约 61 万 token 对约 100，上百次 API 调用对一次，LightRAG 响应快约 30%，新数据追加即可、不用重建；GraphRAG 在全局性、社区类问题上仍然更强。">
 
 <table>
 <thead>
@@ -2824,7 +2824,7 @@ LightRAG:  查询 → [LLM提取关键词] → 向量搜索 → [LLM生成]</cod
 </tr>
 </tbody></table>
 <h2>7. 决策框架</h2>
-<img src="https://shiqimei.github.io/images/feed/rag-figures/decision-flowchart.png" alt="RAG选择流程图">
+<img src="https://shiqimei.github.io/images/feed/rag-figures/decision-flowchart.png" alt="怎么选 RAG 架构：不需要关系或多跳推理就用传统 RAG；需要的话，每次查询的成本很关键就用 LightRAG；否则需要社区发现就用 GraphRAG，不需要就选折中的 LightRAG。">
 
 <h3>何时选择GraphRAG</h3>
 <ul>
@@ -2957,7 +2957,7 @@ LightRAG:  查询 → [LLM提取关键词] → 向量搜索 → [LLM生成]</cod
       <guid isPermaLink="true">https://shiqimei.github.io/posts/human-ai-production-era?lang=zh</guid>
       <pubDate>Mon, 12 Jan 2026 00:00:00 GMT</pubDate>
       <description>关于未来的一些思考。人类与AI智能体在生产领域的关系正在经历根本性转变。以下是我的预测。</description>
-      <content:encoded><![CDATA[<img src="https://shiqimei.github.io/images/human-ai-production-era-1408.jpg" alt="深蓝背景前一群光亮的白色人形机器人">
+      <content:encoded><![CDATA[<img src="https://shiqimei.github.io/images/human-ai-production-era-1408.jpg" alt="深蓝背景前一排排光亮的白色人形机器人，象征机器开始走进人的工作">
 
 <p>关于未来的一些思考。人类与AI智能体在生产领域的关系正在经历根本性转变。以下是我的预测。</p>
 <h2>范式转变：从以人为中心到以智能体为中心</h2>
@@ -2967,11 +2967,11 @@ LightRAG:  查询 → [LLM提取关键词] → 向量搜索 → [LLM生成]</cod
 <p>当你的主要用户不需要视觉反馈，不会被复杂界面困扰，能够同时处理数千个参数时——设计逻辑将完全改变。</p>
 <h2>工作演进</h2>
 <p>AI将逐步吞噬工作岗位。模式如下：</p>
-<img src="https://shiqimei.github.io/images/feed/job-progression.png" alt="工作演进阶段">
+<img src="https://shiqimei.github.io/images/feed/job-progression.png" alt="AI 接手工作的五个阶段：重复性的数字任务、知识工作助手、自主完成数字工作（我们在这里）、进入物理世界的机器人，最后是 AI 开发 AI 的自我改进系统。">
 
 <p>关键洞察：容错率高、可逆性强的领域，AI自主性增长最快。编程率先被颠覆，因为有 <code>git revert</code>。手术则来得晚，因为切口无法撤销。</p>
 <p>随着AI消化更多工作类别，社会整体自主率上升：</p>
-<img src="https://shiqimei.github.io/images/feed/autonomy-chart.png" alt="自主率与工作自动化图表">
+<img src="https://shiqimei.github.io/images/feed/autonomy-chart.png" alt="折线图：随着 AI 走过五个阶段，社会自主率和被自动化的工作占比一起沿 S 形曲线上升，从接近 0% 到 90% 以上；“现在”标在第 2 和第 3 阶段之间，不到 25%。">
 
 <p>在不久的将来，90%甚至95%的工作将不需要人类参与。人们不需要从事低层次的任务。</p>
 <h2>加速循环</h2>
@@ -3298,7 +3298,7 @@ echo "Build completed: 0 errors, 0 warnings"</code></pre>
       <guid isPermaLink="true">https://shiqimei.github.io/posts/macos-square-corners?lang=zh</guid>
       <pubDate>Sat, 03 Jan 2026 00:00:00 GMT</pubDate>
       <description>macOS 以其圆角窗口和微妙的 1px 窗口边框著称。虽然对大多数用户来说这很美观，但有些人更喜欢更锐利、更实用的外观——尤其是在使用 WezTerm 等深色主题终端模拟器时。</description>
-      <content:encoded><![CDATA[<img src="https://shiqimei.github.io/images/macos-square-corners.webp" alt="直角窗口的 macOS">
+      <content:encoded><![CDATA[<img src="https://shiqimei.github.io/images/macos-square-corners.webp" alt="改完的效果：macOS 上的终端窗口变成直角，也没有窗口边框">
 
 <p>macOS 以其圆角窗口和微妙的 1px 窗口边框著称。虽然对大多数用户来说这很美观，但有些人更喜欢更锐利、更实用的外观——尤其是在使用 WezTerm 等深色主题终端模拟器时。</p>
 <p>本指南记录了修改 macOS 系统资源以实现方角窗口和移除窗口边框的过程。</p>
@@ -3586,7 +3586,7 @@ claude --debug</code></pre>
       <guid isPermaLink="true">https://shiqimei.github.io/posts/tech-company-going-global-guide?lang=zh</guid>
       <pubDate>Sun, 12 Nov 2023 00:00:00 GMT</pubDate>
       <description>本指南适用于希望进入北美市场的科技创始人、独立开发者和创业团队。核心策略：将工程资源以软件服务的形式输出到北美，复制跨境电商的成功模式，但用于数字产品。</description>
-      <content:encoded><![CDATA[<img src="https://shiqimei.github.io/images/tech-company-going-global.jpg" alt="一艘集装箱船，象征出海">
+      <content:encoded><![CDATA[<img src="https://shiqimei.github.io/images/tech-company-going-global.jpg" alt="俯瞰一艘满载集装箱的货船驶向远海，象征公司出海">
 
 <p>本指南适用于希望进入北美市场的科技创始人、独立开发者和创业团队。核心策略：将工程资源以软件服务的形式输出到北美，复制跨境电商的成功模式，但用于数字产品。</p>
 <h2>公司架构</h2>

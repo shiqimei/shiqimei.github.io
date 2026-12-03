@@ -6,7 +6,7 @@ topics: [systems]
 excerpt: A deep dive into modifying macOS system assets to achieve square window corners and remove the 1px window border.
 ---
 
-<img src="/images/macos-square-corners.webp" srcset="/images/macos-square-corners-761.webp 761w, /images/macos-square-corners.webp 1325w" sizes="(min-width: 740px) 700px, calc(100vw - 40px)" alt="macOS window with square corners" data-alt-zh="直角窗口的 macOS" class="post-hero">
+<img src="/images/macos-square-corners.webp" srcset="/images/macos-square-corners-761.webp 761w, /images/macos-square-corners.webp 1325w" sizes="(min-width: 740px) 700px, calc(100vw - 40px)" alt="The result: a terminal window on macOS with square corners and no window border, over a forest wallpaper" data-alt-zh="改完的效果：macOS 上的终端窗口变成直角，也没有窗口边框" class="post-hero">
 
 <div class="lang-en">
 

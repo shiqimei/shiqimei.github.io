@@ -4,7 +4,7 @@
 //       whose href is the image's own file and whose aria-label names it in the page's language
 //     - a page loads js/lightbox.js (deferred) exactly when it has figure links; no figure link outside the article
 //   in Chrome at 390x844 with touch, every post with figures, English and /zh/:
-//     - every figure opens in the dialog (language label, the same image, fitted to the screen, focus on Close,
+//     - every figure opens in the dialog (language label, the same image with the same alt text, fitted to the screen, focus on Close,
 //       a history entry, address unchanged) and closes again by Esc, the close button, a tap on the background
 //       or Back, with focus back on the figure and the page still at the article
 //     - on one SVG and one photo per language: + zooms, two-finger pinch zooms, double tap toggles; after each,
@@ -112,7 +112,7 @@ async function browserChecks() {
         const r = img && img.getBoundingClientRect();
         const a = document.activeElement;
         return {
-          open: !!(d && d.open), label: d && d.getAttribute('aria-label'),
+          open: !!(d && d.open), label: d && d.getAttribute('aria-label'), alt: img && img.getAttribute('alt'),
           src: img && img.currentSrc, complete: !!(img && img.complete && img.naturalWidth),
           rect: r && { l: r.left, t: r.top, w: r.width, h: r.height },
           styleW: img && parseFloat(img.style.width), transform: img && img.style.transform,
@@ -138,7 +138,7 @@ async function browserChecks() {
         const info = await page.$$eval('.post-content a.figure-link', (a, i) => {
           a[i].scrollIntoView({ block: 'center' });
           const img = a[i].querySelector('img');
-          return { href: a[i].href, label: a[i].getAttribute('aria-label'), svg: /\.svg$/.test(a[i].href), srcset: img.hasAttribute('srcset') };
+          return { href: a[i].href, label: a[i].getAttribute('aria-label'), svg: /\.svg$/.test(a[i].href), srcset: img.hasAttribute('srcset'), alt: img.alt };
         }, i);
         await sleep(50);
         const before = await state();
@@ -153,6 +153,7 @@ async function browserChecks() {
         if (s.label !== DIALOG[p.lang]) fail(fig, `dialog label "${s.label}", expected "${DIALOG[p.lang]}"`);
         if (!info.srcset && s.src !== info.href) fail(fig, `shows ${s.src}, expected ${info.href}`);
         if (!s.complete) fail(fig, 'image did not load');
+        if (s.alt !== info.alt) fail(fig, `full-screen image alt ${JSON.stringify(s.alt)}, expected the figure's ${JSON.stringify(info.alt)} (BLO-44)`);
         if (s.focusLabel !== CLOSE[p.lang]) fail(fig, `focus is on ${s.focus} "${s.focusLabel}", expected the close button "${CLOSE[p.lang]}"`);
         if (!(s.history && s.history.lightbox)) fail(fig, 'no history entry (Back would leave the post)');
         if (s.path !== before.path) fail(fig, `address changed to ${s.path}`);

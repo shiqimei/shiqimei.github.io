@@ -42,7 +42,7 @@ Different RAG architectures make different trade-offs across these dimensions.
 
 The original RAG architecture follows a linear pipeline.
 
-<img class="on-paper" src="/images/rag-figures/traditional-rag-pipeline.svg" alt="Traditional RAG Pipeline" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/traditional-rag-pipeline.svg" alt="Traditional RAG is a straight line: documents are split into chunks, embedded as vectors and stored, and a query pulls the top-k most similar chunks for the LLM to answer from. It sees no relationships between chunks and only one hop." style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 ### Processing Pipeline
 
@@ -90,7 +90,7 @@ Ask "What are the main themes in this dataset?" and traditional RAG has no good 
 
 Microsoft Research released GraphRAG in 2024 to address these limitations. The core insight: knowledge graphs preserve relational structure that chunking destroys.
 
-<img class="on-paper" src="/images/rag-figures/graphrag-pipeline.svg" alt="GraphRAG Pipeline" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/graphrag-pipeline.svg" alt="GraphRAG's pipeline: chunk, extract entities and relations, cluster them into hierarchical communities with the Leiden algorithm, summarize each community as a report, then answer global or local queries. The communities are what let it see themes across the whole dataset." style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 ### Processing Pipeline
 
@@ -111,7 +111,7 @@ Two distinct modes based on query type.
 
 ### Query Modes
 
-<img class="on-paper" src="/images/rag-figures/graphrag-query-modes.svg" alt="GraphRAG Query Modes" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/graphrag-query-modes.svg" alt="GraphRAG's two query modes: global search map-reduces over every community summary to answer questions about the whole dataset (about 610K tokens, hundreds of API calls); local search finds the relevant entities and fans out to their neighbors for multi-hop questions, cheaper but still costly." style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 **Global Search** handles holistic questions about the entire dataset:
 
@@ -171,7 +171,7 @@ Communities are summarized at multiple levels (e.g., 3-5 levels). Higher levels 
 
 In October 2024, researchers from Hong Kong University released LightRAG specifically to address GraphRAG's cost and update limitations.
 
-<img class="on-paper" src="/images/rag-figures/lightrag-pipeline.svg" alt="LightRAG Pipeline" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/lightrag-pipeline.svg" alt="LightRAG's pipeline: at index time an LLM extracts entities and relations from each chunk and stores them in key-value, vector and graph backends; at query time retrieval uses only vector and graph lookups plus one LLM call, about 100 tokens against GraphRAG's 610,000." style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 ### Core Approach
 
@@ -202,7 +202,7 @@ Vector search retrieves relevant entities/relationships. **No LLM needed for ret
 
 ### Dual-Level Retrieval
 
-<img class="on-paper" src="/images/rag-figures/lightrag-dual-level.svg" alt="LightRAG Dual-Level Retrieval" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/lightrag-dual-level.svg" alt="LightRAG's two retrieval levels: low-level retrieval matches keywords against direct one-hop connections for precise facts (who is the CEO of Tesla?); high-level retrieval expands two or three hops by meaning for broad context (how does the EV industry affect climate?). Both use vector search only." style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 **Low-Level Retrieval (Precision)**
 
@@ -398,11 +398,11 @@ The trade-off: LightRAG cannot answer "what patterns exist across this entire co
 
 ## 6. Comparative Analysis
 
-<img class="on-paper" src="/images/rag-figures/architecture-comparison.svg" alt="RAG Architecture Comparison" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/architecture-comparison.svg" alt="The three architectures side by side: traditional RAG goes from flat chunks through a vector database to one LLM call; GraphRAG builds entities, relations and hierarchical communities and answers by map-reduce over many LLM calls (about 610K tokens per query); LightRAG keeps entities and relations in a key-value index, searches it at two levels and calls the LLM once (about 100 tokens)." style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 ### LLM Usage Comparison
 
-<img class="on-paper" src="/images/rag-figures/llm-usage-comparison.svg" alt="LLM Usage Comparison" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/llm-usage-comparison.svg" alt="Where GraphRAG and LightRAG spend LLM calls: extraction and index generation cost about the same in both; the whole difference is in the query phase, where GraphRAG uses about 610,000 tokens and hundreds of calls and LightRAG about 100 tokens and one call." style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 | Phase | GraphRAG | LightRAG |
 |-------|----------|----------|
@@ -415,7 +415,7 @@ At 1000 queries/day, that's $600 vs $0.10 in token costs.
 
 ### Performance Metrics
 
-<img class="on-paper" src="/images/rag-figures/performance-comparison.svg" alt="Performance Comparison" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/performance-comparison.svg" alt="GraphRAG against LightRAG per query: about 610K tokens against about 100, hundreds of API calls against one, LightRAG answers about 30% faster and appends new data instead of rebuilding. GraphRAG is still better for global questions about communities." style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 | Metric | Traditional RAG | GraphRAG | LightRAG |
 |--------|-----------------|----------|----------|
@@ -439,7 +439,7 @@ At 1000 queries/day, that's $600 vs $0.10 in token costs.
 
 ## 7. Decision Framework
 
-<img class="on-paper" src="/images/rag-figures/decision-flowchart.svg" alt="RAG Selection Flowchart" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/decision-flowchart.svg" alt="Choosing a RAG architecture: without relational or multi-hop reasoning, use traditional RAG; with it, use LightRAG when cost per query is critical; otherwise use GraphRAG if you need community detection, and LightRAG as the balanced choice if not." style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 ### When to Choose GraphRAG
 
@@ -599,7 +599,7 @@ RAG经历了几代发展：
 
 原始RAG架构遵循线性流水线。
 
-<img class="on-paper" src="/images/rag-figures/traditional-rag-pipeline.svg" alt="传统RAG流水线" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/traditional-rag-pipeline.svg" alt="传统 RAG 是一条直线：文档切块、向量化后存进向量库，查询时按相似度取前 k 块交给 LLM 生成答案。块与块之间的关系看不到，只能单跳。" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 ### 处理流程
 
@@ -647,7 +647,7 @@ RAG经历了几代发展：
 
 微软研究院于2024年发布GraphRAG来解决这些局限。核心洞察：知识图谱保留了分块所破坏的关系结构。
 
-<img class="on-paper" src="/images/rag-figures/graphrag-pipeline.svg" alt="GraphRAG流水线" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/graphrag-pipeline.svg" alt="GraphRAG 的流水线：切块、抽取实体和关系、用 Leiden 算法聚成分层社区、为每个社区写摘要报告，再做全局或局部查询。靠这些社区，它能看清整个数据集里的主题。" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 ### 处理流程
 
@@ -668,7 +668,7 @@ LLM为每个社区生成多层次的摘要报告，从细粒度到高层主题�
 
 ### 查询模式
 
-<img class="on-paper" src="/images/rag-figures/graphrag-query-modes.svg" alt="GraphRAG查询模式" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/graphrag-query-modes.svg" alt="GraphRAG 的两种查询模式：全局搜索对所有社区摘要做 map-reduce，回答关于整个数据集的问题（约 61 万 token、上百次 API 调用）；局部搜索先找相关实体再向邻居扩展，回答多跳问题，便宜一些但仍不低。" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 **全局搜索**处理关于整个数据集的整体性问题：
 
@@ -711,7 +711,7 @@ LLM为每个社区生成多层次的摘要报告，从细粒度到高层主题�
 
 2024年10月，香港大学的研究人员发布了LightRAG，专门解决GraphRAG的成本和更新局限。
 
-<img class="on-paper" src="/images/rag-figures/lightrag-pipeline.svg" alt="LightRAG流水线" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/lightrag-pipeline.svg" alt="LightRAG 的流水线：建索引时用 LLM 从每块抽取实体和关系，存进键值、向量、图三种存储；查询时只用向量和图检索，再调用一次 LLM 生成，约 100 个 token，GraphRAG 要 61 万。" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 ### 核心方法
 
@@ -742,7 +742,7 @@ LLM为每个实体/关系生成键：
 
 ### 双层检索
 
-<img class="on-paper" src="/images/rag-figures/lightrag-dual-level.svg" alt="LightRAG双层检索" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/lightrag-dual-level.svg" alt="LightRAG 的双层检索：低层按关键词匹配一跳内的直接关系，给出精确事实（谁是特斯拉的 CEO？）；高层按语义扩展两到三跳，给出整体背景（电动车产业如何影响气候？）。两层都只用向量检索。" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 **低层检索（精确）**
 
@@ -923,11 +923,11 @@ GraphRAG的社区结构实现了深度主题理解，但创建了结构依赖。
 
 ## 6. 对比分析
 
-<img class="on-paper" src="/images/rag-figures/architecture-comparison.svg" alt="RAG架构对比" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/architecture-comparison.svg" alt="三种架构并排对比：传统 RAG 从扁平的分块经向量库到一次 LLM 调用；GraphRAG 构建实体、关系和分层社区，用多次 LLM 调用做 map-reduce（每次查询约 61 万 token）；LightRAG 把实体和关系放进键值索引，双层检索后调用一次 LLM（约 100 token）。" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 ### LLM使用对比
 
-<img class="on-paper" src="/images/rag-figures/llm-usage-comparison.svg" alt="LLM使用对比" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/llm-usage-comparison.svg" alt="GraphRAG 和 LightRAG 的 LLM 调用花在哪里：抽取和建索引两者差不多；差别全在查询阶段，GraphRAG 约 61 万 token、上百次调用，LightRAG 约 100 token、一次调用。" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 | 阶段 | GraphRAG | LightRAG |
 |------|----------|----------|
@@ -940,7 +940,7 @@ GraphRAG的社区结构实现了深度主题理解，但创建了结构依赖。
 
 ### 性能指标
 
-<img class="on-paper" src="/images/rag-figures/performance-comparison.svg" alt="性能对比" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/performance-comparison.svg" alt="GraphRAG 与 LightRAG 每次查询的对比：约 61 万 token 对约 100，上百次 API 调用对一次，LightRAG 响应快约 30%，新数据追加即可、不用重建；GraphRAG 在全局性、社区类问题上仍然更强。" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 | 指标 | 传统RAG | GraphRAG | LightRAG |
 |------|---------|----------|----------|
@@ -964,7 +964,7 @@ GraphRAG的社区结构实现了深度主题理解，但创建了结构依赖。
 
 ## 7. 决策框架
 
-<img class="on-paper" src="/images/rag-figures/decision-flowchart.svg" alt="RAG选择流程图" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/rag-figures/decision-flowchart.svg" alt="怎么选 RAG 架构：不需要关系或多跳推理就用传统 RAG；需要的话，每次查询的成本很关键就用 LightRAG；否则需要社区发现就用 GraphRAG，不需要就选折中的 LightRAG。" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 ### 何时选择GraphRAG
 

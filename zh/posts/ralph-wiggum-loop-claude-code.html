@@ -138,7 +138,7 @@
 <p>Anthropic 工程师 Daisy Hollman 和 Boris Cherny 将这个模式正式化为 Claude Code 插件。插件不使用外部 bash 循环重启进程，而是利用 Claude Code 的 stop hook 机制来阻止会话结束。</p>
 <p>流程如下：用户使用 <code>/ralph-loop</code> 命令加上任务描述和可选的 <code>--max-iterations</code> 标志。命令运行一个设置脚本，在 <code>.claude/ralph-loop.local.md</code> 创建包含提示、迭代计数和最大迭代次数的 YAML 状态文件。然后 Claude 开始处理任务。</p>
 <p>当 Claude 完成一个工作单元并尝试退出时，stop hook 拦截退出。Hook 从 stdin 读取 Claude 的输出，检查是否有 <code>&lt;promise&gt;</code> 标签——这是 Claude 表示所有工作已完成的信号。如果没有找到 promise 且迭代限制未达到，hook 返回退出码 2，阻止退出并重新传入提示。Claude 被唤醒，重新读取状态文件，继续工作。</p>
-<a class="figure-link" href="/images/ralph-wiggum/stop-hook-flow.svg" aria-label="全屏查看：Stop Hook 循环生命周期"><img class="on-paper" src="/images/ralph-wiggum/stop-hook-flow.svg" alt="Stop Hook 循环生命周期" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="550" loading="lazy" decoding="async"></a>
+<a class="figure-link" href="/images/ralph-wiggum/stop-hook-flow.svg" aria-label="全屏查看：Stop Hook 循环生命周期：Claude 想退出时，找到 promise 或达到最大轮数就放行，否则拦下退出、开始下一轮"><img class="on-paper" src="/images/ralph-wiggum/stop-hook-flow.svg" alt="Stop Hook 循环生命周期：Claude 想退出时，找到 promise 或达到最大轮数就放行，否则拦下退出、开始下一轮" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="550" loading="lazy" decoding="async"></a>
 
 <p>典型调用方式：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>/ralph-loop Build a REST API with CRUD endpoints for a user model.</span></span>
@@ -169,7 +169,7 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><a class="figure-link" href="/images/ralph-wiggum/component-map.svg" aria-label="全屏查看：插件文件结构"><img class="on-paper" src="/images/ralph-wiggum/component-map.svg" alt="插件文件结构" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="400" loading="lazy" decoding="async"></a>
+      </div><a class="figure-link" href="/images/ralph-wiggum/component-map.svg" aria-label="全屏查看：插件各文件之间的关系：/ralph-loop 命令运行 setup 脚本，写出状态文件 .claude/ralph-loop.local.md；会话输出传给 stop-hook.sh，它读取状态、把轮数加一，并以退出码 2 拦下退出、重新送入提示。"><img class="on-paper" src="/images/ralph-wiggum/component-map.svg" alt="插件各文件之间的关系：/ralph-loop 命令运行 setup 脚本，写出状态文件 .claude/ralph-loop.local.md；会话输出传给 stop-hook.sh，它读取状态、把轮数加一，并以退出码 2 拦下退出、重新送入提示。" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="400" loading="lazy" decoding="async"></a>
 
 <p><code>.claude/ralph-loop.local.md</code> 状态文件使用 YAML frontmatter 跟踪循环状态：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">---</span></span>
@@ -188,7 +188,7 @@
       </div><p>三个斜杠命令控制循环：<code>/ralph-loop</code> 启动循环，<code>/cancel-ralph</code> 删除状态文件让下次退出成功，<code>/help</code> 显示使用文档。</p>
 <h2 id="stop-hook-决策逻辑">Stop Hook 决策逻辑</h2>
 <p>stop hook 脚本（<code>stop-hook.sh</code>）在 Claude 每次尝试退出时从 stdin 接收输出。其决策树非常直观：</p>
-<a class="figure-link" href="/images/ralph-wiggum/decision-flowchart.svg" aria-label="全屏查看：Stop Hook 决策流程图"><img class="on-paper" src="/images/ralph-wiggum/decision-flowchart.svg" alt="Stop Hook 决策流程图" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="520" loading="lazy" decoding="async"></a>
+<a class="figure-link" href="/images/ralph-wiggum/decision-flowchart.svg" aria-label="全屏查看：stop-hook.sh 的判断逻辑：没有状态文件、输出里有 promise、或达到最大轮数，都以退出码 0 放行；否则以退出码 2 拦下退出，计数加一并重新送入提示。"><img class="on-paper" src="/images/ralph-wiggum/decision-flowchart.svg" alt="stop-hook.sh 的判断逻辑：没有状态文件、输出里有 promise、或达到最大轮数，都以退出码 0 放行；否则以退出码 2 拦下退出，计数加一并重新送入提示。" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="520" loading="lazy" decoding="async"></a>
 
 <ol>
 <li><p><strong>状态文件是否存在？</strong> 如果未找到 <code>.claude/ralph-loop.local.md</code>，循环未激活，正常允许退出（代码 0）。</p>
@@ -203,7 +203,7 @@
 <p>优雅之处在于退出码的使用。Claude Code 的 hook 系统采用简单的约定：0 表示继续，2 表示阻止。没有 IPC，没有 socket，没有守护进程。只是一个读取 stdin 并返回整数的 shell 脚本。</p>
 <h2 id="上下文窗口之争">上下文窗口之争</h2>
 <p>这是原始 bash 循环与官方插件在架构上分歧的地方，也是社区存在争议的地方。</p>
-<a class="figure-link" href="/images/ralph-wiggum/original-vs-plugin.svg" aria-label="全屏查看：Bash 循环与 Stop Hook 插件对比"><img class="on-paper" src="/images/ralph-wiggum/original-vs-plugin.svg" alt="Bash 循环与 Stop Hook 插件对比" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="420" loading="lazy" decoding="async"></a>
+<a class="figure-link" href="/images/ralph-wiggum/original-vs-plugin.svg" aria-label="全屏查看：原始的 bash while true 循环每次都启动新进程，只能看到文件和 git 记录；stop hook 插件始终是同一个会话，每次被拦下退出，对话历史就继续累积。"><img class="on-paper" src="/images/ralph-wiggum/original-vs-plugin.svg" alt="原始的 bash while true 循环每次都启动新进程，只能看到文件和 git 记录；stop hook 插件始终是同一个会话，每次被拦下退出，对话历史就继续累积。" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="420" loading="lazy" decoding="async"></a>
 
 <p>原始 <code>while :;</code> 循环每次迭代启动一个<strong>新进程</strong>。每次 Claude Code 调用获得全新的上下文窗口。它只能看到代码库、git 历史和提示文件——没有其他内容。不记得之前尝试过什么，没有累积的对话。如果上一次迭代写了有问题的代码，这次迭代会像新开发者一样发现它：通过阅读文件和运行测试。</p>
 <p>插件保持<strong>单一会话</strong>存活。对话历史在迭代间累积。Claude 记得它尝试过什么、什么失败了、做了什么决定。上下文窗口随时间填满。</p>
@@ -322,7 +322,7 @@
 <p>项目的成功标准：出现在 Stack Overflow 开发者调查中，成为最受欢迎或最受厌恶的语言。下一个目标是自举——用 CURSED 重写 CURSED 编译器本身。</p>
 <h2 id="编写有效的-ralph-提示">编写有效的 Ralph 提示</h2>
 <p>循环的效果取决于驱动它的提示质量。好的提示有共同特征：定义可衡量的完成标准、将工作分解为阶段、包含验证命令。</p>
-<a class="figure-link" href="/images/ralph-wiggum/best-practices.svg" aria-label="全屏查看：用例矩阵"><img class="on-paper" src="/images/ralph-wiggum/best-practices.svg" alt="用例矩阵" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="380" loading="lazy" decoding="async"></a>
+<a class="figure-link" href="/images/ralph-wiggum/best-practices.svg" aria-label="全屏查看：什么时候用 Ralph 循环：适合 TDD、从零搭建、大规模重构、批量处理和能用测试验证的任务；不适合需要人判断的事、完成标准不清、一次性操作、线上排障和设计决策。能为“完成”写出测试，Ralph 就能一轮轮逼近它。"><img class="on-paper" src="/images/ralph-wiggum/best-practices.svg" alt="什么时候用 Ralph 循环：适合 TDD、从零搭建、大规模重构、批量处理和能用测试验证的任务；不适合需要人判断的事、完成标准不清、一次性操作、线上排障和设计决策。能为“完成”写出测试，Ralph 就能一轮轮逼近它。" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="380" loading="lazy" decoding="async"></a>
 
 <p><strong>差的提示：</strong></p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Make the app better. Fix any bugs you find</span></span>

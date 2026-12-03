@@ -54,7 +54,7 @@ But -- and this is the key -- the spiral only works if each step is grounded. Th
 
 When agents begin collaborating, they don't have to mimic human organizations. In fact, the most interesting collaboration models are the ones humans can't use, because they depend on capabilities humans don't have: shared state, instant context transfer, and expendable identity.
 
-<img class="on-paper" src="/images/the-bootstrap-spiral/three-models.svg" alt="Three Collaboration Models" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/the-bootstrap-spiral/three-models.svg" alt="Three ways agents collaborate: orchestrated, a lead directing workers like a human org with a single point of failure; stigmergic, agents coordinating only through a shared context substrate like ants with pheromones; evolutionary, variants compete and tests pick the winners. Each step removes a layer of human design." style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 ### Orchestrated
 
@@ -86,7 +86,7 @@ The evolutionary model is the most powerful and the most alien. No one designs t
 
 What does the steady-state agent system look like? Not the prototype. Not the demo. The thing running at scale, continuously, without human intervention on the main path.
 
-<img class="on-paper" src="/images/the-bootstrap-spiral/live-system.svg" alt="The Live System" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/the-bootstrap-spiral/live-system.svg" alt="The live system: always-on agents watch a shared context substrate, and when one stops, a replacement starts with its predecessor's context. The human sits at the critical valve setting root goals, beside a capability market and recursive goal decomposition." style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 ### Always-on, not session-based
 
@@ -200,7 +200,7 @@ GCC 能编译 GCC，因为编译出的二进制文件可以编译源代码，包
 
 当智能体开始协作，它们不必模仿人类组织。事实上，最有趣的协作模型恰恰是人类无法使用的，因为它们依赖人类不具备的能力：共享状态 (Shared State)、即时上下文传输 (Instant Context Transfer)、可消耗的身份 (Expendable Identity)。
 
-<img class="on-paper" src="/images/the-bootstrap-spiral/three-models.svg" alt="三种协作模型" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/the-bootstrap-spiral/three-models.svg" alt="智能体协作的三种模型：编排式，由一个主智能体指挥工人，照搬人类组织，有单点故障；痕迹式，智能体只通过共享的上下文基底协调，像蚂蚁靠信息素；进化式，多个版本竞争，由测试选出胜者。每往前一步，就少一层人为设计。" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 ### 编排式 (Orchestrated)
 
@@ -232,7 +232,7 @@ GCC 能编译 GCC，因为编译出的二进制文件可以编译源代码，包
 
 稳态智能体系统长什么样？不是原型。不是演示。是大规模持续运行、主路径上没有人类干预的东西。
 
-<img class="on-paper" src="/images/the-bootstrap-spiral/live-system.svg" alt="活系统" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/the-bootstrap-spiral/live-system.svg" alt="活系统：常驻的智能体盯着共享的上下文基底，一个停了，接替者带着前任的上下文接着干。人守在关键阀门处设定根目标，旁边是运行时发现的能力市场和递归的目标分解。" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 ### 常驻而非会话制
 

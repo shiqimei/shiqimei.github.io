@@ -401,7 +401,7 @@ Transformations →  Input→output tests, integration tests, before/after diffs
 <li>If valid: kernel commits to DAG</li>
 <li>If conflict: kernel creates a resolution node — a first-class record that a conflict occurred and how it was resolved</li>
 </ol>
-<img src="https://shiqimei.github.io/images/feed/the-living-kernel/governance-gate.png" alt="The Governance Gate">
+<img src="https://shiqimei.github.io/images/feed/the-living-kernel/governance-gate.png" alt="The governance gate: an agent proposes a patch, the gate runs schema, invariant, conflict and belief-revision checks, and a valid patch is committed to the DAG while a conflict becomes a resolution node. Below are the five invariants: no direct writes, justified beliefs, owned goals, traced invocations and active leases.">
 
 <p>The gate enforces a minimum set of invariants. These are not suggestions. They are load-bearing walls. Remove any one and the system collapses from &quot;autonomous&quot; to &quot;hallucinating&quot;:</p>
 <p><strong>No direct write.</strong> Agents can only propose. The kernel commits. This is separation of concerns applied to mutation: the entity that generates changes is not the entity that accepts them. Every commit has an audit trail.</p>
@@ -448,7 +448,7 @@ Transformations →  Input→output tests, integration tests, before/after diffs
 <p>Each goal decomposes into sub-goals. Each sub-goal is assigned to builder agents. Each builder agent proposes patches — new tables, new invariants, new API endpoints, new skill definitions — through the governance gate. The governance gate validates them. The kernel commits them. The version DAG records the system&#39;s own evolution.</p>
 <p>This is self-hosting. GCC compiles GCC. Git tracks Git&#39;s repository. ContextOS governs its own development through its own governance engine. The system&#39;s backlog is its own context graph. The system&#39;s CI is its own governance gate. The system&#39;s commit history is its own version DAG.</p>
 <p>But self-hosting requires a bootstrap sequence. You can&#39;t compile GCC with GCC before GCC exists. The bootstrap has three phases:</p>
-<img src="https://shiqimei.github.io/images/feed/the-living-kernel/bootstrap-phases.png" alt="The Self-Bootstrap">
+<img src="https://shiqimei.github.io/images/feed/the-living-kernel/bootstrap-phases.png" alt="Three phases of the self-bootstrap: a fragile skeleton (kernel, runtime, minimal injection), an immune system that rejects bad patches and learns, then acceleration where builders extend the system until it hosts itself. Below is the minimal loop that makes it alive: trigger, spawn, inject a view, propose a patch, validate and commit, extract memory.">
 
 <p><strong>Phase 1: The Skeleton.</strong> Build G0 (kernel) + G1 (runtime) + minimal G2 (injection). This is enough to run one loop: spawn an agent, inject a view, collect a patch, commit. No governance yet — the skeleton trusts its builders. This is the embryonic stage. Fragile, but alive.</p>
 <p><strong>Phase 2: The Immune System.</strong> Add G4 (governance) + G5 (experience extraction). Now the system can reject bad patches and learn from its runs. Governance prevents pollution. Experience extraction closes the feedback loop. Every run makes the next run better. This is where the skeleton becomes an organism.</p>
@@ -586,7 +586,7 @@ Transformations →  Input→output tests, integration tests, before/after diffs
 <p>But -- and this is the key -- the spiral only works if each step is grounded. The context protocol is what grounds it. Without accumulated memory, the agent at iteration N doesn&#39;t know what it learned at iteration N-1. Without the context substrate, it&#39;s Groundhog Day. The same mistakes, the same gaps, the same flat loop. With memory, it&#39;s evolution.</p>
 <h2>Three Collaboration Models</h2>
 <p>When agents begin collaborating, they don&#39;t have to mimic human organizations. In fact, the most interesting collaboration models are the ones humans can&#39;t use, because they depend on capabilities humans don&#39;t have: shared state, instant context transfer, and expendable identity.</p>
-<img src="https://shiqimei.github.io/images/feed/the-bootstrap-spiral/three-models.png" alt="Three Collaboration Models">
+<img src="https://shiqimei.github.io/images/feed/the-bootstrap-spiral/three-models.png" alt="Three ways agents collaborate: orchestrated, a lead directing workers like a human org with a single point of failure; stigmergic, agents coordinating only through a shared context substrate like ants with pheromones; evolutionary, variants compete and tests pick the winners. Each step removes a layer of human design.">
 
 <h3>Orchestrated</h3>
 <p>A lead agent decomposes a task, dispatches subtasks to worker agents, collects results, and synthesizes. This is how most multi-agent frameworks work today -- Claude Code teams, AutoGen, CrewAI. It&#39;s human org structure translated into agent topology. The lead agent is a manager. The workers are direct reports. Messages flow up and down the hierarchy.</p>
@@ -603,7 +603,7 @@ Transformations →  Input→output tests, integration tests, before/after diffs
 <p><strong>The progression tells a story.</strong> Orchestrated: a human designs the coordinator. Stigmergic: a human designs the substrate. Evolutionary: a human designs the test suite. Each stage removes a layer of human design from the system. At the end, the only human contribution is the definition of &quot;correct.&quot;</p>
 <h2>The Live System</h2>
 <p>What does the steady-state agent system look like? Not the prototype. Not the demo. The thing running at scale, continuously, without human intervention on the main path.</p>
-<img src="https://shiqimei.github.io/images/feed/the-bootstrap-spiral/live-system.png" alt="The Live System">
+<img src="https://shiqimei.github.io/images/feed/the-bootstrap-spiral/live-system.png" alt="The live system: always-on agents watch a shared context substrate, and when one stops, a replacement starts with its predecessor's context. The human sits at the critical valve setting root goals, beside a capability market and recursive goal decomposition.">
 
 <h3>Always-on, not session-based</h3>
 <p>Today&#39;s agents boot, execute a task, and die. Every session is a cold start. Even with the context protocol, the agent must query the substrate, reconstruct its state, orient itself. This is like shutting down a factory every evening and rebuilding it every morning.</p>
@@ -659,7 +659,7 @@ Transformations →  Input→output tests, integration tests, before/after diffs
 <p>Remove the plumbing designed for human-speed flow, and you need new plumbing designed for agent-speed flow. That&#39;s the context protocol.</p>
 <h2>The Three Layers</h2>
 <p>Today&#39;s agent systems have three layers, in varying states of existence.</p>
-<img src="https://shiqimei.github.io/images/feed/the-context-protocol/three-layers.png" alt="Skills vs Context vs Memory">
+<img src="https://shiqimei.github.io/images/feed/the-context-protocol/three-layers.png" alt="Skills, context and memory compared: a skill says how to do something and exists today; context says what is true and exists only in part (CLAUDE.md); memory records what happened and is missing. The skill is the skeleton, context the muscle, memory the nerve.">
 
 <p><strong>Skills</strong> are procedures. &quot;Here&#39;s how to create a blog post: write markdown, add frontmatter, run the build.&quot; A skill encodes the steps. It&#39;s static, written by humans, triggered on demand. Most agent frameworks have this layer -- Claude Code has <code>.claude/skills/</code>, Cursor has rules, Copilot has instructions.</p>
 <p><strong>Context</strong> is facts. &quot;This project uses monospace fonts, no emojis, the date format is YYYY-MM-DD.&quot; Context encodes what is true about the environment. It&#39;s partially implemented today -- <code>CLAUDE.md</code> files, <code>.cursorrules</code>, system prompts. But these are static, manually maintained, loaded at session start and never updated.</p>
@@ -697,7 +697,7 @@ Transformations →  Input→output tests, integration tests, before/after diffs
 <h2>Proactive Context: The Missing Loop</h2>
 <p>The hardest problem isn&#39;t storage or retrieval. It&#39;s this: the agent doesn&#39;t know what it doesn&#39;t know.</p>
 <p>A database waits for queries. A skill waits for triggers. But an agent about to make a mistake doesn&#39;t know to ask &quot;have I made this mistake before?&quot; The context protocol&#39;s real job isn&#39;t data management. It&#39;s closing the gap between what the agent is about to do and what it should know before doing it.</p>
-<img src="https://shiqimei.github.io/images/feed/the-context-protocol/context-loop.png" alt="The Context Loop">
+<img src="https://shiqimei.github.io/images/feed/the-context-protocol/context-loop.png" alt="The context loop around every agent action: before it, injection encodes the intent, retrieves past experiences and hands them to the agent; after it, extraction asks what was learned or surprising and publishes it back to the context store. Both halves must run automatically.">
 
 <p>Two loops, not one. <strong>Injection</strong> before action and <strong>extraction</strong> after action. Both must be automatic. If either requires the agent to explicitly decide to do it, it won&#39;t happen consistently -- for the same reason developers don&#39;t update documentation.</p>
 <p><strong>Injection</strong> works by intercepting intent. Before the agent edits <code>package.json</code>, the system asks: &quot;given what this agent is about to do, what context should it know?&quot; It encodes the intent as an embedding, retrieves semantically similar past experiences, checks standing subscriptions, evaluates confidence and staleness, and injects the relevant context. The agent now knows that the last marked upgrade broke heading IDs -- not because someone told it, but because the protocol surfaced a relevant experience.</p>
@@ -909,7 +909,7 @@ const warmResults = await Promise.all(
 <p>Anthropic engineers Daisy Hollman and Boris Cherny formalized the pattern into a Claude Code plugin. Instead of an external bash loop restarting the process, the plugin uses Claude Code&#39;s stop hook mechanism to prevent the session from ending.</p>
 <p>The flow works like this: a user invokes <code>/ralph-loop</code> with a task description and an optional <code>--max-iterations</code> flag. The command runs a setup script that creates a state file at <code>.claude/ralph-loop.local.md</code> containing the prompt, iteration count, and maximum iterations in YAML frontmatter. Claude then begins working on the task.</p>
 <p>When Claude finishes what it thinks is a complete unit of work and attempts to exit, the stop hook intercepts the exit. The hook reads Claude&#39;s transcript from stdin and checks for a <code>&lt;promise&gt;</code> tag -- a signal that Claude believes all work is genuinely done. If no promise is found and the iteration limit hasn&#39;t been reached, the hook returns exit code 2, which blocks the exit and re-feeds the prompt. Claude wakes up, re-reads the state file, and continues.</p>
-<img src="https://shiqimei.github.io/images/feed/ralph-wiggum/stop-hook-flow.png" alt="Stop Hook Loop Lifecycle">
+<img src="https://shiqimei.github.io/images/feed/ralph-wiggum/stop-hook-flow.png" alt="Stop hook loop lifecycle: when Claude tries to exit, the hook allows it if the promise is found or the iteration limit is reached, otherwise it blocks the exit and starts the next iteration">
 
 <p>A typical invocation:</p>
 <pre><code>/ralph-loop Build a REST API with CRUD endpoints for a user model.
@@ -928,7 +928,7 @@ Run the test suite after each change. --max-iterations 20</code></pre>
 └── scripts/
     └── setup-ralph-loop.sh # creates state file</code></pre>
 
-      <img src="https://shiqimei.github.io/images/feed/ralph-wiggum/component-map.png" alt="Plugin File Structure">
+      <img src="https://shiqimei.github.io/images/feed/ralph-wiggum/component-map.png" alt="How the plugin's files connect: the /ralph-loop command runs a setup script that writes the state file .claude/ralph-loop.local.md; the session transcript is piped to stop-hook.sh, which reads the state, increments the iteration and blocks the exit with code 2 so the prompt is fed back.">
 
 <p>The state file at <code>.claude/ralph-loop.local.md</code> uses YAML frontmatter to track loop state:</p>
 <pre><code>---
@@ -941,7 +941,7 @@ promise: null
       <p>Three slash commands control the loop: <code>/ralph-loop</code> starts it, <code>/cancel-ralph</code> removes the state file to let the next exit succeed, and <code>/help</code> shows usage documentation.</p>
 <h2>The Stop Hook Decision Logic</h2>
 <p>The stop hook script (<code>stop-hook.sh</code>) receives Claude&#39;s transcript on stdin every time Claude attempts to exit. Its decision tree is straightforward:</p>
-<img src="https://shiqimei.github.io/images/feed/ralph-wiggum/decision-flowchart.png" alt="Stop Hook Decision Flowchart">
+<img src="https://shiqimei.github.io/images/feed/ralph-wiggum/decision-flowchart.png" alt="Decision logic of stop-hook.sh: no state file, a promise in the output, or the iteration limit reached each allow the exit with code 0; otherwise it blocks the exit with code 2, increments the counter and feeds the prompt back.">
 
 <ol>
 <li><p><strong>State file exists?</strong> If no <code>.claude/ralph-loop.local.md</code> file is found, the loop isn&#39;t active. Allow exit normally (code 0).</p>
@@ -956,7 +956,7 @@ promise: null
 <p>The elegance is in the exit codes. Claude Code&#39;s hook system uses a simple convention: 0 means proceed, 2 means block. No IPC, no sockets, no daemon process. Just a shell script reading stdin and returning an integer.</p>
 <h2>The Context Window Debate</h2>
 <p>Here&#39;s where the original bash loop and the official plugin diverge architecturally, and where the community disagrees.</p>
-<img src="https://shiqimei.github.io/images/feed/ralph-wiggum/original-vs-plugin.png" alt="Bash Loop vs Stop Hook Plugin">
+<img src="https://shiqimei.github.io/images/feed/ralph-wiggum/original-vs-plugin.png" alt="The original bash while-true loop starts a fresh process every time, which sees only the files and git history; the stop hook plugin keeps one session whose conversation history grows with every blocked exit.">
 
 <p>The original <code>while :;</code> loop starts a <strong>new process</strong> each iteration. Each Claude Code invocation gets a fresh context window. It sees the codebase, the git history, and the prompt file -- nothing else. No memory of what it tried before, no accumulated conversation. If the previous iteration wrote buggy code, this iteration discovers it the same way a new developer would: by reading the files and running the tests.</p>
 <p>The plugin keeps a <strong>single session</strong> alive. Conversation history accumulates across iterations. Claude remembers what it tried, what failed, what it decided. The context window fills up over time.</p>
@@ -1075,7 +1075,7 @@ promise: null
 <p>The project&#39;s stated success criterion: ending up in the Stack Overflow developer survey as either the most loved or most hated language. The next goal is bootstrapping -- rewriting the CURSED compiler in CURSED itself.</p>
 <h2>Writing Effective Ralph Prompts</h2>
 <p>The loop is only as good as the prompt driving it. The best prompts share common traits: they define measurable completion criteria, break work into phases, and include verification commands.</p>
-<img src="https://shiqimei.github.io/images/feed/ralph-wiggum/best-practices.png" alt="Use Case Matrix">
+<img src="https://shiqimei.github.io/images/feed/ralph-wiggum/best-practices.png" alt="When to use the Ralph loop: good for TDD, greenfield builds, large refactors, batch jobs and anything a test can verify; avoid it for judgment calls, unclear completion criteria, one-shot operations, production debugging and design decisions. If you can write a test for done, Ralph can iterate toward it.">
 
 <p><strong>Bad prompt:</strong></p>
 <pre><code>Make the app better. Fix any bugs you find
@@ -1984,7 +1984,7 @@ Check for NOT_FOUND entries</code></pre>
 </ul>
 <h2>The Complete Architecture</h2>
 
-<img src="https://shiqimei.github.io/images/feed/claude-code-data-analysis-architecture.png" alt="Complete architecture: raw JSON datasets, preprocessing scripts, ten parallel task agents tagging articles, a PostgreSQL database, and two-phase IR generation">
+<img src="https://shiqimei.github.io/images/feed/claude-code-data-analysis-architecture.png" alt="Complete architecture: 25K+ raw JSON articles are preprocessed into CSV chunks, tagged by ten parallel task agents and stored in PostgreSQL; a two-phase IR is generated from them, turned into Excel reports by the generate-report skill, and every fact is checked against its source by the report-validator skill.">
 
 <h2>Key Takeaways</h2>
 <ol>
@@ -2302,7 +2302,7 @@ Check for NOT_FOUND entries</code></pre>
 <p>Different RAG architectures make different trade-offs across these dimensions.</p>
 <h2>2. Traditional RAG</h2>
 <p>The original RAG architecture follows a linear pipeline.</p>
-<img src="https://shiqimei.github.io/images/feed/rag-figures/traditional-rag-pipeline.png" alt="Traditional RAG Pipeline">
+<img src="https://shiqimei.github.io/images/feed/rag-figures/traditional-rag-pipeline.png" alt="Traditional RAG is a straight line: documents are split into chunks, embedded as vectors and stored, and a query pulls the top-k most similar chunks for the LLM to answer from. It sees no relationships between chunks and only one hop.">
 
 <h3>Processing Pipeline</h3>
 <ol>
@@ -2370,7 +2370,7 @@ Check for NOT_FOUND entries</code></pre>
 <p>Ask &quot;What are the main themes in this dataset?&quot; and traditional RAG has no good answer - it can only return the most similar chunks, not synthesize across all of them.</p>
 <h2>3. Solution 1: GraphRAG</h2>
 <p>Microsoft Research released GraphRAG in 2024 to address these limitations. The core insight: knowledge graphs preserve relational structure that chunking destroys.</p>
-<img src="https://shiqimei.github.io/images/feed/rag-figures/graphrag-pipeline.png" alt="GraphRAG Pipeline">
+<img src="https://shiqimei.github.io/images/feed/rag-figures/graphrag-pipeline.png" alt="GraphRAG's pipeline: chunk, extract entities and relations, cluster them into hierarchical communities with the Leiden algorithm, summarize each community as a report, then answer global or local queries. The communities are what let it see themes across the whole dataset.">
 
 <h3>Processing Pipeline</h3>
 <p><strong>Stage 1: Chunking</strong>
@@ -2384,7 +2384,7 @@ LLM generates summary reports for each community at multiple levels, from fine-g
 <p><strong>Stage 5: Query Processing</strong>
 Two distinct modes based on query type.</p>
 <h3>Query Modes</h3>
-<img src="https://shiqimei.github.io/images/feed/rag-figures/graphrag-query-modes.png" alt="GraphRAG Query Modes">
+<img src="https://shiqimei.github.io/images/feed/rag-figures/graphrag-query-modes.png" alt="GraphRAG's two query modes: global search map-reduces over every community summary to answer questions about the whole dataset (about 610K tokens, hundreds of API calls); local search finds the relevant entities and fans out to their neighbors for multi-hop questions, cheaper but still costly.">
 
 <p><strong>Global Search</strong> handles holistic questions about the entire dataset:</p>
 <ol>
@@ -2438,7 +2438,7 @@ GraphRAG can operate in hybrid mode, combining graph traversal with vector simil
 Communities are summarized at multiple levels (e.g., 3-5 levels). Higher levels capture broader themes, lower levels preserve detail. Query routing determines which level to access based on question scope.</p>
 <h2>4. Solution 2: LightRAG</h2>
 <p>In October 2024, researchers from Hong Kong University released LightRAG specifically to address GraphRAG&#39;s cost and update limitations.</p>
-<img src="https://shiqimei.github.io/images/feed/rag-figures/lightrag-pipeline.png" alt="LightRAG Pipeline">
+<img src="https://shiqimei.github.io/images/feed/rag-figures/lightrag-pipeline.png" alt="LightRAG's pipeline: at index time an LLM extracts entities and relations from each chunk and stores them in key-value, vector and graph backends; at query time retrieval uses only vector and graph lookups plus one LLM call, about 100 tokens against GraphRAG's 610,000.">
 
 <h3>Core Approach</h3>
 <p>LightRAG combines knowledge graphs with vector retrieval using dual-level key-value pairs. This enables fast, cost-effective retrieval without expensive community clustering.</p>
@@ -2463,7 +2463,7 @@ Entity and relationship descriptions are embedded and stored in a lightweight ve
 <p><strong>Stage 4: Query Processing</strong>
 Vector search retrieves relevant entities/relationships. <strong>No LLM needed for retrieval.</strong> Single LLM call for final answer generation.</p>
 <h3>Dual-Level Retrieval</h3>
-<img src="https://shiqimei.github.io/images/feed/rag-figures/lightrag-dual-level.png" alt="LightRAG Dual-Level Retrieval">
+<img src="https://shiqimei.github.io/images/feed/rag-figures/lightrag-dual-level.png" alt="LightRAG's two retrieval levels: low-level retrieval matches keywords against direct one-hop connections for precise facts (who is the CEO of Tesla?); high-level retrieval expands two or three hops by meaning for broad context (how does the EV industry affect climate?). Both use vector search only.">
 
 <p><strong>Low-Level Retrieval (Precision)</strong></p>
 <table>
@@ -2725,10 +2725,10 @@ LightRAG:  Query → [LLM keywords] → Vector search → [LLM generate]</code><
 </ul>
 <p>The trade-off: LightRAG cannot answer &quot;what patterns exist across this entire corpus?&quot; as effectively, but handles 99% of queries at 0.01% of the cost.</p>
 <h2>6. Comparative Analysis</h2>
-<img src="https://shiqimei.github.io/images/feed/rag-figures/architecture-comparison.png" alt="RAG Architecture Comparison">
+<img src="https://shiqimei.github.io/images/feed/rag-figures/architecture-comparison.png" alt="The three architectures side by side: traditional RAG goes from flat chunks through a vector database to one LLM call; GraphRAG builds entities, relations and hierarchical communities and answers by map-reduce over many LLM calls (about 610K tokens per query); LightRAG keeps entities and relations in a key-value index, searches it at two levels and calls the LLM once (about 100 tokens).">
 
 <h3>LLM Usage Comparison</h3>
-<img src="https://shiqimei.github.io/images/feed/rag-figures/llm-usage-comparison.png" alt="LLM Usage Comparison">
+<img src="https://shiqimei.github.io/images/feed/rag-figures/llm-usage-comparison.png" alt="Where GraphRAG and LightRAG spend LLM calls: extraction and index generation cost about the same in both; the whole difference is in the query phase, where GraphRAG uses about 610,000 tokens and hundreds of calls and LightRAG about 100 tokens and one call.">
 
 <table>
 <thead>
@@ -2761,7 +2761,7 @@ LightRAG:  Query → [LLM keywords] → Vector search → [LLM generate]</code><
 </tbody></table>
 <p>At 1000 queries/day, that&#39;s $600 vs $0.10 in token costs.</p>
 <h3>Performance Metrics</h3>
-<img src="https://shiqimei.github.io/images/feed/rag-figures/performance-comparison.png" alt="Performance Comparison">
+<img src="https://shiqimei.github.io/images/feed/rag-figures/performance-comparison.png" alt="GraphRAG against LightRAG per query: about 610K tokens against about 100, hundreds of API calls against one, LightRAG answers about 30% faster and appends new data instead of rebuilding. GraphRAG is still better for global questions about communities.">
 
 <table>
 <thead>
@@ -2857,7 +2857,7 @@ LightRAG:  Query → [LLM keywords] → Vector search → [LLM generate]</code><
 </tr>
 </tbody></table>
 <h2>7. Decision Framework</h2>
-<img src="https://shiqimei.github.io/images/feed/rag-figures/decision-flowchart.png" alt="RAG Selection Flowchart">
+<img src="https://shiqimei.github.io/images/feed/rag-figures/decision-flowchart.png" alt="Choosing a RAG architecture: without relational or multi-hop reasoning, use traditional RAG; with it, use LightRAG when cost per query is critical; otherwise use GraphRAG if you need community detection, and LightRAG as the balanced choice if not.">
 
 <h3>When to Choose GraphRAG</h3>
 <p><strong>Choose when:</strong></p>
@@ -3028,7 +3028,7 @@ RAG as a tool within an agent framework. Agent decides when to retrieve, which R
       <guid isPermaLink="true">https://shiqimei.github.io/posts/human-ai-production-era?lang=en</guid>
       <pubDate>Mon, 12 Jan 2026 00:00:00 GMT</pubDate>
       <description>On the paradigm shift from human-centric to agent-centric tools, the progressive automation of work, and what it means for human society.</description>
-      <content:encoded><![CDATA[<img src="https://shiqimei.github.io/images/human-ai-production-era-1408.jpg" alt="Glossy white humanoid robots against a dark blue background">
+      <content:encoded><![CDATA[<img src="https://shiqimei.github.io/images/human-ai-production-era-1408.jpg" alt="Rows of glossy white humanoid robots against a dark blue background, a picture of machines moving into human work">
 
 <p>Some thoughts on where we&#39;re heading. The relationship between humans and AI agents in production is undergoing a fundamental shift. Here&#39;s my forecast.</p>
 <h2>The Paradigm Shift: Human-Centric to Agent-Centric</h2>
@@ -3038,11 +3038,11 @@ RAG as a tool within an agent framework. Agent decides when to retrieve, which R
 <p>When your primary user doesn&#39;t need visual feedback, doesn&#39;t get confused by complex interfaces, and can process thousands of parameters simultaneously - the design calculus changes completely.</p>
 <h2>The Job Progression</h2>
 <p>AI will consume jobs progressively. The pattern:</p>
-<img src="https://shiqimei.github.io/images/feed/job-progression.png" alt="Job Progression Stages">
+<img src="https://shiqimei.github.io/images/feed/job-progression.png" alt="Five stages of AI taking over work: repetitive digital tasks, knowledge-work copilots, autonomous digital work (we are here), physical-world robotics, and finally self-improving systems where AI develops AI.">
 
 <p>The key insight: autonomy increases where error tolerance is high and reversibility is easy. Coding came early because <code>git revert</code> exists. Surgery comes late because you can&#39;t undo a cut.</p>
 <p>As AI consumes more job categories, society&#39;s overall autonomy rate rises:</p>
-<img src="https://shiqimei.github.io/images/feed/autonomy-chart.png" alt="Autonomy vs Jobs Automated Chart">
+<img src="https://shiqimei.github.io/images/feed/autonomy-chart.png" alt="Line chart: across the five stages, society's autonomy and the share of jobs automated climb together in an S-curve from near 0% to over 90%. Now is marked between stages 2 and 3, below 25%.">
 
 <p>In the near future, 90% or even 95% of work won&#39;t require human involvement. People won&#39;t need to engage in low-level tasks.</p>
 <h2>The Acceleration Loop</h2>
@@ -3369,7 +3369,7 @@ echo "Build completed: 0 errors, 0 warnings"</code></pre>
       <guid isPermaLink="true">https://shiqimei.github.io/posts/macos-square-corners?lang=en</guid>
       <pubDate>Sat, 03 Jan 2026 00:00:00 GMT</pubDate>
       <description>A deep dive into modifying macOS system assets to achieve square window corners and remove the 1px window border.</description>
-      <content:encoded><![CDATA[<img src="https://shiqimei.github.io/images/macos-square-corners.webp" alt="macOS window with square corners">
+      <content:encoded><![CDATA[<img src="https://shiqimei.github.io/images/macos-square-corners.webp" alt="The result: a terminal window on macOS with square corners and no window border, over a forest wallpaper">
 
 <p>macOS has a distinctive look with its rounded window corners and subtle 1px window border. While aesthetically pleasing for most users, some prefer a sharper, more utilitarian appearance—especially when using terminal emulators like WezTerm with dark themes.</p>
 <p>This guide documents the process of modifying macOS system assets to achieve square window corners and remove the window border.</p>
@@ -3657,7 +3657,7 @@ claude --debug</code></pre>
       <guid isPermaLink="true">https://shiqimei.github.io/posts/tech-company-going-global-guide?lang=en</guid>
       <pubDate>Sun, 12 Nov 2023 00:00:00 GMT</pubDate>
       <description>A practical guide covering corporate structure, payment infrastructure, banking, team management, cloud services, and visa options for tech founders expanding to North America.</description>
-      <content:encoded><![CDATA[<img src="https://shiqimei.github.io/images/tech-company-going-global.jpg" alt="Container ship representing global expansion">
+      <content:encoded><![CDATA[<img src="https://shiqimei.github.io/images/tech-company-going-global.jpg" alt="A container ship seen from above, heading out across open sea: a picture of taking a company global">
 
 <p>This guide is for tech founders, indie developers, and startup teams looking to expand into the North American market. The core strategy: export engineering resources as software services to North America, replicating the success model of cross-border e-commerce but for digital products.</p>
 <h2>Corporate Structure</h2>

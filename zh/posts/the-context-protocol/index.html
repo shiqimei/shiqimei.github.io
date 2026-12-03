@@ -109,7 +109,7 @@
 <p>拆除为人类速度设计的管道，你需要为智能体速度设计的新管道。这就是上下文协议 (Context Protocol)。</p>
 <h2 id="三个层次">三个层次</h2>
 <p>今天的智能体系统有三个层次，处于不同的存在状态。</p>
-<a class="figure-link" href="/images/the-context-protocol/three-layers.svg" aria-label="全屏查看：技能 vs 上下文 vs 记忆"><img class="on-paper" src="/images/the-context-protocol/three-layers.svg" alt="技能 vs 上下文 vs 记忆" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="380" loading="lazy" decoding="async"></a>
+<a class="figure-link" href="/images/the-context-protocol/three-layers.svg" aria-label="全屏查看：技能、上下文、记忆三者对比：技能讲怎么做，今天已经有了；上下文讲什么是真的，只有一部分（如 CLAUDE.md）；记忆记下发生过什么，还完全缺失。技能是骨架，上下文是肌肉，记忆是神经。"><img class="on-paper" src="/images/the-context-protocol/three-layers.svg" alt="技能、上下文、记忆三者对比：技能讲怎么做，今天已经有了；上下文讲什么是真的，只有一部分（如 CLAUDE.md）；记忆记下发生过什么，还完全缺失。技能是骨架，上下文是肌肉，记忆是神经。" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="380" loading="lazy" decoding="async"></a>
 
 <p><strong>技能 (Skills)</strong>是程序。「这样创建博客文章：写 Markdown，加 frontmatter，运行构建。」技能编码的是步骤。它是静态的，由人编写，按需触发。大多数智能体框架都有这一层——Claude Code 有 <code>.claude/skills/</code>，Cursor 有 rules，Copilot 有 instructions。</p>
 <p><strong>上下文 (Context)</strong>是事实。「这个项目使用等宽字体，不用 emoji，日期格式是 YYYY-MM-DD。」上下文编码的是关于环境的真相。今天部分实现了——<code>CLAUDE.md</code> 文件、<code>.cursorrules</code>、系统提示词。但这些是静态的、手动维护的、在会话开始时加载后再也不更新的。</p>
@@ -147,7 +147,7 @@
 <h2 id="主动上下文-缺失的循环">主动上下文：缺失的循环</h2>
 <p>最难的问题不是存储或检索。而是：智能体不知道自己不知道什么。</p>
 <p>数据库等待查询。技能等待触发。但一个即将犯错的智能体不知道要问「我以前犯过这个错误吗？」上下文协议的真正工作不是数据管理，而是弥合智能体即将做的事和它做之前应该知道的事之间的差距。</p>
-<a class="figure-link" href="/images/the-context-protocol/context-loop.svg" aria-label="全屏查看：上下文循环"><img class="on-paper" src="/images/the-context-protocol/context-loop.svg" alt="上下文循环" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="400" loading="lazy" decoding="async"></a>
+<a class="figure-link" href="/images/the-context-protocol/context-loop.svg" aria-label="全屏查看：围绕智能体每次行动的上下文循环：行动前注入，按意图检索过往经验交给智能体；行动后提取，问学到了什么、有什么意外，再发布回上下文存储。两半都必须自动进行。"><img class="on-paper" src="/images/the-context-protocol/context-loop.svg" alt="围绕智能体每次行动的上下文循环：行动前注入，按意图检索过往经验交给智能体；行动后提取，问学到了什么、有什么意外，再发布回上下文存储。两半都必须自动进行。" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="400" loading="lazy" decoding="async"></a>
 
 <p>两个循环，不是一个。行动前的<strong>注入</strong>和行动后的<strong>提取</strong>。两者都必须是自动的。如果任一个需要智能体明确决定去做，它就不会持续发生——原因和开发者不更新文档一样。</p>
 <p><strong>注入</strong>通过拦截意图来工作。在智能体编辑 <code>package.json</code> 之前，系统问：「鉴于这个智能体即将做的事，它应该知道什么上下文？」它将意图编码为嵌入向量 (Embedding)，检索语义相似的过往经验，检查持续订阅，评估置信度和新鲜度，并注入相关上下文。智能体现在知道上次 marked 升级破坏了标题 ID——不是因为有人告诉它，而是因为协议浮现了相关经验。</p>

@@ -125,7 +125,7 @@
 <li>若通过：内核提交到 DAG</li>
 <li>若冲突：内核创建决议节点 (Resolution Node)——一条冲突发生及其解决方式的一等记录</li>
 </ol>
-<a class="figure-link" href="/images/the-living-kernel/governance-gate.svg" aria-label="全屏查看：治理之门"><img class="on-paper" src="/images/the-living-kernel/governance-gate.svg" alt="治理之门" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="340" loading="lazy" decoding="async"></a>
+<a class="figure-link" href="/images/the-living-kernel/governance-gate.svg" aria-label="全屏查看：治理之门：智能体提出补丁，治理之门依次做模式检查、不变量执行、冲突检测和信念修正级联，通过的提交到 DAG，冲突的生成决议节点。下方是五条不变量：不直接写入、信念有论证、目标有归属、调用可追踪、租约要续期。"><img class="on-paper" src="/images/the-living-kernel/governance-gate.svg" alt="治理之门：智能体提出补丁，治理之门依次做模式检查、不变量执行、冲突检测和信念修正级联，通过的提交到 DAG，冲突的生成决议节点。下方是五条不变量：不直接写入、信念有论证、目标有归属、调用可追踪、租约要续期。" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="340" loading="lazy" decoding="async"></a>
 
 <p>治理之门执行一组最低限度的不变量。它们不是建议，是承重墙。移除任何一条，系统就从「自主」坍塌为「幻觉」：</p>
 <p><strong>禁止直接写入。</strong> 智能体只能提案，内核负责提交。这是关注点分离应用于变更：产生变化的实体不是接受变化的实体。每次提交都有审计追踪。</p>
@@ -172,7 +172,7 @@
 <p>每个目标分解为子目标。每个子目标分配给构建者智能体。每个构建者智能体提出补丁——新表、新不变量、新 API 端点、新技能定义——通过治理之门。治理之门验证。内核提交。版本 DAG 记录系统自身的演化。</p>
 <p>这是自举托管 (Self-hosting)。GCC 编译 GCC。Git 追踪 Git 的仓库。ContextOS 通过自己的治理引擎治理自己的开发。系统的待办事项 (Backlog) 就是它自己的上下文图。系统的持续集成就是它自己的治理之门。系统的提交历史就是它自己的版本 DAG。</p>
 <p>但自举托管需要引导序列。在 GCC 存在之前你无法用 GCC 编译 GCC。引导分三个阶段：</p>
-<a class="figure-link" href="/images/the-living-kernel/bootstrap-phases.svg" aria-label="全屏查看：自举阶段"><img class="on-paper" src="/images/the-living-kernel/bootstrap-phases.svg" alt="自举阶段" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="360" loading="lazy" decoding="async"></a>
+<a class="figure-link" href="/images/the-living-kernel/bootstrap-phases.svg" aria-label="全屏查看：自举的三个阶段：脆弱但能跑的骨架（内核、运行时、最小注入），能拒绝坏补丁并学习的免疫系统，再到构建者扩展系统、最终自托管的加速期。下方是让系统活起来的最小循环：触发、启动、注入视图、提出补丁、校验提交、提取记忆。"><img class="on-paper" src="/images/the-living-kernel/bootstrap-phases.svg" alt="自举的三个阶段：脆弱但能跑的骨架（内核、运行时、最小注入），能拒绝坏补丁并学习的免疫系统，再到构建者扩展系统、最终自托管的加速期。下方是让系统活起来的最小循环：触发、启动、注入视图、提出补丁、校验提交、提取记忆。" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="360" loading="lazy" decoding="async"></a>
 
 <p><strong>第一阶段：骨架。</strong> 构建 G0（内核）+ G1（运行时）+ 最小 G2（注入）。这足以跑通一次循环：生成智能体、注入视图、收集补丁、提交。还没有治理——骨架信任它的构建者。这是胚胎阶段。脆弱，但活着。</p>
 <p><strong>第二阶段：免疫系统。</strong> 加入 G4（治理）+ G5（经验提取）。现在系统能拒绝坏补丁、从运行中学习。治理防止污染。经验提取闭合反馈回路。每次运行让下次运行更好。骨架到这里才变成有机体。</p>

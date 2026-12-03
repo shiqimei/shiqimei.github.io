@@ -191,6 +191,8 @@ This generates:
 ### Accessibility (screen readers, language, valid HTML)
 - `npm run build` and CI run `npm run check-html` (html-validate, `.htmlvalidate.json`) and `npm run check-a11y` (`scripts/check-a11y.js`: axe-core in headless Chrome on every English and `/zh/` page; also opens every old `?lang=` address and fails if it does not land on the right page; fails only on the rules in its `BLOCKING` list). `npm run check-a11y:all` also lists colour contrast and other findings that would need a visual change
 - Every image needs `alt`. Inside a language block, write it in that language. An image outside the blocks (hero, shared figure) gets the English `alt` plus `data-alt-zh="…"` in the source; the build puts the right one on each language's page
+- The alt says in one or two sentences what the figure shows (its point, read from the figure's text and the paragraph next to it), not its title or drawing style: "GraphRAG Pipeline" is not enough. Decoration with no meaning: `alt="" role="presentation"` (the figure viewer leaves it unlinked). The full-screen viewer and the feeds carry the same alt (BLO-44)
+- `npm run check-alt` (`scripts/check-alt.js`; in `npm run build` and precheck, so CI) fails on: an `<img>` with no alt; `alt=""` not marked decorative; a Chinese page or `lang=zh-CN` block whose alt has no Chinese, or an English one with Chinese; a placeholder (file name, "image", "illustration", "图片", "插图", TODO, …); an article image whose alt is shorter than 8 English words / 12 Chinese characters (a title, not an explanation); a figure on only one language page; a feed image whose alt differs from the page's; an inline `<svg>` that is neither `aria-hidden` nor named. `check-lightbox` checks the viewer's image has the figure's alt
 - The build sets `<html lang>` (`en` / `zh-CN`) per page and adds `lang` to each `lang-en` / `lang-zh` block. On a `/zh/` page, links to other bilingual posts are rewritten to `/zh/posts/...`; `scripts/check-links.js` fails on a page that carries the other language's blocks or links across languages (except hreflang links)
 - Keep heading levels in order (no h2 → h4) and one `<main>` per page
 
@@ -259,7 +261,7 @@ For technical/survey blog posts, follow this workflow:
 ### 4. Write Blog Post
 - Create markdown in `src/posts/<slug>.md`
 - Include bilingual content (EN in `<div class="lang-en">`, ZH in `<div class="lang-zh">`)
-- Reference SVG figures with: `<img class="on-paper" src="/images/<folder>/<file>.svg" alt="<one sentence, in the block's language>" style="width:100%;max-width:700px;margin:1.5rem 0;">`
+- Reference SVG figures with: `<img class="on-paper" src="/images/<folder>/<file>.svg" alt="<one or two sentences on what the figure shows, in the block's language>" style="width:100%;max-width:700px;margin:1.5rem 0;">`
 
 ### 5. Build & Publish
 ```bash

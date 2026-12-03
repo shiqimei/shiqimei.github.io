@@ -11,7 +11,9 @@
 //   7. Metadata       share tags, JSON-LD, hreflang, sitemap, feeds              (check-meta, check-jsonld, check-share)
 //   8. Feeds          full text in both feeds reads cleanly in feed readers: absolute addresses, PNG figures,
 //                     no page-only markup, valid by the W3C Feed Validator    (check-feeds, BLO-41)
-//   9. External links only with --external (goes online; this post's links only)
+//   9. Alt text       every image's alt is in its page's language and says what the figure shows (not a title,
+//                     file name or placeholder); both language pages have the figure; feeds carry the same alt (check-alt, BLO-44)
+// 10. External links only with --external (goes online; this post's links only)
 //
 // Usage: npm run precheck [-- <slug> ...] [--all] [--external] [--no-build] [--base <ref>]
 //   no slug       posts changed against origin/main (committed, uncommitted and new files, figures included)
@@ -177,6 +179,14 @@ siteCheck('Metadata: share tags, JSON-LD, hreflang, sitemap and feeds agree', [r
 siteCheck('Feeds: full text reads cleanly in feed readers', [run('check-feeds.js')],
   'the feeds are written by the build (feedContent in scripts/build.js): rebuild, run node scripts/feed-images.js for new or changed SVG figures, and commit feed.xml, zh/feed.xml and images/feed/',
   { pick: r => lines(r.err).map(l => l.trim()) });
+
+// "posts/x.html:120: /images/a.svg: alt "…" only names the figure… (src/posts/x.md:45)" -> "src/posts/x.md:45: …"
+siteCheck('Alt text: every figure explained in its page\'s language', [run('check-alt.js')],
+  'write the alt in one or two sentences on what the figure shows, in the language of its block (a figure outside the blocks: English alt plus data-alt-zh); purely decorative images get alt="" role="presentation"; rebuild and commit',
+  {
+    pick: r => lines(r.err).map(l => l.trim()),
+    map: m => { const w = /^(\S+?:\d+): (.*) \((src\/posts\/[^)]+?)\)$/.exec(m); return w ? `${w[3]}: ${w[2]} (built page ${w[1]})` : m; },
+  });
 
 if (EXTERNAL) {
   const ext = run('check-links.js', '--external', ...(ALL ? [] : ['--external-posts', slugs.join(',')]));

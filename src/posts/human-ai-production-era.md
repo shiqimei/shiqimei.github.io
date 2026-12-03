@@ -6,7 +6,7 @@ topics: [human-ai-work]
 excerpt: On the paradigm shift from human-centric to agent-centric tools, the progressive automation of work, and what it means for human society.
 ---
 
-<img src="/images/human-ai-production-era.jpg" srcset="/images/human-ai-production-era-800.jpg 800w, /images/human-ai-production-era-1408.jpg 1408w, /images/human-ai-production-era.jpg 3840w" sizes="(min-width: 740px) 700px, calc(100vw - 40px)" class="post-hero" alt="Glossy white humanoid robots against a dark blue background" data-alt-zh="深蓝背景前一群光亮的白色人形机器人">
+<img src="/images/human-ai-production-era.jpg" srcset="/images/human-ai-production-era-800.jpg 800w, /images/human-ai-production-era-1408.jpg 1408w, /images/human-ai-production-era.jpg 3840w" sizes="(min-width: 740px) 700px, calc(100vw - 40px)" class="post-hero" alt="Rows of glossy white humanoid robots against a dark blue background, a picture of machines moving into human work" data-alt-zh="深蓝背景前一排排光亮的白色人形机器人，象征机器开始走进人的工作">
 
 <div class="lang-en">
 
@@ -26,13 +26,13 @@ When your primary user doesn't need visual feedback, doesn't get confused by com
 
 AI will consume jobs progressively. The pattern:
 
-<img class="on-paper" src="/images/job-progression.svg" alt="Job Progression Stages" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/job-progression.svg" alt="Five stages of AI taking over work: repetitive digital tasks, knowledge-work copilots, autonomous digital work (we are here), physical-world robotics, and finally self-improving systems where AI develops AI." style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 The key insight: autonomy increases where error tolerance is high and reversibility is easy. Coding came early because `git revert` exists. Surgery comes late because you can't undo a cut.
 
 As AI consumes more job categories, society's overall autonomy rate rises:
 
-<img class="on-paper" src="/images/autonomy-chart.svg" alt="Autonomy vs Jobs Automated Chart" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/autonomy-chart.svg" alt="Line chart: across the five stages, society's autonomy and the share of jobs automated climb together in an S-curve from near 0% to over 90%. Now is marked between stages 2 and 3, below 25%." style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 In the near future, 90% or even 95% of work won't require human involvement. People won't need to engage in low-level tasks.
 
@@ -139,13 +139,13 @@ The question isn't whether this happens. It's how we navigate the transition.
 
 AI将逐步吞噬工作岗位。模式如下：
 
-<img class="on-paper" src="/images/job-progression.svg" alt="工作演进阶段" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/job-progression.svg" alt="AI 接手工作的五个阶段：重复性的数字任务、知识工作助手、自主完成数字工作（我们在这里）、进入物理世界的机器人，最后是 AI 开发 AI 的自我改进系统。" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 关键洞察：容错率高、可逆性强的领域，AI自主性增长最快。编程率先被颠覆，因为有 `git revert`。手术则来得晚，因为切口无法撤销。
 
 随着AI消化更多工作类别，社会整体自主率上升：
 
-<img class="on-paper" src="/images/autonomy-chart.svg" alt="自主率与工作自动化图表" style="width:100%;max-width:700px;margin:1.5rem 0;">
+<img class="on-paper" src="/images/autonomy-chart.svg" alt="折线图：随着 AI 走过五个阶段，社会自主率和被自动化的工作占比一起沿 S 形曲线上升，从接近 0% 到 90% 以上；“现在”标在第 2 和第 3 阶段之间，不到 25%。" style="width:100%;max-width:700px;margin:1.5rem 0;">
 
 在不久的将来，90%甚至95%的工作将不需要人类参与。人们不需要从事低层次的任务。
 

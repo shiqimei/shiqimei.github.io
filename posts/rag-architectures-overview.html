@@ -180,7 +180,7 @@
 <p>Different RAG architectures make different trade-offs across these dimensions.</p>
 <h2 id="2-traditional-rag">2. Traditional RAG</h2>
 <p>The original RAG architecture follows a linear pipeline.</p>
-<a class="figure-link" href="/images/rag-figures/traditional-rag-pipeline.svg" aria-label="View full screen: Traditional RAG Pipeline"><img class="on-paper" src="/images/rag-figures/traditional-rag-pipeline.svg" alt="Traditional RAG Pipeline" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="200" loading="lazy" decoding="async"></a>
+<a class="figure-link" href="/images/rag-figures/traditional-rag-pipeline.svg" aria-label="View full screen: Traditional RAG is a straight line: documents are split into chunks, embedded as vectors and stored, and a query pulls the top-k most similar chunks for the LLM to answer from. It sees no relationships between chunks and only one hop."><img class="on-paper" src="/images/rag-figures/traditional-rag-pipeline.svg" alt="Traditional RAG is a straight line: documents are split into chunks, embedded as vectors and stored, and a query pulls the top-k most similar chunks for the LLM to answer from. It sees no relationships between chunks and only one hop." style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="200" loading="lazy" decoding="async"></a>
 
 <h3 id="processing-pipeline">Processing Pipeline</h3>
 <ol>
@@ -248,7 +248,7 @@
 <p>Ask &quot;What are the main themes in this dataset?&quot; and traditional RAG has no good answer - it can only return the most similar chunks, not synthesize across all of them.</p>
 <h2 id="3-solution-1-graphrag">3. Solution 1: GraphRAG</h2>
 <p>Microsoft Research released GraphRAG in 2024 to address these limitations. The core insight: knowledge graphs preserve relational structure that chunking destroys.</p>
-<a class="figure-link" href="/images/rag-figures/graphrag-pipeline.svg" aria-label="View full screen: GraphRAG Pipeline"><img class="on-paper" src="/images/rag-figures/graphrag-pipeline.svg" alt="GraphRAG Pipeline" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="320" loading="lazy" decoding="async"></a>
+<a class="figure-link" href="/images/rag-figures/graphrag-pipeline.svg" aria-label="View full screen: GraphRAG's pipeline: chunk, extract entities and relations, cluster them into hierarchical communities with the Leiden algorithm, summarize each community as a report, then answer global or local queries. The communities are what let it see themes across the whole dataset."><img class="on-paper" src="/images/rag-figures/graphrag-pipeline.svg" alt="GraphRAG's pipeline: chunk, extract entities and relations, cluster them into hierarchical communities with the Leiden algorithm, summarize each community as a report, then answer global or local queries. The communities are what let it see themes across the whole dataset." style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="320" loading="lazy" decoding="async"></a>
 
 <h3 id="processing-pipeline-2">Processing Pipeline</h3>
 <p><strong>Stage 1: Chunking</strong>
@@ -262,7 +262,7 @@ LLM generates summary reports for each community at multiple levels, from fine-g
 <p><strong>Stage 5: Query Processing</strong>
 Two distinct modes based on query type.</p>
 <h3 id="query-modes">Query Modes</h3>
-<a class="figure-link" href="/images/rag-figures/graphrag-query-modes.svg" aria-label="View full screen: GraphRAG Query Modes"><img class="on-paper" src="/images/rag-figures/graphrag-query-modes.svg" alt="GraphRAG Query Modes" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="400" loading="lazy" decoding="async"></a>
+<a class="figure-link" href="/images/rag-figures/graphrag-query-modes.svg" aria-label="View full screen: GraphRAG's two query modes: global search map-reduces over every community summary to answer questions about the whole dataset (about 610K tokens, hundreds of API calls); local search finds the relevant entities and fans out to their neighbors for multi-hop questions, cheaper but still costly."><img class="on-paper" src="/images/rag-figures/graphrag-query-modes.svg" alt="GraphRAG's two query modes: global search map-reduces over every community summary to answer questions about the whole dataset (about 610K tokens, hundreds of API calls); local search finds the relevant entities and fans out to their neighbors for multi-hop questions, cheaper but still costly." style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="400" loading="lazy" decoding="async"></a>
 
 <p><strong>Global Search</strong> handles holistic questions about the entire dataset:</p>
 <ol>
@@ -316,7 +316,7 @@ GraphRAG can operate in hybrid mode, combining graph traversal with vector simil
 Communities are summarized at multiple levels (e.g., 3-5 levels). Higher levels capture broader themes, lower levels preserve detail. Query routing determines which level to access based on question scope.</p>
 <h2 id="4-solution-2-lightrag">4. Solution 2: LightRAG</h2>
 <p>In October 2024, researchers from Hong Kong University released LightRAG specifically to address GraphRAG&#39;s cost and update limitations.</p>
-<a class="figure-link" href="/images/rag-figures/lightrag-pipeline.svg" aria-label="View full screen: LightRAG Pipeline"><img class="on-paper" src="/images/rag-figures/lightrag-pipeline.svg" alt="LightRAG Pipeline" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="420" loading="lazy" decoding="async"></a>
+<a class="figure-link" href="/images/rag-figures/lightrag-pipeline.svg" aria-label="View full screen: LightRAG's pipeline: at index time an LLM extracts entities and relations from each chunk and stores them in key-value, vector and graph backends; at query time retrieval uses only vector and graph lookups plus one LLM call, about 100 tokens against GraphRAG's 610,000."><img class="on-paper" src="/images/rag-figures/lightrag-pipeline.svg" alt="LightRAG's pipeline: at index time an LLM extracts entities and relations from each chunk and stores them in key-value, vector and graph backends; at query time retrieval uses only vector and graph lookups plus one LLM call, about 100 tokens against GraphRAG's 610,000." style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="420" loading="lazy" decoding="async"></a>
 
 <h3 id="core-approach">Core Approach</h3>
 <p>LightRAG combines knowledge graphs with vector retrieval using dual-level key-value pairs. This enables fast, cost-effective retrieval without expensive community clustering.</p>
@@ -341,7 +341,7 @@ Entity and relationship descriptions are embedded and stored in a lightweight ve
 <p><strong>Stage 4: Query Processing</strong>
 Vector search retrieves relevant entities/relationships. <strong>No LLM needed for retrieval.</strong> Single LLM call for final answer generation.</p>
 <h3 id="dual-level-retrieval">Dual-Level Retrieval</h3>
-<a class="figure-link" href="/images/rag-figures/lightrag-dual-level.svg" aria-label="View full screen: LightRAG Dual-Level Retrieval"><img class="on-paper" src="/images/rag-figures/lightrag-dual-level.svg" alt="LightRAG Dual-Level Retrieval" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="420" loading="lazy" decoding="async"></a>
+<a class="figure-link" href="/images/rag-figures/lightrag-dual-level.svg" aria-label="View full screen: LightRAG's two retrieval levels: low-level retrieval matches keywords against direct one-hop connections for precise facts (who is the CEO of Tesla?); high-level retrieval expands two or three hops by meaning for broad context (how does the EV industry affect climate?). Both use vector search only."><img class="on-paper" src="/images/rag-figures/lightrag-dual-level.svg" alt="LightRAG's two retrieval levels: low-level retrieval matches keywords against direct one-hop connections for precise facts (who is the CEO of Tesla?); high-level retrieval expands two or three hops by meaning for broad context (how does the EV industry affect climate?). Both use vector search only." style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="420" loading="lazy" decoding="async"></a>
 
 <p><strong>Low-Level Retrieval (Precision)</strong></p>
 <table>
@@ -633,10 +633,10 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 </ul>
 <p>The trade-off: LightRAG cannot answer &quot;what patterns exist across this entire corpus?&quot; as effectively, but handles 99% of queries at 0.01% of the cost.</p>
 <h2 id="6-comparative-analysis">6. Comparative Analysis</h2>
-<a class="figure-link" href="/images/rag-figures/architecture-comparison.svg" aria-label="View full screen: RAG Architecture Comparison"><img class="on-paper" src="/images/rag-figures/architecture-comparison.svg" alt="RAG Architecture Comparison" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="420" loading="lazy" decoding="async"></a>
+<a class="figure-link" href="/images/rag-figures/architecture-comparison.svg" aria-label="View full screen: The three architectures side by side: traditional RAG goes from flat chunks through a vector database to one LLM call; GraphRAG builds entities, relations and hierarchical communities and answers by map-reduce over many LLM calls (about 610K tokens per query); LightRAG keeps entities and relations in a key-value index, searches it at two levels and calls the LLM once (about 100 tokens)."><img class="on-paper" src="/images/rag-figures/architecture-comparison.svg" alt="The three architectures side by side: traditional RAG goes from flat chunks through a vector database to one LLM call; GraphRAG builds entities, relations and hierarchical communities and answers by map-reduce over many LLM calls (about 610K tokens per query); LightRAG keeps entities and relations in a key-value index, searches it at two levels and calls the LLM once (about 100 tokens)." style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="420" loading="lazy" decoding="async"></a>
 
 <h3 id="llm-usage-comparison">LLM Usage Comparison</h3>
-<a class="figure-link" href="/images/rag-figures/llm-usage-comparison.svg" aria-label="View full screen: LLM Usage Comparison"><img class="on-paper" src="/images/rag-figures/llm-usage-comparison.svg" alt="LLM Usage Comparison" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="380" loading="lazy" decoding="async"></a>
+<a class="figure-link" href="/images/rag-figures/llm-usage-comparison.svg" aria-label="View full screen: Where GraphRAG and LightRAG spend LLM calls: extraction and index generation cost about the same in both; the whole difference is in the query phase, where GraphRAG uses about 610,000 tokens and hundreds of calls and LightRAG about 100 tokens and one call."><img class="on-paper" src="/images/rag-figures/llm-usage-comparison.svg" alt="Where GraphRAG and LightRAG spend LLM calls: extraction and index generation cost about the same in both; the whole difference is in the query phase, where GraphRAG uses about 610,000 tokens and hundreds of calls and LightRAG about 100 tokens and one call." style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="380" loading="lazy" decoding="async"></a>
 
 <table>
 <thead>
@@ -669,7 +669,7 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 </tbody></table>
 <p>At 1000 queries/day, that&#39;s $600 vs $0.10 in token costs.</p>
 <h3 id="performance-metrics">Performance Metrics</h3>
-<a class="figure-link" href="/images/rag-figures/performance-comparison.svg" aria-label="View full screen: Performance Comparison"><img class="on-paper" src="/images/rag-figures/performance-comparison.svg" alt="Performance Comparison" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="500" loading="lazy" decoding="async"></a>
+<a class="figure-link" href="/images/rag-figures/performance-comparison.svg" aria-label="View full screen: GraphRAG against LightRAG per query: about 610K tokens against about 100, hundreds of API calls against one, LightRAG answers about 30% faster and appends new data instead of rebuilding. GraphRAG is still better for global questions about communities."><img class="on-paper" src="/images/rag-figures/performance-comparison.svg" alt="GraphRAG against LightRAG per query: about 610K tokens against about 100, hundreds of API calls against one, LightRAG answers about 30% faster and appends new data instead of rebuilding. GraphRAG is still better for global questions about communities." style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="500" loading="lazy" decoding="async"></a>
 
 <table>
 <thead>
@@ -765,7 +765,7 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 </tr>
 </tbody></table>
 <h2 id="7-decision-framework">7. Decision Framework</h2>
-<a class="figure-link" href="/images/rag-figures/decision-flowchart.svg" aria-label="View full screen: RAG Selection Flowchart"><img class="on-paper" src="/images/rag-figures/decision-flowchart.svg" alt="RAG Selection Flowchart" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="520" loading="lazy" decoding="async"></a>
+<a class="figure-link" href="/images/rag-figures/decision-flowchart.svg" aria-label="View full screen: Choosing a RAG architecture: without relational or multi-hop reasoning, use traditional RAG; with it, use LightRAG when cost per query is critical; otherwise use GraphRAG if you need community detection, and LightRAG as the balanced choice if not."><img class="on-paper" src="/images/rag-figures/decision-flowchart.svg" alt="Choosing a RAG architecture: without relational or multi-hop reasoning, use traditional RAG; with it, use LightRAG when cost per query is critical; otherwise use GraphRAG if you need community detection, and LightRAG as the balanced choice if not." style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="520" loading="lazy" decoding="async"></a>
 
 <h3 id="when-to-choose-graphrag">When to Choose GraphRAG</h3>
 <p><strong>Choose when:</strong></p>

@@ -77,6 +77,9 @@ Figures go in /images/${slug}/ as hand-drawn SVG: plain vector paths drawn on pa
 no SVG filter element and no CSS filter (they blur on phones; bake the wobble with ~/.local/share/blog-tools/bake-rough-svg.js).
 At least 700 wide. Put one in each language block, with alt text written in that block's language:
 <img class="illustration" src="/images/${slug}/<name>.svg" alt="…">
+The alt says in one or two sentences what the figure shows, as a reader who cannot see it needs it (not its title
+or drawing style; 8+ English words, 12+ Chinese characters). A figure outside the blocks (shown in both) takes the
+English alt plus data-alt-zh="中文说明". Pure decoration: alt="" role="presentation". npm run precheck checks this.
 Sections: use ## and ### headings. A long post (4+ of them and 800+ words) gets a contents list in both
 languages from the build, with an id for every heading; do not write one by hand.
 -->

@@ -497,7 +497,7 @@ Claude Code Skills 是封装领域专业知识的可复用指令集。
 
 </div>
 
-<img class="on-paper" src="/images/claude-code-data-analysis-architecture.svg" alt="Complete architecture: raw JSON datasets, preprocessing scripts, ten parallel task agents tagging articles, a PostgreSQL database, and two-phase IR generation" data-alt-zh="完整架构：原始 JSON 数据集、预处理脚本、十个并行打标签的 task agent、PostgreSQL 数据库和两阶段 IR 生成" style="width:100%;max-width:700px;margin:1.5rem auto;display:block;">
+<img class="on-paper" src="/images/claude-code-data-analysis-architecture.svg" alt="Complete architecture: 25K+ raw JSON articles are preprocessed into CSV chunks, tagged by ten parallel task agents and stored in PostgreSQL; a two-phase IR is generated from them, turned into Excel reports by the generate-report skill, and every fact is checked against its source by the report-validator skill." data-alt-zh="完整架构：2.5 万多篇原始 JSON 文章经预处理切成 CSV 块，由十个并行 task agent 打标签后存进 PostgreSQL；再分两阶段生成 IR，用 generate-report skill 生成 Excel 报告，最后由 report-validator skill 逐条对照来源核实。" style="width:100%;max-width:700px;margin:1.5rem auto;display:block;">
 
 <div class="lang-en">
 
