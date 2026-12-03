@@ -13,7 +13,8 @@
 //                     no page-only markup, valid by the W3C Feed Validator    (check-feeds, BLO-41)
 //   9. Alt text       every image's alt is in its page's language and says what the figure shows (not a title,
 //                     file name or placeholder); both language pages have the figure; feeds carry the same alt (check-alt, BLO-44)
-// 10. External links only with --external (goes online; this post's links only)
+// 10. Author name    the author's Chinese name is 世祺 everywhere: sources, templates, scripts, docs, built files (check-author-name, BLO-50)
+// 11. External links only with --external (goes online; this post's links only)
 //
 // Usage: npm run precheck [-- <slug> ...] [--all] [--external] [--no-build] [--base <ref>]
 //   no slug       posts changed against origin/main (committed, uncommitted and new files, figures included)
@@ -187,6 +188,10 @@ siteCheck('Alt text: every figure explained in its page\'s language', [run('chec
     pick: r => lines(r.err).map(l => l.trim()),
     map: m => { const w = /^(\S+?:\d+): (.*) \((src\/posts\/[^)]+?)\)$/.exec(m); return w ? `${w[3]}: ${w[2]} (built page ${w[1]})` : m; },
   });
+
+siteCheck('Author name: the Chinese name is 世祺 everywhere', [run('check-author-name.js')],
+  'write 世祺 in the Markdown, template or script shown, rebuild, and commit the built files',
+  { pick: r => lines(r.err).map(l => l.trim()).filter(l => !/^Author name: /.test(l)) });
 
 if (EXTERNAL) {
   const ext = run('check-links.js', '--external', ...(ALL ? [] : ['--external-posts', slugs.join(',')]));

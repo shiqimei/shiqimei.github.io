@@ -35,7 +35,8 @@ jobs:
       # check-feeds (both feeds carry full text with absolute addresses, PNG figures up to date with their SVGs, no page-only
       # markup, the article of the right language, valid by the W3C Feed Validator, BLO-41), check-alt (every image has alt text
       # in its page's language that says what the figure shows, not a title, file name or placeholder; feeds carry the same alt, BLO-44), check-post-meta (date line
-      # above each post title: reading time in the page language and equal to the article, updated date = JSON-LD dateModified, BLO-46)
+      # above each post title: reading time in the page language and equal to the article, updated date = JSON-LD dateModified, BLO-46),
+      # check-author-name (the author's Chinese name is 世祺: the old wrong name anywhere in sources, docs or built files fails, BLO-50)
       - run: npm run precheck -- --all --no-build
       # Tests for npm run new-post, the post check and the link checker (samples are written to a temp dir, never the repo)
       - run: npm test

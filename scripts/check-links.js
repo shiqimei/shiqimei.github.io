@@ -248,7 +248,7 @@ for (const file of htmlFiles.filter(f => /^posts\/[^/]+\.html$/.test(f))) {
 }
 const NAV = { en: ['Writing', 'Gists', 'Projects', 'About'], zh: ['文章', '小记', '项目', '关于'] };
 const DATE = { en: /^[A-Z][a-z]{2} \d{1,2}, \d{4}$/, zh: /^\d{4} 年 \d{1,2} 月 \d{1,2} 日$/ };
-const FOOTER = { en: '&copy; 2026 Shiqi Mei', zh: '&copy; 2026 石琦' };
+const FOOTER = { en: '&copy; 2026 Shiqi Mei', zh: '&copy; 2026 世祺' };
 for (const [enFile, enHref, zhHref] of SWITCH_PAGES) {
   for (const [file, lang] of [[enFile, 'en'], ['zh/' + enFile, 'zh']]) {
     if (!files.has(file)) { errors.push(`${file}: page missing`); continue; }

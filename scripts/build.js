@@ -458,7 +458,7 @@ const ZH_CHROME = {
   nav: { Writing: '文章', Gists: '小记', Projects: '项目', About: '关于' },
   siteNav: '网站', // the header nav's name on post pages, where a long post's contents list is a second <nav> (BLO-38)
   search: '搜索',
-  footer: '&copy; 2026 石琦',
+  footer: '&copy; 2026 世祺',
 };
 
 // Header links (brand + nav) of a Chinese page lead to the Chinese pages, nav and search labels and
@@ -857,7 +857,7 @@ function generateGists(gists) {
   writeZhPage(html, {
     file: 'gists.html',
     title: `${ZH_CHROME.nav.Gists} - ${SITE_TITLE}`,
-    description: '石琦（Shiqi Mei）的小技巧和代码片段（英文）。',
+    description: '世祺（Shiqi Mei）的小技巧和代码片段（英文）。',
     main: html.match(/<main>[\s\S]*<\/main>/)[0].replace(gistsHtml('en'), () => gistsHtml('zh'))
       .replace('<h1 class="page-title">Gists</h1>', () => `<h1 class="page-title">${ZH_CHROME.nav.Gists}</h1>`),
   });
@@ -869,7 +869,7 @@ function generateGists(gists) {
 function generateZhStaticPages() {
   const pages = [
     { file: 'about.html', title: `关于 - ${SITE_TITLE}`, description: '我是一名软件工程师，专注于构建 AI 驱动的开发者工具和基础设施，目前在 Runta 任 Technical Staff。' },
-    { file: 'projects.html', title: `项目 - ${SITE_TITLE}`, description: '石琦（Shiqi Mei）的项目，包括会和你对话的交互式英语老师 LinguaCoach。' },
+    { file: 'projects.html', title: `项目 - ${SITE_TITLE}`, description: '世祺（Shiqi Mei）的项目，包括会和你对话的交互式英语老师 LinguaCoach。' },
   ];
   for (const page of pages) {
     const enHtml = fs.readFileSync(path.join(ROOT, page.file), 'utf-8');

@@ -99,7 +99,7 @@ async function main() {
       const prefix = zh ? '/zh/' : '/';
       if (!s.nav.every(n => n[1].startsWith(prefix)) || (zh && s.nav.some(n => !n[1].startsWith('/zh/')))) errors.push(`${where} nav links ${s.nav.map(n => n[1]).join(' ')}`);
       if (s.brand !== prefix || s.home !== prefix) errors.push(`${where} home links ${s.brand} / ${s.home}, expected ${prefix}`);
-      if (s.footer !== (zh ? '© 2026 石琦' : '© 2026 Shiqi Mei')) errors.push(`${where} footer "${s.footer}"`);
+      if (s.footer !== (zh ? '© 2026 世祺' : '© 2026 Shiqi Mei')) errors.push(`${where} footer "${s.footer}"`);
       if (s.recent.length < 3 || !s.recent.every(h => (zh ? /^\/zh\/posts\// : /^\/posts\//).test(h))) errors.push(`${where} recent posts ${s.recent.join(' ')}`);
       const other = zh ? { href: '/', lang: 'en' } : { href: '/zh/', lang: 'zh-CN' };
       if (!s.other || s.other.href !== other.href || s.other.lang !== other.lang || !s.other.visible) errors.push(`${where} other-language link ${JSON.stringify(s.other)}`);

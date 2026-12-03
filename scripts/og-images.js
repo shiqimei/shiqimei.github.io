@@ -184,7 +184,7 @@ ${hero}
 // hash only, so adding it changed no other card.
 const ZH_SITE = {
   title: read('scripts/build.js').match(/heroTitle: '([^']*)'/)[1],
-  sub: '石琦记下把工作交给机器、同时让人始终掌控的心得。',
+  sub: '世祺记下把工作交给机器、同时让人始终掌控的心得。',
 };
 const ZH_SITE_STYLE = `
 :lang(zh) .sub { font-family: 'Inter', '${ZH_FONT_FAMILY}', sans-serif; }
