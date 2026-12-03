@@ -19,7 +19,6 @@
   // Initialize search
   function init() {
     createModal();
-    buildIndex();
     bindEvents();
   }
 
@@ -81,8 +80,13 @@
       });
   }
 
-  // Build search index from global JSON file
+  // Build search index from global JSON file. Fetched when the palette opens (or the pointer
+  // reaches the search button), not at load: on a phone it would otherwise compete with the
+  // first screen (BLO-36). Results already shown are redrawn when it arrives.
+  let indexState = 'idle'; // idle | loading | ready | error
   function buildIndex() {
+    if (indexState === 'loading' || indexState === 'ready') return;
+    indexState = 'loading';
     // Determine base path (handle posts/ subdirectory)
     const basePath = '/';
 
@@ -104,8 +108,19 @@
             url: basePath + (zh && item.zhUrl ? item.zhUrl : item.url)
           });
         });
+        indexState = 'ready';
+        if (modal.classList.contains('active')) search();
       })
-      .catch(err => console.error('Failed to load search index:', err));
+      .catch(err => {
+        indexState = 'error';
+        console.error('Failed to load search index:', err);
+      });
+  }
+
+  // Both files a moment before the palette opens
+  function warmUp() {
+    buildIndex();
+    loadBodies();
   }
 
   // Bind keyboard and click events
@@ -138,8 +153,8 @@
         openModal();
       });
       // Warm up the full-text file a moment before a click
-      searchBtn.addEventListener('pointerenter', loadBodies, { once: true });
-      searchBtn.addEventListener('focus', loadBodies, { once: true });
+      searchBtn.addEventListener('pointerenter', warmUp, { once: true });
+      searchBtn.addEventListener('focus', warmUp, { once: true });
     }
   }
 
@@ -148,7 +163,7 @@
     modal.classList.add('active');
     input.value = '';
     input.focus();
-    loadBodies();
+    warmUp();
     renderResults(searchIndex);
     setStatus('');
     document.body.style.overflow = 'hidden';
@@ -212,7 +227,8 @@
   // Render results with highlighting
   function renderResults(items, query = '') {
     if (items.length === 0) {
-      results.innerHTML = `<div class="search-empty">${text.empty}</div>`;
+      // Nothing yet while the index is still on its way (it is redrawn when it arrives)
+      results.innerHTML = indexState === 'loading' ? '' : `<div class="search-empty">${text.empty}</div>`;
       return;
     }
 

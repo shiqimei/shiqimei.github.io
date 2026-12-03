@@ -7,8 +7,8 @@
   <script>(function(){if(/^\/zh(\/|$)/.test(location.pathname)||/[?&]lang=zh(&|$)/.test(location.search)){var d=document.documentElement;d.lang='zh-CN';d.setAttribute('data-lang','zh');document.title="找不到这个页面 - Shiqi Mei"}})();</script>
   <meta name="robots" content="noindex">
   <link rel="icon" type="image/png" href="/favicon.png">
-  <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/source-serif-4-latin-core.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin-core.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
   <style>
     .not-found .hero { padding-bottom: 32px; }
@@ -114,6 +114,6 @@ if(!best)return;
 var a=document.createElement('a'),box=document.getElementById('nfSuggest');a.href='/'+(zh&&best.zhUrl?best.zhUrl:best.url);a.textContent=zh&&best.zhTitle?best.zhTitle:best.title;
 if(zh&&!best.zhTitle)a.lang='en';
 box.textContent=zh?'你是不是要找：':'Were you looking for ';box.appendChild(a);box.appendChild(document.createTextNode(zh?'？':'?'));box.hidden=false}).catch(function(){})})();</script>
-  <script src="/js/search.js"></script>
+  <script src="/js/search.js" defer></script>
 </body>
 </html>

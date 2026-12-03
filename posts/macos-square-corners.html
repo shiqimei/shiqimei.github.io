@@ -36,8 +36,8 @@
   <meta name="twitter:image:alt" content="Removing Rounded Corners and Window Borders on macOS">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://shiqimei.github.io/posts/macos-square-corners#article","mainEntityOfPage":"https://shiqimei.github.io/posts/macos-square-corners","url":"https://shiqimei.github.io/posts/macos-square-corners","headline":"Removing Rounded Corners and Window Borders on macOS","description":"A deep dive into modifying macOS system assets to achieve square window corners and remove the 1px window border.","datePublished":"2026-01-03","inLanguage":"en","author":{"@type":"Person","@id":"https://shiqimei.github.io/#person","name":"Shiqi Mei","url":"https://shiqimei.github.io/"},"isPartOf":{"@id":"https://shiqimei.github.io/#website"},"workTranslation":{"@type":"BlogPosting","@id":"https://shiqimei.github.io/zh/posts/macos-square-corners#article","inLanguage":"zh-CN","url":"https://shiqimei.github.io/zh/posts/macos-square-corners"}}</script>
   <link rel="icon" type="image/png" href="/favicon.png">
-  <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/source-serif-4-latin-core.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin-core.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="alternate" type="application/rss+xml" hreflang="en" title="Shiqi Mei (English)" href="/feed.xml">
   <link rel="alternate" type="application/rss+xml" hreflang="zh" title="Shiqi Mei（中文）" href="/zh/feed.xml">
@@ -74,7 +74,7 @@
       </header>
 
       <div class="post-content">
-        <img src="/images/macos-square-corners.webp" alt="macOS window with square corners" class="post-hero" width="1325" height="834" fetchpriority="high" decoding="async">
+        <img src="/images/macos-square-corners.webp" srcset="/images/macos-square-corners-761.webp 761w, /images/macos-square-corners.webp 1325w" sizes="(min-width: 740px) 700px, calc(100vw - 40px)" alt="macOS window with square corners" class="post-hero" width="1325" height="834" fetchpriority="high" decoding="async">
 
 <div class="lang-en" lang="en">
 <p>macOS has a distinctive look with its rounded window corners and subtle 1px window border. While aesthetically pleasing for most users, some prefer a sharper, more utilitarian appearance—especially when using terminal emulators like WezTerm with dark themes.</p>
@@ -245,7 +245,7 @@
     </footer>
   </div>
   <script src="/js/copy-code.js" defer></script>
-  <script src="/js/search.js"></script>
+  <script src="/js/search.js" defer></script>
   <script>
     // Let readers open diagrams full size (wide figures get small on phones)
     document.querySelectorAll('.post-content img').forEach(function (img) {

@@ -1,7 +1,8 @@
 name: Lighthouse
 
 # Mobile Lighthouse (performance only) on the committed site, served locally: English and Chinese
-# home and two image-heavy posts, 3 runs each, the median score must be at least 95.
+# home, three posts with SVG figures (incl. the one with the most) and the heaviest photo hero,
+# 3 runs each, the median score must be at least 95.
 on:
   push:
     branches: [main]

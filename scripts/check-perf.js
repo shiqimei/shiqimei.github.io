@@ -10,6 +10,10 @@
 //     (each language has its own page, so only that language's images are on it)
 //   - no third-party scripts, styles, fonts or modules (Google Fonts, esm.sh, CDNs), no CSS @import,
 //     no blocking <script> in <head>; every @font-face uses font-display: swap; preloaded fonts exist
+//   - the Latin fonts every page needs first come as small "core" files (BLO-36, made by
+//     scripts/subset-fonts.py): each @font-face of the full file is followed by one for its core
+//     file, and pages preload the core files. A page using a Latin character the core files lack
+//     is only warned about (it then also loads the full file): run the script again
 //   - favicon is a small local file
 //   - large photos (wider than 1600px or over 300 KB) have a srcset with a same-shape smaller copy
 //   - per page budget: first-load requests and bytes (HTML/CSS/JS gzipped as Pages serves them,
@@ -106,8 +110,35 @@ function langRanges(html) {
   return ranges;
 }
 
+// Latin fonts with a core copy (BLO-36), and the characters the core copies have
+const CORE_FONTS = ['source-serif-4-latin', 'source-serif-4-latin-italic', 'inter-latin'];
+const coreChars = new Set();
+const fullLatinChars = new Set();
+const latinGaps = new Map(); // character -> pages using it that the core files do not cover
+function rangeChars(range, into) {
+  for (const part of range.split(',')) {
+    const [a, b] = part.trim().slice(2).split('-').map(h => parseInt(h, 16));
+    for (let c = a; c <= (b || a); c++) into.add(c);
+  }
+}
+
 function checkSiteWide() {
   const css = read('css/style.css').toString('utf-8');
+  const faces = [...css.matchAll(/@font-face\s*{[^}]*}/g)].map(m => m[0]);
+  for (const name of CORE_FONTS) {
+    faces.forEach((face, i) => {
+      if (!face.includes(`/fonts/${name}.woff2)`)) return;
+      const next = faces[i + 1] || '';
+      const range = (next.match(/unicode-range:\s*([^;]+);/) || [])[1];
+      const same = d => (face.match(new RegExp(`${d}:\\s*([^;]+);`)) || [])[1] === (next.match(new RegExp(`${d}:\\s*([^;]+);`)) || [])[1];
+      if (!next.includes(`/fonts/${name}-core.woff2)`) || !range || !['font-family', 'font-style', 'font-weight'].every(same)) {
+        fail('css/style.css', `the @font-face for fonts/${name}.woff2 is not followed by the same face for fonts/${name}-core.woff2 (run python3 scripts/subset-fonts.py)`);
+        return;
+      }
+      rangeChars(range, coreChars);
+      rangeChars(face.match(/unicode-range:\s*([^;]+);/)[1], fullLatinChars);
+    });
+  }
   if (/@import/i.test(css)) fail('css/style.css', 'has @import (render-blocking request chain); self-host and inline instead');
   for (const [, url] of css.matchAll(/url\(\s*['"]?([^'")]+)/g)) {
     if (isExternal(url)) fail('css/style.css', `loads ${url} from another site`);
@@ -154,6 +185,18 @@ function checkSearchFiles(pageList) {
 function checkPage(page) {
   const html = blankComments(read(page).toString('utf-8')); // an <img> in a comment is never loaded (BLO-28)
   if (/http-equiv="refresh"/i.test(html)) return null; // moved-post redirect stub
+  // Latin characters the core font files lack (the page then also loads a full file)
+  const NAMED = { amp: 38, lt: 60, gt: 62, quot: 34, apos: 39, nbsp: 160 };
+  const text = html.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => {
+    const c = e[0] === '#' ? parseInt(e[1].toLowerCase() === 'x' ? e.slice(2) : e.slice(1), e[1].toLowerCase() === 'x' ? 16 : 10) : NAMED[e.toLowerCase()];
+    return c ? String.fromCodePoint(c) : m;
+  });
+  for (const ch of new Set(text)) {
+    const c = ch.codePointAt(0);
+    if (c < 0x20 || !fullLatinChars.has(c) || coreChars.has(c)) continue;
+    if (!latinGaps.has(ch)) latinGaps.set(ch, []);
+    latinGaps.get(ch).push(page);
+  }
   const head = (html.match(/<head>([\s\S]*?)<\/head>/i) || [, ''])[1];
   const firstLoad = [{ what: page, bytes: gz(read(page)) }];
   const add = (rel, compress, image = false) => {
@@ -189,6 +232,7 @@ function checkPage(page) {
     }
     const file = localPath(href, page);
     if (/stylesheet|preload|modulepreload/.test(rel)) {
+      if (file && CORE_FONTS.some(n => file === `fonts/${n}.woff2`)) fail(page, `preloads the full ${file}: preload its -core.woff2 copy (BLO-36)`);
       if (!file || !exists(file)) fail(page, `<link rel="${rel}"> to missing file ${href}`);
       else add(file, !/\.woff2?$/.test(file));
     }
@@ -311,6 +355,11 @@ if (REPORT) {
 }
 if (REPORT) for (const [f, raw, n] of searchFiles) console.log(f.padEnd(64), `${kb(raw)} (${kb(n)} gzipped)`);
 for (const e of errors) console.error(e);
+for (const [ch, where] of latinGaps) {
+  console.warn(`warning: U+${ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')} "${ch}" is not in the core Latin font files, so ` +
+    `${where.length} page(s) also load a full font file (${where.slice(0, 3).join(', ')}${where.length > 3 ? ', ...' : ''}). ` +
+    'Run python3 scripts/subset-fonts.py (needs fonttools), then npm run build');
+}
 const max = k => Math.max(...results.map(r => r[k]));
 console.log(`\nPage speed: ${results.length} pages, ${errors.length} problem(s). Largest: ${max('requests')} first-load requests ` +
   `(budget ${BUDGET.firstLoadRequests}), ${kb(max('firstLoadBytes'))} first load without images (budget ${kb(BUDGET.firstLoadBytes)}), ` +

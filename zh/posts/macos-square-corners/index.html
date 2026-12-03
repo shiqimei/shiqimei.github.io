@@ -36,8 +36,8 @@
   <meta name="twitter:image:alt" content="去掉 macOS 的窗口圆角和边框">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://shiqimei.github.io/zh/posts/macos-square-corners#article","mainEntityOfPage":"https://shiqimei.github.io/zh/posts/macos-square-corners","url":"https://shiqimei.github.io/zh/posts/macos-square-corners","headline":"去掉 macOS 的窗口圆角和边框","datePublished":"2026-01-03","inLanguage":"zh-CN","author":{"@type":"Person","@id":"https://shiqimei.github.io/#person","name":"Shiqi Mei","url":"https://shiqimei.github.io/"},"isPartOf":{"@id":"https://shiqimei.github.io/#website"},"translationOfWork":{"@type":"BlogPosting","@id":"https://shiqimei.github.io/posts/macos-square-corners#article","inLanguage":"en","url":"https://shiqimei.github.io/posts/macos-square-corners"}}</script>
   <link rel="icon" type="image/png" href="/favicon.png">
-  <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/source-serif-4-latin-core.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin-core.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="alternate" type="application/rss+xml" hreflang="en" title="Shiqi Mei (English)" href="/feed.xml">
   <link rel="alternate" type="application/rss+xml" hreflang="zh" title="Shiqi Mei（中文）" href="/zh/feed.xml">
@@ -74,7 +74,7 @@
       </header>
 
       <div class="post-content">
-        <img src="/images/macos-square-corners.webp" alt="直角窗口的 macOS" class="post-hero" width="1325" height="834" fetchpriority="high" decoding="async">
+        <img src="/images/macos-square-corners.webp" srcset="/images/macos-square-corners-761.webp 761w, /images/macos-square-corners.webp 1325w" sizes="(min-width: 740px) 700px, calc(100vw - 40px)" alt="直角窗口的 macOS" class="post-hero" width="1325" height="834" fetchpriority="high" decoding="async">
 
 <div class="lang-zh" lang="zh-CN">
 <p>macOS 以其圆角窗口和微妙的 1px 窗口边框著称。虽然对大多数用户来说这很美观，但有些人更喜欢更锐利、更实用的外观——尤其是在使用 WezTerm 等深色主题终端模拟器时。</p>
@@ -245,7 +245,7 @@
     </footer>
   </div>
   <script src="/js/copy-code.js" defer></script>
-  <script src="/js/search.js"></script>
+  <script src="/js/search.js" defer></script>
   <script>
     // Let readers open diagrams full size (wide figures get small on phones)
     document.querySelectorAll('.post-content img').forEach(function (img) {

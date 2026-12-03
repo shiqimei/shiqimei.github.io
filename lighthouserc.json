@@ -7,6 +7,8 @@
         "http://localhost/zh/index.html",
         "http://localhost/zh/posts/rag-architectures-overview.html",
         "http://localhost/posts/the-living-kernel.html",
+        "http://localhost/posts/rag-architectures-overview.html",
+        "http://localhost/posts/tech-company-going-global-guide.html",
         "http://localhost/404.html"
       ],
       "numberOfRuns": 3,
