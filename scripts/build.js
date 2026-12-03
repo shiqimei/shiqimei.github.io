@@ -10,7 +10,7 @@ import { COMMENT } from './html-comments.js';
 import { TOPICS, TOPIC_UI, topicName } from './topics.js';
 import { fitSentences } from './share-text.js';
 import { secureSite } from './security.js';
-import { addHeadingIds, addSectionLinks, countWords, needsToc, tocBlock } from './toc.js';
+import { addHeadingIds, addSectionLinks, countWords, needsToc, pairSections, tocBlock } from './toc.js';
 import { readingMinutes, readingLabel, updatedLabel } from './reading-time.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -665,6 +665,10 @@ function generatePosts(posts) {
     const enContent = addHeadingIds(bilingual ? post.htmlByLang.en : post.html, reservedIds);
     const hasToc = needsToc(enContent.headings, countWords(enContent.html));
     if (hasToc) withToc.push(post.slug);
+    const zhContent = bilingual ? addHeadingIds(post.htmlByLang.zh, reservedIds) : null;
+    // Each heading's counterpart on the other page, for the language switch (BLO-54, scripts/toc.js pairSections)
+    const pairs = bilingual ? pairSections(post.slug, { en: enContent.headings, zh: zhContent.headings }) : null;
+    for (const p of pairs?.problems || []) console.warn(`warning: ${post.slug}: ${p}`);
     for (const lang of bilingual ? ['en', 'zh'] : ['en']) {
       const url = postUrl(post, lang);
       const title = escapeAttribute(postTitle(post, lang));
@@ -684,8 +688,9 @@ function generatePosts(posts) {
         alternateLocale: bilingual ? LANG_INFO[otherLang(lang)].ogLocale : null,
         image: postOgImage(post, lang),
       }) + postJsonLd(post, url, lang);
-      const { html: withIds, headings } = lang === 'en' ? enContent : addHeadingIds(post.htmlByLang[lang], reservedIds);
-      let content = resolveSharedAlts(addSectionLinks(withIds, lang), lang);
+      const { html: withIds, headings } = lang === 'en' ? enContent : zhContent;
+      const sectionPairs = pairs && !pairs.problems.length ? pairs[lang] : null;
+      let content = resolveSharedAlts(addSectionLinks(withIds, lang, sectionPairs), lang);
       if (lang === 'zh') content = localizePostLinks(content, zhSlugs);
       (post.feedHtml ||= {})[lang] = content; // the feeds' full text starts from here (feedContent)
       const toc = hasToc && headings.length ? tocBlock(headings, lang) : '';

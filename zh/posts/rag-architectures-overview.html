@@ -155,9 +155,9 @@
 <div class="lang-zh" lang="zh-CN">
 <p>检索增强生成（RAG）已成为将LLM响应锚定于外部知识的默认架构。根据Forrester 2025年的分析，RAG现已成为企业知识助手的标准方案。但RAG并非铁板一块——它已经历了显著的演进。</p>
 <p>在这篇文章中，我将介绍三种不同的方法：传统RAG、GraphRAG和LightRAG。我们将探讨每种方法的工作原理、适用场景，以及生产环境中真正面临的权衡。</p>
-<div class="section-heading section-h2"><h2 id="1-问题空间">1. 问题空间</h2><a class="section-link" href="#1-问题空间" aria-label="本节链接：1. 问题空间" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="1-问题空间">1. 问题空间</h2><a class="section-link" href="#1-问题空间" aria-label="本节链接：1. 问题空间" title="复制本节链接" data-pair="1-the-problem-space"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>大型语言模型有根本性局限：幻觉、知识截止日期、有限的上下文窗口。RAG通过在查询时检索相关信息并注入提示来解决这些问题。</p>
-<div class="section-heading section-h3"><h3 id="演进历程">演进历程</h3><a class="section-link" href="#演进历程" aria-label="本节链接：演进历程" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="演进历程">演进历程</h3><a class="section-link" href="#演进历程" aria-label="本节链接：演进历程" title="复制本节链接" data-pair="the-evolution"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>RAG经历了几代发展：</p>
 <ol>
 <li><strong>朴素RAG</strong>（2020-2022）：简单的分块检索</li>
@@ -165,7 +165,7 @@
 <li><strong>模块化RAG</strong>（2023-2024）：可组合的流水线、路由</li>
 <li><strong>图RAG</strong>（2024至今）：知识图谱与检索的结合</li>
 </ol>
-<div class="section-heading section-h3"><h3 id="核心挑战">核心挑战</h3><a class="section-link" href="#核心挑战" aria-label="本节链接：核心挑战" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="核心挑战">核心挑战</h3><a class="section-link" href="#核心挑战" aria-label="本节链接：核心挑战" title="复制本节链接" data-pair="the-challenge"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>平衡四个相互竞争的关切：</p>
 <ul>
 <li><strong>准确性</strong>：系统能否检索到正确信息？</li>
@@ -174,11 +174,11 @@
 <li><strong>可维护性</strong>：知识库更新有多容易？</li>
 </ul>
 <p>不同的RAG架构在这些维度上做出不同的权衡。</p>
-<div class="section-heading section-h2"><h2 id="2-传统rag">2. 传统RAG</h2><a class="section-link" href="#2-传统rag" aria-label="本节链接：2. 传统RAG" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="2-传统rag">2. 传统RAG</h2><a class="section-link" href="#2-传统rag" aria-label="本节链接：2. 传统RAG" title="复制本节链接" data-pair="2-traditional-rag"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>原始RAG架构遵循线性流水线。</p>
 <a class="figure-link" href="/images/rag-figures/traditional-rag-pipeline.svg" aria-label="全屏查看：传统 RAG 是一条直线：文档切块、向量化后存进向量库，查询时按相似度取前 k 块交给 LLM 生成答案。块与块之间的关系看不到，只能单跳。"><img class="on-paper" src="/images/rag-figures/traditional-rag-pipeline.svg" alt="传统 RAG 是一条直线：文档切块、向量化后存进向量库，查询时按相似度取前 k 块交给 LLM 生成答案。块与块之间的关系看不到，只能单跳。" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="200" loading="lazy" decoding="async"></a>
 
-<div class="section-heading section-h3"><h3 id="处理流程">处理流程</h3><a class="section-link" href="#处理流程" aria-label="本节链接：处理流程" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="处理流程">处理流程</h3><a class="section-link" href="#处理流程" aria-label="本节链接：处理流程" title="复制本节链接" data-pair="processing-pipeline"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <ol>
 <li><strong>文档加载</strong>：摄入原始文档（PDF、HTML、TXT）</li>
 <li><strong>分块</strong>：切分为片段（100-500 tokens）<ul>
@@ -194,14 +194,14 @@
 <li><strong>增强</strong>：将检索到的上下文注入提示</li>
 <li><strong>生成</strong>：LLM根据检索到的上下文生成响应</li>
 </ol>
-<div class="section-heading section-h3"><h3 id="优势">优势</h3><a class="section-link" href="#优势" aria-label="本节链接：优势" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="优势">优势</h3><a class="section-link" href="#优势" aria-label="本节链接：优势" title="复制本节链接" data-pair="strengths"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <ul>
 <li>实现和调试简单</li>
 <li>低延迟（~120ms）</li>
 <li>成熟的生态系统和丰富的工具</li>
 <li>对简单查询性价比高</li>
 </ul>
-<div class="section-heading section-h3"><h3 id="劣势">劣势</h3><a class="section-link" href="#劣势" aria-label="本节链接：劣势" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="劣势">劣势</h3><a class="section-link" href="#劣势" aria-label="本节链接：劣势" title="复制本节链接" data-pair="weaknesses"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <table>
 <thead>
 <tr>
@@ -234,7 +234,7 @@
 <td>相同信息在重叠块中重复</td>
 </tr>
 </tbody></table>
-<div class="section-heading section-h3"><h3 id="传统rag失效的场景">传统RAG失效的场景</h3><a class="section-link" href="#传统rag失效的场景" aria-label="本节链接：传统RAG失效的场景" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="传统rag失效的场景">传统RAG失效的场景</h3><a class="section-link" href="#传统rag失效的场景" aria-label="本节链接：传统RAG失效的场景" title="复制本节链接" data-pair="when-traditional-rag-fails"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>传统RAG在三类查询上会崩溃：</p>
 <ul>
 <li><strong>多跳推理</strong>：“X通过Z与Y有什么关系？”</li>
@@ -242,11 +242,11 @@
 <li><strong>跨文档综合</strong>：“比较所有来源的观点”</li>
 </ul>
 <p>问“这个数据集的主要主题是什么？”传统RAG无法给出好的答案——它只能返回最相似的块，而不能跨所有块进行综合。</p>
-<div class="section-heading section-h2"><h2 id="3-方案一-graphrag">3. 方案一：GraphRAG</h2><a class="section-link" href="#3-方案一-graphrag" aria-label="本节链接：3. 方案一：GraphRAG" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="3-方案一-graphrag">3. 方案一：GraphRAG</h2><a class="section-link" href="#3-方案一-graphrag" aria-label="本节链接：3. 方案一：GraphRAG" title="复制本节链接" data-pair="3-solution-1-graphrag"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>微软研究院于2024年发布GraphRAG来解决这些局限。核心洞察：知识图谱保留了分块所破坏的关系结构。</p>
 <a class="figure-link" href="/images/rag-figures/graphrag-pipeline.svg" aria-label="全屏查看：GraphRAG 的流水线：切块、抽取实体和关系、用 Leiden 算法聚成分层社区、为每个社区写摘要报告，再做全局或局部查询。靠这些社区，它能看清整个数据集里的主题。"><img class="on-paper" src="/images/rag-figures/graphrag-pipeline.svg" alt="GraphRAG 的流水线：切块、抽取实体和关系、用 Leiden 算法聚成分层社区、为每个社区写摘要报告，再做全局或局部查询。靠这些社区，它能看清整个数据集里的主题。" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="320" loading="lazy" decoding="async"></a>
 
-<div class="section-heading section-h3"><h3 id="处理流程-2">处理流程</h3><a class="section-link" href="#处理流程-2" aria-label="本节链接：处理流程" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="处理流程-2">处理流程</h3><a class="section-link" href="#处理流程-2" aria-label="本节链接：处理流程" title="复制本节链接" data-pair="processing-pipeline-2"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p><strong>阶段1：分块</strong>
 文档分割，类似传统RAG，但使用更小的块以提高实体提取准确性。</p>
 <p><strong>阶段2：实体与关系提取</strong>
@@ -257,7 +257,7 @@ LLM从每个块中提取实体（节点）和关系（边）。输出：知识�
 LLM为每个社区生成多层次的摘要报告，从细粒度到高层主题。</p>
 <p><strong>阶段5：查询处理</strong>
 根据查询类型有两种不同模式。</p>
-<div class="section-heading section-h3"><h3 id="查询模式">查询模式</h3><a class="section-link" href="#查询模式" aria-label="本节链接：查询模式" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="查询模式">查询模式</h3><a class="section-link" href="#查询模式" aria-label="本节链接：查询模式" title="复制本节链接" data-pair="query-modes"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <a class="figure-link" href="/images/rag-figures/graphrag-query-modes.svg" aria-label="全屏查看：GraphRAG 的两种查询模式：全局搜索对所有社区摘要做 map-reduce，回答关于整个数据集的问题（约 61 万 token、上百次 API 调用）；局部搜索先找相关实体再向邻居扩展，回答多跳问题，便宜一些但仍不低。"><img class="on-paper" src="/images/rag-figures/graphrag-query-modes.svg" alt="GraphRAG 的两种查询模式：全局搜索对所有社区摘要做 map-reduce，回答关于整个数据集的问题（约 61 万 token、上百次 API 调用）；局部搜索先找相关实体再向邻居扩展，回答多跳问题，便宜一些但仍不低。" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="400" loading="lazy" decoding="async"></a>
 
 <p><strong>全局搜索</strong>处理关于整个数据集的整体性问题：</p>
@@ -277,7 +277,7 @@ LLM为每个社区生成多层次的摘要报告，从细粒度到高层主题�
 </ol>
 <p>示例：“Scrooge的主要关系是什么？”</p>
 <p>成本：比全局低，但仍然显著</p>
-<div class="section-heading section-h3"><h3 id="权衡">权衡</h3><a class="section-link" href="#权衡" aria-label="本节链接：权衡" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="权衡">权衡</h3><a class="section-link" href="#权衡" aria-label="本节链接：权衡" title="复制本节链接" data-pair="trade-offs"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p><strong>优势：</strong></p>
 <ul>
 <li>深度关系理解</li>
@@ -294,20 +294,20 @@ LLM为每个社区生成多层次的摘要报告，从细粒度到高层主题�
 <li>更新需要完全重建</li>
 <li>基础设施复杂</li>
 </ul>
-<div class="section-heading section-h2"><h2 id="4-方案二-lightrag">4. 方案二：LightRAG</h2><a class="section-link" href="#4-方案二-lightrag" aria-label="本节链接：4. 方案二：LightRAG" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="4-方案二-lightrag">4. 方案二：LightRAG</h2><a class="section-link" href="#4-方案二-lightrag" aria-label="本节链接：4. 方案二：LightRAG" title="复制本节链接" data-pair="4-solution-2-lightrag"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>2024年10月，香港大学的研究人员发布了LightRAG，专门解决GraphRAG的成本和更新局限。</p>
 <a class="figure-link" href="/images/rag-figures/lightrag-pipeline.svg" aria-label="全屏查看：LightRAG 的流水线：建索引时用 LLM 从每块抽取实体和关系，存进键值、向量、图三种存储；查询时只用向量和图检索，再调用一次 LLM 生成，约 100 个 token，GraphRAG 要 61 万。"><img class="on-paper" src="/images/rag-figures/lightrag-pipeline.svg" alt="LightRAG 的流水线：建索引时用 LLM 从每块抽取实体和关系，存进键值、向量、图三种存储；查询时只用向量和图检索，再调用一次 LLM 生成，约 100 个 token，GraphRAG 要 61 万。" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="420" loading="lazy" decoding="async"></a>
 
-<div class="section-heading section-h3"><h3 id="核心方法">核心方法</h3><a class="section-link" href="#核心方法" aria-label="本节链接：核心方法" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="核心方法">核心方法</h3><a class="section-link" href="#核心方法" aria-label="本节链接：核心方法" title="复制本节链接" data-pair="core-approach"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>LightRAG使用双层键值对将知识图谱与向量检索相结合。这实现了快速、低成本的检索，无需昂贵的社区聚类。</p>
-<div class="section-heading section-h3"><h3 id="关键特性">关键特性</h3><a class="section-link" href="#关键特性" aria-label="本节链接：关键特性" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="关键特性">关键特性</h3><a class="section-link" href="#关键特性" aria-label="本节链接：关键特性" title="复制本节链接" data-pair="key-features"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <ol>
 <li>双层检索（低层+高层）</li>
 <li>查询时基于向量搜索</li>
 <li>增量更新（仅追加）</li>
 <li><strong>每次查询减少6000倍tokens</strong></li>
 </ol>
-<div class="section-heading section-h3"><h3 id="处理流程-3">处理流程</h3><a class="section-link" href="#处理流程-3" aria-label="本节链接：处理流程" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="处理流程-3">处理流程</h3><a class="section-link" href="#处理流程-3" aria-label="本节链接：处理流程" title="复制本节链接" data-pair="processing-pipeline-3"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p><strong>阶段1：实体与关系提取</strong>
 每块一次LLM调用，类似GraphRAG。提取实体和关系。</p>
 <p><strong>阶段2：双层键值索引</strong>
@@ -320,7 +320,7 @@ LLM为每个实体/关系生成键：</p>
 实体和关系描述被嵌入并存储在轻量级向量数据库中。</p>
 <p><strong>阶段4：查询处理</strong>
 向量搜索检索相关实体/关系。检索阶段不需要LLM，最终答案生成仅需一次LLM调用。</p>
-<div class="section-heading section-h3"><h3 id="双层检索">双层检索</h3><a class="section-link" href="#双层检索" aria-label="本节链接：双层检索" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="双层检索">双层检索</h3><a class="section-link" href="#双层检索" aria-label="本节链接：双层检索" title="复制本节链接" data-pair="dual-level-retrieval"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <a class="figure-link" href="/images/rag-figures/lightrag-dual-level.svg" aria-label="全屏查看：LightRAG 的双层检索：低层按关键词匹配一跳内的直接关系，给出精确事实（谁是特斯拉的 CEO？）；高层按语义扩展两到三跳，给出整体背景（电动车产业如何影响气候？）。两层都只用向量检索。"><img class="on-paper" src="/images/rag-figures/lightrag-dual-level.svg" alt="LightRAG 的双层检索：低层按关键词匹配一跳内的直接关系，给出精确事实（谁是特斯拉的 CEO？）；高层按语义扩展两到三跳，给出整体背景（电动车产业如何影响气候？）。两层都只用向量检索。" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="420" loading="lazy" decoding="async"></a>
 
 <p><strong>低层检索（精确）</strong></p>
@@ -374,7 +374,7 @@ LLM为每个实体/关系生成键：</p>
 </tr>
 </tbody></table>
 <p><strong>混合模式</strong>结合两者以平衡精确度和上下文。</p>
-<div class="section-heading section-h3"><h3 id="技术实现细节">技术实现细节</h3><a class="section-link" href="#技术实现细节" aria-label="本节链接：技术实现细节" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="技术实现细节">技术实现细节</h3><a class="section-link" href="#技术实现细节" aria-label="本节链接：技术实现细节" title="复制本节链接" data-pair="technical-deep-dive-2"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p><strong>三种存储后端：</strong></p>
 <p>LightRAG采用可插拔的存储架构，包含三种不同的后端：</p>
 <table>
@@ -461,7 +461,7 @@ LLM为每个实体/关系生成键：</p>
 <li>每个实体追踪源ID（FIFO限制：300个块）</li>
 <li>无需图重建</li>
 </ul>
-<div class="section-heading section-h3"><h3 id="为何lightrag仍需要图存储">为何LightRAG仍需要图存储</h3><a class="section-link" href="#为何lightrag仍需要图存储" aria-label="本节链接：为何LightRAG仍需要图存储" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="为何lightrag仍需要图存储">为何LightRAG仍需要图存储</h3><a class="section-link" href="#为何lightrag仍需要图存储" aria-label="本节链接：为何LightRAG仍需要图存储" title="复制本节链接" data-pair="why-lightrag-still-has-graph-storage"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>如果LightRAG不使用社区检测，为什么还需要图？</p>
 <p><strong>不同用途：局部遍历 vs 全局分析</strong></p>
 <table>
@@ -521,11 +521,11 @@ LLM为每个实体/关系生成键：</p>
 <li>局部1跳扩展对大多数查询已足够</li>
 <li>避免了维护社区结构的O(n)重建成本</li>
 </ul>
-<div class="section-heading section-h3"><h3 id="重要澄清">重要澄清</h3><a class="section-link" href="#重要澄清" aria-label="本节链接：重要澄清" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="重要澄清">重要澄清</h3><a class="section-link" href="#重要澄清" aria-label="本节链接：重要澄清" title="复制本节链接" data-pair="important-clarification"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>索引仍然需要LLM调用，类似GraphRAG。6000倍的节省完全在<strong>查询阶段</strong>，而非索引阶段。这个区别很重要，因为查询成本随每次用户交互而累积。</p>
-<div class="section-heading section-h2"><h2 id="5-graphrag为何昂贵-以及lightrag如何解决">5. GraphRAG为何昂贵（以及LightRAG如何解决）</h2><a class="section-link" href="#5-graphrag为何昂贵-以及lightrag如何解决" aria-label="本节链接：5. GraphRAG为何昂贵（以及LightRAG如何解决）" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="5-graphrag为何昂贵-以及lightrag如何解决">5. GraphRAG为何昂贵（以及LightRAG如何解决）</h2><a class="section-link" href="#5-graphrag为何昂贵-以及lightrag如何解决" aria-label="本节链接：5. GraphRAG为何昂贵（以及LightRAG如何解决）" title="复制本节链接" data-pair="5-why-graphrag-is-expensive-and-how-lightrag-fixes-it"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>理解架构差异是选择正确方案的关键。</p>
-<div class="section-heading section-h3"><h3 id="graphrag的两个问题">GraphRAG的两个问题</h3><a class="section-link" href="#graphrag的两个问题" aria-label="本节链接：GraphRAG的两个问题" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="graphrag的两个问题">GraphRAG的两个问题</h3><a class="section-link" href="#graphrag的两个问题" aria-label="本节链接：GraphRAG的两个问题" title="复制本节链接" data-pair="graphrags-two-problems"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p><strong>问题1：更新需要完全重建</strong></p>
 <p>GraphRAG使用Leiden算法将实体聚类为层次化社区。每个社区都有LLM生成的摘要。当新文档到达时：</p>
 <ol>
@@ -544,7 +544,7 @@ LLM为每个实体/关系生成键：</p>
 <li>数百个社区 = 数百次API调用</li>
 </ol>
 <p>这就是为什么全局搜索每次查询消耗~610K tokens。</p>
-<div class="section-heading section-h3"><h3 id="lightrag的关键优化">LightRAG的关键优化</h3><a class="section-link" href="#lightrag的关键优化" aria-label="本节链接：LightRAG的关键优化" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="lightrag的关键优化">LightRAG的关键优化</h3><a class="section-link" href="#lightrag的关键优化" aria-label="本节链接：LightRAG的关键优化" title="复制本节链接" data-pair="lightrags-key-optimizations"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <table>
 <thead>
 <tr>
@@ -596,10 +596,10 @@ LLM为每个实体/关系生成键：</p>
 <li><strong>~100 tokens</strong>检索成本代替~610K</li>
 </ul>
 <p>权衡：LightRAG无法像GraphRAG那样有效回答“整个语料库中存在什么模式？”，但以0.01%的成本处理99%的查询。</p>
-<div class="section-heading section-h2"><h2 id="6-对比分析">6. 对比分析</h2><a class="section-link" href="#6-对比分析" aria-label="本节链接：6. 对比分析" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="6-对比分析">6. 对比分析</h2><a class="section-link" href="#6-对比分析" aria-label="本节链接：6. 对比分析" title="复制本节链接" data-pair="6-comparative-analysis"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <a class="figure-link" href="/images/rag-figures/architecture-comparison.svg" aria-label="全屏查看：三种架构并排对比：传统 RAG 从扁平的分块经向量库到一次 LLM 调用；GraphRAG 构建实体、关系和分层社区，用多次 LLM 调用做 map-reduce（每次查询约 61 万 token）；LightRAG 把实体和关系放进键值索引，双层检索后调用一次 LLM（约 100 token）。"><img class="on-paper" src="/images/rag-figures/architecture-comparison.svg" alt="三种架构并排对比：传统 RAG 从扁平的分块经向量库到一次 LLM 调用；GraphRAG 构建实体、关系和分层社区，用多次 LLM 调用做 map-reduce（每次查询约 61 万 token）；LightRAG 把实体和关系放进键值索引，双层检索后调用一次 LLM（约 100 token）。" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="420" loading="lazy" decoding="async"></a>
 
-<div class="section-heading section-h3"><h3 id="llm使用对比">LLM使用对比</h3><a class="section-link" href="#llm使用对比" aria-label="本节链接：LLM使用对比" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="llm使用对比">LLM使用对比</h3><a class="section-link" href="#llm使用对比" aria-label="本节链接：LLM使用对比" title="复制本节链接" data-pair="llm-usage-comparison"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <a class="figure-link" href="/images/rag-figures/llm-usage-comparison.svg" aria-label="全屏查看：GraphRAG 和 LightRAG 的 LLM 调用花在哪里：抽取和建索引两者差不多；差别全在查询阶段，GraphRAG 约 61 万 token、上百次调用，LightRAG 约 100 token、一次调用。"><img class="on-paper" src="/images/rag-figures/llm-usage-comparison.svg" alt="GraphRAG 和 LightRAG 的 LLM 调用花在哪里：抽取和建索引两者差不多；差别全在查询阶段，GraphRAG 约 61 万 token、上百次调用，LightRAG 约 100 token、一次调用。" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="380" loading="lazy" decoding="async"></a>
 
 <table>
@@ -632,7 +632,7 @@ LLM为每个实体/关系生成键：</p>
 </tr>
 </tbody></table>
 <p>每天1000次查询，token成本是$600 vs $0.10。</p>
-<div class="section-heading section-h3"><h3 id="性能指标">性能指标</h3><a class="section-link" href="#性能指标" aria-label="本节链接：性能指标" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="性能指标">性能指标</h3><a class="section-link" href="#性能指标" aria-label="本节链接：性能指标" title="复制本节链接" data-pair="performance-metrics"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <a class="figure-link" href="/images/rag-figures/performance-comparison.svg" aria-label="全屏查看：GraphRAG 与 LightRAG 每次查询的对比：约 61 万 token 对约 100，上百次 API 调用对一次，LightRAG 响应快约 30%，新数据追加即可、不用重建；GraphRAG 在全局性、社区类问题上仍然更强。"><img class="on-paper" src="/images/rag-figures/performance-comparison.svg" alt="GraphRAG 与 LightRAG 每次查询的对比：约 61 万 token 对约 100，上百次 API 调用对一次，LightRAG 响应快约 30%，新数据追加即可、不用重建；GraphRAG 在全局性、社区类问题上仍然更强。" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="500" loading="lazy" decoding="async"></a>
 
 <table>
@@ -675,7 +675,7 @@ LLM为每个实体/关系生成键：</p>
 <td>中等</td>
 </tr>
 </tbody></table>
-<div class="section-heading section-h3"><h3 id="能力矩阵">能力矩阵</h3><a class="section-link" href="#能力矩阵" aria-label="本节链接：能力矩阵" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="能力矩阵">能力矩阵</h3><a class="section-link" href="#能力矩阵" aria-label="本节链接：能力矩阵" title="复制本节链接" data-pair="capability-matrix"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <table>
 <thead>
 <tr>
@@ -728,10 +728,10 @@ LLM为每个实体/关系生成键：</p>
 <td>优秀</td>
 </tr>
 </tbody></table>
-<div class="section-heading section-h2"><h2 id="7-决策框架">7. 决策框架</h2><a class="section-link" href="#7-决策框架" aria-label="本节链接：7. 决策框架" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="7-决策框架">7. 决策框架</h2><a class="section-link" href="#7-决策框架" aria-label="本节链接：7. 决策框架" title="复制本节链接" data-pair="7-decision-framework"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <a class="figure-link" href="/images/rag-figures/decision-flowchart.svg" aria-label="全屏查看：怎么选 RAG 架构：不需要关系或多跳推理就用传统 RAG；需要的话，每次查询的成本很关键就用 LightRAG；否则需要社区发现就用 GraphRAG，不需要就选折中的 LightRAG。"><img class="on-paper" src="/images/rag-figures/decision-flowchart.svg" alt="怎么选 RAG 架构：不需要关系或多跳推理就用传统 RAG；需要的话，每次查询的成本很关键就用 LightRAG；否则需要社区发现就用 GraphRAG，不需要就选折中的 LightRAG。" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="520" loading="lazy" decoding="async"></a>
 
-<div class="section-heading section-h3"><h3 id="何时选择graphrag">何时选择GraphRAG</h3><a class="section-link" href="#何时选择graphrag" aria-label="本节链接：何时选择GraphRAG" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="何时选择graphrag">何时选择GraphRAG</h3><a class="section-link" href="#何时选择graphrag" aria-label="本节链接：何时选择GraphRAG" title="复制本节链接" data-pair="when-to-choose-graphrag"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <ul>
 <li>预算灵活，可接受更高的单次查询成本</li>
 <li>企业需求需要微软支持</li>
@@ -740,7 +740,7 @@ LLM为每个实体/关系生成键：</p>
 <li>模式和社区发现很有价值</li>
 <li>复杂的多跳推理至关重要</li>
 </ul>
-<div class="section-heading section-h3"><h3 id="何时选择lightrag">何时选择LightRAG</h3><a class="section-link" href="#何时选择lightrag" aria-label="本节链接：何时选择LightRAG" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="何时选择lightrag">何时选择LightRAG</h3><a class="section-link" href="#何时选择lightrag" aria-label="本节链接：何时选择LightRAG" title="复制本节链接" data-pair="when-to-choose-lightrag"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <ul>
 <li>规模化时对成本敏感</li>
 <li>创业/MVP阶段需要快速部署</li>
@@ -749,7 +749,7 @@ LLM为每个实体/关系生成键：</p>
 <li>处理100K+文档</li>
 <li>尝试图RAG概念</li>
 </ul>
-<div class="section-heading section-h3"><h3 id="何时选择传统rag">何时选择传统RAG</h3><a class="section-link" href="#何时选择传统rag" aria-label="本节链接：何时选择传统RAG" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="何时选择传统rag">何时选择传统RAG</h3><a class="section-link" href="#何时选择传统rag" aria-label="本节链接：何时选择传统RAG" title="复制本节链接" data-pair="when-to-choose-traditional-rag"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <ul>
 <li>简单事实查询占主导</li>
 <li>希望最小化基础设施</li>
@@ -757,8 +757,8 @@ LLM为每个实体/关系生成键：</p>
 <li>需要快速原型开发</li>
 <li>不需要关系查询</li>
 </ul>
-<div class="section-heading section-h2"><h2 id="8-实施考虑">8. 实施考虑</h2><a class="section-link" href="#8-实施考虑" aria-label="本节链接：8. 实施考虑" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
-<div class="section-heading section-h3"><h3 id="基础设施需求">基础设施需求</h3><a class="section-link" href="#基础设施需求" aria-label="本节链接：基础设施需求" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="8-实施考虑">8. 实施考虑</h2><a class="section-link" href="#8-实施考虑" aria-label="本节链接：8. 实施考虑" title="复制本节链接" data-pair="8-implementation-considerations"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="基础设施需求">基础设施需求</h3><a class="section-link" href="#基础设施需求" aria-label="本节链接：基础设施需求" title="复制本节链接" data-pair="infrastructure-requirements"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <table>
 <thead>
 <tr>
@@ -793,7 +793,7 @@ LLM为每个实体/关系生成键：</p>
 <td>中等</td>
 </tr>
 </tbody></table>
-<div class="section-heading section-h3"><h3 id="评估指标">评估指标</h3><a class="section-link" href="#评估指标" aria-label="本节链接：评估指标" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="评估指标">评估指标</h3><a class="section-link" href="#评估指标" aria-label="本节链接：评估指标" title="复制本节链接" data-pair="evaluation-metrics"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>在对RAG系统进行基准测试时，需测量：</p>
 <ul>
 <li><strong>忠实度</strong>：答案是否准确反映检索到的上下文？</li>
@@ -802,22 +802,22 @@ LLM为每个实体/关系生成键：</p>
 <li><strong>延迟</strong>：首token时间和总响应时间</li>
 <li><strong>成本</strong>：每次查询消耗的tokens</li>
 </ul>
-<div class="section-heading section-h2"><h2 id="9-未来方向">9. 未来方向</h2><a class="section-link" href="#9-未来方向" aria-label="本节链接：9. 未来方向" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
-<div class="section-heading section-h3"><h3 id="新兴方法-2025">新兴方法（2025）</h3><a class="section-link" href="#新兴方法-2025" aria-label="本节链接：新兴方法（2025）" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="9-未来方向">9. 未来方向</h2><a class="section-link" href="#9-未来方向" aria-label="本节链接：9. 未来方向" title="复制本节链接" data-pair="9-future-directions"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="新兴方法-2025">新兴方法（2025）</h3><a class="section-link" href="#新兴方法-2025" aria-label="本节链接：新兴方法（2025）" title="复制本节链接" data-pair="emerging-approaches-2025"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <ul>
 <li><strong>GFM-RAG</strong>：图基础模型集成</li>
 <li><strong>KET-RAG</strong>：知识增强遍历</li>
 <li><strong>NodeRAG</strong>：以节点为中心的检索优化</li>
 <li><strong>Agentic RAG</strong>：多智能体与RAG编排</li>
 </ul>
-<div class="section-heading section-h3"><h3 id="开放研究问题">开放研究问题</h3><a class="section-link" href="#开放研究问题" aria-label="本节链接：开放研究问题" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="开放研究问题">开放研究问题</h3><a class="section-link" href="#开放研究问题" aria-label="本节链接：开放研究问题" title="复制本节链接" data-pair="open-research-questions"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <ul>
 <li>最优图构建策略</li>
 <li>平衡索引与查询成本</li>
 <li>混合检索机制</li>
 <li>基于查询模式的自动架构选择</li>
 </ul>
-<div class="section-heading section-h2"><h2 id="10-结论">10. 结论</h2><a class="section-link" href="#10-结论" aria-label="本节链接：10. 结论" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="10-结论">10. 结论</h2><a class="section-link" href="#10-结论" aria-label="本节链接：10. 结论" title="复制本节链接" data-pair="10-conclusion"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>RAG不是单一事物。传统RAG提供简洁和速度。GraphRAG以高成本提供深度关系理解。LightRAG在图推理与实用经济性之间取得平衡。</p>
 <p>正确的选择取决于你的约束：</p>
 <table>

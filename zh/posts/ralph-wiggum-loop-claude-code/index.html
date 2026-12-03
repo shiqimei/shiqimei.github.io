@@ -114,7 +114,7 @@
 <p>Huntley 以辛普森一家中的 Ralph Wiggum 命名——那个屡败屡战的孩子。他对这项技术的描述是：Ralph 很擅长建游乐场，但他因为从滑梯上跳下来而回家时满身淤青。于是你调教 Ralph，在滑梯旁放一个牌子写着“滑下来，别跳，看看周围。”最终 Ralph 学会了看牌子，不再摔倒。当 Ralph 满脑子都是牌子时，你就得到了一个不再看起来有缺陷的 Ralph。</p>
 <p>调教的比喻是核心。Huntley 将 Ralph 描述为“在不确定的世界中确定性地犯错”——缺陷是可识别的，可以通过提示工程来解决。每次 Ralph 做错事，Ralph 就被调教——像调吉他一样。</p>
 <p>一个 Y Combinator 黑客松团队测试了 Ralph，一夜之间交付了 6 个仓库。The Register 和 VentureBeat 进行了报道。Huntley 在旧金山向工程师们传授了这个技术；其中一位在下一个合同中使用了它，用 Huntley 的话说，获得了“最疯狂的投资回报率”。</p>
-<div class="section-heading section-h2"><h2 id="安装插件">安装插件</h2><a class="section-link" href="#安装插件" aria-label="本节链接：安装插件" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="安装插件">安装插件</h2><a class="section-link" href="#安装插件" aria-label="本节链接：安装插件" title="复制本节链接" data-pair="installing-the-plugin"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>首先，添加 Anthropic 的插件市场：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">/plugin</span><span style="color:#032F62"> marketplace</span><span style="color:#032F62"> add</span><span style="color:#032F62"> anthropics/claude-code</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
@@ -134,7 +134,7 @@
           <span class="copy-text">复制</span>
         </button>
       </div><p>安装后即可使用三个斜杠命令：<code>/ralph-loop</code>、<code>/cancel-ralph</code> 和 <code>/help</code>。</p>
-<div class="section-heading section-h2"><h2 id="官方插件的工作原理">官方插件的工作原理</h2><a class="section-link" href="#官方插件的工作原理" aria-label="本节链接：官方插件的工作原理" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="官方插件的工作原理">官方插件的工作原理</h2><a class="section-link" href="#官方插件的工作原理" aria-label="本节链接：官方插件的工作原理" title="复制本节链接" data-pair="how-the-official-plugin-works"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Anthropic 工程师 Daisy Hollman 和 Boris Cherny 将这个模式正式化为 Claude Code 插件。插件不使用外部 bash 循环重启进程，而是利用 Claude Code 的 stop hook 机制来阻止会话结束。</p>
 <p>流程如下：用户使用 <code>/ralph-loop</code> 命令加上任务描述和可选的 <code>--max-iterations</code> 标志。命令运行一个设置脚本，在 <code>.claude/ralph-loop.local.md</code> 创建包含提示、迭代计数和最大迭代次数的 YAML 状态文件。然后 Claude 开始处理任务。</p>
 <p>当 Claude 完成一个工作单元并尝试退出时，stop hook 拦截退出。Hook 从 stdin 读取 Claude 的输出，检查是否有 <code>&lt;promise&gt;</code> 标签——这是 Claude 表示所有工作已完成的信号。如果没有找到 promise 且迭代限制未达到，hook 返回退出码 2，阻止退出并重新传入提示。Claude 被唤醒，重新读取状态文件，继续工作。</p>
@@ -151,7 +151,7 @@
           <span class="copy-text">复制</span>
         </button>
       </div><p><code>&lt;promise&gt;</code> 机制是关键的设计选择。Claude 必须在输出中显式声明完成。这防止了过早终止——Claude 不能仅仅停止输出就结束会话，它必须明确表示工作已完成。</p>
-<div class="section-heading section-h2"><h2 id="插件文件结构">插件文件结构</h2><a class="section-link" href="#插件文件结构" aria-label="本节链接：插件文件结构" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="插件文件结构">插件文件结构</h2><a class="section-link" href="#插件文件结构" aria-label="本节链接：插件文件结构" title="复制本节链接" data-pair="plugin-file-structure"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>插件按照 Claude Code 的插件规范组织为三个目录：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>.claude-plugin/</span></span>
 <span class="line"><span>├── commands/</span></span>
@@ -186,7 +186,7 @@
           <span class="copy-text">复制</span>
         </button>
       </div><p>三个斜杠命令控制循环：<code>/ralph-loop</code> 启动循环，<code>/cancel-ralph</code> 删除状态文件让下次退出成功，<code>/help</code> 显示使用文档。</p>
-<div class="section-heading section-h2"><h2 id="stop-hook-决策逻辑">Stop Hook 决策逻辑</h2><a class="section-link" href="#stop-hook-决策逻辑" aria-label="本节链接：Stop Hook 决策逻辑" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="stop-hook-决策逻辑">Stop Hook 决策逻辑</h2><a class="section-link" href="#stop-hook-决策逻辑" aria-label="本节链接：Stop Hook 决策逻辑" title="复制本节链接" data-pair="the-stop-hook-decision-logic"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>stop hook 脚本（<code>stop-hook.sh</code>）在 Claude 每次尝试退出时从 stdin 接收输出。其决策树非常直观：</p>
 <a class="figure-link" href="/images/ralph-wiggum/decision-flowchart.svg" aria-label="全屏查看：stop-hook.sh 的判断逻辑：没有状态文件、输出里有 promise、或达到最大轮数，都以退出码 0 放行；否则以退出码 2 拦下退出，计数加一并重新送入提示。"><img class="on-paper" src="/images/ralph-wiggum/decision-flowchart.svg" alt="stop-hook.sh 的判断逻辑：没有状态文件、输出里有 promise、或达到最大轮数，都以退出码 0 放行；否则以退出码 2 拦下退出，计数加一并重新送入提示。" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="520" loading="lazy" decoding="async"></a>
 
@@ -201,7 +201,7 @@
 </li>
 </ol>
 <p>优雅之处在于退出码的使用。Claude Code 的 hook 系统采用简单的约定：0 表示继续，2 表示阻止。没有 IPC，没有 socket，没有守护进程。只是一个读取 stdin 并返回整数的 shell 脚本。</p>
-<div class="section-heading section-h2"><h2 id="上下文窗口之争">上下文窗口之争</h2><a class="section-link" href="#上下文窗口之争" aria-label="本节链接：上下文窗口之争" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="上下文窗口之争">上下文窗口之争</h2><a class="section-link" href="#上下文窗口之争" aria-label="本节链接：上下文窗口之争" title="复制本节链接" data-pair="the-context-window-debate"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>这是原始 bash 循环与官方插件在架构上分歧的地方，也是社区存在争议的地方。</p>
 <a class="figure-link" href="/images/ralph-wiggum/original-vs-plugin.svg" aria-label="全屏查看：原始的 bash while true 循环每次都启动新进程，只能看到文件和 git 记录；stop hook 插件始终是同一个会话，每次被拦下退出，对话历史就继续累积。"><img class="on-paper" src="/images/ralph-wiggum/original-vs-plugin.svg" alt="原始的 bash while true 循环每次都启动新进程，只能看到文件和 git 记录；stop hook 插件始终是同一个会话，每次被拦下退出，对话历史就继续累积。" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="420" loading="lazy" decoding="async"></a>
 
@@ -244,12 +244,12 @@
 </tr>
 </tbody></table>
 <p>社区分支探索了中间路线。一些实现在保持循环存活的同时定期清除对话历史。另一些使用 bash 循环但配合结构化状态文件，在迭代间保留经验而不携带完整对话上下文。</p>
-<div class="section-heading section-h2"><h2 id="一切皆循环">一切皆循环</h2><a class="section-link" href="#一切皆循环" aria-label="本节链接：一切皆循环" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="一切皆循环">一切皆循环</h2><a class="section-link" href="#一切皆循环" aria-label="本节链接：一切皆循环" title="复制本节链接" data-pair="everything-is-a-loop"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>2026年1月，Huntley 发表了后续文章：“everything is a ralph loop”。这个论点超越了编码技巧。标准软件实践是垂直地一块砖一块砖地砌——像搭积木。Huntley 的主张是，有了 AI 代理，一切都变成了循环。</p>
 <p>Ralph 不仅仅是前向模式（自主构建）或反向模式（净室开发）。它是一种思维方式：这些计算机确实可以通过循环来编程。软件变成了陶轮上的泥土——如果有什么不对，就把它扔回陶轮上。</p>
 <p>Huntley 明确指出 Ralph 是<strong>单体的</strong>：单进程、单仓库、每次循环一个任务。他反对多代理趋势：想想如果微服务本身是不确定的，那微服务会是什么样子。Ralph 是垂直扩展，不是水平扩展。</p>
 <p>操作者的工作转变为观察循环。当你看到一个失败域，你戴上工程师的帽子去解决它，确保它不再发生。在实践中，这意味着调整提示、添加护栏或重构任务——而不是自己写代码。</p>
-<div class="section-heading section-h2"><h2 id="案例研究-cursed">案例研究：CURSED</h2><a class="section-link" href="#案例研究-cursed" aria-label="本节链接：案例研究：CURSED" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="案例研究-cursed">案例研究：CURSED</h2><a class="section-link" href="#案例研究-cursed" aria-label="本节链接：案例研究：CURSED" title="复制本节链接" data-pair="case-study-cursed"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Ralph 大规模运行的最引人注目的展示是 CURSED——Huntley 通过让 Claude 在循环中运行三个月所构建的 Gen Z 编程语言。</p>
 <p>提示很简单：做一个像 Go 一样的编程语言，但所有词法关键字都换成 Z 世代俚语。Claude 被赋予了自主权来实现它认为合适的任何功能。结果是一个基于 LLVM 后端的编译型语言，可在 macOS、Linux 和 Windows 上生成二进制文件。</p>
 <p>关键字映射：</p>
@@ -320,7 +320,7 @@
 <p>注释使用 <code>fr fr</code> 表示单行注释，<code>no cap...on god</code> 表示块注释。指针使用 Among Us 角色 ඞ。</p>
 <p>该语言有一个支持解释和编译两种模式的编译器、半完成的 VSCode/Emacs/Vim 编辑器扩展、Treesitter 语法和标准库。Huntley 的立场是：CURSED 中发现的任何问题都可以通过运行更多的 Ralph 循环来解决，由理解编译器的人操作，通过基于专业知识的提示来塑造输出。</p>
 <p>项目的成功标准：出现在 Stack Overflow 开发者调查中，成为最受欢迎或最受厌恶的语言。下一个目标是自举——用 CURSED 重写 CURSED 编译器本身。</p>
-<div class="section-heading section-h2"><h2 id="编写有效的-ralph-提示">编写有效的 Ralph 提示</h2><a class="section-link" href="#编写有效的-ralph-提示" aria-label="本节链接：编写有效的 Ralph 提示" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="编写有效的-ralph-提示">编写有效的 Ralph 提示</h2><a class="section-link" href="#编写有效的-ralph-提示" aria-label="本节链接：编写有效的 Ralph 提示" title="复制本节链接" data-pair="writing-effective-ralph-prompts"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>循环的效果取决于驱动它的提示质量。好的提示有共同特征：定义可衡量的完成标准、将工作分解为阶段、包含验证命令。</p>
 <a class="figure-link" href="/images/ralph-wiggum/best-practices.svg" aria-label="全屏查看：什么时候用 Ralph 循环：适合 TDD、从零搭建、大规模重构、批量处理和能用测试验证的任务；不适合需要人判断的事、完成标准不清、一次性操作、线上排障和设计决策。能为“完成”写出测试，Ralph 就能一轮轮逼近它。"><img class="on-paper" src="/images/ralph-wiggum/best-practices.svg" alt="什么时候用 Ralph 循环：适合 TDD、从零搭建、大规模重构、批量处理和能用测试验证的任务；不适合需要人判断的事、完成标准不清、一次性操作、线上排障和设计决策。能为“完成”写出测试，Ralph 就能一轮轮逼近它。" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="380" loading="lazy" decoding="async"></a>
 
@@ -353,10 +353,10 @@
         </button>
       </div><p>TDD 工作流是理想的用例。循环运行测试，Claude 读取失败，修复代码，重新运行。周期持续直到测试套件全部通过。测试套件<em>本身</em>就是完成标准。</p>
 <p>成本意识很重要。每次迭代消耗 token——在复杂代码库上运行 50 次迭代可能花费 $50-100+ 的 API 费用。<code>--max-iterations</code> 标志不仅是安全网，也是预算控制。对明确范围的任务从 10-20 次迭代开始，只在需要时增加。</p>
-<div class="section-heading section-h2"><h2 id="结论">结论</h2><a class="section-link" href="#结论" aria-label="本节链接：结论" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="结论">结论</h2><a class="section-link" href="#结论" aria-label="本节链接：结论" title="复制本节链接" data-pair="conclusion"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Ralph Wiggum 循环重新定义了操作者的角色。你不再编写代码，而是编写循环条件。你不再调试，而是编写循环调试所依据的测试。模型变成了执行者，提示变成了程序。</p>
 <p>Huntley 的表述更进一步：像搭积木一样一砖一瓦的软件开发已经结束。循环是新的工作单元。未解决的上下文窗口之争——新进程还是连续会话——反映了 AI 代理设计中更深层的问题：代理应该累积状态还是从头开始？答案可能取决于任务。但这个模式本身，无论是作为 bash 单行命令还是使用退出码流控的插件，已经成为开发者使用 Claude Code 的固定范式。</p>
-<div class="section-heading section-h3"><h3 id="参考资料">参考资料</h3><a class="section-link" href="#参考资料" aria-label="本节链接：参考资料" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="参考资料">参考资料</h3><a class="section-link" href="#参考资料" aria-label="本节链接：参考资料" title="复制本节链接" data-pair="references"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <ul>
 <li>Geoffrey Huntley, <a href="https://ghuntley.com/ralph/">Ralph Wiggum as a &quot;software engineer&quot;</a>（2025年7月）</li>
 <li>Geoffrey Huntley, <a href="https://ghuntley.com/loop/">everything is a ralph loop</a>（2026年1月）</li>

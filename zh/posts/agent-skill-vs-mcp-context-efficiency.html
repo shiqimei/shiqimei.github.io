@@ -97,11 +97,11 @@
     <div class="lang-zh" lang="zh-CN">
 <p>MCP（Model Context Protocol）已成为用外部工具扩展 LLM 智能体的标准方式。但有一种替代架构在上下文效率上明显更高：Agent Skills。</p>
 <p>本文分析了为什么 Agent Skills 比 MCP 消耗更少的上下文，以及这对构建强大智能体的重要性。</p>
-<div class="section-heading section-h2"><h2 id="上下文预算问题">上下文预算问题</h2><a class="section-link" href="#上下文预算问题" aria-label="本节链接：上下文预算问题" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="上下文预算问题">上下文预算问题</h2><a class="section-link" href="#上下文预算问题" aria-label="本节链接：上下文预算问题" title="复制本节链接" data-pair="the-context-budget-problem"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>每个 LLM 都有有限的上下文窗口。即使是 128K 或 200K token 的模型，上下文也是稀缺资源。工具定义、对话历史和工作记忆都在竞争同一空间。</p>
 <p>MCP 的方法：预先加载所有工具定义。每个工具的 JSON Schema——参数、类型、描述、示例——被注入到每个请求中。</p>
 <p>一个典型的 MCP 工具定义约 5,000 到 6,000 tokens。加载 10 个工具，你在智能体做任何有用的事情之前就消耗了 50K tokens。这几乎是 128K 上下文窗口的一半，仅用于工具定义。</p>
-<div class="section-heading section-h2"><h2 id="渐进式披露-按需加载">渐进式披露：按需加载</h2><a class="section-link" href="#渐进式披露-按需加载" aria-label="本节链接：渐进式披露：按需加载" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="渐进式披露-按需加载">渐进式披露：按需加载</h2><a class="section-link" href="#渐进式披露-按需加载" aria-label="本节链接：渐进式披露：按需加载" title="复制本节链接" data-pair="progressive-disclosure-load-what-you-need"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Agent Skills 采用不同的方法：渐进式披露。</p>
 <p>启动时，只加载每个技能的 frontmatter——仅名称和一行描述。单个技能的 frontmatter 大约 10-20 tokens。</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">---</span></span>
@@ -140,7 +140,7 @@
 </tbody></table>
 <p>使用 Skills，你可以有数千个可用能力，同时只消耗 15K tokens。完整的技能内容——文档、示例、实现细节——只在智能体决定使用该特定技能时才加载。</p>
 <p>这就是渐进式披露：先展示菜单，做菜时才加载食谱。</p>
-<div class="section-heading section-h2"><h2 id="脚本执行-将中间步骤排除在上下文之外">脚本执行：将中间步骤排除在上下文之外</h2><a class="section-link" href="#脚本执行-将中间步骤排除在上下文之外" aria-label="本节链接：脚本执行：将中间步骤排除在上下文之外" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="脚本执行-将中间步骤排除在上下文之外">脚本执行：将中间步骤排除在上下文之外</h2><a class="section-link" href="#脚本执行-将中间步骤排除在上下文之外" aria-label="本节链接：脚本执行：将中间步骤排除在上下文之外" title="复制本节链接" data-pair="script-execution-keep-intermediate-steps-out-of-context"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>第二个效率提升来自 Skills 的执行方式。</p>
 <p>许多智能体操作是幂等的——每次产生相同的结果。读取配置文件。检查目录结构。安装依赖。运行构建。</p>
 <p>MCP 将每个工具调用视为上下文事件。每个输入、每个输出、每个中间步骤都记录在对话历史中。一个 20 步任务意味着 20 个工具调用污染你的上下文。</p>
@@ -162,7 +162,7 @@
           <span class="copy-text">复制</span>
         </button>
       </div><p>对于复杂工作流，这种差异会累积。一个部署流水线内部可能有 50 个步骤，但只向模型报告“部署成功”。</p>
-<div class="section-heading section-h2"><h2 id="unix-llm-的原生语言">Unix：LLM 的原生语言</h2><a class="section-link" href="#unix-llm-的原生语言" aria-label="本节链接：Unix：LLM 的原生语言" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="unix-llm-的原生语言">Unix：LLM 的原生语言</h2><a class="section-link" href="#unix-llm-的原生语言" aria-label="本节链接：Unix：LLM 的原生语言" title="复制本节链接" data-pair="unix-the-native-language-of-llms"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Skills 工作良好有一个更深层的原因：它们建立在 bash 和文件系统之上。</p>
 <p>Unix 自 1970 年代就存在。互联网上充满了 shell 脚本、命令行教程、man 页面和管道示例。所有这些都在 LLM 预训练期间被消费。</p>
 <p>LLM 不需要学习新协议来使用 Skills。它们已经理解：</p>
@@ -174,7 +174,7 @@
 </ul>
 <p>MCP 要求模型学习自定义协议——特定的 JSON 结构、特定的调用约定、工具特定的怪癖。Skills 利用模型已经烘焙在权重中的知识。</p>
 <p>这不仅仅是熟悉度的问题。这是关于错误率的。模型在训练期间见过数百万次的模式上犯更少的错误。</p>
-<div class="section-heading section-h2"><h2 id="mcp-仍然有意义的场景">MCP 仍然有意义的场景</h2><a class="section-link" href="#mcp-仍然有意义的场景" aria-label="本节链接：MCP 仍然有意义的场景" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="mcp-仍然有意义的场景">MCP 仍然有意义的场景</h2><a class="section-link" href="#mcp-仍然有意义的场景" aria-label="本节链接：MCP 仍然有意义的场景" title="复制本节链接" data-pair="when-mcp-still-makes-sense"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>MCP 有合理的用例：</p>
 <ul>
 <li><strong>有状态连接</strong>：数据库会话、WebSocket 连接、已认证的 API 客户端</li>
@@ -183,7 +183,7 @@
 <li><strong>跨平台</strong>：当 bash 不可用或不可靠时</li>
 </ul>
 <p>但对于常见情况——文件操作、API 调用、构建工具、git 工作流——Skills 提供更好的上下文经济性。</p>
-<div class="section-heading section-h2"><h2 id="实际影响">实际影响</h2><a class="section-link" href="#实际影响" aria-label="本节链接：实际影响" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="实际影响">实际影响</h2><a class="section-link" href="#实际影响" aria-label="本节链接：实际影响" title="复制本节链接" data-pair="the-practical-impact"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>上下文效率不是抽象的。它直接影响智能体能完成什么：</p>
 <ul>
 <li><strong>更长的对话</strong>：更多上下文用于实际工作，更少用于工具开销</li>
@@ -192,7 +192,7 @@
 <li><strong>更低成本</strong>：更少的 tokens 意味着更低的 API 账单</li>
 </ul>
 <p>约束不是能力——是上下文。尊重这一约束的架构能更好地扩展。</p>
-<div class="section-heading section-h2"><h2 id="当前局限性">当前局限性</h2><a class="section-link" href="#当前局限性" aria-label="本节链接：当前局限性" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="当前局限性">当前局限性</h2><a class="section-link" href="#当前局限性" aria-label="本节链接：当前局限性" title="复制本节链接" data-pair="current-limitations"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Agent Skills 很有前途，但标准仍然不成熟。两个重要差距：</p>
 <p><strong>1. 规范太松散</strong></p>
 <p>当前的技能定义本质上是“带 frontmatter 的 markdown 文件”。没有正式规范用于：</p>
@@ -214,14 +214,14 @@
 <li>处理技能链中的部分失败</li>
 </ul>
 <p>每个技能都是扁平、隔离的单元。组合通过 bash 脚本或手动编排临时发生。</p>
-<div class="section-heading section-h2"><h2 id="展望">展望</h2><a class="section-link" href="#展望" aria-label="本节链接：展望" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="展望">展望</h2><a class="section-link" href="#展望" aria-label="本节链接：展望" title="复制本节链接" data-pair="outlook"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>前进的道路很清晰：</p>
 <p><strong>正式规范</strong>：技能定义的最小但精确的模式。参数类型、必需 vs 可选字段、返回值契约。足够的结构用于工具，但没有 MCP 的冗长。</p>
 <p><strong>层级技能</strong>：对子技能的一等支持。技能应该能够声明对其他技能的依赖，以适当的上下文隔离调用它们，并程序化地处理它们的结果。</p>
 <p><strong>技能注册表</strong>：超越本地文件系统的可发现性。带有版本控制、评级和兼容性元数据的社区技能共享仓库。</p>
 <p><strong>混合架构</strong>：Skills 和 MCP 不是互斥的。对常见情况使用 Skills（上下文高效、Unix 原生），对有状态协议和严格类型回退到 MCP。让智能体根据任务选择。</p>
 <p>Skills 的效率优势是真实的。生态系统只需要成熟。</p>
-<div class="section-heading section-h2"><h2 id="结论">结论</h2><a class="section-link" href="#结论" aria-label="本节链接：结论" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="结论">结论</h2><a class="section-link" href="#结论" aria-label="本节链接：结论" title="复制本节链接" data-pair="conclusion"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Agent Skills 在上下文效率上通过两种机制击败 MCP：</p>
 <ol>
 <li><strong>渐进式披露</strong>：启动时加载 frontmatter（每个技能约 20 tokens），按需加载完整内容</li>

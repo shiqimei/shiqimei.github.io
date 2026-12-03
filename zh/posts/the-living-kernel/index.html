@@ -105,18 +105,18 @@
 <p><a href="/zh/posts/end-of-human-bandwidth">第一篇</a>论证了当智能体取代人类进入主执行路径时，补偿结构会蒸发。<a href="/zh/posts/the-context-protocol">第二篇</a>论证了上下文基础设施填补了真空——让智能体跨会话积累智慧的协议。<a href="/zh/posts/the-bootstrap-spiral">第三篇</a>论证了智能体利用这些基础设施递归自举，通过基底协调，以测试为支撑。</p>
 <p>但基底始终是个抽象概念。「上下文协议」。「共享状态」。「螺旋下的地面」。这些词语指向一个尚未存在的东西。</p>
 <p>本篇把它具象化。基底是一个内核——一个版本化、受治理、可重放的状态引擎，上下文是第一公民，智能体是临时算力。内核不只是服务于智能体。它本身也由智能体管理，在自己的 DAG 中版本化，通过自己的治理机制自举。这个递归不是比喻，是架构。</p>
-<div class="section-heading section-h2"><h2 id="从协议到基底">从协议到基底</h2><a class="section-link" href="#从协议到基底" aria-label="本节链接：从协议到基底" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="从协议到基底">从协议到基底</h2><a class="section-link" href="#从协议到基底" aria-label="本节链接：从协议到基底" title="复制本节链接" data-pair="from-protocol-to-substrate"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>第二篇描述了四个操作：发布、查询、订阅、失效。这些是动词。但动词需要名词——一个它们操作的对象。底层的数据结构是什么？</p>
 <p>不是数据库。不是文档存储。不是键值缓存。基底是一个<strong>版本化上下文图</strong> (Versioned Context Graph)：节点代表信念、目标、技能、痕迹和记忆；边代表论证、分解、因果引用和所有权。对这个图的每一次变更都走同一条路径：智能体提出补丁 (Patch)，治理层验证，内核提交到追加写入的 DAG。</p>
 <p>这与 Git 和文件系统的关系相同。文件系统存储二进制对象。Git 赋予它们分支、合并、历史和分布式协作。Postgres 存储行。内核赋予它们版本化、治理、确定性重放和语义结构。</p>
 <p>内核是让协议的动词有意义的名词。</p>
-<div class="section-heading section-h2"><h2 id="上下文是一张图">上下文是一张图</h2><a class="section-link" href="#上下文是一张图" aria-label="本节链接：上下文是一张图" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="上下文是一张图">上下文是一张图</h2><a class="section-link" href="#上下文是一张图" aria-label="本节链接：上下文是一张图" title="复制本节链接" data-pair="context-is-a-graph"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>第二篇论证了上下文有三个数据库无法处理的属性：相关性不是谓词，上下文有出处和衰减，上下文是异构的。图模型回应了这三点。</p>
 <p><strong>相关性变为结构性的。</strong> 当智能体为某个任务需要上下文时，系统围绕焦点节点计算 k 跳闭包——k 条边内可达的所有节点。目标节点连接其子目标，子目标连接尝试执行它们的智能体运行记录，运行记录连接其产出的记忆。「继续这个目标」所需的相关上下文不是一条 SQL 查询，而是一个子图。</p>
 <p><strong>出处是一条边。</strong> 每个信念节点都有论证边指向其证据。每个痕迹节点都有因果边指向触发该操作的节点。出处不是元数据——它是一等公民的图结构。当一条论证被废止，它支撑的信念自动转入暂停状态。这是真值维护系统 (Truth Maintenance System)，不是垃圾回收器。</p>
 <p><strong>异构性通过类型化节点处理。</strong> 目标、信念、技能、痕迹、记忆、智能体——各有模式 (Schema)。图把它们统一在一个可查询的界面上。目标可以连接到信念，信念连接到痕迹，痕迹连接到记忆。不需要外键杂技，不需要多表联接。只需要边。</p>
 <p>图在提交层面是追加写入的。智能体永远不直接修改它。它们提出<strong>补丁</strong>——一组操作（添加节点、更新节点、添加边、删除边）——内核要么提交，要么拒绝。每个已提交的状态都是快照。每个快照都可复现。检出任意提交，就能得到那个时刻的精确图。同一提交，同一视图，同一决策。</p>
-<div class="section-heading section-h2"><h2 id="治理之门">治理之门</h2><a class="section-link" href="#治理之门" aria-label="本节链接：治理之门" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="治理之门">治理之门</h2><a class="section-link" href="#治理之门" aria-label="本节链接：治理之门" title="复制本节链接" data-pair="the-governance-gate"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>第三篇说「测试即治理」。本节让它成为承重结构。</p>
 <p>在智能体的提案与内核的提交之间，是治理之门——一个在任何变更到达图之前执行不变量的验证层。协议分两阶段：</p>
 <ol>
@@ -135,7 +135,7 @@
 <p><strong>运行中的智能体必须持有活跃租约。</strong> 智能体必须在租约窗口内更新心跳。如果智能体无声地失败——没有崩溃报告、没有补丁、没有完成信号——租约过期，调度器将其驱逐。杜绝僵尸进程。</p>
 <p>五条不变量。五面承重墙。它们不让系统变聪明。它们让系统<em>不发疯</em>。</p>
 <p>信念修正从论证不变量中自然推出。内核维护一张依赖图：信念 B 依赖于论证 J1 和 J2。如果 J1 被废止，B 转为 <code>suspended</code> 状态。如果 B 支撑了下游信念，它们也级联进入 <code>suspended</code>。重算是增量的——只涉及受影响的子图，而非整个存储。这与增量构建系统的算法相同：只重建变化的部分。</p>
-<div class="section-heading section-h2"><h2 id="注入契约">注入契约</h2><a class="section-link" href="#注入契约" aria-label="本节链接：注入契约" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="注入契约">注入契约</h2><a class="section-link" href="#注入契约" aria-label="本节链接：注入契约" title="复制本节链接" data-pair="the-injection-contract"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>第二篇描述了上下文循环——行动前注入，行动后提取。注入端有一份契约：<strong>ContextView</strong>。</p>
 <p>ContextView 不是「把整张图塞进提示词」。它是图的一个有界、确定性、角色限定的切片，专为一个智能体当前的任务构建：</p>
 <ul>
@@ -158,7 +158,7 @@
 <li>冻结视图，计算哈希，写入痕迹</li>
 </ol>
 <p>这是第二篇与第三篇之间的桥梁。第二篇说「行动前注入相关上下文」。第三篇说「智能体在彼此的工作上递进」。ContextView 就是机制：每个智能体看到的是一个经过策展的、可追溯的、确定性的窗口，通向之前每个智能体积累的集体智慧。</p>
-<div class="section-heading section-h2"><h2 id="自举">自举</h2><a class="section-link" href="#自举" aria-label="本节链接：自举" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="自举">自举</h2><a class="section-link" href="#自举" aria-label="本节链接：自举" title="复制本节链接" data-pair="the-self-bootstrap"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>这里是 ContextOS 区别于「加了花活的数据库」的核心主张：<strong>系统用自己的基底管理自己的开发。</strong></p>
 <p>系统的根级目标——它需要变成什么——以目标节点的形式存储在上下文图中：</p>
 <ul>
@@ -184,7 +184,7 @@
 <li><strong>污染可控</strong>：无效补丁在到达主线前被拦截</li>
 </ol>
 <p>三条全部成立时，系统就是自举托管的。自举螺旋不再是比喻——它是一个带提交日志的工程产物。</p>
-<div class="section-heading section-h2"><h2 id="最小可运行循环">最小可运行循环</h2><a class="section-link" href="#最小可运行循环" aria-label="本节链接：最小可运行循环" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="最小可运行循环">最小可运行循环</h2><a class="section-link" href="#最小可运行循环" aria-label="本节链接：最小可运行循环" title="复制本节链接" data-pair="the-minimal-viable-loop"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>以上都是架构。真正重要的问题是：最小能跑的东西是什么？</p>
 <p>不是功能清单。是一个<strong>循环</strong>：</p>
 <blockquote>
@@ -193,19 +193,19 @@
 <p>这个循环端到端跑通一次，ContextOS 就活了。不完整。不能上生产。但是活着——每次迭代都在改善下次迭代的条件。系统在积累，不是在归零。</p>
 <p>第一次循环之后的一切，都是循环在自己身上运行。构建者智能体就是智能体。它们的补丁通过治理。它们的经验被提取。它们的上下文视图包含前几轮构建者运行的记忆。造系统的系统就是系统本身。</p>
 <p>左脚踩右脚直接升天。但这次脚是真的。左脚是内核——版本化、追加写入、可重放。右脚是治理——不变量强制、冲突感知、审计可追溯。地面依旧是测试套件。永远是测试套件。</p>
-<div class="section-heading section-h2"><h2 id="它不是什么">它不是什么</h2><a class="section-link" href="#它不是什么" aria-label="本节链接：它不是什么" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="它不是什么">它不是什么</h2><a class="section-link" href="#它不是什么" aria-label="本节链接：它不是什么" title="复制本节链接" data-pair="what-this-is-not"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>ContextOS 不是提示词框架。它不做提示词模板，不做思维链包装。它管理状态。</p>
 <p>它不是记忆包装层。它不是在聊天循环上嫁接 RAG。它版本化、治理并重放结构化上下文。</p>
 <p>它不是智能体编排工具。它不为聊天机器人排会议。它提供的是基底——编排式、痕迹式、进化式，任何协作模型都可以在其上运行。</p>
 <p>它是：一个以上下文为原生的操作系统。版本化状态。受治理的变更。临时算力。确定性重放。</p>
 <p>它与当今智能体工具的关系，就是操作系统与 shell 脚本的关系。两者都运行程序。一个有进程隔离、内存管理、文件系统和调度器。另一个只有 <code>bash -c</code>。</p>
-<div class="section-heading section-h2"><h2 id="地面">地面</h2><a class="section-link" href="#地面" aria-label="本节链接：地面" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="地面">地面</h2><a class="section-link" href="#地面" aria-label="本节链接：地面" title="复制本节链接" data-pair="the-ground"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>第三篇结尾：「地面就是测试套件。」</p>
 <p>第四篇在更深处加了一层。测试套件定义了什么是正确的。内核提供了检验正确性的表面。没有内核，就没有可测试的版本化状态，没有可重放的提交，没有可执行的治理之门。测试套件是法律。内核是法庭。</p>
 <p>测试、智能体、技能、记忆、信念、目标——全部是同一个状态机的一等公民。不是拼凑在一起的独立系统。不是记忆模块通过消息传递与技能模块对话、技能模块再与智能体模块对话。一张图。一条提交 DAG。一道治理之门。</p>
 <p>管理智能体的系统由智能体管理。版本化上下文的系统自身也被版本化为上下文。治理变更的系统自身也受同样不变量的治理。</p>
 <p>递归就是架构。地面稳固。</p>
-<div class="section-heading section-h3"><h3 id="参考资料">参考资料</h3><a class="section-link" href="#参考资料" aria-label="本节链接：参考资料" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="参考资料">参考资料</h3><a class="section-link" href="#参考资料" aria-label="本节链接：参考资料" title="复制本节链接" data-pair="references"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <ul>
 <li><a href="/zh/posts/end-of-human-bandwidth">新引擎：范式翻转</a>——关于补偿结构与范式翻转</li>
 <li><a href="/zh/posts/the-context-protocol">新引擎：上下文协议</a>——关于上下文基础设施与四个操作</li>

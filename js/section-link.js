@@ -3,6 +3,12 @@
 // section in the address bar (no jump, no extra Back step), copies the full address and says so:
 // a short note beside the mark, and the same words in a status line for screen readers.
 // A middle click or a modified click still opens the link the browser's way.
+//
+// It also points the post's language switch at the section being read (BLO-54). Each section link carries
+// data-pair, the id of the same section on the other language page (scripts/toc.js pairSections). When the
+// switch is about to be used (pointer over or down, focus, click, context menu), its href gets the #id of
+// the section the reader last stayed in. A reader who has not gone past the intro gets the page's plain
+// address, as everyone does without JS.
 (() => {
   const links = document.querySelectorAll('a.section-link')
   if (!links.length) return
@@ -67,4 +73,65 @@
     const ok = await copy(new URL(hash, base).href)
     tell(link, ok ? COPIED : FAILED, ok)
   }))
+
+  // Language switch: same section on the other page
+  const other = document.querySelector('#langToggle a:not([aria-current])')
+  if (!other) return
+  const page = other.getAttribute('href').split('#')[0]
+  const sections = [...links]
+    .filter(l => l.hasAttribute('data-pair'))
+    .map(l => ({ heading: l.previousElementSibling, pair: l.getAttribute('data-pair') }))
+    .filter(s => s.heading)
+  if (!sections.length) return
+
+  // The heading in the address bar (opened from a section link, or picked in the contents list)
+  function named() {
+    let id = ''
+    try { id = decodeURIComponent(location.hash.slice(1)) } catch { id = '' }
+    return (id && sections.find(s => s.heading.id === id)) || null
+  }
+  // The section on screen: the last heading above the reading line, a quarter down the screen (a heading
+  // jumped to sits 20px from the top). The one in the address bar wins when it is on screen and later, as
+  // on a last section too short to scroll to the top. Nothing at the very top or above the first heading.
+  function onScreen() {
+    if (window.scrollY < 40) return null
+    const line = window.innerHeight / 4
+    let found = null
+    for (const s of sections) {
+      if (s.heading.getBoundingClientRect().top <= line) found = s
+      else break
+    }
+    const hash = named()
+    if (hash && sections.indexOf(hash) > sections.indexOf(found)) {
+      const top = hash.heading.getBoundingClientRect().top
+      if (top >= 0 && top < window.innerHeight) found = hash
+    }
+    return found
+  }
+
+  // The switch sits under the title, so a reader scrolls back up to reach it. What counts is the section
+  // they last stayed in: the view rested there READ_MS. Scrolling up past other sections to the switch does
+  // not change it; resting in the intro above the first heading for INTRO_MS clears it (back at the start).
+  const READ_MS = 1500
+  const INTRO_MS = 10000
+  let reading = named()
+  let still
+  function settle() {
+    const s = onScreen()
+    if (s) reading = s
+    else still = setTimeout(() => { if (!onScreen()) reading = null }, INTRO_MS - READ_MS)
+  }
+  window.addEventListener('scroll', () => {
+    clearTimeout(still)
+    still = setTimeout(settle, READ_MS)
+  }, { passive: true })
+  window.addEventListener('hashchange', () => { reading = named() || reading })
+
+  function aim() {
+    const s = onScreen() || reading
+    other.href = s && s.pair ? `${page}#${encodeURIComponent(s.pair)}` : page
+  }
+  for (const type of ['pointerenter', 'pointerdown', 'focus', 'click', 'contextmenu']) {
+    other.addEventListener(type, aim)
+  }
 })()

@@ -117,7 +117,7 @@
 <li><strong>Ctrl+V</strong> to paste images (for tools like Claude Code)</li>
 </ol>
 <p>This post covers the implementation of all three, including the subtle bugs encountered along the way.</p>
-<div class="section-heading section-h2"><h2 id="architecture-overview">Architecture Overview</h2><a class="section-link" href="#architecture-overview" aria-label="Link to section: Architecture Overview" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="architecture-overview">Architecture Overview</h2><a class="section-link" href="#architecture-overview" aria-label="Link to section: Architecture Overview" title="Copy link to this section" data-pair="架构概述"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>The setup: xterm.js in the browser connects via WebSocket to a backend that runs <code>docker exec</code> with PTY allocation. Inside the container, tmux provides session persistence, and Claude Code runs as the primary application.</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Browser (xterm.js) &#x3C;--WebSocket--> API Server &#x3C;--docker exec--> Container (tmux + Claude Code)</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
@@ -128,9 +128,9 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p>The challenge is bridging the gap between browser APIs and the remote terminal environment.</p>
-<div class="section-heading section-h2"><h2 id="1-shift-enter-for-multiline-input">1. Shift+Enter for Multiline Input</h2><a class="section-link" href="#1-shift-enter-for-multiline-input" aria-label="Link to section: 1. Shift+Enter for Multiline Input" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="1-shift-enter-for-multiline-input">1. Shift+Enter for Multiline Input</h2><a class="section-link" href="#1-shift-enter-for-multiline-input" aria-label="Link to section: 1. Shift+Enter for Multiline Input" title="Copy link to this section" data-pair="1-shift-enter-多行输入"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Users expect Shift+Enter to insert a newline without executing the command. This is standard in chat apps and code editors.</p>
-<div class="section-heading section-h3"><h3 id="the-solution-map-to-alt-enter">The Solution: Map to Alt+Enter</h3><a class="section-link" href="#the-solution-map-to-alt-enter" aria-label="Link to section: The Solution: Map to Alt+Enter" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="the-solution-map-to-alt-enter">The Solution: Map to Alt+Enter</h3><a class="section-link" href="#the-solution-map-to-alt-enter" aria-label="Link to section: The Solution: Map to Alt+Enter" title="Copy link to this section" data-pair="解决方案-映射到-alt-enter"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Zsh natively supports Alt+Enter (Esc+Return) for inserting a literal newline. The escape sequence is <code>\x1b\r</code>.</p>
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">terminal.</span><span style="color:#6F42C1">attachCustomKeyEventHandler</span><span style="color:#24292E">((</span><span style="color:#c25408">ev</span><span style="color:#24292E">) </span><span style="color:#d73948">=></span><span style="color:#24292E"> {</span></span>
@@ -151,7 +151,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><div class="lang-en" lang="en">
-<div class="section-heading section-h3"><h3 id="the-double-newline-bug">The Double Newline Bug</h3><a class="section-link" href="#the-double-newline-bug" aria-label="Link to section: The Double Newline Bug" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="the-double-newline-bug">The Double Newline Bug</h3><a class="section-link" href="#the-double-newline-bug" aria-label="Link to section: The Double Newline Bug" title="Copy link to this section" data-pair="双重换行的-bug"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>The first implementation only blocked <code>keydown</code>:</p>
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// BUG: Creates two newlines</span></span>
@@ -192,9 +192,9 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><div class="lang-en" lang="en">
-<div class="section-heading section-h2"><h2 id="2-tmux-yank-to-local-clipboard">2. tmux Yank to Local Clipboard</h2><a class="section-link" href="#2-tmux-yank-to-local-clipboard" aria-label="Link to section: 2. tmux Yank to Local Clipboard" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="2-tmux-yank-to-local-clipboard">2. tmux Yank to Local Clipboard</h2><a class="section-link" href="#2-tmux-yank-to-local-clipboard" aria-label="Link to section: 2. tmux Yank to Local Clipboard" title="Copy link to this section" data-pair="2-tmux-复制到本地剪贴板"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>When you select text in tmux copy mode and press <code>y</code> to yank, you expect it in your system clipboard. But by default, tmux&#39;s clipboard is isolated inside the container.</p>
-<div class="section-heading section-h3"><h3 id="the-solution-osc-52-escape-sequences">The Solution: OSC 52 Escape Sequences</h3><a class="section-link" href="#the-solution-osc-52-escape-sequences" aria-label="Link to section: The Solution: OSC 52 Escape Sequences" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="the-solution-osc-52-escape-sequences">The Solution: OSC 52 Escape Sequences</h3><a class="section-link" href="#the-solution-osc-52-escape-sequences" aria-label="Link to section: The Solution: OSC 52 Escape Sequences" title="Copy link to this section" data-pair="解决方案-osc-52-转义序列"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>OSC 52 is a terminal escape sequence that tells the terminal emulator to set the system clipboard. Modern terminals (iTerm2, Windows Terminal, etc.) support it, and so does xterm.js with the <code>@xterm/addon-clipboard</code>.</p>
 <p><strong>Step 1:</strong> Configure tmux to emit OSC 52:</p>
 
@@ -234,7 +234,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><div class="lang-en" lang="en">
-<div class="section-heading section-h3"><h3 id="the-selection-type-gotcha">The Selection Type Gotcha</h3><a class="section-link" href="#the-selection-type-gotcha" aria-label="Link to section: The Selection Type Gotcha" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="the-selection-type-gotcha">The Selection Type Gotcha</h3><a class="section-link" href="#the-selection-type-gotcha" aria-label="Link to section: The Selection Type Gotcha" title="Copy link to this section" data-pair="选择类型的坑"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>The default ClipboardAddon only accepts selection type <code>&quot;c&quot;</code> (clipboard). But tmux sends an empty selection type. The custom provider above accepts any selection type, which fixes the issue.</p>
 <p><strong>Debugging tip:</strong> Add logging to see what tmux sends:</p>
 
@@ -250,7 +250,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><div class="lang-en" lang="en">
-<div class="section-heading section-h2"><h2 id="3-ctrl-v-image-paste-for-claude-code">3. Ctrl+V Image Paste for Claude Code</h2><a class="section-link" href="#3-ctrl-v-image-paste-for-claude-code" aria-label="Link to section: 3. Ctrl+V Image Paste for Claude Code" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="3-ctrl-v-image-paste-for-claude-code">3. Ctrl+V Image Paste for Claude Code</h2><a class="section-link" href="#3-ctrl-v-image-paste-for-claude-code" aria-label="Link to section: 3. Ctrl+V Image Paste for Claude Code" title="Copy link to this section" data-pair="3-ctrl-v-图片粘贴支持-claude-code"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Claude Code supports pasting images with Ctrl+V. On a local terminal, it reads from the system clipboard. But in a web terminal, we need to:</p>
 <ol>
 <li>Intercept Ctrl+V in the browser</li>
@@ -259,7 +259,7 @@
 <li>Set the container&#39;s X clipboard</li>
 <li>Send Ctrl+V to Claude Code</li>
 </ol>
-<div class="section-heading section-h3"><h3 id="container-setup">Container Setup</h3><a class="section-link" href="#container-setup" aria-label="Link to section: Container Setup" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="container-setup">Container Setup</h3><a class="section-link" href="#container-setup" aria-label="Link to section: Container Setup" title="Copy link to this section" data-pair="容器配置"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>The container needs X clipboard support even in headless mode:</p>
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># Dockerfile</span></span>
@@ -272,7 +272,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><div class="lang-en" lang="en">
-<div class="section-heading section-h3"><h3 id="frontend-intercept-ctrl-v">Frontend: Intercept Ctrl+V</h3><a class="section-link" href="#frontend-intercept-ctrl-v" aria-label="Link to section: Frontend: Intercept Ctrl+V" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="frontend-intercept-ctrl-v">Frontend: Intercept Ctrl+V</h3><a class="section-link" href="#frontend-intercept-ctrl-v" aria-label="Link to section: Frontend: Intercept Ctrl+V" title="Copy link to this section" data-pair="前端-拦截-ctrl-v"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>On Mac, Cmd+V is for text paste, Ctrl+V is for image paste to Claude Code:</p>
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> isMac</span><span style="color:#d73948"> =</span><span style="color:#24292E"> navigator.platform.</span><span style="color:#6F42C1">toUpperCase</span><span style="color:#24292E">().</span><span style="color:#6F42C1">indexOf</span><span style="color:#24292E">(</span><span style="color:#032F62">"MAC"</span><span style="color:#24292E">) </span><span style="color:#d73948">>=</span><span style="color:#005CC5"> 0</span><span style="color:#24292E">;</span></span>
@@ -305,7 +305,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><div class="lang-en" lang="en">
-<div class="section-heading section-h3"><h3 id="backend-set-container-clipboard">Backend: Set Container Clipboard</h3><a class="section-link" href="#backend-set-container-clipboard" aria-label="Link to section: Backend: Set Container Clipboard" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="backend-set-container-clipboard">Backend: Set Container Clipboard</h3><a class="section-link" href="#backend-set-container-clipboard" aria-label="Link to section: Backend: Set Container Clipboard" title="Copy link to this section" data-pair="后端-设置容器剪贴板"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>The backend receives the image, copies it to the container, and sets the X clipboard:</p>
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">async </span><span style="color:#6F42C1">setClipboardImage</span><span style="color:#24292E">(sessionId: string, imageData: Uint8Array, mimeType: string) {</span></span>
@@ -338,7 +338,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><div class="lang-en" lang="en">
-<div class="section-heading section-h3"><h3 id="critical-display-environment-variable">Critical: DISPLAY Environment Variable</h3><a class="section-link" href="#critical-display-environment-variable" aria-label="Link to section: Critical: DISPLAY Environment Variable" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="critical-display-environment-variable">Critical: DISPLAY Environment Variable</h3><a class="section-link" href="#critical-display-environment-variable" aria-label="Link to section: Critical: DISPLAY Environment Variable" title="Copy link to this section" data-pair="关键-display-环境变量"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>The shell session must have <code>DISPLAY=:99</code> set so Claude Code can find the X clipboard:</p>
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// When spawning the interactive shell</span></span>
@@ -351,7 +351,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><div class="lang-en" lang="en">
-<div class="section-heading section-h3"><h3 id="the-xclip-persistence-problem">The xclip Persistence Problem</h3><a class="section-link" href="#the-xclip-persistence-problem" aria-label="Link to section: The xclip Persistence Problem" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="the-xclip-persistence-problem">The xclip Persistence Problem</h3><a class="section-link" href="#the-xclip-persistence-problem" aria-label="Link to section: The xclip Persistence Problem" title="Copy link to this section" data-pair="xclip-持久化问题"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>When you run <code>docker exec ... xclip -i</code>, xclip forks into the background to serve clipboard requests. But when docker exec exits, the forked process may be killed.</p>
 <p><strong>Solution:</strong> Use detached mode (<code>docker exec -d</code>) so xclip persists:</p>
 
@@ -369,7 +369,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><div class="lang-en" lang="en">
-<div class="section-heading section-h2"><h2 id="complete-key-handler">Complete Key Handler</h2><a class="section-link" href="#complete-key-handler" aria-label="Link to section: Complete Key Handler" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="complete-key-handler">Complete Key Handler</h2><a class="section-link" href="#complete-key-handler" aria-label="Link to section: Complete Key Handler" title="Copy link to this section" data-pair="完整的按键处理器"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Here&#39;s the full <code>attachCustomKeyEventHandler</code> implementation combining all three features:</p>
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">terminal.</span><span style="color:#6F42C1">attachCustomKeyEventHandler</span><span style="color:#24292E">((</span><span style="color:#c25408">ev</span><span style="color:#24292E">) </span><span style="color:#d73948">=></span><span style="color:#24292E"> {</span></span>
@@ -437,7 +437,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><div class="lang-en" lang="en">
-<div class="section-heading section-h2"><h2 id="key-takeaways">Key Takeaways</h2><a class="section-link" href="#key-takeaways" aria-label="Link to section: Key Takeaways" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="key-takeaways">Key Takeaways</h2><a class="section-link" href="#key-takeaways" aria-label="Link to section: Key Takeaways" title="Copy link to this section" data-pair="要点总结"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <ol>
 <li><p><strong>Use native shell bindings</strong> - Zsh&#39;s Alt+Enter (<code>\x1b\r</code>) is the right way to do multiline input.</p>
 </li>

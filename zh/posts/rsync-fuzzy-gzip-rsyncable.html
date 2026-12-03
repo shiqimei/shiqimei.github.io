@@ -193,14 +193,14 @@
 <p>我们的发布流水线会把版本化的 tarball（<code>ouro-app-0.1.12.tar.gz</code>、<code>ouro-app-0.1.13.tar.gz</code>……）通过腾讯云 VPS 上的 frp 中继推送出去。那台 VPS 的带宽被限制在 2.5 Mbps 左右——一个 6.6 MB 的 tarball 要传 20 秒以上。每次 <code>bun pub:app</code> 都要付这笔时间。</p>
 <p>升级 VPS 带宽要花钱。换云也走不通：公司的防火墙把阿里云 IP 给封了。试过 frp XTCP P2P 打洞，但两端都在电信 CGNAT 后面，UDP 握手包被运营商丢掉了。2.5 Mbps 的管道没法变宽。</p>
 <p>那就换个角度：<strong>管道不能变粗，那就让数据变少。</strong></p>
-<div class="section-heading section-h2"><h2 id="为什么直接换-rsync-不管用">为什么直接换 rsync 不管用</h2><a class="section-link" href="#为什么直接换-rsync-不管用" aria-label="本节链接：为什么直接换 rsync 不管用" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="为什么直接换-rsync-不管用">为什么直接换 rsync 不管用</h2><a class="section-link" href="#为什么直接换-rsync-不管用" aria-label="本节链接：为什么直接换 rsync 不管用" title="复制本节链接" data-pair="why-naive-rsync-doesnt-help"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>第一反应：把 <code>scp</code> 换成 <code>rsync</code>。rsync 的滚动校验应该只传两个版本 tarball 之间的差异才对。</p>
 <p>但它不管用，而且是两个问题叠加在一起：</p>
 <p><strong>1. 文件名不同，rsync 默认找不到对比基准。</strong></p>
 <p>rsync 会在目标机器上找同名文件作为增量对比的基准。但我们的 tarball 带版本号——<code>ouro-app-0.1.12.tar.gz</code> 和 <code>ouro-app-0.1.13.tar.gz</code> 文件名不同，rsync 会把新文件当成全新文件，整份传过去。</p>
 <p><strong>2. gzip 的 DEFLATE 状态破坏了字节级的增量。</strong></p>
 <p>就算强行让 rsync 对比旧 tarball，gzip 的压缩状态贯穿整个流。输入里改一个字节，从改动点到文件末尾的输出字节就全都变了。rsync 的滚动校验看到两个大部分不同的字节流，最后会重传 80–90% 的文件。你付出了增量计算的开销，却拿不到增量传输的收益。</p>
-<div class="section-heading section-h2"><h2 id="两个参数解决两个问题">两个参数解决两个问题</h2><a class="section-link" href="#两个参数解决两个问题" aria-label="本节链接：两个参数解决两个问题" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="两个参数解决两个问题">两个参数解决两个问题</h2><a class="section-link" href="#两个参数解决两个问题" aria-label="本节链接：两个参数解决两个问题" title="复制本节链接" data-pair="two-flags-fix-both"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p><strong><code>gzip --rsyncable</code></strong> 会在内容相关的边界插入刷新点，让输入的小改动只影响输出的局部。文件会大 1% 左右，但 DEFLATE 状态会定期重置。</p>
 <p><strong><code>rsync --fuzzy</code></strong> 告诉 rsync：如果目标位置没有同名文件，就在同一目录下找文件名相似的文件，挑最接近的那个作为增量对比基准。<code>ouro-app-0.1.12.tar.gz</code> 就可以作为 <code>ouro-app-0.1.13.tar.gz</code> 的基准。双写 <code>--fuzzy --fuzzy</code> 还会在 <code>--compare-dest</code> 指定的目录里做模糊匹配。</p>
 <p>两个参数缺一不可：</p>
@@ -209,7 +209,7 @@
 <li>只有 <code>--fuzzy</code> 没有 <code>--rsyncable</code>：rsync 找到了基准，但 gzip 流的差异太大，用不上。</li>
 </ul>
 <p>两个一起用，差异变得又小又可用。</p>
-<div class="section-heading section-h2"><h2 id="实测">实测</h2><a class="section-link" href="#实测" aria-label="本节链接：实测" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="实测">实测</h2><a class="section-link" href="#实测" aria-label="本节链接：实测" title="复制本节链接" data-pair="the-measurement"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>同一台腾讯中继，同样 2.5 Mbps 上限，同样的 6.71 MB <code>ouro-app-0.1.X.tar.gz</code>：</p>
 
 </div><div class="lang-zh" lang="zh-CN">
@@ -222,38 +222,38 @@
 <li><code>gzip --rsyncable</code> 对相同输入产生的输出仍然会因为内部刷新点对齐差异而略有不同。</li>
 </ol>
 <p>生产里有真实增量改动时，差异大致还是落在 10–20% 这个区间。2.5 Mbps 下，这是 20 秒和 3 秒的差别。</p>
-<div class="section-heading section-h2"><h2 id="真正要做的三件事">真正要做的三件事</h2><a class="section-link" href="#真正要做的三件事" aria-label="本节链接：真正要做的三件事" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="真正要做的三件事">真正要做的三件事</h2><a class="section-link" href="#真正要做的三件事" aria-label="本节链接：真正要做的三件事" title="复制本节链接" data-pair="three-things-you-actually-need"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>要端到端跑通，需要：</p>
-<div class="section-heading section-h3"><h3 id="1-压缩时加-rsyncable">1. 压缩时加 <code>--rsyncable</code></h3><a class="section-link" href="#1-压缩时加-rsyncable" aria-label="本节链接：1. 压缩时加 --rsyncable" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="1-压缩时加-rsyncable">1. 压缩时加 <code>--rsyncable</code></h3><a class="section-link" href="#1-压缩时加-rsyncable" aria-label="本节链接：1. 压缩时加 --rsyncable" title="复制本节链接" data-pair="1-compress-with-rsyncable"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>把 <code>tar</code> 管道接到支持 rsync 的压缩器上。<code>gzip</code>、<code>pigz</code>、<code>zstd</code> 三个都支持 <code>--rsyncable</code>：</p>
 
 </div><div class="lang-zh" lang="zh-CN">
 <p>如果你在用苹果自带的 <code>/usr/bin/gzip</code> 或者 BusyBox 的 gzip，是没有这个参数的。macOS 装 GNU 版的 gzip：</p>
 
 </div><div class="lang-zh" lang="zh-CN">
-<div class="section-heading section-h3"><h3 id="2-上传时加-rsync-fuzzy-fuzzy-inplace-partial">2. 上传时加 <code>rsync --fuzzy --fuzzy --inplace --partial</code></h3><a class="section-link" href="#2-上传时加-rsync-fuzzy-fuzzy-inplace-partial" aria-label="本节链接：2. 上传时加 rsync --fuzzy --fuzzy --inplace --partial" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="2-上传时加-rsync-fuzzy-fuzzy-inplace-partial">2. 上传时加 <code>rsync --fuzzy --fuzzy --inplace --partial</code></h3><a class="section-link" href="#2-上传时加-rsync-fuzzy-fuzzy-inplace-partial" aria-label="本节链接：2. 上传时加 rsync --fuzzy --fuzzy --inplace --partial" title="复制本节链接" data-pair="2-upload-with-rsync-fuzzy-fuzzy-inplace-partial"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p><code>--inplace</code> 是必须的——让增量直接落到目标文件里，而不是写临时文件（会抵消增量写入的好处）。<code>--partial</code> 保留传了一半的文件，断线后可以续传：</p>
 
 </div><div class="lang-zh" lang="zh-CN">
 <p>macOS 自带的是 <code>openrsync</code>，BSD 的重写版，号称兼容 rsync 2.6.9，但少了 <code>--fuzzy</code>。装 GNU rsync：</p>
 
 </div><div class="lang-zh" lang="zh-CN">
-<div class="section-heading section-h3"><h3 id="3-旧版本在上传之后再清理-不要在之前清">3. 旧版本在<strong>上传之后</strong>再清理，不要在之前清</h3><a class="section-link" href="#3-旧版本在上传之后再清理-不要在之前清" aria-label="本节链接：3. 旧版本在上传之后再清理，不要在之前清" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="3-旧版本在上传之后再清理-不要在之前清">3. 旧版本在<strong>上传之后</strong>再清理，不要在之前清</h3><a class="section-link" href="#3-旧版本在上传之后再清理-不要在之前清" aria-label="本节链接：3. 旧版本在上传之后再清理，不要在之前清" title="复制本节链接" data-pair="3-prune-old-versions-after-upload-not-before"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>如果流水线先删旧 tarball 再传新的，rsync 就没有基准可以对比，白白付全额的代价。上传成功之后再清掉旧版本，至少把上一版保留到新版本传完。</p>
-<div class="section-heading section-h2"><h2 id="bun-里的实现">Bun 里的实现</h2><a class="section-link" href="#bun-里的实现" aria-label="本节链接：Bun 里的实现" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="bun-里的实现">Bun 里的实现</h2><a class="section-link" href="#bun-里的实现" aria-label="本节链接：Bun 里的实现" title="复制本节链接" data-pair="the-bun-implementation"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>我们的 <code>publish.ts</code> 用的是 Bun 的 shell 模板。<code>scp</code> 换 <code>rsync</code> 大概长这样：</p>
 
 </div><div class="lang-zh" lang="zh-CN">
 <p>解析 <code>--stats</code> 的输出，每次发布都能打印出真实的测量值：</p>
 
 </div><div class="lang-zh" lang="zh-CN">
-<div class="section-heading section-h2"><h2 id="什么情况下用不上">什么情况下用不上</h2><a class="section-link" href="#什么情况下用不上" aria-label="本节链接：什么情况下用不上" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="什么情况下用不上">什么情况下用不上</h2><a class="section-link" href="#什么情况下用不上" aria-label="本节链接：什么情况下用不上" title="复制本节链接" data-pair="when-this-doesnt-help"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <ul>
 <li><strong>这条发布线的第一次发布。</strong> 没有旧版本可以做基准——第一次全额付费，之后才便宜。</li>
 <li><strong>Docker 镜像 tarball。</strong> <code>docker save</code> 产出的分层是确定的，但外层 tar 把它们交错打包，镜像里的小改动也可能导致 tarball 差异很大。这种情况直接用 Docker registry——<code>docker push</code> 本身就是按层的摘要做增量传输的。</li>
 <li><strong>管道本来就快。</strong> 100 Mbps 下 20 秒 → 3 秒变成 0.2 秒 → 0.03 秒，没人在乎。这招只在带宽是瓶颈的时候才有意义。</li>
 </ul>
-<div class="section-heading section-h2"><h2 id="小结">小结</h2><a class="section-link" href="#小结" aria-label="本节链接：小结" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h2"><h2 id="小结">小结</h2><a class="section-link" href="#小结" aria-label="本节链接：小结" title="复制本节链接" data-pair="takeaway"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>最快的字节，是你不传的那一个。与其花钱升带宽，或者上更复杂的同步工具（mutagen、syncthing、casync），不如先试试：</p>
 <ol>
 <li>构建时给 gzip 加 <code>--rsyncable</code>。</li>

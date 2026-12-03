@@ -111,7 +111,9 @@ export const SECTION_LINK_MARK = '<svg class="section-link-mark" viewBox="0 0 20
   + '<path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/>'
   + '<path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg>';
 
-export function addSectionLinks(html, lang) {
+// `pairs` (optional, BLO-54): heading id -> the matching heading's id on the other language page (pairSections).
+// It goes on the link as data-pair, which js/section-link.js uses to send the language switch to the same section.
+export function addSectionLinks(html, lang, pairs = null) {
   const t = SECTION_LINK_COPY[lang];
   const parts = [];
   let last = 0;
@@ -120,10 +122,66 @@ export function addSectionLinks(html, lang) {
       const id = attrs.match(/\sid="([^"]*)"/)?.[1];
       if (!id) return m;
       return `<div class="section-heading section-h${level}">${m}<a class="section-link" href="#${id}" `
-        + `aria-label="${escapeHtml(t.label(headingText(inner)))}" title="${t.title}">${SECTION_LINK_MARK}</a></div>`;
+        + `aria-label="${escapeHtml(t.label(headingText(inner)))}" title="${t.title}"`
+        + `${pairs?.has(id) ? ` data-pair="${escapeHtml(pairs.get(id))}"` : ''}>${SECTION_LINK_MARK}</a></div>`;
     }));
     parts.push(c[0]);
     last = c.index + c[0].length;
   }
   return parts.join('');
+}
+
+// Same section in the other language (BLO-54). The language switch of a post sends the reader to the section they
+// were reading, so every heading needs its counterpart on the other page. Ids differ between languages (they come
+// from each page's own heading text), so they are paired here at build time, by position: with the sections listed
+// in UNPAIRED_SECTIONS left out, both pages must have the same h2 / h3 sequence (the N-th heading of one is the
+// N-th of the other, at the same level). A post whose sections do not line up gets no pairs: the build warns,
+// check-links fails, and the switch goes to the top of the other page as before.
+//
+// A section written in one language only goes here, by its id on that page. Its link then points to the
+// counterpart of the heading before it (where its text would be), or to the top when it comes first.
+// 2026-12-03: 26 of 27 posts line up exactly; the Chinese RAG post leaves out four English h3 sections.
+export const UNPAIRED_SECTIONS = {
+  'rag-architectures-overview': {
+    en: ['technical-deep-dive', 'trade-offs-2', 'integration-patterns', 'industry-trends'],
+    zh: [],
+  },
+};
+
+const shape = headings => headings.map(h => `h${h.level}`).join(' ');
+
+// headings: { en: [{ level, id, text }], zh: [...] } in page order. Returns { en: Map, zh: Map, problems: [] }:
+// each Map takes a heading id on that page to its counterpart's id on the other page (or '' for the top).
+export function pairSections(slug, headings) {
+  const unpaired = UNPAIRED_SECTIONS[slug] || {};
+  const problems = [];
+  const kept = {};
+  for (const lang of ['en', 'zh']) {
+    const ids = new Set(headings[lang].map(h => h.id));
+    for (const id of unpaired[lang] || []) {
+      if (!ids.has(id)) problems.push(`UNPAIRED_SECTIONS lists #${id} for the ${lang} page, which has no such heading`);
+    }
+    kept[lang] = headings[lang].filter(h => !(unpaired[lang] || []).includes(h.id));
+  }
+  const [en, zh] = [kept.en, kept.zh];
+  const count = list => `${list.length} (${list.filter(h => h.level === 2).length} h2, ${list.filter(h => h.level === 3).length} h3)`;
+  if (shape(en) !== shape(zh)) {
+    const i = en.findIndex((h, k) => !zh[k] || zh[k].level !== h.level);
+    const at = i < 0 ? en.length : i;
+    const show = h => (h ? `h${h.level} "${h.text}"` : 'nothing');
+    problems.push(`sections do not line up: English ${count(en)}, Chinese ${count(zh)}`
+      + `${UNPAIRED_SECTIONS[slug] ? ' (after UNPAIRED_SECTIONS)' : ''}; section ${at + 1} is ${show(en[at])} in English, ${show(zh[at])} in Chinese.`
+      + ' Add the missing section, or list one written in one language only in UNPAIRED_SECTIONS (scripts/toc.js)');
+  }
+  const pairs = { en: new Map(), zh: new Map() };
+  if (problems.length) return { ...pairs, problems };
+  en.forEach((h, k) => { pairs.en.set(h.id, zh[k].id); pairs.zh.set(zh[k].id, h.id); });
+  for (const lang of ['en', 'zh']) {
+    let before = '';
+    for (const h of headings[lang]) {
+      if (pairs[lang].has(h.id)) before = pairs[lang].get(h.id);
+      else pairs[lang].set(h.id, before);
+    }
+  }
+  return { ...pairs, problems };
 }

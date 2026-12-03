@@ -21,7 +21,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { execFile } from 'child_process';
 import { blankComments } from './html-comments.js';
-import { countWords, headingText, needsToc, SECTION_LINK_COPY, TOC_COPY, TOC_MIN_SECTIONS, TOC_MIN_WORDS } from './toc.js';
+import { countWords, headingText, needsToc, pairSections, SECTION_LINK_COPY, TOC_COPY, TOC_MIN_SECTIONS, TOC_MIN_WORDS } from './toc.js';
 
 const rootArg = process.argv.indexOf('--root');
 const ROOT = rootArg > 0 ? path.resolve(process.argv[rootArg + 1]) : path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -381,6 +381,7 @@ for (const lang of ['en', 'zh']) {
 // language pages). The list links every heading, in page order, with the heading's own text; each of its
 // #anchors is also resolved by the link checks above, so a list entry pointing at a missing id fails twice.
 const tocDecision = new Map(); // slug -> list wanted, from the English page
+const sectionPages = new Map(); // slug -> { en, zh: { file, where, headings, pairsSeen } }, for the section pairs below
 for (const file of htmlFiles.filter(f => /^(zh\/)?posts\/[^/]+\.html$/.test(f)).sort((a, b) => a.startsWith('zh/') - b.startsWith('zh/'))) {
   const html = readPage(file);
   if (/<meta http-equiv="refresh"/i.test(html)) continue;
@@ -399,7 +400,10 @@ for (const file of htmlFiles.filter(f => /^(zh\/)?posts\/[^/]+\.html$/.test(f)).
   const ids = [...html.matchAll(/<[a-zA-Z][^>]*?\sid="([^"]+)"/g)].map(m => decode(m[1]));
   for (const id of new Set(ids.filter((id, i) => ids.indexOf(id) !== i))) errors.push(`${file}: id="${id}" is used more than once`);
   const own = !file.startsWith('zh/');
-  checkSectionLinks(file, where, html, article, headings, own ? 'en' : 'zh');
+  const pairsSeen = checkSectionLinks(file, where, html, article, headings, own ? 'en' : 'zh');
+  if (!sectionPages.has(slug)) sectionPages.set(slug, {});
+  const levels = [...article.matchAll(/<h([23])(\s[^>]*)?>/g)].map(m => Number(m[1]));
+  sectionPages.get(slug)[own ? 'en' : 'zh'] = { file, where, headings: headings.map((h, i) => ({ ...h, level: levels[i] })), pairsSeen };
   if (own) tocDecision.set(slug, needsToc(headings, countWords(article)));
   const wanted = tocDecision.get(slug);
   if (wanted === undefined) continue;
@@ -434,7 +438,10 @@ function checkSectionLinks(file, where, html, article, headings, lang) {
   for (const h of headings) {
     if (h.id && !byId.has(h.id)) errors.push(`${where}: heading "${h.text}" has no section link (div.section-heading + a.section-link right after it)`);
   }
+  const pairsSeen = new Map(); // heading id -> its link's data-pair (undefined when it has none)
   for (const w of wrapped) {
+    const pair = w.attrs.match(/\sdata-pair="([^"]*)"/)?.[1];
+    pairsSeen.set(w.id, pair === undefined ? undefined : decode(pair));
     if (w.href !== w.id) {
       errors.push(`${where}: section link of heading "${w.text}" points to #${w.href}${headingIds.has(w.href) ? ' (another heading)' : ' (no such heading)'}, not its own id #${w.id}`);
     }
@@ -445,6 +452,30 @@ function checkSectionLinks(file, where, html, article, headings, lang) {
   if (links.length !== wrapped.length) errors.push(`${where}: ${links.length - wrapped.length} section link(s) outside a div.section-heading right after their heading`);
   for (const id of links) if (!headingIds.has(id)) errors.push(`${where}: section link points to #${id}, which is not a heading on this page`);
   if (links.length && !html.includes('<script src="/js/section-link.js" defer></script>')) errors.push(`${file}: has section links but does not load /js/section-link.js`);
+  return pairsSeen;
+}
+
+// Same section in the other language (BLO-54, scripts/toc.js pairSections). The two pages of a bilingual post
+// must have the same h2 / h3 sequence (apart from UNPAIRED_SECTIONS), and every section link must carry
+// data-pair: the counterpart's id, which must be a heading on the other page. That is what the language
+// switch uses (js/section-link.js); without it the switch goes to the top of the other page.
+for (const [slug, pages] of sectionPages) {
+  if (!pages.en || !pages.zh) continue;
+  const pairs = pairSections(slug, { en: pages.en.headings, zh: pages.zh.headings });
+  for (const p of pairs.problems) errors.push(`${pages.en.file} / ${pages.zh.file}: ${p}`);
+  if (pairs.problems.length) continue;
+  for (const lang of ['en', 'zh']) {
+    const { where, headings, pairsSeen } = pages[lang];
+    const otherIds = new Set(pages[lang === 'en' ? 'zh' : 'en'].headings.map(h => h.id));
+    for (const h of headings) {
+      if (!pairsSeen.has(h.id)) continue; // no section link: reported above
+      const got = pairsSeen.get(h.id);
+      const want = pairs[lang].get(h.id);
+      if (got === undefined) errors.push(`${where}: section link of heading "${h.text}" has no data-pair (its section on the other language page)`);
+      else if (got && !otherIds.has(got)) errors.push(`${where}: section link of heading "${h.text}" pairs with #${got}, which is not a heading on the other language page`);
+      else if (got !== want) errors.push(`${where}: section link of heading "${h.text}" pairs with ${got ? `#${got}` : 'the top'}, expected ${want ? `#${want}` : 'the top'}`);
+    }
+  }
 }
 
 function report() {
