@@ -6,6 +6,7 @@
 //
 // What it enforces (rules in CLAUDE.md, "Page speed (phones)"):
 //   - every <img> has width/height matching the file's aspect ratio (no layout jump)
+//   - every <video>/<iframe> has width/height, a <picture> <source media> its own, an inline <svg> a viewBox (BLO-61)
 //   - only the first <img> on a page may load eagerly; all others have loading="lazy"
 //     (each language has its own page, so only that language's images are on it)
 //   - no third-party scripts, styles, fonts or modules (Google Fonts, esm.sh, CDNs), no CSS @import,
@@ -57,7 +58,9 @@ const THIRD_PARTY = /fonts\.googleapis|fonts\.gstatic|esm\.sh|cdn\.jsdelivr|unpk
 const errors = [];
 const fail = (file, msg) => errors.push(`${file}: ${msg}`);
 
-const read = rel => fs.readFileSync(path.join(ROOT, rel));
+// PERF_FILES='{"posts/x.html":"/tmp/x.html"}' reads a file in place of a built page (tests break a copy, BLO-61)
+const OVERRIDES = process.env.PERF_FILES ? JSON.parse(process.env.PERF_FILES) : {};
+const read = rel => fs.readFileSync(OVERRIDES[rel] || path.join(ROOT, rel));
 const exists = rel => fs.existsSync(path.join(ROOT, rel));
 const gz = buf => zlib.gzipSync(buf, { level: 9 }).length;
 const attr = (tag, name) => {
@@ -307,6 +310,24 @@ function checkPage(page) {
         }
       }
     }
+  }
+
+  // Other boxes the browser sizes from the file (BLO-61): until a video's first frame or a frame's
+  // page arrives it is 300x150, then it jumps. A <source> for another screen size inside <picture>
+  // may have another shape, so it carries its own width/height. An inline <svg> needs a viewBox or
+  // width and height, or its box is a guess
+  for (const m of html.matchAll(/<(video|iframe)\b[^>]*>/gi)) {
+    if (!/^\d+$/.test(attr(m[0], 'width') || '') || !/^\d+$/.test(attr(m[0], 'height') || '')) {
+      fail(page, `<${m[1]}${attr(m[0], 'src') ? ` src="${attr(m[0], 'src')}"` : ''}> has no width/height (the page jumps when it loads)`);
+    }
+  }
+  for (const m of html.matchAll(/<picture\b[^>]*>([\s\S]*?)<\/picture>/gi)) {
+    for (const t of m[1].matchAll(/<source\b[^>]*>/gi)) {
+      if (attr(t[0], 'media') && (!attr(t[0], 'width') || !attr(t[0], 'height'))) fail(page, `<picture> <source media="${attr(t[0], 'media')}"> has no width/height`);
+    }
+  }
+  for (const m of html.matchAll(/<svg\b[^>]*>/gi)) {
+    if (!attr(m[0], 'viewBox') && !(attr(m[0], 'width') && attr(m[0], 'height'))) fail(page, `inline ${m[0].slice(0, 60)} has no viewBox or width/height`);
   }
 
   const firstLoadBytes = firstLoad.filter(r => !r.image).reduce((n, r) => n + r.bytes, 0);

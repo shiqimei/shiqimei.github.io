@@ -92,3 +92,18 @@ jobs:
       - run: npm run check-overflow
       # The committed HTML must match the Markdown sources
       - run: node scripts/build.js && git diff --exit-code
+
+  # Layout shift while reading on a phone (BLO-61), its own job so it runs beside the one above. Every page,
+  # English and /zh/ (posts, home, topic-filtered home, about, projects, gists, 404 plain and at a mistyped post
+  # address), opened cold as a 390px phone on slow 4G with a 4x slower CPU, scrolled top to bottom and back with
+  # scroll anchoring off (as Safari on iPhone), light and dark: fails when the layout shifts add up to more than
+  # 0.01 on any page, naming what moved, or when an image, video, iframe or inline SVG has no size to hold its box
+  layout-shift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run check-cls

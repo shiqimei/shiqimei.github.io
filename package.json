@@ -38,6 +38,7 @@
     "check-lightbox": "node scripts/check-lightbox.js",
     "check-code-blocks": "node scripts/check-code-blocks.js",
     "check-tap-targets": "node scripts/check-tap-targets.js",
+    "check-cls": "node scripts/check-cls.js",
     "check-print": "node scripts/check-print.js"
   },
   "dependencies": {

@@ -30,6 +30,9 @@
     .not-found .hero-art { max-height: 200px; }
     @media (min-width: 860px) { .not-found .hero-art { max-height: 340px; } }
     @media (max-width: 639px) { .nf-btn kbd { display: none; } }
+    /* Hidden until the end script has put in the language and the suggestion (BLO-61); shown after 2 s regardless */
+    .nf-wait body { visibility: hidden; animation: nf-show 0s 2s forwards; }
+    @keyframes nf-show { to { visibility: visible; } }
   </style>
   <link rel="alternate" type="application/rss+xml" hreflang="en" title="Shiqi Mei (English)" href="/feed.xml">
   <link rel="alternate" type="application/rss+xml" hreflang="zh" title="Shiqi Mei（中文）" href="/zh/feed.xml">

@@ -1277,7 +1277,7 @@ picture { display: contents; }
 .project-title { font-family: var(--serif); font-size: 1.625rem; font-weight: 600; margin-bottom: 0.25rem; }
 .project-tagline { color: var(--ink-2); }
 .project-content { display: flex; flex-direction: column; gap: 1.5rem; }
-.project-video video { width: 100%; border-radius: 14px; background: var(--oat); display: block; }
+.project-video video { width: 100%; height: auto; border-radius: 14px; background: var(--oat); display: block; }
 .project-details h3 { font-family: var(--serif); font-size: 1.125rem; font-weight: 600; margin-bottom: 0.75rem; }
 .project-details ul { list-style: none; }
 .project-details li { margin-bottom: 0.6rem; padding-left: 1.1rem; position: relative; color: var(--ink-2); font-size: 0.9375rem; }

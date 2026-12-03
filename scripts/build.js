@@ -1307,13 +1307,18 @@ ${gists.map(g => `- [${g.title}](${SITE_URL}/gists.html#${g.slug}) - ${formatDat
 // (and without JS, with a link to the Chinese home); when the address starts with /zh/ (or carries
 // ?lang=zh) an inline <head> script makes it a Chinese page before the first paint (lang, title),
 // and a script at the end swaps the text and links to the data-zh* values. It also guesses the post
-// an old or mistyped address meant (search-index.json, which search.js fetches anyway) and offers
-// it. noindex; not in the sitemap or the feeds.
+// an old or mistyped address meant and offers it, from the post addresses and titles written into
+// the script (about 3 KB; it used to fetch search-index.json, so the line arrived late and pushed
+// the buttons down, BLO-61). With JS the head script hides the page (html.nf-wait, css/style.css)
+// until the end script has done both, so a reader on a slow connection never sees the English
+// text, or the page without the suggestion, painted first and then move: one page view, no layout
+// shift. CSS shows the page after 2 s whatever happens. noindex; not in the sitemap or the feeds.
 const NOT_FOUND_RECENT = 5;
 const NOT_FOUND_TITLE = { en: `Page not found - ${SITE_TITLE}`, zh: `找不到这个页面 - ${SITE_TITLE}` };
-const NOT_FOUND_HEAD_SCRIPT = `(function(){if(/^\\/zh(\\/|$)/.test(location.pathname)||/[?&]lang=zh(&|$)/.test(location.search)){var d=document.documentElement;d.lang='zh-CN';d.setAttribute('data-lang','zh');document.title=${JSON.stringify(NOT_FOUND_TITLE.zh)}}})();`;
+const NOT_FOUND_HEAD_SCRIPT = `(function(){document.documentElement.classList.add('nf-wait');if(/^\\/zh(\\/|$)/.test(location.pathname)||/[?&]lang=zh(&|$)/.test(location.search)){var d=document.documentElement;d.lang='zh-CN';d.setAttribute('data-lang','zh');document.title=${JSON.stringify(NOT_FOUND_TITLE.zh)}}})();`;
 // Runs at the end of <body>, before js/search.js (which reads <html lang> for its own wording)
-const NOT_FOUND_SCRIPT = `(function(){var d=document.documentElement,zh=d.getAttribute('data-lang')==='zh';
+const notFoundScript = posts => `(function(){var d=document.documentElement,zh=d.getAttribute('data-lang')==='zh';
+try{
 function each(s,f){Array.prototype.forEach.call(document.querySelectorAll(s),f)}
 if(zh){each('[data-zh]',function(e){e.textContent=e.getAttribute('data-zh')});
 each('[data-zh-href]',function(e){e.setAttribute('href',e.getAttribute('data-zh-href'))});
@@ -1326,14 +1331,15 @@ var p=location.pathname;try{p=decodeURIComponent(p)}catch(e){}
 var seg=p.toLowerCase().replace(/^\\/zh(?=\\/|$)/,'').replace(/(\\/index)?(\\.html?|\\.md)?\\/*$/,'').split('/').pop().replace(/[\\s_]+/g,'-');
 if(!seg)return;
 function lev(a,b){var r=[],i,j,q,t;for(j=0;j<=b.length;j++)r[j]=j;for(i=1;i<=a.length;i++){q=r[0];r[0]=i;for(j=1;j<=b.length;j++){t=r[j];r[j]=Math.min(t+1,r[j-1]+1,q+(a[i-1]===b[j-1]?0:1));q=t}}return r[b.length]}
-fetch('/search-index.json').then(function(r){return r.json()}).then(function(items){var best=null,score=1/0;
-items.concat(${JSON.stringify(['gists', 'projects', 'about'].map(p => ({ type: 'page', url: `${p}.html`, zhUrl: `zh/${p}.html`, title: p[0].toUpperCase() + p.slice(1), zhTitle: ZH_CHROME.nav[p[0].toUpperCase() + p.slice(1)] })))}).forEach(function(it){var key=it.type==='post'?it.url.replace(/^posts\\//,''):it.type==='page'?it.url.replace(/\\.html$/,''):null,s;if(!key)return;
+var best=null,score=1/0;
+${JSON.stringify(posts.map(p => ({ type: 'post', url: `posts/${p.slug}`, title: p.title, ...(isBilingual(p) ? { zhUrl: `zh/posts/${p.slug}` } : {}), ...(isBilingual(p) && p.titleZh ? { zhTitle: p.titleZh } : {}) })))}.concat(${JSON.stringify(['gists', 'projects', 'about'].map(p => ({ type: 'page', url: `${p}.html`, zhUrl: `zh/${p}.html`, title: p[0].toUpperCase() + p.slice(1), zhTitle: ZH_CHROME.nav[p[0].toUpperCase() + p.slice(1)] })))}).forEach(function(it){var key=it.type==='post'?it.url.replace(/^posts\\//,''):it.type==='page'?it.url.replace(/\\.html$/,''):null,s;if(!key)return;
 if(key===seg)s=0;else if(seg.length>=12&&key.indexOf(seg)===0)s=1;else{s=lev(seg,key);if(s>Math.max(2,Math.floor(key.length/6)))return;s+=1}
 if(s<score){score=s;best=it}});
 if(!best)return;
 var a=document.createElement('a'),box=document.getElementById('nfSuggest');a.href='/'+(zh&&best.zhUrl?best.zhUrl:best.url);a.textContent=zh&&best.zhTitle?best.zhTitle:best.title;
 if(zh&&!best.zhTitle)a.lang='en';
-box.textContent=zh?'你是不是要找：':'Were you looking for ';box.appendChild(a);box.appendChild(document.createTextNode(zh?'？':'?'));box.hidden=false}).catch(function(){})})();`;
+box.textContent=zh?'你是不是要找：':'Were you looking for ';box.appendChild(a);box.appendChild(document.createTextNode(zh?'？':'?'));box.hidden=false
+}finally{d.classList.remove('nf-wait')}})();`;
 
 function generate404(posts) {
   const post = readTemplate('post.html');
@@ -1358,7 +1364,7 @@ function generate404(posts) {
     .replace('{{NOT_FOUND_HEAD}}', () => `  <script>${NOT_FOUND_HEAD_SCRIPT}</script>\n`)
     .replace('{{HEADER}}', () => header)
     .replace('{{RECENT_POSTS}}', () => recent)
-    .replace('{{NOT_FOUND_SCRIPT}}', () => NOT_FOUND_SCRIPT);
+    .replace('{{NOT_FOUND_SCRIPT}}', () => notFoundScript(posts));
   fs.writeFileSync(path.join(ROOT, '404.html'), html);
   console.log('Generated 404.html');
 }
