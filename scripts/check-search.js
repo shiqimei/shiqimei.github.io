@@ -275,6 +275,10 @@ async function main() {
         const vv = Object.assign(new EventTarget(), { width: innerWidth, height: innerHeight, offsetTop: 0, offsetLeft: 0, pageTop: 0, scale: 1 });
         Object.defineProperty(window, 'visualViewport', { get: () => vv, configurable: true });
       });
+      // Hold the post text, so it arrives while the input method composes (it calls search() then)
+      await page.setRequestInterception(true);
+      const heldBody = [];
+      page.on('request', r => (/search-body/.test(r.url()) ? heldBody.push(r) : r.continue()));
       await page.goto(base + url, { waitUntil: 'networkidle0' });
       await page.tap('#searchBtn');
       if (!(await page.$('#searchModal.active'))) { fail(`${url} (phone): tapping the search button did not open search`); await page.close(); continue; }
@@ -294,6 +298,10 @@ async function main() {
         el.value = 'zhineng';
         el.dispatchEvent(new InputEvent('input', { isComposing: true, inputType: 'insertCompositionText', data: 'zhineng' }));
       });
+      if (!heldBody.length) fail(`${url} (phone): post text was not requested when the palette opened`);
+      const bodyArrived = page.waitForResponse(r => /search-body/.test(r.url()), { timeout: 10000 }).catch(() => {});
+      heldBody.splice(0).forEach(r => r.continue());
+      await bodyArrived;
       await sleep(350);
       if (await page.$('#searchResults .search-empty')) fail(`${url} (phone): searched the pinyin while the input method was still composing`);
       await page.$eval('#searchInput', el => {
