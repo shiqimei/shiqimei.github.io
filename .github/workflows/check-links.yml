@@ -5,12 +5,16 @@ on:
     branches: [main]
   pull_request:
 
+# Read the repository, nothing else (BLO-37)
+permissions:
+  contents: read
+
 jobs:
   internal-links:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - run: npm ci
@@ -48,6 +52,10 @@ jobs:
       # 404 page (BLO-35): missing English addresses get the English page, /zh/ ones the Chinese page; home, search and
       # recent posts in that language; a mistyped or old post address offers the post; English with a Chinese-home link without JS
       - run: npm run check-404
+      # Security (BLO-37): every page has its Content-Security-Policy (inline scripts/styles by hash, no 'unsafe-inline') and
+      # referrer metas, up to date with the page; scripts/styles from other origins carry SRI; new-tab links have rel=noopener.
+      # Then in Chrome: home, posts, 404, search and the topic filter in both languages raise no CSP violation or console error
+      - run: npm run check-csp
       # Phones: no page sticks out sideways at 390/360/320px, English and /zh/ pages opened at their own addresses (BLO-5, BLO-24)
       - run: npm run check-overflow
       # The committed HTML must match the Markdown sources

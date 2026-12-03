@@ -103,6 +103,8 @@ async function main() {
   const failures = [];
   try {
     const page = await browser.newPage();
+    // The pages' CSP (BLO-37) would block the measuring <style> injected below; CSP itself is checked by check-csp.js
+    await page.setBypassCSP(true);
     // Only the committed site: no third-party requests
     await page.setRequestInterception(true);
     page.on('request', req => (req.url().startsWith(base) || req.url().startsWith('data:') ? req.continue() : req.abort()));

@@ -8,6 +8,7 @@ import imageSize from 'image-size';
 import { CARD_TINTS, CARD_DOODLES } from './sketch-art.js';
 import { COMMENT } from './html-comments.js';
 import { TOPICS, TOPIC_UI } from './topics.js';
+import { secureSite } from './security.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1165,6 +1166,9 @@ function build() {
   generateFeeds(posts);
   generateRobots();
   generateLlmsTxt(posts, gists);
+  // Last: every served page (generated or hand-written) gets its CSP + referrer metas and noopener (BLO-37)
+  const secured = secureSite(ROOT);
+  console.log(`Security metas: ${secured.pages} pages, ${secured.changed} updated`);
 
   console.log('\nBuild complete!');
 }

@@ -1,0 +1,15 @@
+# Weekly update PRs for npm packages and the pinned GitHub Actions (BLO-37). Actions are pinned to commit SHAs
+# with the version in a comment; Dependabot updates both. Merge only after Check links, Lighthouse and a look at the diff.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      timezone: Asia/Singapore
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      timezone: Asia/Singapore

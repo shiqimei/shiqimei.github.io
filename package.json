@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/check-posts.js --allow-todo && node scripts/og-images.js && node scripts/build.js && node scripts/check-links.js && node scripts/check-meta.js && node scripts/check-jsonld.js && node scripts/check-share.js && node scripts/check-perf.js && npm run check-html && npm run check-a11y && npm run check-search && npm run check-topics && npm run check-404",
+    "build": "node scripts/check-posts.js --allow-todo && node scripts/og-images.js && node scripts/build.js && node scripts/check-links.js && node scripts/check-meta.js && node scripts/check-jsonld.js && node scripts/check-share.js && node scripts/check-perf.js && npm run check-html && npm run check-a11y && npm run check-search && npm run check-topics && npm run check-404 && npm run check-csp",
     "new-post": "node scripts/new-post.js",
     "check-posts": "node scripts/check-posts.js",
     "test": "node --test scripts/tests/*.test.js",
@@ -21,7 +21,8 @@
     "check-search": "node scripts/check-search.js",
     "check-overflow": "node scripts/check-overflow.js",
     "check-topics": "node scripts/check-topics.js",
-    "check-404": "node scripts/check-404.js"
+    "check-404": "node scripts/check-404.js",
+    "check-csp": "node scripts/check-csp.js"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",
