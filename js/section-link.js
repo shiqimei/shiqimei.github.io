@@ -1,3 +1,98 @@
+// Reading progress and back to top on post pages (BLO-63). They live in this file because every post loads it:
+// a script of their own would be one more first-load request (check-perf's budget of 10 is already used).
+// A thin clay bar at the top of the screen shows how much of the article is behind the reader. After the first
+// screen a "Back to top" button appears. Beside the text on wide screens it is always there; on phones, where
+// it would sit on the text, it shows only while the reader scrolls back up (for 3 s after the last move up)
+// or has reached the end of the article, and never over a code copy button or the contents list.
+// Both are fixed and only move by transform / opacity, so nothing on the page shifts (CLS 0). Without JS
+// neither exists; the print block in css/style.css hides them and the feeds never carry them.
+(() => {
+  const article = document.querySelector('main article')
+  const main = article && article.closest('main')
+  if (!article || !article.querySelector('.post-content')) return
+  const zh = document.documentElement.lang.toLowerCase().startsWith('zh')
+  const LABEL = zh ? '回到顶部' : 'Back to top'
+  const beside = window.matchMedia('(min-width: 880px)') // room beside the 700px column (css/style.css .to-top)
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)')
+  const UP_MS = 3000
+  const AVOID = '.copy-btn, .toc summary, .toc a' // never covered on phones
+
+  const bar = document.createElement('div')
+  bar.className = 'read-progress'
+  bar.setAttribute('aria-hidden', 'true')
+  const btn = document.createElement('button')
+  btn.type = 'button'
+  btn.className = 'to-top'
+  btn.setAttribute('aria-label', LABEL)
+  btn.title = LABEL
+  btn.innerHTML = '<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11.1 18.6l-.2-14.1"/><path d="M5.4 10.2l5.6-5.9 5.7 5.7"/></svg>'
+  // Last in <main>, after "Reading on": Tab reaches it when the reader is done, and the order still goes down the page
+  main.append(btn)
+  document.body.append(bar)
+
+  let lastY = window.scrollY
+  let up = false
+  let upTimer
+  let frame = 0
+
+  // Whether the button, where it sits, would cover a copy button or the contents list
+  function covers() {
+    const r = btn.getBoundingClientRect()
+    for (const el of document.querySelectorAll(AVOID)) {
+      const b = el.getBoundingClientRect()
+      if (!b.width || b.bottom < r.top - 16 || b.top > r.bottom + 16 || b.right < r.left - 12 || b.left > r.right + 12) continue
+      return true
+    }
+    return false
+  }
+
+  function update() {
+    frame = 0
+    const y = window.scrollY
+    const h = window.innerHeight
+    // 0 at the top, 1 when the end of the article reaches the bottom of the screen
+    const end = article.getBoundingClientRect().bottom + y - h
+    const p = y >= end - 1 ? 1 : Math.max(0, y / end) // scroll positions are whole pixels, the end often is not
+    bar.style.transform = `scaleX(${p})`
+
+    if (y < lastY - 1) {
+      up = true
+      clearTimeout(upTimer)
+      upTimer = setTimeout(() => { up = false; schedule() }, UP_MS)
+    } else if (y > lastY + 1) {
+      up = false
+      clearTimeout(upTimer)
+    }
+    lastY = y
+
+    let show = y > h && (beside.matches || up || p >= 1)
+    if (show && !beside.matches && covers()) show = false
+    if (document.activeElement === btn) show = true // never hide what has keyboard focus
+    btn.classList.toggle('shown', show)
+  }
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(update)
+  }
+
+  btn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' })
+    // Focus goes to the title, so the next Tab continues from the top, not from the end of the page
+    const title = article.querySelector('h1')
+    if (title) {
+      title.tabIndex = -1
+      title.focus({ preventScroll: true })
+    }
+    up = false
+    schedule()
+  })
+  btn.addEventListener('blur', schedule)
+  window.addEventListener('scroll', schedule, { passive: true })
+  window.addEventListener('resize', schedule)
+  // The article grows when the contents list opens or a figure loads
+  if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(article)
+  update()
+})();  // the semicolon keeps the next block from being read as a call of this one
+
 // Section links beside post headings (BLO-49). The build writes each one as a plain #anchor link
 // (scripts/toc.js addSectionLinks), which is all a reader gets without JS. With JS a click puts the
 // section in the address bar (no jump, no extra Back step), copies the full address and says so:

@@ -2,7 +2,8 @@
 // (so the dark-scheme colours can never leak onto paper), English and /zh/ pages of posts with figures,
 // code, tables, external links and a contents list:
 //   - hidden: site header (nav, search), language switch, contents list, section links, copy buttons,
-//     Reading on (previous / next, related, RSS), footer, search palette; and no other button, nav,
+//     Reading on (previous / next, related, RSS), footer, search palette, reading progress bar and back-to-top
+//     button (BLO-63, in their on-screen state); and no other button, nav,
 //     summary or input shows. Each of these must exist on at least one checked page, so a renamed class fails
 //     instead of passing unnoticed
 //   - kept: title, date line, text, every figure, every code block
@@ -34,7 +35,7 @@ export const SLUGS = ['rag-architectures-overview', 'ralph-wiggum-loop-claude-co
 const HIDDEN = [
   ['.site-header', true], ['.site-nav', true], ['.search-btn', true], ['.lang-toggle', true], ['.toc', true],
   ['.section-link', true], ['.copy-btn', true], ['.read-next', true], ['.read-next-pager', true],
-  ['.read-next-related', true], ['.read-next-subscribe', true], ['.site-footer', true],
+  ['.read-next-related', true], ['.read-next-subscribe', true], ['.site-footer', true], ['.read-progress', true], ['.to-top', true],
   ['.search-modal', false], ['.topic-filter', false], ['.lightbox', false],
 ];
 // A4 with the @page margins in css/style.css (15 mm left/right, 16 + 18 mm top/bottom), in CSS px
@@ -178,6 +179,12 @@ try {
         imgs.forEach(img => { img.loading = 'eager'; });
         await Promise.all(imgs.map(img => (img.complete && img.naturalWidth ? null : new Promise(r => { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); setTimeout(r, 10000); }))));
         await document.fonts.ready;
+      });
+      // The reading progress bar and back-to-top button (BLO-63) as a reader mid-article has them on screen
+      await page.evaluate(() => {
+        document.querySelector('.to-top')?.classList.add('shown');
+        const bar = document.querySelector('.read-progress');
+        if (bar) bar.style.transform = 'scaleX(0.5)';
       });
       const { problems, found, counts } = await page.evaluate(inspect, HIDDEN);
       found.forEach(s => seen.add(s));

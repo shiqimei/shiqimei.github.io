@@ -1584,6 +1584,51 @@ html.lightbox-open { overflow: hidden; }
    The dark-scheme blocks above are screen only (BLO-57's code colours carry !important), and this block stays last and
    repeats the light palette as well; check-print renders posts with print media and a dark system setting and fails
    on any dark background or any text under 4.5:1 on white. */
+/* Reading progress and back to top on posts (BLO-63, made by js/section-link.js). The bar is a thin clay line along the
+   top of the screen, scaled with transform so no layout changes. The button is a 44px paper tag with uneven corners
+   (not round), like the skip link: bottom right on phones, beside the text column on wide screens. Hidden it is
+   visibility:hidden, so it is no Tab stop and no tap target until it shows. */
+.read-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 900;
+  height: 3px;
+  background: var(--clay);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+.to-top {
+  position: fixed;
+  right: 12px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 900;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: var(--card);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  border-radius: 12px 16px 13px 15px / 15px 12px 16px 13px;
+  box-shadow: 2px 2px 0 var(--oat-2);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition: opacity .2s, transform .2s, visibility 0s .2s;
+}
+.to-top.shown { opacity: 1; visibility: visible; transform: none; transition: opacity .2s, transform .2s, visibility 0s; }
+.to-top:hover { background: var(--oat); }
+.to-top:focus-visible { border-radius: 12px 16px 13px 15px / 15px 12px 16px 13px; } /* keep the corners under the clay ring */
+.to-top svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* 24px right of the 700px column (350 + 24 + 44 = 418 from the middle) */
+@media (min-width: 880px) { .to-top { right: calc(50% - 418px); bottom: 28px; } }
+@media (prefers-reduced-motion: reduce) { .to-top, .to-top.shown { transform: none; transition: none; } }
+
 @media print {
   @page { margin: 16mm 15mm 18mm; }
   :root {
@@ -1608,7 +1653,7 @@ html.lightbox-open { overflow: hidden; }
   .post-header { padding-top: 0; }
 
   .site-header, .lang-toggle, .search-btn, .search-modal, .topic-filter, .toc, .section-link, .section-link-tip,
-  .copy-btn, .read-next, .site-footer, .lightbox { display: none !important; }
+  .copy-btn, .read-next, .site-footer, .lightbox, .read-progress, .to-top { display: none !important; }
 
   /* Code: wrap long lines instead of cutting them at the card edge; plain card, no scroll shadows */
   .post-content pre, .post-content .shiki {

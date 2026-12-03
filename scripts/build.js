@@ -233,7 +233,8 @@ function figureLinks(html, lang) {
   });
 }
 const LIGHTBOX_SCRIPT = '  <script src="/js/lightbox.js" defer></script>\n';
-// Section links beside headings (BLO-49, scripts/toc.js addSectionLinks): only pages that have one load it
+// Section links beside headings (BLO-49, scripts/toc.js addSectionLinks), plus the reading progress bar and
+// back-to-top button (BLO-63): every post page loads it, also one without headings
 const SECTION_LINK_SCRIPT = '  <script src="/js/section-link.js" defer></script>\n';
 
 // Date formatting: "Mon D, YYYY"
@@ -751,7 +752,7 @@ function generatePosts(posts) {
         // before CONTENT, so a post that mentions the placeholder is left alone
         .replace('{{READ_NEXT}}', () => readNextBlock(reading[lang].get(post.slug), lang))
         .replace('{{LIGHTBOX}}', () => (figures.includes('class="figure-link"') ? LIGHTBOX_SCRIPT : ''))
-        .replace('{{SECTION_LINK}}', () => (figures.includes('class="section-link"') ? SECTION_LINK_SCRIPT : ''))
+        .replace('{{SECTION_LINK}}', () => SECTION_LINK_SCRIPT)
         .replace(/\{\{CONTENT\}\}/g, () => toc + figures)
         .replace(/(<h1 class="post-title">)([^<]*)(<\/h1>)/, (m, a, t, b) => a + (lang === 'en' ? keepFlagsWhole(t) : t) + b);
       html = localizeCopyButtons(html, lang);

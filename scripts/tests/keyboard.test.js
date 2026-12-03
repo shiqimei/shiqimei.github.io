@@ -1,4 +1,4 @@
-// Tests for the Playwright keyboard tests (tests/keyboard, BLO-60): they pass on the committed site and each
+// Tests for the Playwright keyboard tests (tests/keyboard, BLO-60; reading progress and back to top, BLO-63): they pass on the committed site and each
 // fails when one part of the keyboard or screen reader support is broken on purpose. A broken copy of one file
 // (a script, the stylesheet or a page) is served in place of the built one (KEYBOARD_FILES, scripts/serve.js);
 // the copies are written to a temporary directory (deleted afterwards).
@@ -65,6 +65,25 @@ const BREAKS = [
   ['the contents list cannot be reached with Tab', POST, '<summary>', '<summary tabindex="-1">', 'contents list'],
   ['the topic count is not announced', '/', '<p class="topic-status" role="status">', '<p class="topic-status">', 'topic filter'],
   ['a post has a second h1', POST, '<h2 id="2-traditional-rag">', '<h1 id="2-traditional-rag">', 'landmarks, one h1'],
+  // Reading progress and back to top (BLO-63, tests/keyboard/reading-progress.spec.js)
+  ['the progress bar does not follow the scroll', '/js/section-link.js', 'bar.style.transform = `scaleX(${p})`', '', 'reading progress: a clay bar'],
+  ['the progress bar is not clay', '/css/style.css', '  height: 3px;\n  background: var(--clay);', '  height: 3px;\n  background: var(--ink-3);', 'reading progress: a clay bar'],
+  ['the progress bar does not follow a longer article', '/js/section-link.js', "if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(article)", '', 'reading progress: a clay bar'],
+  ['the back-to-top button never shows', '/js/section-link.js', "btn.classList.toggle('shown', show)", "btn.classList.toggle('shown', false)", 'back to top: shows after'],
+  ['the back-to-top button does not scroll', '/js/section-link.js', "window.scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' })", '', 'back to top: shows after'],
+  ['the back-to-top button is round', '/css/style.css', '  border-radius: 12px 16px 13px 15px / 15px 12px 16px 13px;\n  box-shadow: 2px 2px 0 var(--oat-2);', '  border-radius: 50%;\n  box-shadow: 2px 2px 0 var(--oat-2);', 'back to top: shows after'],
+  ['the back-to-top button is a 32px target', '/css/style.css', '  width: 44px;\n  height: 44px;\n  padding: 0;\n  background: var(--card);', '  width: 32px;\n  height: 32px;\n  padding: 0;\n  background: var(--card);', 'back to top: shows after'],
+  ['the Chinese back-to-top button is named in English', '/js/section-link.js', "const LABEL = zh ? '回到顶部' : 'Back to top'", "const LABEL = 'Back to top'", 'zh back to top: shows after'],
+  ['on phones the back-to-top button stays on the text while reading', '/js/section-link.js', 'let show = y > h && (beside.matches || up || p >= 1)', 'let show = y > h', 'back to top on phones'],
+  ['on phones the back-to-top button covers copy buttons', '/js/section-link.js', 'if (show && !beside.matches && covers()) show = false', '', 'back to top on phones'],
+  ['Tab skips the back-to-top button', '/js/section-link.js', "btn.type = 'button'", "btn.type = 'button'; btn.tabIndex = -1", 'back to top by keyboard'],
+  ['back to top leaves focus at the end of the page', '/js/section-link.js', 'title.focus({ preventScroll: true })', '', 'back to top by keyboard'],
+  ['the back-to-top button has no focus ring', '/css/style.css', '.to-top:focus-visible { border-radius:', '.to-top:focus-visible { outline: none; border-radius:', 'back to top by keyboard'],
+  ['back to top scrolls smoothly with reduced motion', '/js/section-link.js', "behavior: still.matches ? 'auto' : 'smooth'", "behavior: 'smooth'", 'back to top with reduced motion'],
+  ['the back-to-top button fades with reduced motion', '/css/style.css', '@media (prefers-reduced-motion: reduce) { .to-top, .to-top.shown { transform: none; transition: none; } }', '', 'back to top with reduced motion'],
+  ['the bar is put in the page flow on the first scroll', '/js/section-link.js', 'document.body.append(bar)',
+    "document.body.prepend(bar); bar.style.position = 'relative'; bar.style.display = 'none'; addEventListener('scroll', () => { bar.style.display = '' }, { once: true })", 'move nothing on the page'],
+  ['the bar and button print', '/css/style.css', '.lightbox, .read-progress, .to-top { display: none !important; }', '.lightbox { display: none !important; }', 'not on paper'],
 ];
 
 test('the committed site passes the keyboard tests', { skip }, async () => {

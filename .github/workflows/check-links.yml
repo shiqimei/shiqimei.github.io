@@ -57,6 +57,10 @@ jobs:
       # Keyboard (BLO-60, Playwright, the runner's Chrome): skip link, visible clay focus ring and Tab order, search (Tab kept
       # inside, Esc gives focus back, arrow keys, result count announced), copy buttons, section links, figure viewer, contents
       # list, topic filter and language switch, English and /zh/; landmarks, one h1, names in the page language.
+      # Reading progress bar and back to top on posts (BLO-63, tests/keyboard/reading-progress.spec.js): the clay bar follows the
+      # article; the button shows after the first screen, beside the text on wide screens, on phones only on the way back up or at
+      # the end and never over copy buttons or the contents list; 44px, uneven corners, named in the page language, Tab / Enter /
+      # Space with the clay ring; reduced motion means no smooth scroll and no fade; no layout shift; not printed, not in the feeds
       # npm test above also breaks each of these on purpose and checks the tests fail (scripts/tests/keyboard.test.js)
       - run: npm run test:keyboard
       # Search palette: post text in both languages is found, loads only when the palette opens, title > summary > text order, works without the text file (BLO-22)
