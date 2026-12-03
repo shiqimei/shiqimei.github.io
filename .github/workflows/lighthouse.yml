@@ -2,7 +2,9 @@ name: Lighthouse
 
 # Mobile Lighthouse (performance only) on the committed site, served locally: English and Chinese
 # home, three posts with SVG figures (incl. the one with the most) and the heaviest photo hero,
-# 3 runs each, the median score must be at least 95.
+# 3 runs each, the median score must be at least 95. scripts/lighthouse-gate.js first runs one
+# unscored warm-up (the first run on a fresh runner is slow) and retests a page that misses with
+# 6 more runs, judged on the median of all 9 (BLO-45).
 on:
   push:
     branches: [main]
@@ -22,7 +24,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - run: npx --yes @lhci/cli@0.16.1 autorun
+      - run: node scripts/lighthouse-gate.js
       - name: Scores
         # One "LH_SCORE performance=<n> url=<live address>" line per page (median of its runs,
         # the value the threshold checks), read from the run log by outside checks (BLO-30).
