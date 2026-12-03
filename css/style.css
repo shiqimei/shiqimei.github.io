@@ -802,10 +802,11 @@ html[data-lang="en"] .lang-en, html[data-lang="zh"] .lang-zh { display: block; }
 
 /* Chinese pages (/zh/, <html lang="zh-CN">): reading typography (BLO-31). Every rule is scoped to :lang(zh),
    so English pages are unchanged. Chinese has no italic (browsers slant the glyphs), no negative tracking,
-   a thin space where Chinese meets Latin letters or digits (text-autospace adds it only where the text has none),
+   in reading text a thin space where Chinese meets Latin letters or digits (text-autospace adds it only where the text has none),
    an opening bracket or quote at the start of a line set flush (no half-blank indent),
    and no paragraph ending on one lone character. Code keeps exact spacing. */
-:root:lang(zh) { text-autospace: normal; text-spacing-trim: trim-start; }
+/* Reading text only (article, titles, post cards, reading-on links); nav, topic row and switches are left alone. */
+:root:lang(zh) :is(.post-header, .post-content, .post-card, .read-next, .hero-description) { text-autospace: normal; text-spacing-trim: trim-start; }
 :root:lang(zh) code, :root:lang(zh) pre, :root:lang(zh) kbd { text-autospace: no-autospace; text-spacing-trim: space-all; }
 :root:lang(zh) .post-content p, :root:lang(zh) .post-content li { text-wrap: pretty; }
 :root:lang(zh) .post-content em, :root:lang(zh) .post-content blockquote { font-style: normal; }
