@@ -170,6 +170,8 @@ async function runPass(browser, base, pass) {
     // Home pages: the search palette with results, one moved down with the arrow key
     if (url === '/index.html' || url === '/zh/index.html') {
       await page.evaluate(() => document.getElementById('searchBtn').click());
+      // The home pages load js/search.js on that click (BLO-65): the palette opens when it is in
+      await page.waitForSelector('#searchModal.active', { timeout: 5000 });
       await page.type('#searchInput', 'agent');
       await sleep(400);
       await page.keyboard.press('ArrowDown');

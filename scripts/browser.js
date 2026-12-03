@@ -4,6 +4,7 @@
 import fs from 'fs';
 import http from 'http';
 import path from 'path';
+import zlib from 'zlib';
 
 export function findChrome() {
   const candidates = [
@@ -20,11 +21,13 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
   '.json': 'application/json', '.woff2': 'font/woff2', '.xml': 'application/xml' };
 
 // `files` maps a site path to a file served in its place (check-search tests a broken js/search.js this way).
-// `port` 0 picks a free one.
+// `port` 0 picks a free one. `gzip` compresses text (HTML, CSS, JS, JSON, SVG, XML) for a browser that asks,
+// as GitHub Pages does, so check-transfer counts the bytes a reader downloads (BLO-65).
 // /sw.js is a worker that does nothing unless `serviceWorker` is set: the pages still register it, but the other
 // checks see every request reach this server, as they were written for (offline reading is check-offline's, BLO-64).
 export const NO_OP_SERVICE_WORKER = '// test server: a service worker without a fetch handler (scripts/browser.js)\n';
-export function serve(ROOT, files = {}, port = 0, { serviceWorker = false } = {}) {
+const GZIP = /\.(html|css|js|json|svg|xml|txt)$/;
+export function serve(ROOT, files = {}, port = 0, { serviceWorker = false, gzip = false } = {}) {
   const server = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (p === '/sw.js' && !serviceWorker && !files[p]) {
@@ -41,7 +44,12 @@ export function serve(ROOT, files = {}, port = 0, { serviceWorker = false } = {}
       res.writeHead(404, fs.existsSync(notFound) ? { 'Content-Type': TYPES['.html'] } : {});
       return fs.existsSync(notFound) ? fs.createReadStream(notFound).pipe(res) : res.end();
     }
-    res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
+    const type = TYPES[path.extname(file)] || 'application/octet-stream';
+    if (gzip && GZIP.test(file) && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
+      res.writeHead(200, { 'Content-Type': type, 'Content-Encoding': 'gzip', 'Vary': 'Accept-Encoding' });
+      return res.end(zlib.gzipSync(fs.readFileSync(file), { level: 9 }));
+    }
+    res.writeHead(200, { 'Content-Type': type });
     fs.createReadStream(file).pipe(res);
   });
   return new Promise(resolve => server.listen(port, '127.0.0.1', () => resolve(server)));

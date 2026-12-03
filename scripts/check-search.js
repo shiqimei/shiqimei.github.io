@@ -15,11 +15,13 @@
 //     title → summary → text → other language
 //   - a query found only in the other language's titles/summaries shows that line, marked, last
 //   - no results: a hint in the page's language
-//   - on a phone (390px, touch): a tap opens the palette with the keyboard in the input, Cancel/取消 is
+//   - on a phone (390px, touch): a tap opens the palette with the keyboard in the input (on the home pages,
+//     which load js/search.js only then, an input holds the focus from the tap until it arrives, BLO-65), Cancel/取消 is
 //     a 44px button that closes it, letters typed while a Chinese input method composes are not
 //     searched, and with the keyboard up the result list ends above it and scrolls
 //
-//   node scripts/check-search.js [--only=queries,phone]   (CHECK_SEARCH_JS=file serves file as js/search.js)
+//   node scripts/check-search.js [--only=queries,phone]   (CHECK_SEARCH_JS=file serves file as js/search.js,
+//   CHECK_SEARCH_FILES='{"/site/path":"file"}' serves more files)
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -142,7 +144,9 @@ async function main() {
     if (!hits(lang, q).length) fail(`test word "${q}" is not in any ${lang} post text`);
   }
 
-  const server = await serve(ROOT, process.env.CHECK_SEARCH_JS ? { '/js/search.js': path.resolve(process.env.CHECK_SEARCH_JS) } : {});
+  // CHECK_SEARCH_FILES='{"/index.html":"/tmp/x.html"}' serves more files in place of the built ones (the tests break the home pages' search loader this way, BLO-65)
+  const extra = process.env.CHECK_SEARCH_FILES ? JSON.parse(process.env.CHECK_SEARCH_FILES) : {};
+  const server = await serve(ROOT, { ...extra, ...(process.env.CHECK_SEARCH_JS ? { '/js/search.js': path.resolve(process.env.CHECK_SEARCH_JS) } : {}) });
   const base = `http://127.0.0.1:${server.address().port}`;
   const browser = await puppeteer.launch({ executablePath: chrome, args: ['--no-sandbox', '--disable-gpu'] });
   try {
@@ -278,9 +282,30 @@ async function main() {
       // Hold the post text, so it arrives while the input method composes (it calls search() then)
       await page.setRequestInterception(true);
       const heldBody = [];
-      page.on('request', r => (/search-body/.test(r.url()) ? heldBody.push(r) : r.continue()));
+      // The home pages load js/search.js when the button is touched (BLO-65): hold it too, to see what the
+      // tap does before it arrives
+      const heldJs = [];
+      let holdJs = false;
+      page.on('request', r => (/search-body/.test(r.url()) ? heldBody.push(r) : holdJs && /\/js\/search\.js$/.test(r.url()) ? heldJs.push(r) : r.continue()));
       await page.goto(base + url, { waitUntil: 'networkidle0' });
+      const loadsLater = await page.evaluate(() => !document.getElementById('searchModal'));
+      holdJs = loadsLater;
       await page.tap('#searchBtn');
+      if (loadsLater) {
+        for (let i = 0; i < 40 && !heldJs.length; i++) await sleep(50);
+        // iPhone Safari raises the keyboard only for a focus inside the tap: an input must hold it until the palette's takes over
+        const holds = await page.evaluate(() => document.activeElement?.tagName === 'INPUT');
+        if (!holds) fail(`${url} (phone): nothing holds the focus while js/search.js loads after the tap, so iPhone Safari would not raise the keyboard`);
+        // Letters typed before it arrives end up in the palette's input
+        if (holds) await page.keyboard.type('rag');
+        holdJs = false;
+        for (const r of heldJs.splice(0)) r.continue();
+        await page.waitForSelector('#searchModal.active', { timeout: 3000 }).catch(() => {});
+        const typed = await page.$eval('#searchInput', el => el.value).catch(() => '');
+        if (holds && typed !== 'rag') fail(`${url} (phone): letters typed while js/search.js loaded were lost (the input has "${typed}")`);
+        await page.$eval('#searchInput', el => { el.value = ''; }).catch(() => {});
+      }
+      await page.waitForSelector('#searchModal.active', { timeout: 3000 }).catch(() => {});
       if (!(await page.$('#searchModal.active'))) { fail(`${url} (phone): tapping the search button did not open search`); await page.close(); continue; }
       if (!(await page.evaluate(() => document.activeElement?.id === 'searchInput'))) fail(`${url} (phone): the search input is not focused after the tap`);
       const close = await page.evaluate(() => {

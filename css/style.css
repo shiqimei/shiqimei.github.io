@@ -673,6 +673,8 @@ pre[tabindex]:focus-visible, table[tabindex]:focus-visible { outline-offset: -2p
 }
 .search-btn:hover { background: var(--oat); color: var(--ink); border-color: var(--oat); }
 .search-btn svg { width: 16px; height: 16px; }
+/* Holds the focus between a tap on the search button and js/search.js arriving on the home pages, so iPhone Safari keeps the keyboard (BLO-65) */
+.search-focus-proxy { position: fixed; top: 0; left: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; font-size: 16px; pointer-events: none; }
 /* Phones show only the icon; the label stays in the accessibility tree so the button is named by its text (BLO-60) */
 .search-btn kbd { display: none; }
 .search-btn { position: relative; } /* holds the hidden label inside the button */

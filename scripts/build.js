@@ -12,6 +12,7 @@ import { TOPICS, TOPIC_UI, topicName } from './topics.js';
 import { fitSentences } from './share-text.js';
 import { secureSite } from './security.js';
 import { OFFLINE_PAGE, PAGES_CACHE, offlineArt, registerOnPages, writeServiceWorker } from './offline.js';
+import { writeHomeCss } from './home-css.js';
 import { addHeadingIds, addSectionLinks, countWords, needsToc, pairSections, tocBlock } from './toc.js';
 import { readingMinutes, readingLabel, updatedLabel, updatedFor } from './reading-time.js';
 
@@ -852,6 +853,22 @@ addEventListener('popstate',function(){var t=new URLSearchParams(location.search
 show(cur(),false);if(window.ResizeObserver){var ro=new ResizeObserver(reveal);ro.observe(nav);for(var k=0;k<links.length;k++)ro.observe(links[k])}else if(document.fonts)document.fonts.ready.then(reveal)})()`;
 
 // Generate index.html with timeline (and zh/index.html)
+// Home pages: js/search.js (8 KB gzipped, the page's only script) loads when the reader reaches for
+// search, not with the page (BLO-65): pointer on or focus to the search button, a tap or click on it, or
+// Cmd/Ctrl+K. A tap or key that comes before the file is in opens the palette as soon as it is: the click
+// first focuses an invisible input inside the tap, so iPhone Safari raises the keyboard, and the palette's
+// input then takes the focus over, with anything typed in the meantime. A failed load leaves the button to try again.
+const SEARCH_LOADER = `(function(){var d=document,b=d.getElementById('searchBtn'),state=0,open=0,warm=0,proxy=null;if(!b)return;
+function drop(){if(proxy){proxy.remove();proxy=null}}
+function load(){if(state)return;state=1;var s=d.createElement('script');s.src='/js/search.js';
+s.onload=function(){off();if(warm)b.dispatchEvent(new Event('pointerenter'));if(open){b.click();var i=d.getElementById('searchInput');if(proxy&&proxy.value&&i){i.value=proxy.value;i.dispatchEvent(new Event('input'))}}drop()};
+s.onerror=function(){state=0;open=0;s.remove();drop()};d.body.appendChild(s)}
+function hover(){warm=1;load()}
+function click(e){e.preventDefault();open=1;if(!proxy){proxy=d.createElement('input');proxy.className='search-focus-proxy';proxy.tabIndex=-1;proxy.setAttribute('aria-hidden','true');d.body.appendChild(proxy);proxy.focus({preventScroll:true})}load()}
+function key(e){if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();open=1;load()}}
+function off(){b.removeEventListener('pointerenter',hover);b.removeEventListener('focus',hover);b.removeEventListener('click',click);d.removeEventListener('keydown',key)}
+b.addEventListener('pointerenter',hover);b.addEventListener('focus',hover);b.addEventListener('click',click);d.addEventListener('keydown',key)})();`;
+
 function generateIndex(posts) {
   const template = readTemplate('index.html');
 
@@ -884,7 +901,8 @@ function generateIndex(posts) {
   const html = template.replace('{{SOCIAL_META}}', () => socialMeta).replace('{{TIMELINE}}', () => timeline('en'))
     .replace('{{LANG_TOGGLE}}', () => homeToggle('en'))
     .replace('{{TOPIC_HEAD}}', () => topicHead())
-    .replace('{{TOPIC_FILTER}}', () => topicFilter(posts, 'en'));
+    .replace('{{TOPIC_FILTER}}', () => topicFilter(posts, 'en'))
+    .replace('{{SEARCH_LOADER}}', () => `<script>${SEARCH_LOADER}</script>`);
   fs.writeFileSync(path.join(ROOT, 'index.html'), html);
 
   // Chinese home: same page, Chinese hero line and summaries
@@ -1438,6 +1456,9 @@ function build() {
   const registered = registerOnPages(ROOT);
   const secured = secureSite(ROOT);
   console.log(`Security metas: ${secured.pages} pages, ${secured.changed} updated`);
+  // The home pages link css/home.css: the rules of css/style.css they can use (BLO-65, scripts/home-css.js)
+  writeHomeCss(ROOT);
+  console.log('Generated css/home.css');
   const sw = writeServiceWorker(ROOT);
   console.log(`Service worker: registered on ${registered} pages, sw.js lists ${sw.files} files`);
 

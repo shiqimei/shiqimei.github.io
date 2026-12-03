@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-BIvGyu80tiS84fo6LYSjGsWN/abTfIR7wyK5I1+NRXI=' 'sha256-MgR2F6L4XQWn8pkz4yxqWvp7xY3FdauTeRLeREptPZU=' 'sha256-OY9m5eUv2QjHhYNj0v4X+Nm6L/sEO9cxbC/cibES0r4=' 'sha256-W+9BP+MKpKCwjGzLvGw9rK+WrhC07+S1j0iN2+dKR4M='; style-src 'self' 'sha256-y21TtUzn7vGt5DMbawCxvw7bkGC43UcZfjXBs8NB8Wk=' 'unsafe-hashes' 'sha256-1K+too5JbEShi969tcndT2kTwfjfpJp4kZsugLlJMfg=' 'sha256-crDVDF7bqV8M03R6rEGRUuryQEg/TydJYcz6i1W+9O4=' 'sha256-ldffktJmq5oMo8gezmaNXbFVd3RM3hOTnjZcJdr13DE=' 'sha256-yPny2carDvBRFkU1LNRwzQlBGeyxHf562rx1r9ChRzU='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-BIvGyu80tiS84fo6LYSjGsWN/abTfIR7wyK5I1+NRXI=' 'sha256-MgR2F6L4XQWn8pkz4yxqWvp7xY3FdauTeRLeREptPZU=' 'sha256-O9IeECPav1455U6s9qTGLRbYolBFn+1Icy7jwsnttlg=' 'sha256-OY9m5eUv2QjHhYNj0v4X+Nm6L/sEO9cxbC/cibES0r4=' 'sha256-W+9BP+MKpKCwjGzLvGw9rK+WrhC07+S1j0iN2+dKR4M='; style-src 'self' 'sha256-y21TtUzn7vGt5DMbawCxvw7bkGC43UcZfjXBs8NB8Wk=' 'unsafe-hashes' 'sha256-1K+too5JbEShi969tcndT2kTwfjfpJp4kZsugLlJMfg=' 'sha256-crDVDF7bqV8M03R6rEGRUuryQEg/TydJYcz6i1W+9O4=' 'sha256-ldffktJmq5oMo8gezmaNXbFVd3RM3hOTnjZcJdr13DE=' 'sha256-yPny2carDvBRFkU1LNRwzQlBGeyxHf562rx1r9ChRzU='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
@@ -36,7 +36,7 @@
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="preload" href="/fonts/source-serif-4-latin-core.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/inter-latin-core.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/home.css">
   <script>(function(d){d.classList.add('js');var t=new URLSearchParams(location.search).get('topic');if(["claude-code","agent-context","human-ai-work","new-engine","data","engineering","systems","startup"].indexOf(t)>-1)d.setAttribute('data-topic',t)})(document.documentElement)</script>
   <style>
 html[data-topic="claude-code"] .post-card:not([data-topics~="claude-code"]),
@@ -400,7 +400,16 @@ show(cur(),false);if(window.ResizeObserver){var ro=new ResizeObserver(reveal);ro
       <p>&copy; 2026 Shiqi Mei</p>
     </footer>
   </div>
-  <script src="js/search.js" defer></script>
+  <script>(function(){var d=document,b=d.getElementById('searchBtn'),state=0,open=0,warm=0,proxy=null;if(!b)return;
+function drop(){if(proxy){proxy.remove();proxy=null}}
+function load(){if(state)return;state=1;var s=d.createElement('script');s.src='/js/search.js';
+s.onload=function(){off();if(warm)b.dispatchEvent(new Event('pointerenter'));if(open){b.click();var i=d.getElementById('searchInput');if(proxy&&proxy.value&&i){i.value=proxy.value;i.dispatchEvent(new Event('input'))}}drop()};
+s.onerror=function(){state=0;open=0;s.remove();drop()};d.body.appendChild(s)}
+function hover(){warm=1;load()}
+function click(e){e.preventDefault();open=1;if(!proxy){proxy=d.createElement('input');proxy.className='search-focus-proxy';proxy.tabIndex=-1;proxy.setAttribute('aria-hidden','true');d.body.appendChild(proxy);proxy.focus({preventScroll:true})}load()}
+function key(e){if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();open=1;load()}}
+function off(){b.removeEventListener('pointerenter',hover);b.removeEventListener('focus',hover);b.removeEventListener('click',click);d.removeEventListener('keydown',key)}
+b.addEventListener('pointerenter',hover);b.addEventListener('focus',hover);b.addEventListener('click',click);d.addEventListener('keydown',key)})();</script>
   <script>(function(){var d=document.documentElement,w=window;if(!w.caches)return;var T=d.lang.indexOf('zh')===0?{"saved":"已存","savedMore":"，可离线阅读","need":"（需联网）"}:{"saved":"Saved","savedMore":" for offline reading","need":" (needs a connection)"},copy=d.hasAttribute('data-saved-copy'),off=null;function key(h){return new URL(h,location.href).pathname.replace(/\/index\.html$/,'/').replace(/\.html$/,'')}function span(c,t){var s=document.createElement('span');s.className=c;s.textContent=t;return s}function mark(){caches.open("blog-pages-v1").then(function(c){return c.keys()}).then(function(keys){var have={};keys.forEach(function(k){have[key(k.url)]=1});Array.prototype.forEach.call(document.querySelectorAll('a.post-card'),function(a){var s=!!have[key(a.href)],t=a.querySelector('.saved-tag'),n=a.querySelector('.need-net');a.classList.toggle('saved',s);if(s&&!t){t=span('saved-tag','');t.innerHTML='<svg aria-hidden="true" viewBox="0 0 12 12"><path d="M2.2 6.4l2.3 2.4 5.3-5.6"/></svg>';t.appendChild(document.createTextNode(T.saved));t.appendChild(span('vh',T.savedMore));a.appendChild(t)}else if(!s&&t)t.remove();if(!s&&off&&!n)a.appendChild(span('vh need-net',T.need));else if((s||!off)&&n)n.remove()})}).catch(function(){})}function net(o){off=o;if(o)d.setAttribute('data-net','off');else d.removeAttribute('data-net');mark()}function start(){net(copy||navigator.onLine===false)}if(document.readyState==='complete')start();else addEventListener('load',start);addEventListener('pageshow',function(e){if(e.persisted)start()});addEventListener('offline',function(){net(true)});addEventListener('online',function(){copy=false;net(false)})})();</script>
   <script>(function(){var w=navigator.serviceWorker;if(!w)return;addEventListener('load',function(){if(window.__blogDev)return;w.register('/sw.js',{updateViaCache:'none'}).then(function(){return w.ready}).then(function(){function keep(){var c=navigator.connection;w.controller.postMessage({type:'keep',page:location.href,files:performance.getEntriesByType('resource').map(function(e){return e.name})});if(c&&c.saveData)return;Array.prototype.forEach.call(document.querySelectorAll('img[loading=lazy]'),function(i){if(i.getClientRects().length)i.loading='eager'})}if(w.controller)keep();else w.addEventListener('controllerchange',keep,{once:true})}).catch(function(){})})})();</script>
 </body>
