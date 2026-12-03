@@ -50,6 +50,8 @@ function resolveFile(urlPath) {
 // URLs each HTML file is served at (used as the base for its relative links).
 function servedUrls(file) {
   if (file === 'index.html') return ['/'];
+  // GitHub Pages serves 404.html at every missing address, so its links must work from any depth (BLO-35)
+  if (file === '404.html') return ['/404.html', '/no/such/page', '/zh/posts/no-such-post/'];
   if (file.endsWith('/index.html')) return ['/' + file.slice(0, -'index.html'.length)];
   if (file.endsWith('.html')) return ['/' + file, '/' + file.slice(0, -5)];
   return ['/' + file];
@@ -157,6 +159,16 @@ for (const file of htmlFiles) {
       }
     }
   }
+}
+
+// 404.html swaps its links to the Chinese ones (data-zh-href) on /zh/ addresses: those must exist too (BLO-35)
+if (files.has('404.html')) {
+  const html = readPage('404.html');
+  for (const m of html.matchAll(/\sdata-zh-href="([^"]*)"/g)) {
+    if (!m[1].startsWith('/')) errors.push(`404.html:${lineOf(html, m.index)}: data-zh-href must be root-absolute: ${m[1]}`);
+    else checkRef(m[1], '/404.html', `404.html:${lineOf(html, m.index)} (Chinese link)`, 'zh');
+  }
+  if (!/<meta name="robots" content="noindex">/.test(html)) errors.push('404.html: no <meta name="robots" content="noindex">');
 }
 
 for (const file of cssFiles) {

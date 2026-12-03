@@ -1087,6 +1087,66 @@ ${gists.map(g => `- [${g.title}](${SITE_URL}/gists.html#${g.slug}) - ${formatDat
   console.log('Generated llms.txt');
 }
 
+// 404.html (BLO-35): GitHub Pages serves it for every address that does not exist, at that address,
+// so every link and asset in it is root-absolute. One page for both languages: English by default
+// (and without JS, with a link to the Chinese home); when the address starts with /zh/ (or carries
+// ?lang=zh) an inline <head> script makes it a Chinese page before the first paint (lang, title),
+// and a script at the end swaps the text and links to the data-zh* values. It also guesses the post
+// an old or mistyped address meant (search-index.json, which search.js fetches anyway) and offers
+// it. noindex; not in the sitemap or the feeds.
+const NOT_FOUND_RECENT = 5;
+const NOT_FOUND_TITLE = { en: `Page not found - ${SITE_TITLE}`, zh: `找不到这个页面 - ${SITE_TITLE}` };
+const NOT_FOUND_HEAD_SCRIPT = `(function(){if(/^\\/zh(\\/|$)/.test(location.pathname)||/[?&]lang=zh(&|$)/.test(location.search)){var d=document.documentElement;d.lang='zh-CN';d.setAttribute('data-lang','zh');document.title=${JSON.stringify(NOT_FOUND_TITLE.zh)}}})();`;
+// Runs at the end of <body>, before js/search.js (which reads <html lang> for its own wording)
+const NOT_FOUND_SCRIPT = `(function(){var d=document.documentElement,zh=d.getAttribute('data-lang')==='zh';
+function each(s,f){Array.prototype.forEach.call(document.querySelectorAll(s),f)}
+if(zh){each('[data-zh]',function(e){e.textContent=e.getAttribute('data-zh')});
+each('[data-zh-href]',function(e){e.setAttribute('href',e.getAttribute('data-zh-href'))});
+each('[data-zh-hreflang]',function(e){e.setAttribute('hreflang',e.getAttribute('data-zh-hreflang'))});
+each('[data-zh-lang]',function(e){e.setAttribute('lang',e.getAttribute('data-zh-lang'))});
+each('[data-zh-label]',function(e){e.setAttribute('aria-label',e.getAttribute('data-zh-label'))});
+document.querySelector('.site-footer p').textContent=${JSON.stringify(ZH_CHROME.footer.replace('&copy;', '©'))}}
+document.getElementById('nfSearch').addEventListener('click',function(){document.getElementById('searchBtn').click()});
+var p=location.pathname;try{p=decodeURIComponent(p)}catch(e){}
+var seg=p.toLowerCase().replace(/^\\/zh(?=\\/|$)/,'').replace(/(\\/index)?(\\.html?|\\.md)?\\/*$/,'').split('/').pop().replace(/[\\s_]+/g,'-');
+if(!seg)return;
+function lev(a,b){var r=[],i,j,q,t;for(j=0;j<=b.length;j++)r[j]=j;for(i=1;i<=a.length;i++){q=r[0];r[0]=i;for(j=1;j<=b.length;j++){t=r[j];r[j]=Math.min(t+1,r[j-1]+1,q+(a[i-1]===b[j-1]?0:1));q=t}}return r[b.length]}
+fetch('/search-index.json').then(function(r){return r.json()}).then(function(items){var best=null,score=1/0;
+items.concat(${JSON.stringify(['gists', 'projects', 'about'].map(p => ({ type: 'page', url: `${p}.html`, zhUrl: `zh/${p}.html`, title: p[0].toUpperCase() + p.slice(1), zhTitle: ZH_CHROME.nav[p[0].toUpperCase() + p.slice(1)] })))}).forEach(function(it){var key=it.type==='post'?it.url.replace(/^posts\\//,''):it.type==='page'?it.url.replace(/\\.html$/,''):null,s;if(!key)return;
+if(key===seg)s=0;else if(seg.length>=12&&key.indexOf(seg)===0)s=1;else{s=lev(seg,key);if(s>Math.max(2,Math.floor(key.length/6)))return;s+=1}
+if(s<score){score=s;best=it}});
+if(!best)return;
+var a=document.createElement('a'),box=document.getElementById('nfSuggest');a.href='/'+(zh&&best.zhUrl?best.zhUrl:best.url);a.textContent=zh&&best.zhTitle?best.zhTitle:best.title;
+if(zh&&!best.zhTitle)a.lang='en';
+box.textContent=zh?'你是不是要找：':'Were you looking for ';box.appendChild(a);box.appendChild(document.createTextNode(zh?'？':'?'));box.hidden=false}).catch(function(){})})();`;
+
+function generate404(posts) {
+  const post = readTemplate('post.html');
+  // The site header (from the post template), nothing marked current; each link and label carries its Chinese form
+  const header = post.match(/    <header class="site-header">[\s\S]*?<\/header>\n/)[0]
+    .replace('class="nav-link active"', 'class="nav-link"')
+    .replace('<a class="brand" href="/">', '<a class="brand" href="/" data-zh-href="/zh/">')
+    .replace(/<a href="(\/(?:(gists|projects|about)\.html)?)" class="nav-link">(\w+)<\/a>/g,
+      (m, href, page, label) => `<a href="${href}" data-zh-href="${pagePath(href, 'zh')}" data-zh="${ZH_CHROME.nav[label]}" class="nav-link">${label}</a>`)
+    .replace('aria-label="Search"', `aria-label="Search" data-zh-label="${ZH_CHROME.search}"`)
+    .replace('<span class="search-label">', `<span class="search-label" data-zh="${ZH_CHROME.search}">`);
+  if (!/data-zh-label/.test(header) || (header.match(/data-zh-href/g) || []).length !== 5) throw new Error('templates/post.html: header not as expected for 404.html');
+  const recent = posts.slice(0, NOT_FOUND_RECENT).map(p => {
+    const zh = isBilingual(p);
+    const title = escapeAttribute(postTitle(p, 'en'));
+    const zhAttrs = zh ? ` data-zh-href="${postPath(p.slug, 'zh')}" data-zh="${escapeAttribute(postTitle(p, 'zh'))}"` : '';
+    const day = isoDate(p.date).slice(0, 10);
+    return `      <li><a href="${postPath(p.slug)}"${zhAttrs}>${title}</a> <time class="read-next-date" datetime="${day}" data-zh="${formatDateZh(p.date)}">${formatDate(p.date)}</time></li>\n`;
+  }).join('');
+  const html = readTemplate('404.html')
+    .replace('{{NOT_FOUND_HEAD}}', () => `  <script>${NOT_FOUND_HEAD_SCRIPT}</script>\n`)
+    .replace('{{HEADER}}', () => header)
+    .replace('{{RECENT_POSTS}}', () => recent)
+    .replace('{{NOT_FOUND_SCRIPT}}', () => NOT_FOUND_SCRIPT);
+  fs.writeFileSync(path.join(ROOT, '404.html'), html);
+  console.log('Generated 404.html');
+}
+
 // Main build function
 function build() {
   console.log('Building site...\n');
@@ -1098,6 +1158,7 @@ function build() {
   generateIndex(posts);
   generateGists(gists);
   generateZhStaticPages();
+  generate404(posts);
   generateSearchIndex(posts, gists);
   generateSearchBody(posts);
   generateSitemap(posts);

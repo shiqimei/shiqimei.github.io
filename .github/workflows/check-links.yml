@@ -45,6 +45,9 @@ jobs:
       - run: npm run check-search
       # Home page topic filter: every topic's address shows exactly its posts, clicks / Back / Forward work, all posts show without JS (BLO-29)
       - run: npm run check-topics
+      # 404 page (BLO-35): missing English addresses get the English page, /zh/ ones the Chinese page; home, search and
+      # recent posts in that language; a mistyped or old post address offers the post; English with a Chinese-home link without JS
+      - run: npm run check-404
       # Phones: no page sticks out sideways at 390/360/320px, English and /zh/ pages opened at their own addresses (BLO-5, BLO-24)
       - run: npm run check-overflow
       # The committed HTML must match the Markdown sources

@@ -298,6 +298,7 @@ function pages() {
       else if (e.isDirectory() && exists(`${prefix}posts/${e.name}/index.html`)) out.push(`${prefix}posts/${e.name}/index.html`);
     }
   }
+  out.push('404.html'); // served at every missing address (BLO-35)
   return out;
 }
 

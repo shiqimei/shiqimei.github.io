@@ -1,5 +1,6 @@
 // Shared by the browser checks (check-a11y.js, check-search.js): find Chrome, and serve the
-// built site on 127.0.0.1 the way GitHub Pages does (/x finds x.html, /dir/ finds dir/index.html).
+// built site on 127.0.0.1 the way GitHub Pages does (/x finds x.html, /dir/ finds dir/index.html,
+// anything else gets 404.html with status 404).
 import fs from 'fs';
 import http from 'http';
 import path from 'path';
@@ -25,7 +26,12 @@ export function serve(ROOT) {
     if (!file.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
     if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
     else if (!fs.existsSync(file) && fs.existsSync(file + '.html')) file += '.html';
-    if (!fs.existsSync(file)) { res.writeHead(404); return res.end(); }
+    if (!fs.existsSync(file)) {
+      // Like GitHub Pages: an address that does not exist gets the site's 404.html (status 404)
+      const notFound = path.join(ROOT, '404.html');
+      res.writeHead(404, fs.existsSync(notFound) ? { 'Content-Type': TYPES['.html'] } : {});
+      return fs.existsSync(notFound) ? fs.createReadStream(notFound).pipe(res) : res.end();
+    }
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
   });

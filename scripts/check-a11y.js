@@ -56,6 +56,8 @@ function pages() {
     list.push({ url: `/posts/${slug}.html`, label: `/posts/${slug}` });
     if (fs.existsSync(path.join(ROOT, `zh/posts/${slug}.html`))) list.push({ url: `/zh/posts/${slug}.html`, label: `/zh/posts/${slug}` });
   }
+  // The 404 page (BLO-35) at a missing English and a missing /zh/ address: it turns Chinese under /zh/
+  list.push({ url: '/no-such-page', label: '404 (English)' }, { url: '/zh/no-such-page', label: '404 (/zh/)' });
   return list;
 }
 

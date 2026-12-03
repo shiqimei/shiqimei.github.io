@@ -97,6 +97,13 @@ let redirects = 0;
 for (const file of allFiles) {
   if (/^google[0-9a-f]+\.html$/.test(file)) continue; // Search Console verification file, not a page
   const page = readPage(file);
+  if (file === '404.html') {
+    // Not a page of its own: served at missing addresses (BLO-35). noindex, no canonical, in no sitemap or feed
+    if (!/<meta name="robots" content="noindex">/.test(page.html)) fail(file, 'no <meta name="robots" content="noindex">');
+    if (page.canonical.length) fail(file, `has a canonical ${show(page.canonical)}`);
+    for (const f of ['sitemap.xml', 'feed.xml', 'zh/feed.xml']) if (fs.readFileSync(path.join(ROOT, f), 'utf-8').includes('/404.html')) fail(f, 'lists 404.html');
+    continue;
+  }
   if (page.redirect) {
     // An old address that moved: noindex, and the page it moved to exists
     redirects++;
