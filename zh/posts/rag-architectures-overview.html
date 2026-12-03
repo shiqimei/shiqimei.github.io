@@ -406,12 +406,12 @@ LLM为每个实体/关系生成键：</p>
 <p>提取提示使用带分隔符的结构化格式：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>entity&#x3C;|#|>entity_name&#x3C;|#|>entity_type&#x3C;|#|>description</span></span>
 <span class="line"><span>relation&#x3C;|#|>source&#x3C;|#|>target&#x3C;|#|>keywords&#x3C;|#|>description</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p>实体类型可配置（默认：Person、Organization、Location、Event、Concept、Method等）。每个块经过提取 + 可选的“gleaning”二次提取以捕获遗漏的实体。</p>
 <p><strong>查询上下文构建（4阶段流水线）：</strong></p>
@@ -426,12 +426,12 @@ LLM为每个实体/关系生成键：</p>
 <span class="line"><span>MAX_RELATION_TOKENS=8000 # 关系上下文预算</span></span>
 <span class="line"><span>MAX_TOTAL_TOKENS=30000   # 包含块的总预算</span></span>
 <span class="line"><span>TOP_K=40                 # 检索的实体/关系数</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p><strong>查询时关键词提取：</strong></p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># 来自 operate.py - 关键词驱动检索路由</span></span>
@@ -440,12 +440,12 @@ LLM为每个实体/关系生成键：</p>
 <span class="line"><span style="color:#6A737D"># Local模式：使用 ll_keywords（具体实体）</span></span>
 <span class="line"><span style="color:#6A737D"># Global模式：使用 hl_keywords（概念/主题）</span></span>
 <span class="line"><span style="color:#6A737D"># Hybrid模式：两者结合</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p><strong>缓存策略：</strong></p>
 <p>LightRAG同时缓存提取结果和查询响应：</p>
@@ -500,12 +500,12 @@ LLM为每个实体/关系生成键：</p>
 <span class="line"><span>                       → 获取节点度数（按连接度排序）</span></span>
 <span class="line"><span>                       → 扩展到连接的边（1跳）</span></span>
 <span class="line"><span>                       → 获取关系数据（关键词、描述）</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p><strong>图提供的功能：</strong></p>
 <ul>
@@ -582,12 +582,12 @@ LLM为每个实体/关系生成键：</p>
 <p><strong>查询流程对比：</strong></p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>GraphRAG:  查询 → [LLM × N个社区] → 聚合 → 答案</span></span>
 <span class="line"><span>LightRAG:  查询 → [LLM提取关键词] → 向量搜索 → [LLM生成]</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p>GraphRAG的社区结构实现了深度主题理解，但创建了结构依赖。LightRAG用社区发现能力换取：</p>
 <ul>

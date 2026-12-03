@@ -97,23 +97,23 @@
 <span class="line"><span style="color:#6A737D">// 等待字体加载</span></span>
 <span class="line"><span style="color:#d73948">await</span><span style="color:#24292E"> document.fonts.</span><span style="color:#6F42C1">load</span><span style="color:#24292E">(</span><span style="color:#032F62">'13px "JetBrains Mono"'</span><span style="color:#24292E">);</span></span>
 <span class="line"><span style="color:#d73948">await</span><span style="color:#24292E"> document.fonts.ready;</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p><strong>2. 怀疑 WebGL 渲染器：</strong></p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// 禁用 WebGL，以为是它的问题</span></span>
 <span class="line"><span style="color:#6A737D">// const webglAddon = new WebglAddon();</span></span>
 <span class="line"><span style="color:#6A737D">// terminal.loadAddon(webglAddon);</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p><strong>3. 使用 unicode-range 的 CSS @font-face：</strong></p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">@font-face</span><span style="color:#24292E"> {</span></span>
@@ -121,35 +121,35 @@
 <span class="line"><span style="color:#005CC5">  src</span><span style="color:#24292E">: </span><span style="color:#005CC5">local</span><span style="color:#24292E">(</span><span style="color:#032F62">'PingFang SC'</span><span style="color:#24292E">), </span><span style="color:#005CC5">local</span><span style="color:#24292E">(</span><span style="color:#032F62">'Microsoft YaHei'</span><span style="color:#24292E">);</span></span>
 <span class="line"><span style="color:#005CC5">  unicode-range</span><span style="color:#24292E">: </span><span style="color:#005CC5">U+4E00-9FFF</span><span style="color:#24292E">; </span><span style="color:#6A737D">/* CJK 字符 */</span></span>
 <span class="line"><span style="color:#24292E">}</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p><strong>4. Unicode11 插件：</strong></p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> unicode11Addon</span><span style="color:#d73948"> =</span><span style="color:#d73948"> new</span><span style="color:#6F42C1"> Unicode11Addon</span><span style="color:#24292E">();</span></span>
 <span class="line"><span style="color:#24292E">terminal.</span><span style="color:#6F42C1">loadAddon</span><span style="color:#24292E">(unicode11Addon);</span></span>
 <span class="line"><span style="color:#24292E">terminal.unicode.activeVersion </span><span style="color:#d73948">=</span><span style="color:#032F62"> '11'</span><span style="color:#24292E">;</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p>这些都没有用。</p>
 <div class="section-heading section-h2"><h2 id="突破口-独立测试">突破口：独立测试</h2><a class="section-link" href="#突破口-独立测试" aria-label="本节链接：突破口：独立测试" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>我创建了一个独立的 xterm.js 演示，直接向终端写入 Unicode：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">terminal.</span><span style="color:#6F42C1">writeln</span><span style="color:#24292E">(</span><span style="color:#032F62">'Chinese: 你好世界 中文测试'</span><span style="color:#24292E">);</span></span>
 <span class="line"><span style="color:#24292E">terminal.</span><span style="color:#6F42C1">writeln</span><span style="color:#24292E">(</span><span style="color:#032F62">'Unicode: » « → ← ↑ ↓'</span><span style="color:#24292E">);</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p><strong>结果：一切渲染完美。</strong></p>
 <p>这证明了 xterm.js 和 WebGL 不是问题所在。问题在于从 Docker 容器到浏览器的数据传输管道中的某个环节。</p>
@@ -161,22 +161,22 @@
 <span class="line"><span style="color:#032F62">  tmux send-keys "echo » 你好" Enter</span></span>
 <span class="line"><span style="color:#032F62">  tmux capture-pane -p</span></span>
 <span class="line"><span style="color:#032F62">'</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p>输出正确显示了 Unicode。容器的 locale 设置如下：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>LANG=C.UTF-8</span></span>
 <span class="line"><span>LC_ALL=C.UTF-8</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p>然后我检查了 shell 是如何启动的。<code>docker exec</code> 命令是：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> dockerCmd</span><span style="color:#d73948"> =</span><span style="color:#24292E"> [</span></span>
@@ -187,12 +187,12 @@
 <span class="line"><span style="color:#24292E">  containerName,</span></span>
 <span class="line"><span style="color:#032F62">  "/bin/sh"</span><span style="color:#24292E">, </span><span style="color:#032F62">"-c"</span><span style="color:#24292E">, tmuxCmd,</span></span>
 <span class="line"><span style="color:#24292E">];</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p><strong>问题所在：</strong> 设置了 <code>TERM</code>，但没有传递 <code>LANG</code> 和 <code>LC_ALL</code> 到 exec 环境。尽管容器在 Dockerfile 中设置了这些变量，<code>docker exec</code> 会创建一个新环境，不会继承所有容器环境变量。</p>
 <div class="section-heading section-h2"><h2 id="修复方法">修复方法</h2><a class="section-link" href="#修复方法" aria-label="本节链接：修复方法" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
@@ -207,12 +207,12 @@
 <span class="line"><span style="color:#24292E">  containerName,</span></span>
 <span class="line"><span style="color:#032F62">  "/bin/sh"</span><span style="color:#24292E">, </span><span style="color:#032F62">"-c"</span><span style="color:#24292E">, tmuxCmd,</span></span>
 <span class="line"><span style="color:#24292E">];</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p><strong>就这样。</strong> Unicode 渲染立即正常了。</p>
 <div class="section-heading section-h2"><h2 id="为什么会这样">为什么会这样</h2><a class="section-link" href="#为什么会这样" aria-label="本节链接：为什么会这样" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>

@@ -119,12 +119,12 @@
 <span class="line"><span style="color:#24292E">  }</span></span>
 <span class="line"><span style="color:#d73948">  return</span><span style="color:#005CC5"> true</span><span style="color:#24292E">;</span></span>
 <span class="line"><span style="color:#24292E">});</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><div class="lang-zh" lang="zh-CN">
 <p>使用 xterm.js 构建连接远程服务器的 Web 终端时，你会发现基本的终端功能并不是开箱即用的。用户期望：</p>
@@ -137,12 +137,12 @@
 <div class="section-heading section-h2"><h2 id="架构概述">架构概述</h2><a class="section-link" href="#架构概述" aria-label="本节链接：架构概述" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>整体架构：浏览器中的 xterm.js 通过 WebSocket 连接到后端，后端运行带 PTY 的 <code>docker exec</code>。容器内，tmux 提供会话持久化，Claude Code 作为主要应用运行。</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>浏览器 (xterm.js) &#x3C;--WebSocket--> API 服务器 &#x3C;--docker exec--> 容器 (tmux + Claude Code)</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p>挑战在于打通浏览器 API 和远程终端环境之间的鸿沟。</p>
 <div class="section-heading section-h2"><h2 id="1-shift-enter-多行输入">1. Shift+Enter 多行输入</h2><a class="section-link" href="#1-shift-enter-多行输入" aria-label="本节链接：1. Shift+Enter 多行输入" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
@@ -158,12 +158,12 @@
 <span class="line"><span style="color:#24292E">  }</span></span>
 <span class="line"><span style="color:#d73948">  return</span><span style="color:#005CC5"> true</span><span style="color:#24292E">;</span></span>
 <span class="line"><span style="color:#24292E">});</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><div class="lang-zh" lang="zh-CN">
 <div class="section-heading section-h3"><h3 id="双重换行的-bug">双重换行的 Bug</h3><a class="section-link" href="#双重换行的-bug" aria-label="本节链接：双重换行的 Bug" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
@@ -179,12 +179,12 @@
 <span class="line"><span style="color:#24292E">  }</span></span>
 <span class="line"><span style="color:#d73948">  return</span><span style="color:#005CC5"> true</span><span style="color:#24292E">;</span></span>
 <span class="line"><span style="color:#24292E">});</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><div class="lang-zh" lang="zh-CN">
 <p><strong>问题：</strong> 出现两个换行而不是一个。</p>
@@ -193,12 +193,12 @@
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># ~/.tmux.conf</span></span>
 <span class="line"><span style="color:#005CC5">set</span><span style="color:#005CC5"> -g</span><span style="color:#032F62"> set-clipboard</span><span style="color:#032F62"> on</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><div class="lang-zh" lang="zh-CN">
 <div class="section-heading section-h2"><h2 id="2-tmux-复制到本地剪贴板">2. tmux 复制到本地剪贴板</h2><a class="section-link" href="#2-tmux-复制到本地剪贴板" aria-label="本节链接：2. tmux 复制到本地剪贴板" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
@@ -223,12 +223,12 @@
 <span class="line"></span>
 <span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> clipboardAddon</span><span style="color:#d73948"> =</span><span style="color:#d73948"> new</span><span style="color:#6F42C1"> ClipboardAddon</span><span style="color:#24292E">(</span><span style="color:#005CC5">undefined</span><span style="color:#24292E">, clipboardProvider);</span></span>
 <span class="line"><span style="color:#24292E">terminal.</span><span style="color:#6F42C1">loadAddon</span><span style="color:#24292E">(clipboardAddon);</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><div class="lang-zh" lang="zh-CN">
 <p><strong>第二步：</strong> 在 xterm.js 中添加 ClipboardAddon：</p>
@@ -237,12 +237,12 @@
 <span class="line"><span style="color:#24292E">  console.</span><span style="color:#6F42C1">log</span><span style="color:#24292E">(</span><span style="color:#032F62">`[Clipboard] selection: ${</span><span style="color:#24292E">selection</span><span style="color:#032F62">}, text length: ${</span><span style="color:#24292E">text</span><span style="color:#032F62">.</span><span style="color:#005CC5">length</span><span style="color:#032F62">}`</span><span style="color:#24292E">);</span></span>
 <span class="line"><span style="color:#d73948">  await</span><span style="color:#24292E"> navigator.clipboard.</span><span style="color:#6F42C1">writeText</span><span style="color:#24292E">(text);</span></span>
 <span class="line"><span style="color:#24292E">}</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><div class="lang-zh" lang="zh-CN">
 <div class="section-heading section-h3"><h3 id="选择类型的坑">选择类型的坑</h3><a class="section-link" href="#选择类型的坑" aria-label="本节链接：选择类型的坑" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
@@ -251,12 +251,12 @@
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># Dockerfile</span></span>
 <span class="line"><span style="color:#d73948">RUN</span><span style="color:#24292E"> apk add --no-cache xclip xvfb</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><div class="lang-zh" lang="zh-CN">
 <div class="section-heading section-h2"><h2 id="3-ctrl-v-图片粘贴支持-claude-code">3. Ctrl+V 图片粘贴支持 Claude Code</h2><a class="section-link" href="#3-ctrl-v-图片粘贴支持-claude-code" aria-label="本节链接：3. Ctrl+V 图片粘贴支持 Claude Code" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
@@ -293,12 +293,12 @@
 <span class="line"><span style="color:#24292E">  });</span></span>
 <span class="line"><span style="color:#d73948">  return</span><span style="color:#005CC5"> false</span><span style="color:#24292E">;</span></span>
 <span class="line"><span style="color:#24292E">}</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><div class="lang-zh" lang="zh-CN">
 <div class="section-heading section-h3"><h3 id="前端-拦截-ctrl-v">前端：拦截 Ctrl+V</h3><a class="section-link" href="#前端-拦截-ctrl-v" aria-label="本节链接：前端：拦截 Ctrl+V" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
@@ -326,12 +326,12 @@
 <span class="line"><span style="color:#d73948">  await</span><span style="color:#24292E"> docker.</span><span style="color:#6F42C1">exec</span><span style="color:#24292E">(</span><span style="color:#032F62">"-d"</span><span style="color:#24292E">, containerName, </span><span style="color:#032F62">"Xvfb"</span><span style="color:#24292E">, </span><span style="color:#032F62">":99"</span><span style="color:#24292E">, </span><span style="color:#032F62">"-screen"</span><span style="color:#24292E">, </span><span style="color:#032F62">"0"</span><span style="color:#24292E">, </span><span style="color:#032F62">"1024x768x24"</span><span style="color:#24292E">);</span></span>
 <span class="line"><span style="color:#d73948">  await</span><span style="color:#6F42C1"> sleep</span><span style="color:#24292E">(</span><span style="color:#005CC5">500</span><span style="color:#24292E">); </span><span style="color:#6A737D">// Wait for Xvfb to start</span></span>
 <span class="line"><span style="color:#24292E">}</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><div class="lang-zh" lang="zh-CN">
 <div class="section-heading section-h3"><h3 id="后端-设置容器剪贴板">后端：设置容器剪贴板</h3><a class="section-link" href="#后端-设置容器剪贴板" aria-label="本节链接：后端：设置容器剪贴板" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
@@ -339,12 +339,12 @@
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// When spawning the interactive shell</span></span>
 <span class="line"><span style="color:#24292E">docker.</span><span style="color:#6F42C1">exec</span><span style="color:#24292E">(</span><span style="color:#032F62">"-e"</span><span style="color:#24292E">, </span><span style="color:#032F62">"DISPLAY=:99"</span><span style="color:#24292E">, containerName, </span><span style="color:#032F62">"tmux"</span><span style="color:#24292E">, </span><span style="color:#032F62">"attach"</span><span style="color:#24292E">);</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><div class="lang-zh" lang="zh-CN">
 <div class="section-heading section-h3"><h3 id="关键-display-环境变量">关键：DISPLAY 环境变量</h3><a class="section-link" href="#关键-display-环境变量" aria-label="本节链接：关键：DISPLAY 环境变量" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
@@ -356,12 +356,12 @@
 <span class="line"><span style="color:#6A737D">// With -d: xclip stays running to serve clipboard requests</span></span>
 <span class="line"><span style="color:#24292E">docker.</span><span style="color:#6F42C1">exec</span><span style="color:#24292E">(</span><span style="color:#032F62">"-d"</span><span style="color:#24292E">, </span><span style="color:#032F62">"-e"</span><span style="color:#24292E">, </span><span style="color:#032F62">"DISPLAY=:99"</span><span style="color:#24292E">, container,</span></span>
 <span class="line"><span style="color:#032F62">  "sh"</span><span style="color:#24292E">, </span><span style="color:#032F62">"-c"</span><span style="color:#24292E">, </span><span style="color:#032F62">`xclip -selection clipboard -t image/png -i ${</span><span style="color:#24292E">file</span><span style="color:#032F62">}`</span><span style="color:#24292E">);</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><div class="lang-zh" lang="zh-CN">
 <div class="section-heading section-h3"><h3 id="xclip-持久化问题">xclip 持久化问题</h3><a class="section-link" href="#xclip-持久化问题" aria-label="本节链接：xclip 持久化问题" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
@@ -429,12 +429,12 @@
 <span class="line"></span>
 <span class="line"><span style="color:#d73948">  return</span><span style="color:#005CC5"> true</span><span style="color:#24292E">;</span></span>
 <span class="line"><span style="color:#24292E">});</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><div class="lang-zh" lang="zh-CN">
 <div class="section-heading section-h2"><h2 id="要点总结">要点总结</h2><a class="section-link" href="#要点总结" aria-label="本节链接：要点总结" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>

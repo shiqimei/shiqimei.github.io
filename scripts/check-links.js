@@ -327,15 +327,15 @@ for (const lang of ['en', 'zh']) {
     if (html.indexOf(block[0]) < html.indexOf('</article>') || html.indexOf(block[0]) > html.indexOf('<footer')) errors.push(`${where}: not between the article and the footer`);
     if (block[1] !== t.label) errors.push(`${where}: labelled "${block[1]}", expected "${t.label}"`);
     const pager = {};
-    for (const m of block[2].matchAll(/<a class="read-next-link (prev|next)" href="([^"]*)" rel="(\w+)">\s*<span class="read-next-label">([\s\S]*?)<\/span>\s*<span class="read-next-title">([\s\S]*?)<\/span>/g)) {
+    for (const m of block[2].matchAll(/<a class="read-next-link (prev|next)" href="([^"]*)" rel="(\w+)">\s*<span class="read-next-label">([\s\S]*?)<\/span>\s*<span class="read-next-title">([\s\S]*?)<\/span>\s*<\/a>/g)) {
       if (m[3] !== m[1]) errors.push(`${where}: ${m[1]} link has rel="${m[3]}"`);
       if (stripTags(m[4]) !== t[m[1]]) errors.push(`${where}: ${m[1]} label "${stripTags(m[4])}", expected "${t[m[1]]}"`);
-      pager[m[1]] = { href: m[2], title: m[5].trim() };
+      pager[m[1]] = { href: m[2], title: stripTags(m[5]).trim() }; // English titles may hold <span class="keep-whole"> (BLO-47)
     }
     const heading = (block[2].match(/<h2 class="read-next-heading">([^<]*)<\/h2>/) || [])[1];
     if (heading !== t.related) errors.push(`${where}: related heading "${heading}", expected "${t.related}"`);
     const related = [...block[2].matchAll(/<li><a href="([^"]*)">([\s\S]*?)<\/a> <time class="read-next-date" datetime="([^"]*)">([^<]*)<\/time><\/li>/g)]
-      .map(m => ({ href: m[1], title: m[2], datetime: m[3], shown: m[4] }));
+      .map(m => ({ href: m[1], title: stripTags(m[2]), datetime: m[3], shown: m[4] }));
     const liCount = (block[2].match(/<li>/g) || []).length;
     if (liCount !== related.length) errors.push(`${where}: ${liCount - related.length} related item(s) not in the expected form`);
     checkSubscribe(html, block[2], lang, where);
