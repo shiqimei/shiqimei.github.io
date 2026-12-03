@@ -7,7 +7,8 @@
 //     the language switch keeps the topic; an unknown topic shows everything
 //   - clicking a topic filters without a reload and changes the address; clicking it again or All shows
 //     everything again; Back and Forward go through the choices; a status line announces the count
-//   - the row fits the page and, on phones, the chosen topic is scrolled into view
+//   - the row fits the page and, on phones, the chosen topic is scrolled into view, also while late web fonts
+//     swap in and widen the row
 //   - without JavaScript every post shows and the row is hidden (its links would do nothing)
 //
 //   node scripts/check-topics.js
@@ -86,6 +87,21 @@ function expect(where, s, topic, lang, { status } = {}) {
   }
 }
 
+// Once every font has loaded and layout has settled: the chosen chip lies inside the row and the page is no
+// wider than the screen. (Measuring right at load raced the font swap: BLO-34. The frames in between are
+// checked by the late-fonts case below, from inside the page.)
+async function chipInView(page, where, id) {
+  const m = await page.evaluate(async id => {
+    await document.fonts.ready;
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const row = document.querySelector('.topic-filter').getBoundingClientRect();
+    const chip = document.querySelector(`.topic-filter a[data-topic="${id}"]`).getBoundingClientRect();
+    return { row: [row.left, row.right], chip: [chip.left, chip.right], page: document.documentElement.scrollWidth, vw: innerWidth };
+  }, id);
+  if (m.page > m.vw) fail(`${where}: page is ${m.page}px wide`);
+  if (m.chip[0] < m.row[0] - 1 || m.chip[1] > m.row[1] + 1) fail(`${where}: the chosen topic is out of view (${m.chip.map(Math.round)} in row ${m.row.map(Math.round)})`);
+}
+
 async function main() {
   checkStatic();
   const chrome = findChrome();
@@ -151,13 +167,7 @@ async function main() {
           await page.setViewport({ width, height: 844, isMobile: true, hasTouch: true });
           for (const t of [TOPIC_IDS[TOPIC_IDS.length - 1], TOPIC_IDS[5]]) {
             await go(`${home}?topic=${t}`);
-            const m = await page.evaluate(id => {
-              const row = document.querySelector('.topic-filter').getBoundingClientRect();
-              const chip = document.querySelector(`.topic-filter a[data-topic="${id}"]`).getBoundingClientRect();
-              return { row: [row.left, row.right], chip: [chip.left, chip.right], page: document.documentElement.scrollWidth, vw: innerWidth };
-            }, t);
-            if (m.page > m.vw) fail(`${home}?topic=${t} at ${width}px: page is ${m.page}px wide`);
-            if (m.chip[0] < m.row[0] - 1 || m.chip[1] > m.row[1] + 1) fail(`${home}?topic=${t} at ${width}px: the chosen topic is out of view (${m.chip.map(Math.round)} in row ${m.row.map(Math.round)})`);
+            await chipInView(page, `${home}?topic=${t} at ${width}px`, t);
           }
         }
 
@@ -174,6 +184,50 @@ async function main() {
           if (n.row) fail(`${url} without JS: the topic row shows, but its links cannot filter`);
         }
         await page.setJavaScriptEnabled(true);
+      }
+
+      // Web fonts that arrive late (cold cache, slow phone network): the row gets wider when they swap in,
+      // after the chosen topic was first scrolled into view. It must stay in view in every painted frame,
+      // not only once all fonts are done. Delaying the fonts makes that order certain (BLO-34).
+      const cold = await browser.createBrowserContext();
+      try {
+        const slow = await cold.newPage();
+        await slow.setRequestInterception(true);
+        let lateBy = 0, swaps = 0;
+        slow.on('request', req => {
+          if (!req.url().startsWith(base)) return req.abort();
+          if (req.url().endsWith('.woff2')) setTimeout(() => req.continue(), lateBy); else req.continue();
+        });
+        slow.on('pageerror', e => pageErrors.push(e.message));
+        // Watch every size change of the row and its chips. This observer is made after the page's own (its script
+        // runs inside the row), so in each frame it sees the row after the page has reacted, i.e. what gets painted.
+        await slow.evaluateOnNewDocument(() => addEventListener('DOMContentLoaded', () => {
+          const row = document.querySelector('.topic-filter');
+          if (!row) return; // about:blank
+          window.__chipOut = { px: 0, changes: 0 };
+          const ro = new ResizeObserver(() => {
+            const c = row.querySelector('[aria-current]').getBoundingClientRect(), r = row.getBoundingClientRect();
+            const px = Math.max(r.left - c.left, c.right - r.right);
+            __chipOut.changes++;
+            if (px > __chipOut.px) Object.assign(__chipOut, { px, chip: [c.left, c.right], row: [r.left, r.right] });
+          });
+          ro.observe(row);
+          for (const a of row.querySelectorAll('a')) ro.observe(a);
+        }));
+        await slow.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+        // Whether the frame between the swap and the reaction gets painted is itself a race, so take a few samples
+        for (const home of Object.values(HOME)) for (lateBy of [100, 200, 300]) {
+          const t = TOPIC_IDS[TOPIC_IDS.length - 1];
+          await slow.goto(`${base}${home}?topic=${t}`, { waitUntil: 'load' });
+          const where = `${home}?topic=${t} at 390px, fonts ${lateBy} ms late`;
+          await chipInView(slow, where, t);
+          const out = await slow.evaluate(() => window.__chipOut);
+          if (out && out.changes > 1) swaps++;
+          if (out && out.px > 1) fail(`${where}: when a font swapped in, the chosen topic was painted out of view (${out.chip.map(Math.round)} in row ${out.row.map(Math.round)})`);
+        }
+        if (!swaps) fail('late fonts: the topic row never changed size when the fonts swapped in, so this case tests nothing');
+      } finally {
+        await cold.close();
       }
       for (const e of pageErrors) fail(`script error: ${e}`);
     } finally {

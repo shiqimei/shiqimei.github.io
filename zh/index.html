@@ -114,7 +114,7 @@ var sw=document.querySelectorAll('.lang-toggle a');for(var j=0;j<sw.length;j++)s
 nav.addEventListener('click',function(e){var a=e.target.closest('a');if(!a||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();
 var t=a.getAttribute('data-topic');if(t===cur()){if(!t)return;t=''}history.pushState(null,'',t?'?topic='+t:location.pathname);show(t,true)});
 addEventListener('popstate',function(){var t=new URLSearchParams(location.search).get('topic')||'';show(nav.querySelector('[data-topic="'+t+'"]')?t:'',true)});
-show(cur(),false);if(document.fonts)document.fonts.ready.then(reveal)})()</script>
+show(cur(),false);if(window.ResizeObserver){var ro=new ResizeObserver(reveal);ro.observe(nav);for(var k=0;k<links.length;k++)ro.observe(links[k])}else if(document.fonts)document.fonts.ready.then(reveal)})()</script>
     <div class="post-grid">
       <a class="post-card featured" href="/zh/posts/demand-is-not-the-bottleneck" data-topics="human-ai-work startup">
         <div class="post-card-thumb" style="background:#f6e3d8" aria-hidden="true">

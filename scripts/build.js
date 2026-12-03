@@ -690,6 +690,10 @@ ${TOPICS.map(t => link(t.id, t[lang], count(t.id))).join('\n')}
 }
 
 // Runs right after the row (so the row exists; the cards are filtered by CSS, see topicHead)
+// Chip widths change when a web font swaps in (Inter, Source Serif; on /zh/ also the local ZH Punct faces), and
+// the row narrows when a phone rotates. A ResizeObserver on the row and every chip re-runs reveal() after layout and
+// before paint, so the chosen chip never shows clipped. document.fonts.ready alone left a gap: it waits for every
+// face, and the row could already be wider while it was pending (BLO-34).
 const TOPIC_SCRIPT = `(function(){var d=document.documentElement,nav=document.querySelector('.topic-filter'),status=nav.nextElementSibling,links=nav.querySelectorAll('a');
 function cur(){return d.getAttribute('data-topic')||''}
 function reveal(){var c=nav.querySelector('[aria-current]'),r=c.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.left<n.left||r.right>n.right)nav.scrollLeft+=r.left-n.left-(n.width-r.width)/2}
@@ -700,7 +704,7 @@ var sw=document.querySelectorAll('.lang-toggle a');for(var j=0;j<sw.length;j++)s
 nav.addEventListener('click',function(e){var a=e.target.closest('a');if(!a||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();
 var t=a.getAttribute('data-topic');if(t===cur()){if(!t)return;t=''}history.pushState(null,'',t?'?topic='+t:location.pathname);show(t,true)});
 addEventListener('popstate',function(){var t=new URLSearchParams(location.search).get('topic')||'';show(nav.querySelector('[data-topic="'+t+'"]')?t:'',true)});
-show(cur(),false);if(document.fonts)document.fonts.ready.then(reveal)})()`;
+show(cur(),false);if(window.ResizeObserver){var ro=new ResizeObserver(reveal);ro.observe(nav);for(var k=0;k<links.length;k++)ro.observe(links[k])}else if(document.fonts)document.fonts.ready.then(reveal)})()`;
 
 // Generate index.html with timeline (and zh/index.html)
 function generateIndex(posts) {
