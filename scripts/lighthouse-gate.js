@@ -2,6 +2,10 @@
 // judged on the median performance score of its runs.
 //
 //   node scripts/lighthouse-gate.js
+//   LIGHTHOUSE_RC=<file> node scripts/lighthouse-gate.js   (another lhci config, e.g. the daily
+//   check of every post, scripts/lighthouse-posts.js; same rules)
+//
+// Exit 1: a page is below minScore. Exit 2: lhci itself failed (nothing to judge).
 //
 // lhci collects with the settings in lighthouserc.json (same server, URLs, Chrome flags, runs);
 // this script decides instead of `lhci assert`, so that it can retest a page:
@@ -26,15 +30,16 @@ const LHCI = ['--yes', '@lhci/cli@0.16.1'];
 const DIR = '.lighthouseci';
 const RETEST_RUNS = 6;
 
-const rc = JSON.parse(fs.readFileSync('lighthouserc.json', 'utf8')).ci;
+const RC = process.env.LIGHTHOUSE_RC || 'lighthouserc.json';
+const rc = JSON.parse(fs.readFileSync(RC, 'utf8')).ci;
 const urls = rc.collect.url;
 const minScore = rc.assert.assertions['categories:performance'][1].minScore;
 
 function collect(args) {
-  const r = spawnSync('npx', [...LHCI, 'collect', ...args], { stdio: 'inherit' });
+  const r = spawnSync('npx', [...LHCI, 'collect', `--config=${RC}`, ...args], { stdio: 'inherit' });
   if (r.status !== 0) {
     console.error(`lhci collect ${args.join(' ')} failed (exit ${r.status})`);
-    process.exit(1);
+    process.exit(2);
   }
 }
 
