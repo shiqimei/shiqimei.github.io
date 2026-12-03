@@ -1673,7 +1673,8 @@ html.lightbox-open { overflow: hidden; }
   .post-header { padding-top: 0; }
 
   .site-header, .lang-toggle, .search-btn, .search-modal, .topic-filter, .toc, .section-link, .section-link-tip,
-  .copy-btn, .read-next, .site-footer, .lightbox, .read-progress, .to-top, .saved-tag { display: none !important; }
+  .copy-btn, .read-next, .site-footer, .lightbox, .read-progress, .to-top { display: none !important; }
+  .saved-tag { display: none !important; } /* home pages, BLO-67 */
 
   /* Code: wrap long lines instead of cutting them at the card edge; plain card, no scroll shadows */
   .post-content pre, .post-content .shiki {

@@ -23,7 +23,7 @@ const MANIFEST = {
   "/avatar.avif": "4e1c79aee30d650c",
   "/avatar.png": "1e453ae682bd71f5",
   "/avatar.webp": "7ee13d5b4a04b0ae",
-  "/css/style.css": "50cba7f192fa7540",
+  "/css/style.css": "3823da275d76bb3d",
   "/favicon.png": "05238346612218f7",
   "/fonts/inter-cyrillic-ext.woff2": "fccca918fea40089",
   "/fonts/inter-cyrillic.woff2": "aebf2ab4a4ce6810",
