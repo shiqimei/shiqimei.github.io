@@ -216,7 +216,7 @@ Huntley's framing goes further: software development as brick-by-brick Jenga is 
 
 <div class="lang-zh">
 
-2025年7月，开发者 Geoffrey Huntley 发表了一篇题为"Ralph Wiggum as a software engineer"的文章，改变了人们使用 Claude Code 的方式。核心思路是一行命令：将 Claude Code 包在 bash 循环里，管道传入提示文件，让它自己跑。一个会话结束，下一个立即启动——读取相同的代码库、相同的指令，通过磁盘上的文件接续上一次的工作。
+2025年7月，开发者 Geoffrey Huntley 发表了一篇题为“Ralph Wiggum as a software engineer”的文章，改变了人们使用 Claude Code 的方式。核心思路是一行命令：将 Claude Code 包在 bash 循环里，管道传入提示文件，让它自己跑。一个会话结束，下一个立即启动——读取相同的代码库、相同的指令，通过磁盘上的文件接续上一次的工作。
 
 ```bash
 while :; do cat PROMPT.md | claude-code ; done
@@ -224,11 +224,11 @@ while :; do cat PROMPT.md | claude-code ; done
 
 （注：`claude-code` 是 Huntley 的 shell 别名，官方 CLI 命令为 `claude`。）
 
-Huntley 以辛普森一家中的 Ralph Wiggum 命名——那个屡败屡战的孩子。他对这项技术的描述是：Ralph 很擅长建游乐场，但他因为从滑梯上跳下来而回家时满身淤青。于是你调教 Ralph，在滑梯旁放一个牌子写着"滑下来，别跳，看看周围。"最终 Ralph 学会了看牌子，不再摔倒。当 Ralph 满脑子都是牌子时，你就得到了一个不再看起来有缺陷的 Ralph。
+Huntley 以辛普森一家中的 Ralph Wiggum 命名——那个屡败屡战的孩子。他对这项技术的描述是：Ralph 很擅长建游乐场，但他因为从滑梯上跳下来而回家时满身淤青。于是你调教 Ralph，在滑梯旁放一个牌子写着“滑下来，别跳，看看周围。”最终 Ralph 学会了看牌子，不再摔倒。当 Ralph 满脑子都是牌子时，你就得到了一个不再看起来有缺陷的 Ralph。
 
-调教的比喻是核心。Huntley 将 Ralph 描述为"在不确定的世界中确定性地犯错"——缺陷是可识别的，可以通过提示工程来解决。每次 Ralph 做错事，Ralph 就被调教——像调吉他一样。
+调教的比喻是核心。Huntley 将 Ralph 描述为“在不确定的世界中确定性地犯错”——缺陷是可识别的，可以通过提示工程来解决。每次 Ralph 做错事，Ralph 就被调教——像调吉他一样。
 
-一个 Y Combinator 黑客松团队测试了 Ralph，一夜之间交付了 6 个仓库。The Register 和 VentureBeat 进行了报道。Huntley 在旧金山向工程师们传授了这个技术；其中一位在下一个合同中使用了它，用 Huntley 的话说，获得了"最疯狂的投资回报率"。
+一个 Y Combinator 黑客松团队测试了 Ralph，一夜之间交付了 6 个仓库。The Register 和 VentureBeat 进行了报道。Huntley 在旧金山向工程师们传授了这个技术；其中一位在下一个合同中使用了它，用 Huntley 的话说，获得了“最疯狂的投资回报率”。
 
 ## 安装插件
 
@@ -308,7 +308,7 @@ stop hook 脚本（`stop-hook.sh`）在 Claude 每次尝试退出时从 stdin �
 
 3. **是否达到最大迭代次数？** 比较当前迭代计数器与配置的最大值。如果达到，带警告允许退出（代码 0）。
 
-4. **否则：阻止退出。** 递增状态文件中的迭代计数器，返回退出码 2。Claude Code 将代码 2 解释为"不要退出"并重新传入提示。
+4. **否则：阻止退出。** 递增状态文件中的迭代计数器，返回退出码 2。Claude Code 将代码 2 解释为“不要退出”并重新传入提示。
 
 优雅之处在于退出码的使用。Claude Code 的 hook 系统采用简单的约定：0 表示继续，2 表示阻止。没有 IPC，没有 socket，没有守护进程。只是一个读取 stdin 并返回整数的 shell 脚本。
 
@@ -338,7 +338,7 @@ HumanLayer 的分析认为，插件遗漏了 Huntley 原始模式的核心洞察
 
 ## 一切皆循环
 
-2026年1月，Huntley 发表了后续文章："everything is a ralph loop"。这个论点超越了编码技巧。标准软件实践是垂直地一块砖一块砖地砌——像搭积木。Huntley 的主张是，有了 AI 代理，一切都变成了循环。
+2026年1月，Huntley 发表了后续文章：“everything is a ralph loop”。这个论点超越了编码技巧。标准软件实践是垂直地一块砖一块砖地砌——像搭积木。Huntley 的主张是，有了 AI 代理，一切都变成了循环。
 
 Ralph 不仅仅是前向模式（自主构建）或反向模式（净室开发）。它是一种思维方式：这些计算机确实可以通过循环来编程。软件变成了陶轮上的泥土——如果有什么不对，就把它扔回陶轮上。
 
@@ -412,9 +412,9 @@ Huntley 的表述更进一步：像搭积木一样一砖一瓦的软件开发已
 
 ### 参考资料
 
-- Geoffrey Huntley, [Ralph Wiggum as a "software engineer"](https://ghuntley.com/ralph/) (2025年7月)
-- Geoffrey Huntley, [everything is a ralph loop](https://ghuntley.com/loop/) (2026年1月)
-- Geoffrey Huntley, [i ran Claude in a loop for three months, and it created a genz programming language called cursed](https://ghuntley.com/cursed/) (2025年9月)
+- Geoffrey Huntley, [Ralph Wiggum as a "software engineer"](https://ghuntley.com/ralph/)（2025年7月）
+- Geoffrey Huntley, [everything is a ralph loop](https://ghuntley.com/loop/)（2026年1月）
+- Geoffrey Huntley, [i ran Claude in a loop for three months, and it created a genz programming language called cursed](https://ghuntley.com/cursed/)（2025年9月）
 - [CURSED 语言网站](https://cursed-lang.org/) 和 [源代码](https://github.com/ghuntley/cursed)
 - [Ralph Wiggum 插件源码](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/ralph-loop)
 

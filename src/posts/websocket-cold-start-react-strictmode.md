@@ -193,7 +193,7 @@ When debugging latency: measure from the user's perspective first. The server wa
 
 <div class="lang-zh">
 
-我们的 ACP 演示服务器通过 WebSocket 连接后端。连接本身应该在 500ms 以内完成——Playwright 压力测试已经证实了这一点。但每次打开浏览器，都要等 20-30 秒。界面一直显示"连接中..."，漫长得令人抓狂。
+我们的 ACP 演示服务器通过 WebSocket 连接后端。连接本身应该在 500ms 以内完成——Playwright 压力测试已经证实了这一点。但每次打开浏览器，都要等 20-30 秒。界面一直显示“连接中...”，漫长得令人抓狂。
 
 本文记录了排查策略、三层叠加的根因，以及最终的修复方案。
 
@@ -285,7 +285,7 @@ WebSocket #1 成了僵尸——JavaScript 回调已被清空，但浏览器仍�
 
 ## 根因二：10 秒连接超时
 
-我们设了一个"安全"超时，10 秒后强制断开连接：
+我们设了一个“安全”超时，10 秒后强制断开连接：
 
 ```javascript
 connectTimeout = setTimeout(() => {

@@ -14,11 +14,11 @@
   <link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/ralph-wiggum-loop-claude-code">
   <link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/ralph-wiggum-loop-claude-code">
   <link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/ralph-wiggum-loop-claude-code">
-  <meta name="description" content="2025年7月，开发者 Geoffrey Huntley 发表了一篇题为&quot;Ralph Wiggum as a software engineer&quot;的文章，改变了人们使用 Claude Code 的方式。核心思路是一行命令：将 Claude Code 包在 bash 循环里，管道传入提示文件，让它自己跑。">
+  <meta name="description" content="2025年7月，开发者 Geoffrey Huntley 发表了一篇题为“Ralph Wiggum as a software engineer”的文章，改变了人们使用 Claude Code 的方式。核心思路是一行命令：将 Claude Code 包在 bash 循环里，管道传入提示文件，让它自己跑。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Shiqi Mei">
   <meta property="og:title" content="Ralph Wiggum 循环：一个 bash while true 怎么成了 AI 开发模式">
-  <meta property="og:description" content="2025年7月，开发者 Geoffrey Huntley 发表了一篇题为&quot;Ralph Wiggum as a software engineer&quot;的文章，改变了人们使用 Claude Code 的方式。核心思路是一行命令：将 Claude Code 包在 bash 循环里，管道传入提示文件，让它自己跑。">
+  <meta property="og:description" content="2025年7月，开发者 Geoffrey Huntley 发表了一篇题为“Ralph Wiggum as a software engineer”的文章，改变了人们使用 Claude Code 的方式。核心思路是一行命令：将 Claude Code 包在 bash 循环里，管道传入提示文件，让它自己跑。">
   <meta property="og:url" content="https://shiqimei.github.io/zh/posts/ralph-wiggum-loop-claude-code">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
@@ -31,7 +31,7 @@
   <meta property="og:image:alt" content="Ralph Wiggum 循环：一个 bash while true 怎么成了 AI 开发模式">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Ralph Wiggum 循环：一个 bash while true 怎么成了 AI 开发模式">
-  <meta name="twitter:description" content="2025年7月，开发者 Geoffrey Huntley 发表了一篇题为&quot;Ralph Wiggum as a software engineer&quot;的文章，改变了人们使用 Claude Code 的方式。核心思路是一行命令：将 Claude Code 包在 bash 循环里，管道传入提示文件，让它自己跑。">
+  <meta name="twitter:description" content="2025年7月，开发者 Geoffrey Huntley 发表了一篇题为“Ralph Wiggum as a software engineer”的文章，改变了人们使用 Claude Code 的方式。核心思路是一行命令：将 Claude Code 包在 bash 循环里，管道传入提示文件，让它自己跑。">
   <meta name="twitter:image" content="https://shiqimei.github.io/images/og/zh/ralph-wiggum-loop-claude-code.png">
   <meta name="twitter:image:alt" content="Ralph Wiggum 循环：一个 bash while true 怎么成了 AI 开发模式">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://shiqimei.github.io/zh/posts/ralph-wiggum-loop-claude-code#article","mainEntityOfPage":"https://shiqimei.github.io/zh/posts/ralph-wiggum-loop-claude-code","url":"https://shiqimei.github.io/zh/posts/ralph-wiggum-loop-claude-code","headline":"Ralph Wiggum 循环：一个 bash while true 怎么成了 AI 开发模式","datePublished":"2026-02-03","inLanguage":"zh-CN","author":{"@type":"Person","@id":"https://shiqimei.github.io/#person","name":"Shiqi Mei","url":"https://shiqimei.github.io/"},"isPartOf":{"@id":"https://shiqimei.github.io/#website"},"translationOfWork":{"@type":"BlogPosting","@id":"https://shiqimei.github.io/posts/ralph-wiggum-loop-claude-code#article","inLanguage":"en","url":"https://shiqimei.github.io/posts/ralph-wiggum-loop-claude-code"}}</script>
@@ -77,7 +77,7 @@
         <img src="/images/ralph-wiggum/stop-hook-flow.svg" class="post-hero on-paper" alt="Stop Hook 循环生命周期：Claude 想退出时，找到 promise 或达到最大轮数就放行，否则拦下退出、开始下一轮" width="700" height="550" fetchpriority="high" decoding="async">
 
 <div class="lang-zh" lang="zh-CN">
-<p>2025年7月，开发者 Geoffrey Huntley 发表了一篇题为&quot;Ralph Wiggum as a software engineer&quot;的文章，改变了人们使用 Claude Code 的方式。核心思路是一行命令：将 Claude Code 包在 bash 循环里，管道传入提示文件，让它自己跑。一个会话结束，下一个立即启动——读取相同的代码库、相同的指令，通过磁盘上的文件接续上一次的工作。</p>
+<p>2025年7月，开发者 Geoffrey Huntley 发表了一篇题为“Ralph Wiggum as a software engineer”的文章，改变了人们使用 Claude Code 的方式。核心思路是一行命令：将 Claude Code 包在 bash 循环里，管道传入提示文件，让它自己跑。一个会话结束，下一个立即启动——读取相同的代码库、相同的指令，通过磁盘上的文件接续上一次的工作。</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">while</span><span style="color:#005CC5"> :</span><span style="color:#24292E">; </span><span style="color:#d73948">do</span><span style="color:#6F42C1"> cat</span><span style="color:#032F62"> PROMPT.md</span><span style="color:#d73948"> |</span><span style="color:#6F42C1"> claude-code</span><span style="color:#24292E"> ; </span><span style="color:#d73948">done</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -87,9 +87,9 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p>（注：<code>claude-code</code> 是 Huntley 的 shell 别名，官方 CLI 命令为 <code>claude</code>。）</p>
-<p>Huntley 以辛普森一家中的 Ralph Wiggum 命名——那个屡败屡战的孩子。他对这项技术的描述是：Ralph 很擅长建游乐场，但他因为从滑梯上跳下来而回家时满身淤青。于是你调教 Ralph，在滑梯旁放一个牌子写着&quot;滑下来，别跳，看看周围。&quot;最终 Ralph 学会了看牌子，不再摔倒。当 Ralph 满脑子都是牌子时，你就得到了一个不再看起来有缺陷的 Ralph。</p>
-<p>调教的比喻是核心。Huntley 将 Ralph 描述为&quot;在不确定的世界中确定性地犯错&quot;——缺陷是可识别的，可以通过提示工程来解决。每次 Ralph 做错事，Ralph 就被调教——像调吉他一样。</p>
-<p>一个 Y Combinator 黑客松团队测试了 Ralph，一夜之间交付了 6 个仓库。The Register 和 VentureBeat 进行了报道。Huntley 在旧金山向工程师们传授了这个技术；其中一位在下一个合同中使用了它，用 Huntley 的话说，获得了&quot;最疯狂的投资回报率&quot;。</p>
+<p>Huntley 以辛普森一家中的 Ralph Wiggum 命名——那个屡败屡战的孩子。他对这项技术的描述是：Ralph 很擅长建游乐场，但他因为从滑梯上跳下来而回家时满身淤青。于是你调教 Ralph，在滑梯旁放一个牌子写着“滑下来，别跳，看看周围。”最终 Ralph 学会了看牌子，不再摔倒。当 Ralph 满脑子都是牌子时，你就得到了一个不再看起来有缺陷的 Ralph。</p>
+<p>调教的比喻是核心。Huntley 将 Ralph 描述为“在不确定的世界中确定性地犯错”——缺陷是可识别的，可以通过提示工程来解决。每次 Ralph 做错事，Ralph 就被调教——像调吉他一样。</p>
+<p>一个 Y Combinator 黑客松团队测试了 Ralph，一夜之间交付了 6 个仓库。The Register 和 VentureBeat 进行了报道。Huntley 在旧金山向工程师们传授了这个技术；其中一位在下一个合同中使用了它，用 Huntley 的话说，获得了“最疯狂的投资回报率”。</p>
 <h2>安装插件</h2>
 <p>首先，添加 Anthropic 的插件市场：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">/plugin</span><span style="color:#032F62"> marketplace</span><span style="color:#032F62"> add</span><span style="color:#032F62"> anthropics/claude-code</span></span></code></pre>
@@ -173,7 +173,7 @@
 </li>
 <li><p><strong>是否达到最大迭代次数？</strong> 比较当前迭代计数器与配置的最大值。如果达到，带警告允许退出（代码 0）。</p>
 </li>
-<li><p><strong>否则：阻止退出。</strong> 递增状态文件中的迭代计数器，返回退出码 2。Claude Code 将代码 2 解释为&quot;不要退出&quot;并重新传入提示。</p>
+<li><p><strong>否则：阻止退出。</strong> 递增状态文件中的迭代计数器，返回退出码 2。Claude Code 将代码 2 解释为“不要退出”并重新传入提示。</p>
 </li>
 </ol>
 <p>优雅之处在于退出码的使用。Claude Code 的 hook 系统采用简单的约定：0 表示继续，2 表示阻止。没有 IPC，没有 socket，没有守护进程。只是一个读取 stdin 并返回整数的 shell 脚本。</p>
@@ -221,7 +221,7 @@
 </tbody></table>
 <p>社区分支探索了中间路线。一些实现在保持循环存活的同时定期清除对话历史。另一些使用 bash 循环但配合结构化状态文件，在迭代间保留经验而不携带完整对话上下文。</p>
 <h2>一切皆循环</h2>
-<p>2026年1月，Huntley 发表了后续文章：&quot;everything is a ralph loop&quot;。这个论点超越了编码技巧。标准软件实践是垂直地一块砖一块砖地砌——像搭积木。Huntley 的主张是，有了 AI 代理，一切都变成了循环。</p>
+<p>2026年1月，Huntley 发表了后续文章：“everything is a ralph loop”。这个论点超越了编码技巧。标准软件实践是垂直地一块砖一块砖地砌——像搭积木。Huntley 的主张是，有了 AI 代理，一切都变成了循环。</p>
 <p>Ralph 不仅仅是前向模式（自主构建）或反向模式（净室开发）。它是一种思维方式：这些计算机确实可以通过循环来编程。软件变成了陶轮上的泥土——如果有什么不对，就把它扔回陶轮上。</p>
 <p>Huntley 明确指出 Ralph 是<strong>单体的</strong>：单进程、单仓库、每次循环一个任务。他反对多代理趋势：想想如果微服务本身是不确定的，那微服务会是什么样子。Ralph 是垂直扩展，不是水平扩展。</p>
 <p>操作者的工作转变为观察循环。当你看到一个失败域，你戴上工程师的帽子去解决它，确保它不再发生。在实践中，这意味着调整提示、添加护栏或重构任务——而不是自己写代码。</p>
@@ -334,9 +334,9 @@
 <p>Huntley 的表述更进一步：像搭积木一样一砖一瓦的软件开发已经结束。循环是新的工作单元。未解决的上下文窗口之争——新进程还是连续会话——反映了 AI 代理设计中更深层的问题：代理应该累积状态还是从头开始？答案可能取决于任务。但这个模式本身，无论是作为 bash 单行命令还是使用退出码流控的插件，已经成为开发者使用 Claude Code 的固定范式。</p>
 <h3>参考资料</h3>
 <ul>
-<li>Geoffrey Huntley, <a href="https://ghuntley.com/ralph/">Ralph Wiggum as a &quot;software engineer&quot;</a> (2025年7月)</li>
-<li>Geoffrey Huntley, <a href="https://ghuntley.com/loop/">everything is a ralph loop</a> (2026年1月)</li>
-<li>Geoffrey Huntley, <a href="https://ghuntley.com/cursed/">i ran Claude in a loop for three months, and it created a genz programming language called cursed</a> (2025年9月)</li>
+<li>Geoffrey Huntley, <a href="https://ghuntley.com/ralph/">Ralph Wiggum as a &quot;software engineer&quot;</a>（2025年7月）</li>
+<li>Geoffrey Huntley, <a href="https://ghuntley.com/loop/">everything is a ralph loop</a>（2026年1月）</li>
+<li>Geoffrey Huntley, <a href="https://ghuntley.com/cursed/">i ran Claude in a loop for three months, and it created a genz programming language called cursed</a>（2025年9月）</li>
 <li><a href="https://cursed-lang.org/">CURSED 语言网站</a> 和 <a href="https://github.com/ghuntley/cursed">源代码</a></li>
 <li><a href="https://github.com/anthropics/claude-plugins-official/tree/main/plugins/ralph-loop">Ralph Wiggum 插件源码</a></li>
 </ul>

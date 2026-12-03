@@ -99,7 +99,7 @@ When debugging similar issues, check both the macOS system proxy settings and an
 
 <div class="lang-zh">
 
-Claude Code v2.0.70（使用 Claude Max 上的 Opus 4.5）会在每次会话的第一条消息上无限挂起。状态会显示 "Simmering..."、"Pontificating..." 等，而 token 计数器保持在 0 tokens。计时器运行超过 15 分钟没有错误消息。然而，用 ESC 中断并重试后，Claude Code 会正常响应。
+Claude Code v2.0.70（使用 Claude Max 上的 Opus 4.5）会在每次会话的第一条消息上无限挂起。状态会显示“Simmering...”、“Pontificating...”等，而 token 计数器保持在 0 tokens。计时器运行超过 15 分钟没有错误消息。然而，用 ESC 中断并重试后，Claude Code 会正常响应。
 
 本文记录了根本原因和解决方案。
 
@@ -131,7 +131,7 @@ HTTPS_PROXY=http://127.0.0.1:7897
 
 - Claude Code 使用 SSE 进行实时 token 流式传输
 - Clash 在转发之前缓冲流式响应
-- Claude Code 等待永远不会到达的 token（卡在 "0 tokens"）
+- Claude Code 等待永远不会到达的 token（卡在“0 tokens”）
 
 ## 解决方案
 
@@ -182,8 +182,8 @@ claude --debug
 
 ## 关键要点
 
-代理在 macOS UI 中是"禁用"的，但服务器地址仍然配置着。Clash 读取了这个配置并将代理环境变量注入到终端会话中。Claude Code 尝试通过一个没有正确处理流式连接的代理进行路由，导致 "0 tokens" 挂起。
+代理在 macOS UI 中是“禁用”的，但服务器地址仍然配置着。Clash 读取了这个配置并将代理环境变量注入到终端会话中。Claude Code 尝试通过一个没有正确处理流式连接的代理进行路由，导致“0 tokens”挂起。
 
-调试类似问题时，检查 macOS 系统代理设置和 shell 中的任何代理环境变量。带有残留配置的"禁用"代理仍然会影响 CLI 工具。
+调试类似问题时，检查 macOS 系统代理设置和 shell 中的任何代理环境变量。带有残留配置的“禁用”代理仍然会影响 CLI 工具。
 
 </div>

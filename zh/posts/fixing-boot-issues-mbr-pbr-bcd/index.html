@@ -152,9 +152,9 @@
 <li><strong>NTBoot</strong>：自动引导修复</li>
 </ul>
 <h3>步骤 1：使用 Bootice 重写 MBR</h3>
-<p>打开 Bootice，选择你的磁盘，点击 &quot;Process MBR&quot;，选择 &quot;Windows NT 5.x/6.x MBR&quot;。这会用 Windows MBR 替换 GRUB。</p>
+<p>打开 Bootice，选择你的磁盘，点击“Process MBR”，选择“Windows NT 5.x/6.x MBR”。这会用 Windows MBR 替换 GRUB。</p>
 <h3>步骤 2：使用 Bootice 重写 PBR</h3>
-<p>在 Bootice 中，选择你的 Windows 分区，点击 &quot;Process PBR&quot;，选择 &quot;BOOTMGR boot record&quot;。这确保 PBR 指向 <code>bootmgr</code>。</p>
+<p>在 Bootice 中，选择你的 Windows 分区，点击“Process PBR”，选择“BOOTMGR boot record”。这确保 PBR 指向 <code>bootmgr</code>。</p>
 <h3>步骤 3：使用 BCDrepair 修复 BCD</h3>
 <p>运行 BCDrepair 让它自动修复 BCD 文件。这确保 Windows 知道在哪里找到 <code>winload.exe</code>。</p>
 <h2>总结</h2>

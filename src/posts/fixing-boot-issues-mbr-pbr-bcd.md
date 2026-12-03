@@ -194,11 +194,11 @@ normal
 
 ### 步骤 1：使用 Bootice 重写 MBR
 
-打开 Bootice，选择你的磁盘，点击 "Process MBR"，选择 "Windows NT 5.x/6.x MBR"。这会用 Windows MBR 替换 GRUB。
+打开 Bootice，选择你的磁盘，点击“Process MBR”，选择“Windows NT 5.x/6.x MBR”。这会用 Windows MBR 替换 GRUB。
 
 ### 步骤 2：使用 Bootice 重写 PBR
 
-在 Bootice 中，选择你的 Windows 分区，点击 "Process PBR"，选择 "BOOTMGR boot record"。这确保 PBR 指向 `bootmgr`。
+在 Bootice 中，选择你的 Windows 分区，点击“Process PBR”，选择“BOOTMGR boot record”。这确保 PBR 指向 `bootmgr`。
 
 ### 步骤 3：使用 BCDrepair 修复 BCD
 

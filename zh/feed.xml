@@ -68,14 +68,14 @@
       <link>https://shiqimei.github.io/zh/posts/websocket-cold-start-react-strictmode</link>
       <guid isPermaLink="true">https://shiqimei.github.io/posts/websocket-cold-start-react-strictmode?lang=zh</guid>
       <pubDate>Sun, 08 Feb 2026 00:00:00 GMT</pubDate>
-      <description>我们的 ACP 演示服务器通过 WebSocket 连接后端。连接本身应该在 500ms 以内完成——Playwright 压力测试已经证实了这一点。但每次打开浏览器，都要等 20-30 秒。界面一直显示&quot;连接中...&quot;，漫长得令人抓狂。</description>
+      <description>我们的 ACP 演示服务器通过 WebSocket 连接后端。连接本身应该在 500ms 以内完成——Playwright 压力测试已经证实了这一点。但每次打开浏览器，都要等 20-30 秒。界面一直显示“连接中...”，漫长得令人抓狂。</description>
     </item>
     <item>
       <title>Ralph Wiggum 循环：一个 bash while true 怎么成了 AI 开发模式</title>
       <link>https://shiqimei.github.io/zh/posts/ralph-wiggum-loop-claude-code</link>
       <guid isPermaLink="true">https://shiqimei.github.io/posts/ralph-wiggum-loop-claude-code?lang=zh</guid>
       <pubDate>Tue, 03 Feb 2026 00:00:00 GMT</pubDate>
-      <description>2025年7月，开发者 Geoffrey Huntley 发表了一篇题为&quot;Ralph Wiggum as a software engineer&quot;的文章，改变了人们使用 Claude Code 的方式。核心思路是一行命令：将 Claude Code 包在 bash 循环里，管道传入提示文件，让它自己跑。</description>
+      <description>2025年7月，开发者 Geoffrey Huntley 发表了一篇题为“Ralph Wiggum as a software engineer”的文章，改变了人们使用 Claude Code 的方式。核心思路是一行命令：将 Claude Code 包在 bash 循环里，管道传入提示文件，让它自己跑。</description>
     </item>
     <item>
       <title>做一个更好用的远程终端：xterm.js 的剪贴板、多行输入和图片粘贴</title>
@@ -152,7 +152,7 @@
       <link>https://shiqimei.github.io/zh/posts/claude-code-zero-tokens-hang</link>
       <guid isPermaLink="true">https://shiqimei.github.io/posts/claude-code-zero-tokens-hang?lang=zh</guid>
       <pubDate>Tue, 16 Dec 2025 00:00:00 GMT</pubDate>
-      <description>Claude Code v2.0.70（使用 Claude Max 上的 Opus 4.5）会在每次会话的第一条消息上无限挂起。状态会显示 &quot;Simmering...&quot;、&quot;Pontificating...&quot; 等，而 token 计数器保持在 0 tokens。计时器运行超过 15 分钟没有错误消息。</description>
+      <description>Claude Code v2.0.70（使用 Claude Max 上的 Opus 4.5）会在每次会话的第一条消息上无限挂起。状态会显示“Simmering...”、“Pontificating...”等，而 token 计数器保持在 0 tokens。计时器运行超过 15 分钟没有错误消息。</description>
     </item>
     <item>
       <title>AI 智能体与工具范式转变：代码作为通用工具</title>
@@ -166,7 +166,7 @@
       <link>https://shiqimei.github.io/zh/posts/information-distribution-cognition</link>
       <guid isPermaLink="true">https://shiqimei.github.io/posts/information-distribution-cognition?lang=zh</guid>
       <pubDate>Wed, 29 Nov 2023 00:00:00 GMT</pubDate>
-      <description>几个月前，我写了一篇文章讨论一个话题：&quot;信息质量决定决策质量。&quot; 我们做的每一个决定都基于我们的&quot;认知&quot;——我们已经获得的信息。这些信息的质量直接决定了我们选择做什么以及是否能成功。我想进一步探讨这个话题。</description>
+      <description>几个月前，我写了一篇文章讨论一个话题：“信息质量决定决策质量。” 我们做的每一个决定都基于我们的“认知”——我们已经获得的信息。这些信息的质量直接决定了我们选择做什么以及是否能成功。我想进一步探讨这个话题。</description>
     </item>
     <item>
       <title>科技创业公司出海完全指南</title>

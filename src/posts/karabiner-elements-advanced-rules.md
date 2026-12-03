@@ -232,8 +232,8 @@ osascript -e 'id of app "After Effects"'
 1. 将你的 JSON 文件保存为 `.json` 扩展名
 2. 放置到 `~/.config/karabiner/assets/complex_modifications/`
 3. 打开 Karabiner Elements 偏好设置
-4. 进入 "Complex Modifications" 标签页
-5. 点击 "Add rule" 并启用你的新规则
+4. 进入“Complex Modifications”标签页
+5. 点击“Add rule”并启用你的新规则
 
 或者，你可以直接从在线编辑器导入配置，或将 JSON 粘贴到 Karabiner Elements 偏好设置中。
 

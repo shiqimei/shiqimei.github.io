@@ -14,11 +14,11 @@
   <link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/claude-code-zero-tokens-hang">
   <link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/claude-code-zero-tokens-hang">
   <link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/claude-code-zero-tokens-hang">
-  <meta name="description" content="Claude Code v2.0.70（使用 Claude Max 上的 Opus 4.5）会在每次会话的第一条消息上无限挂起。状态会显示 &quot;Simmering...&quot;、&quot;Pontificating...&quot; 等，而 token 计数器保持在 0 tokens。计时器运行超过 15 分钟没有错误消息。">
+  <meta name="description" content="Claude Code v2.0.70（使用 Claude Max 上的 Opus 4.5）会在每次会话的第一条消息上无限挂起。状态会显示“Simmering...”、“Pontificating...”等，而 token 计数器保持在 0 tokens。计时器运行超过 15 分钟没有错误消息。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Shiqi Mei">
   <meta property="og:title" content="修复 Claude Code 卡在「0 tokens」：macOS 代理与 SSE 流式传输">
-  <meta property="og:description" content="Claude Code v2.0.70（使用 Claude Max 上的 Opus 4.5）会在每次会话的第一条消息上无限挂起。状态会显示 &quot;Simmering...&quot;、&quot;Pontificating...&quot; 等，而 token 计数器保持在 0 tokens。计时器运行超过 15 分钟没有错误消息。">
+  <meta property="og:description" content="Claude Code v2.0.70（使用 Claude Max 上的 Opus 4.5）会在每次会话的第一条消息上无限挂起。状态会显示“Simmering...”、“Pontificating...”等，而 token 计数器保持在 0 tokens。计时器运行超过 15 分钟没有错误消息。">
   <meta property="og:url" content="https://shiqimei.github.io/zh/posts/claude-code-zero-tokens-hang">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
@@ -31,7 +31,7 @@
   <meta property="og:image:alt" content="修复 Claude Code 卡在「0 tokens」：macOS 代理与 SSE 流式传输">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="修复 Claude Code 卡在「0 tokens」：macOS 代理与 SSE 流式传输">
-  <meta name="twitter:description" content="Claude Code v2.0.70（使用 Claude Max 上的 Opus 4.5）会在每次会话的第一条消息上无限挂起。状态会显示 &quot;Simmering...&quot;、&quot;Pontificating...&quot; 等，而 token 计数器保持在 0 tokens。计时器运行超过 15 分钟没有错误消息。">
+  <meta name="twitter:description" content="Claude Code v2.0.70（使用 Claude Max 上的 Opus 4.5）会在每次会话的第一条消息上无限挂起。状态会显示“Simmering...”、“Pontificating...”等，而 token 计数器保持在 0 tokens。计时器运行超过 15 分钟没有错误消息。">
   <meta name="twitter:image" content="https://shiqimei.github.io/images/og/zh/claude-code-zero-tokens-hang.png">
   <meta name="twitter:image:alt" content="修复 Claude Code 卡在「0 tokens」：macOS 代理与 SSE 流式传输">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://shiqimei.github.io/zh/posts/claude-code-zero-tokens-hang#article","mainEntityOfPage":"https://shiqimei.github.io/zh/posts/claude-code-zero-tokens-hang","url":"https://shiqimei.github.io/zh/posts/claude-code-zero-tokens-hang","headline":"修复 Claude Code 卡在「0 tokens」：macOS 代理与 SSE 流式传输","datePublished":"2025-12-16","inLanguage":"zh-CN","author":{"@type":"Person","@id":"https://shiqimei.github.io/#person","name":"Shiqi Mei","url":"https://shiqimei.github.io/"},"isPartOf":{"@id":"https://shiqimei.github.io/#website"},"translationOfWork":{"@type":"BlogPosting","@id":"https://shiqimei.github.io/posts/claude-code-zero-tokens-hang#article","inLanguage":"en","url":"https://shiqimei.github.io/posts/claude-code-zero-tokens-hang"}}</script>
@@ -75,7 +75,7 @@
 
       <div class="post-content">
         <div class="lang-zh" lang="zh-CN">
-<p>Claude Code v2.0.70（使用 Claude Max 上的 Opus 4.5）会在每次会话的第一条消息上无限挂起。状态会显示 &quot;Simmering...&quot;、&quot;Pontificating...&quot; 等，而 token 计数器保持在 0 tokens。计时器运行超过 15 分钟没有错误消息。然而，用 ESC 中断并重试后，Claude Code 会正常响应。</p>
+<p>Claude Code v2.0.70（使用 Claude Max 上的 Opus 4.5）会在每次会话的第一条消息上无限挂起。状态会显示“Simmering...”、“Pontificating...”等，而 token 计数器保持在 0 tokens。计时器运行超过 15 分钟没有错误消息。然而，用 ESC 中断并重试后，Claude Code 会正常响应。</p>
 <p>本文记录了根本原因和解决方案。</p>
 <h2>根本原因</h2>
 <p>问题源于 macOS 网络代理设置与 Clash 代理注入的结合。</p>
@@ -107,7 +107,7 @@
 <ul>
 <li>Claude Code 使用 SSE 进行实时 token 流式传输</li>
 <li>Clash 在转发之前缓冲流式响应</li>
-<li>Claude Code 等待永远不会到达的 token（卡在 &quot;0 tokens&quot;）</li>
+<li>Claude Code 等待永远不会到达的 token（卡在“0 tokens”）</li>
 </ul>
 <h2>解决方案</h2>
 <h3>方案 1：完全清除 macOS 代理配置</h3>
@@ -166,8 +166,8 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><h2>关键要点</h2>
-<p>代理在 macOS UI 中是&quot;禁用&quot;的，但服务器地址仍然配置着。Clash 读取了这个配置并将代理环境变量注入到终端会话中。Claude Code 尝试通过一个没有正确处理流式连接的代理进行路由，导致 &quot;0 tokens&quot; 挂起。</p>
-<p>调试类似问题时，检查 macOS 系统代理设置和 shell 中的任何代理环境变量。带有残留配置的&quot;禁用&quot;代理仍然会影响 CLI 工具。</p>
+<p>代理在 macOS UI 中是“禁用”的，但服务器地址仍然配置着。Clash 读取了这个配置并将代理环境变量注入到终端会话中。Claude Code 尝试通过一个没有正确处理流式连接的代理进行路由，导致“0 tokens”挂起。</p>
+<p>调试类似问题时，检查 macOS 系统代理设置和 shell 中的任何代理环境变量。带有残留配置的“禁用”代理仍然会影响 CLI 工具。</p>
 
 </div>
       </div>
