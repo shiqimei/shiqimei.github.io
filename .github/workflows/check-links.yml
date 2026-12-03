@@ -74,6 +74,11 @@ jobs:
       - run: npm run check-code-blocks
       # Phones (BLO-47): every link and button that stands on its own answers taps in at least 44x44px, English and /zh/
       - run: npm run check-tap-targets
+      # Printing and Save as PDF (BLO-59): English and /zh/ posts with figures, code, tables and external links, rendered
+      # with print media and a dark system setting: no navigation, buttons, contents list, Reading on or footer on paper;
+      # title, date line, text, figures and code kept; external links print their address; full page width, code wraps,
+      # tables fit; black on white; figures, code and tables keep together; an A4 PDF has a sensible number of pages
+      - run: npm run check-print
       # Phones: no page sticks out sideways at 390/360/320px, English and /zh/ pages opened at their own addresses (BLO-5, BLO-24)
       - run: npm run check-overflow
       # The committed HTML must match the Markdown sources

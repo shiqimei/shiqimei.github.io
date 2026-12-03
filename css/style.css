@@ -448,7 +448,7 @@
 /* Night reading (BLO-57): follows the phone's or computer's dark setting, no switch. Warm dark paper, light ink.
    Every text colour keeps WCAG AA (4.5:1) on the backgrounds it sits on; check-a11y runs axe in dark mode too.
    Figures in posts are never recoloured (no filter / invert): transparent line art gets a light paper card below. */
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root {
     --cream: #1b1916;
     --oat: #2e2a24;
@@ -1535,12 +1535,96 @@ html.lightbox-open { overflow: hidden; }
    and in the full-screen viewer. Photos are left alone. The home page doodles and the brand mark are site
    decoration drawn with the ink and clay colours, so they follow the theme like the text. */
 .post-card-thumb { background: var(--tint); }
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   .post-content img[src$=".svg"], .lightbox-img[src$=".svg"] { background: var(--paper); }
   .post-content img.illustration { border-radius: 14px; padding: 8px 12px; }
   .post-card-thumb { background: color-mix(in srgb, var(--tint) 13%, var(--card)); }
 }
 /* Code colours: github-dark, carried in each token as --shiki-dark (scripts/build.js) */
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   .shiki, .shiki span { color: var(--shiki-dark) !important; }
+}
+
+/* Print and "Save as PDF" (BLO-59): the article alone, black on white, whatever the screen theme.
+   Hidden: site header (nav, search), language switch, contents list, section links, copy buttons, Reading on
+   (previous / next, related, RSS), footer, search palette, figure viewer. Kept: title, date line, text, figures, code.
+   External links print their address after the text; links within the site and figure links do not.
+   The dark-scheme blocks above are screen only (BLO-57's code colours carry !important), and this block stays last and
+   repeats the light palette as well; check-print renders posts with print media and a dark system setting and fails
+   on any dark background or any text under 4.5:1 on white. */
+@media print {
+  @page { margin: 16mm 15mm 18mm; }
+  :root {
+    color-scheme: light;
+    --cream: #fff;
+    --card: #fff;
+    --oat: #f2efe8;
+    --oat-2: #e7dfcd;
+    --line: #d6cfc1;
+    --ink: #000;
+    --ink-2: #333;
+    --ink-3: #777;
+    --ink-3-text: #555;
+    --ink-3-on-oat: #555;
+    --clay: #b15936;
+    --clay-dark: #8f4628;
+  }
+  html, body { background: #fff !important; color: #000; }
+  body { min-height: 0; overflow: visible; }
+  .container { max-width: none; padding: 0; }
+  article, .post-main + .site-footer { max-width: none; }
+  .post-header { padding-top: 0; }
+
+  .site-header, .lang-toggle, .search-btn, .search-modal, .topic-filter, .toc, .section-link, .section-link-tip,
+  .copy-btn, .read-next, .site-footer, .lightbox { display: none !important; }
+
+  /* Code: wrap long lines instead of cutting them at the card edge; plain card, no scroll shadows */
+  .post-content pre, .post-content .shiki {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    overflow: visible;
+    background: #fff !important;
+    border-radius: 8px;
+  }
+  .post-content pre code { white-space: inherit; overflow-wrap: anywhere; }
+  .post-content .code-block, .post-content pre { margin-left: 0; margin-right: 0; }
+  .post-content pre, .post-content .shiki { border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+
+  /* Tables: the full width of the page, cells wrap; nothing scrolls on paper */
+  .post-content table, :root:not(:lang(zh)) .post-content table {
+    display: table;
+    width: 100%;
+    max-width: 100%;
+    overflow: visible;
+    background: none;
+    border-radius: 0;
+  }
+  .post-content th, .post-content td { min-width: 0; overflow-wrap: anywhere; }
+
+  /* Figures: the column width at most, never wider than a page is tall */
+  .post-content img, .post-content img.illustration, .post-content img.post-hero {
+    width: auto;
+    max-width: 100%;
+    max-height: 230mm;
+    margin-left: auto;
+    margin-right: auto;
+    object-fit: contain;
+  }
+
+  /* Keep figures, code, tables and quotes whole where they fit, and headings with what follows them */
+  .post-content :is(.code-block, pre, table, img, a.figure-link, blockquote, .series-nav, tr) { break-inside: avoid; }
+  .post-title, .section-heading, .post-content :is(h2, h3, h4, h5, h6) { break-after: avoid; break-inside: avoid; }
+  .post-content p, .post-content li { orphans: 3; widows: 3; }
+
+  /* External links: their address after the text, in small type, broken anywhere so a long one wraps */
+  .post-content a { color: inherit; border-bottom: none; }
+  .post-content a[href^="http"]:not(.figure-link):not(:has(img))::after {
+    content: " (" attr(href) ")";
+    font-family: var(--sans);
+    font-size: 0.8em;
+    color: var(--ink-2);
+    word-break: break-all;
+    overflow-wrap: anywhere;
+  }
+  :root:lang(zh) .post-content a[href^="http"]:not(.figure-link):not(:has(img))::after { content: "（" attr(href) "）"; }
 }
