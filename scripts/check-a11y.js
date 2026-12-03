@@ -189,6 +189,12 @@ async function runPass(browser, base, pass) {
       const section = document.querySelector('a.section-link');
       if (section) { section.click(); done.push('section link copied'); }
       await new Promise(resolve => setTimeout(resolve, 150));
+      // The "Link copied" note fades in over 0.2 s, stays 1.4 s and fades out: hold it at full strength
+      // (1 s in) so the scan measures the colour readers see, not a frame of the fade a slow runner
+      // happens to catch (3.99:1 on CI, BLO-61)
+      for (const tip of document.querySelectorAll('.section-link-tip')) {
+        for (const a of tip.getAnimations()) { a.pause(); a.currentTime = 1000; }
+      }
       return done;
     });
     if (states.length) {
