@@ -1176,6 +1176,12 @@ html[data-lang="en"] .lang-en, html[data-lang="zh"] .lang-zh { display: block; }
 .read-next-related a { font-family: var(--serif); font-size: 1.0625rem; line-height: 1.45; color: var(--ink); border-bottom: 1px solid var(--clay); overflow-wrap: anywhere; transition: color .2s; }
 .read-next-related a:hover { color: var(--clay-dark); }
 .read-next-date { display: inline-block; margin-left: 4px; font-size: 0.8125rem; color: var(--ink-3-text); white-space: nowrap; }
+/* Subscribe line (BLO-42): one quiet sentence under the related posts, a sketched feed mark in clay */
+.read-next-subscribe { margin-top: 2rem; padding-top: 1.25rem; border-top: 1px dashed var(--line); font-size: 0.875rem; line-height: 1.6; color: var(--ink-2); overflow-wrap: anywhere; }
+.read-next-feed-mark { width: 1.05em; height: 1.05em; margin-right: 6px; vertical-align: -0.15em; fill: none; stroke: var(--clay); stroke-width: 2; stroke-linecap: round; }
+.read-next-feed-mark circle { fill: var(--clay); stroke: none; }
+.read-next-feed { color: var(--ink); font-weight: 500; border-bottom: 1px solid var(--clay); transition: color .2s; }
+.read-next-feed:hover { color: var(--clay-dark); }
 
 /* Footer */
 .site-footer {

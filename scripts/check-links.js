@@ -282,10 +282,35 @@ for (const file of htmlFiles) {
 //    first (no going back in date), with the right labels and each link showing the target's title
 //  - 2-3 related posts, all different, none the page itself or its previous / next
 //  - every link stays in the page's language (the link checks above also resolve each href)
+//  - (BLO-42) the block ends with one subscribe link to the page language's feed, in that language,
+//    and the page's <head> offers that feed first for feed-reader autodiscovery
 const READ_NEXT = {
-  en: { label: 'More posts', prev: 'Previous', next: 'Next', related: 'Related posts', prefix: '/posts/' },
-  zh: { label: '更多文章', prev: '上一篇', next: '下一篇', related: '相关文章', prefix: '/zh/posts/' },
+  en: { label: 'More posts', prev: 'Previous', next: 'Next', related: 'Related posts', prefix: '/posts/',
+    feed: '/feed.xml', subscribe: 'Subscribe via RSS' },
+  zh: { label: '更多文章', prev: '上一篇', next: '下一篇', related: '相关文章', prefix: '/zh/posts/',
+    feed: '/zh/feed.xml', subscribe: '用 RSS 订阅' },
 };
+const FEED_HREFLANG = { en: 'en', zh: 'zh' };
+function checkSubscribe(html, block, lang, where) {
+  const t = READ_NEXT[lang];
+  const subs = [...block.matchAll(/<p class="read-next-subscribe">([\s\S]*?)<\/p>/g)];
+  if (subs.length !== 1) { errors.push(`${where}: ${subs.length} subscribe lines, expected 1 (<p class="read-next-subscribe"> linking ${t.feed})`); return; }
+  if (!/<\/ul>\s*<p class="read-next-subscribe">[\s\S]*?<\/p>\s*$/.test(block)) errors.push(`${where}: subscribe line is not the last thing after the related posts`);
+  const links = [...subs[0][1].matchAll(/<a ([^>]*)>([\s\S]*?)<\/a>/g)];
+  if (links.length !== 1) { errors.push(`${where}: subscribe line has ${links.length} links, expected 1 to ${t.feed}`); return; }
+  const attr = name => (links[0][1].match(new RegExp(`\\b${name}="([^"]*)"`)) || [])[1];
+  if (attr('href') !== t.feed) errors.push(`${where}: subscribe link goes to "${attr('href')}", expected the ${lang} feed ${t.feed}`);
+  if (attr('type') !== 'application/rss+xml') errors.push(`${where}: subscribe link has type="${attr('type')}", expected application/rss+xml`);
+  if (stripTags(links[0][2]) !== t.subscribe) errors.push(`${where}: subscribe link text "${stripTags(links[0][2])}", expected "${t.subscribe}"`);
+  const feeds = [...(html.match(/<head>[\s\S]*?<\/head>/) || [''])[0].matchAll(/<link rel="alternate" type="application\/rss\+xml"([^>]*)>/g)]
+    .map(m => ({ href: (m[1].match(/\bhref="([^"]*)"/) || [])[1], hreflang: (m[1].match(/\bhreflang="([^"]*)"/) || [])[1] }));
+  const own = feeds.find(f => f.href === t.feed);
+  if (!own) errors.push(`${where}: <head> has no RSS autodiscovery link to ${t.feed}`);
+  else {
+    if (own.hreflang !== FEED_HREFLANG[lang]) errors.push(`${where}: <head> feed ${t.feed} has hreflang="${own.hreflang}", expected "${FEED_HREFLANG[lang]}"`);
+    if (feeds[0] !== own) errors.push(`${where}: <head> lists ${feeds[0].href} before ${t.feed}; feed readers offer the first, so the page's own language goes first`);
+  }
+}
 const stripTags = s => s.replace(/<[^>]+>/g, '').replace(/&larr;|&rarr;|←|→/g, '').trim();
 for (const lang of ['en', 'zh']) {
   const t = READ_NEXT[lang];
@@ -313,6 +338,7 @@ for (const lang of ['en', 'zh']) {
       .map(m => ({ href: m[1], title: m[2], datetime: m[3], shown: m[4] }));
     const liCount = (block[2].match(/<li>/g) || []).length;
     if (liCount !== related.length) errors.push(`${where}: ${liCount - related.length} related item(s) not in the expected form`);
+    checkSubscribe(html, block[2], lang, where);
     pages.set(slug, { file, h1, date, pager, related });
   }
   const slugOf = href => (href.startsWith(t.prefix) ? href.slice(t.prefix.length).replace(/(\.html|\/)$/, '') : null);

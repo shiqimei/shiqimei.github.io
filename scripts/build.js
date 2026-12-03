@@ -456,9 +456,12 @@ const ZH_CHROME = {
 
 // Header links (brand + nav) of a Chinese page lead to the Chinese pages, nav and search labels and
 // the footer are in Chinese.
+// Feed readers that find several <link rel="alternate"> feeds offer the first one, so a Chinese
+// page lists the Chinese feed first (BLO-42); English pages keep English first.
+const FEED_LINKS = /(  <link rel="alternate" type="application\/rss\+xml" hreflang="en"[^>]*>\n)(  <link rel="alternate" type="application\/rss\+xml" hreflang="zh"[^>]*>\n)/;
 function localizeHeader(html, lang) {
   if (lang !== 'zh') return html;
-  return html.replace(/<header class="site-header">[\s\S]*?<\/header>/, header => header
+  return html.replace(FEED_LINKS, (m, en, zh) => zh + en).replace(/<header class="site-header">[\s\S]*?<\/header>/, header => header
     .replace(/href="\/"/g, 'href="/zh/"')
     .replace(/href="\/(gists|projects|about)\.html"/g, 'href="/zh/$1.html"')
     .replace(/(class="nav-link[^"]*">)(\w+)(<\/a>)/g, (m, a, label, b) => a + (ZH_CHROME.nav[label] || label) + b)
@@ -566,9 +569,14 @@ function readingLinks(posts) {
 }
 
 const READ_NEXT_COPY = {
-  en: { nav: 'More posts', prev: 'Previous', next: 'Next', related: 'Related posts' },
-  zh: { nav: '更多文章', prev: '上一篇', next: '下一篇', related: '相关文章' },
+  en: { nav: 'More posts', prev: 'Previous', next: 'Next', related: 'Related posts',
+    feed: '/feed.xml', subscribe: 'Subscribe via RSS', subscribeRest: ' to get new posts in your feed reader.' },
+  zh: { nav: '更多文章', prev: '上一篇', next: '下一篇', related: '相关文章',
+    feed: '/zh/feed.xml', subscribe: '用 RSS 订阅', subscribeRest: '，新文章会出现在你的阅读器里。' },
 };
+
+// A small hand-drawn feed mark (dot and two arcs) in the site's sketch style; decorative
+const FEED_MARK = '<svg class="read-next-feed-mark" viewBox="0 0 20 20" aria-hidden="true"><circle cx="4.8" cy="15.4" r="1.6"/><path d="M3.6 9.4c3.9-.2 7.1 3 7 6.9"/><path d="M3.8 4.1c6.8-.3 12.4 5.2 12.2 12.1"/></svg>';
 
 // The block after the article: previous / next, then related posts
 function readNextBlock({ prev, next, related }, lang) {
@@ -587,6 +595,7 @@ ${pager(prev, 'prev')}${pager(next, 'next')}      </div>
       <h2 class="read-next-heading">${t.related}</h2>
       <ul class="read-next-related">
 ${items}      </ul>
+      <p class="read-next-subscribe">${FEED_MARK}<a class="read-next-feed" href="${t.feed}" type="application/rss+xml">${t.subscribe}</a>${t.subscribeRest}</p>
     </section>
 `;
 }

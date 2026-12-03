@@ -49,3 +49,39 @@ test('blankComments keeps positions and line numbers', () => {
   assert.equal(out.split('\n').length, html.split('\n').length);
   assert.equal(out.replace(/\s+/g, ''), 'abc');
 });
+
+// BLO-42: every post page ends with a subscribe link to its own language's feed, and its <head> offers that feed first.
+// Runs the checker on a copy of the built site (posts, zh/posts and what they link to) with one page broken at a time.
+const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
+function subscribeErrors(file, edit) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'check-links-subscribe-'));
+  temps.push(root);
+  fs.cpSync(REPO, root, { recursive: true, filter: src => !/[/\\](node_modules|\.git|src|scripts|templates)$/.test(src) });
+  if (file) for (const f of [`${file}.html`, `${file}/index.html`]) {
+    const p = path.join(root, f);
+    const html = fs.readFileSync(p, 'utf-8');
+    const changed = edit(html);
+    assert.notEqual(changed, html, `edit did not change ${f}`);
+    fs.writeFileSync(p, changed);
+  }
+  const run = spawnSync(process.execPath, [CHECKER, '--root', root], { encoding: 'utf-8' });
+  return (run.stdout + run.stderr).split('\n').filter(l => /subscribe|<head>/.test(l));
+}
+const ZH = 'zh/posts/rag-architectures-overview';
+const EN = 'posts/rag-architectures-overview';
+
+test('the built site passes the subscribe check', () => {
+  assert.deepEqual(subscribeErrors(null), []);
+});
+
+test('a missing, wrong-language or misplaced subscribe link fails', () => {
+  assert.ok(subscribeErrors(ZH, h => h.replace(/\s*<p class="read-next-subscribe">[\s\S]*?<\/p>/, '')).some(l => /0 subscribe lines/.test(l)));
+  assert.ok(subscribeErrors(EN, h => h.replace('class="read-next-feed" href="/feed.xml"', 'class="read-next-feed" href="/zh/feed.xml"')).some(l => /expected the en feed \/feed\.xml/.test(l)));
+  assert.ok(subscribeErrors(ZH, h => h.replace('>用 RSS 订阅</a>', '>Subscribe via RSS</a>')).some(l => /expected "用 RSS 订阅"/.test(l)));
+  assert.ok(subscribeErrors(EN, h => h.replace(/(\s*<ul class="read-next-related">[\s\S]*?<\/ul>)(\s*<p class="read-next-subscribe">[\s\S]*?<\/p>)/, '$2$1')).some(l => /not the last thing/.test(l)));
+});
+
+test('a missing or second-placed autodiscovery link fails', () => {
+  assert.ok(subscribeErrors(ZH, h => h.replace(/\s*<link rel="alternate" type="application\/rss\+xml" hreflang="zh"[^>]*>/, '')).some(l => /no RSS autodiscovery link to \/zh\/feed\.xml/.test(l)));
+  assert.ok(subscribeErrors(ZH, h => h.replace(/(  <link rel="alternate" type="application\/rss\+xml" hreflang="zh"[^>]*>\n)(  <link rel="alternate" type="application\/rss\+xml" hreflang="en"[^>]*>\n)/, '$2$1')).some(l => /lists \/feed\.xml before \/zh\/feed\.xml/.test(l)));
+});
