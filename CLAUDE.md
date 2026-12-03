@@ -75,7 +75,7 @@ date: 2026-01-05
 excerpt: Short description for search and timeline.
 # description: "Card summary."    # optional: share-card / meta description when the excerpt is over 160 columns
 # description_zh: "卡片摘要。"      # optional: same for the Chinese page (default: first Chinese paragraph)
-# updated: 2026-02-01   # optional: last real content change, becomes dateModified and article:modified_time
+# updated: 2026-02-01   # optional: last real content change (not typo fixes), not before date; shown under the title, and becomes dateModified and article:modified_time
 topics: [claude-code, agent-context]   # 1-3 of the topics in scripts/topics.js (home page filter, "Reading on")
 ---
 
@@ -94,6 +94,13 @@ Markdown content...
 - Posts on the same day: `series_part: N` keeps a series in order (the New Engine posts), then slug
 - Related = shared `topics` (rarer topic weighs more), plus shared title/excerpt keywords when two posts share at least two; ties go to the closer date; if fewer than 3 share anything, the closest posts by date fill in. Never the post itself or its previous / next. Give a new post 1-3 existing topics; add a word to `KEYWORD_STOPWORDS` when a coincidental match shows up
 - `scripts/check-links.js` checks the block on every post: one previous / next chain per language in date order, titles equal the target's `<h1>`, 2-3 related posts with no repeats, links stay in the page's language
+
+### Date line and reading time (BLO-46)
+- The line above every post title (`postMeta` in `scripts/build.js`, `{{POST_META}}` in `templates/post.html`): published date · updated date (only when the front matter has `updated:`) · reading time, in the page's language: `Jan 5, 2026 · Updated Dec 3, 2026 · 5 min read` / `2026 年 1 月 5 日 · 2026 年 12 月 3 日更新 · 约 5 分钟`. Dates are `<time datetime>`
+- Reading time (`scripts/reading-time.js`): the article text of that language page, without code blocks, figures (img/svg), HTML comments and the contents list; Chinese characters at 400 a minute plus every other word at 230 a minute, rounded, at least 1. Authors do nothing; change the rule only there (the check uses the same file)
+- `updated:` is the same field as JSON-LD dateModified and article:modified_time, so the three always agree. Set it only for a real content change; check-posts fails when it is not a real date or is before `date`
+- One oat pill; the dots are CSS (`.post-meta-items`), each part wraps whole and a wrapped line never starts with a dot. At 390px it stays one line even for the longest Chinese case with an updated date; at 320px a post with an updated date takes two lines
+- `scripts/check-post-meta.js` (`npm run check-post-meta`; in `npm run build`, precheck "Metadata" and so CI) fails on a missing line or reading time, a reading time in the other language or not matching the article, a published date in the wrong language or off the front matter, an updated date missing, extra, worded for the other language, or not equal to JSON-LD dateModified / article:modified_time. Tests: `scripts/tests/check-post-meta.test.js`
 
 ### Contents list of long posts (BLO-38)
 - `scripts/toc.js`, used by `generatePosts` in `scripts/build.js`: every `##` / `###` heading in a post gets an `id` made from its own text in that page's language (`1. The Problem Space` → `1-the-problem-space`, `处理流程` → `处理流程`; repeats get `-2`, `-3`; ids the template and `js/*.js` use are avoided; a heading id written by hand is kept). The id changes only when the heading text does
@@ -141,7 +148,7 @@ This generates:
 
 ### Date Format
 - Frontmatter: `YYYY-MM-DD` (e.g., `2026-01-05`)
-- Display: `Mon D, YYYY` (e.g., "Jan 5, 2026")
+- Display: `Mon D, YYYY` (e.g., "Jan 5, 2026"); Chinese pages `2026 年 1 月 5 日`
 
 ### Links
 - `npm run build` ends with `scripts/check-links.js` and fails on any broken internal link, anchor, image or asset (also run in CI by `.github/workflows/check-links.yml`). External links: `npm run check-links:external` (report only, not in CI)

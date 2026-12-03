@@ -68,6 +68,7 @@ export function template({ slug, title, titleZh, date, topics, excerpt, counts }
 title: ${title ? q(title) : '"TODO English title"'}
 title_zh: ${titleZh ? q(titleZh) : '"TODO 中文标题"'}
 date: ${date}
+# updated: YYYY-MM-DD  # optional, add later: the day of a real content change (not typo fixes); shown as "Updated …" / "…更新" under the title, also JSON-LD dateModified and article:modified_time; must not be before date
 ${topicLine}
 excerpt: ${excerpt ? q(excerpt) : '"TODO One or two sentences for the home card, search, feed and share previews."'}
 ---

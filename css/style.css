@@ -796,7 +796,12 @@ article { max-width: 700px; margin: 0 auto; }
   color: var(--ink-3-on-oat);
   margin-bottom: 14px;
 }
-.post-meta span { background: var(--oat); padding: 4px 10px; border-radius: 99px; }
+.post-meta > span { background: var(--oat); padding: 4px 10px; border-radius: 14px; }
+/* Date · updated · reading time (BLO-46). Each part stays whole; when a narrow phone wraps the line, the dot in front
+   of the part that starts the new line falls outside .post-meta-items and is clipped. */
+.post-meta-items { display: flex; flex-wrap: wrap; column-gap: 0.8em; overflow: hidden; }
+.post-meta-items > * { position: relative; white-space: nowrap; }
+.post-meta-items > *::before { content: "·"; content: "·" / ""; position: absolute; right: 100%; width: 0.8em; text-align: center; }
 
 .post-title {
   font-family: var(--serif);

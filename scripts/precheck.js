@@ -8,7 +8,7 @@
 //   4. Chinese text   no half-width "…" or (…) around Chinese in lang-zh blocks  (check-posts.js, BLO-31/32)
 //   5. Share images   English and Chinese cards exist and match the titles       (og-images.js --check)
 //   6. Links          internal links, anchors, contents list, images, language links (check-links.js)
-//   7. Metadata       share tags, JSON-LD, hreflang, sitemap, feeds              (check-meta, check-jsonld, check-share)
+//   7. Metadata       share tags, JSON-LD, hreflang, sitemap, feeds, date line   (check-meta, check-jsonld, check-share, check-post-meta)
 //   8. Feeds          full text in both feeds reads cleanly in feed readers: absolute addresses, PNG figures,
 //                     no page-only markup, valid by the W3C Feed Validator    (check-feeds, BLO-41)
 //   9. Alt text       every image's alt is in its page's language and says what the figure shows (not a title,
@@ -172,9 +172,9 @@ siteCheck('Links: internal links, anchors and contents list', [run('check-links.
     },
   });
 
-siteCheck('Metadata: share tags, JSON-LD, hreflang, sitemap and feeds agree', [run('check-meta.js'), run('check-jsonld.js'), run('check-share.js')],
+siteCheck('Metadata: share tags, JSON-LD, hreflang, sitemap, date line and reading time agree', [run('check-meta.js'), run('check-jsonld.js'), run('check-share.js'), run('check-post-meta.js')],
   'these pages are written by the build from the front matter: fix the field, rebuild, and commit the built files',
-  { pick: r => lines(r.err).map(l => l.trim()).filter(l => !/^Structured data: /.test(l)) });
+  { pick: r => lines(r.err).map(l => l.trim()).filter(l => !/^(Structured data|Post meta): /.test(l)) });
 
 siteCheck('Feeds: full text reads cleanly in feed readers', [run('check-feeds.js')],
   'the feeds are written by the build (feedContent in scripts/build.js): rebuild, run node scripts/feed-images.js for new or changed SVG figures, and commit feed.xml, zh/feed.xml and images/feed/',

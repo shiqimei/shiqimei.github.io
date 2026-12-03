@@ -272,7 +272,7 @@ for (const file of htmlFiles) {
   const footer = (html.match(/<footer class="site-footer">\s*<p>([\s\S]*?)<\/p>/) || [])[1];
   if (footer !== FOOTER[lang]) errors.push(`${file}: footer "${footer}", expected "${FOOTER[lang]}"`);
   // Dates on the post page and home cards: "Jan 13, 2026" in English, "2026 年 1 月 13 日" in Chinese
-  const dates = [...html.matchAll(/<p class="post-meta"><span>([^<]*)<\/span>|<time class="post-card-date">([^<]*)<\/time>/g)].map(m => m[1] ?? m[2]);
+  const dates = [...html.matchAll(/<p class="post-meta"><span><span class="post-meta-items"><time datetime="[^"]*">([^<]*)<\/time>|<time class="post-card-date">([^<]*)<\/time>/g)].map(m => m[1] ?? m[2]);
   for (const d of dates) if (!DATE[lang].test(d)) errors.push(`${file}: date "${d}" is not in the ${lang === 'zh' ? 'Chinese' : 'English'} format`);
 }
 

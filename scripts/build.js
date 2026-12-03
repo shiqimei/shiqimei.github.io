@@ -11,6 +11,7 @@ import { TOPICS, TOPIC_UI, topicName } from './topics.js';
 import { fitSentences } from './share-text.js';
 import { secureSite } from './security.js';
 import { addHeadingIds, countWords, needsToc, tocBlock } from './toc.js';
+import { readingMinutes, readingLabel, updatedLabel } from './reading-time.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -607,6 +608,21 @@ ${items}      </ul>
 }
 
 // Generate post HTML files
+// The line above a post's title (BLO-46): published date, the updated date when the front matter has one
+// (the same field as article:modified_time and JSON-LD dateModified), and reading time, all in the page's language.
+// One oat pill; the dots between the parts are CSS (.post-meta-items), so on a narrow phone a part wraps whole to
+// the next line and that line does not start with a dot.
+function postMeta(post, lang, articleHtml) {
+  const time = (cls, date, text) => `<time${cls ? ` class="${cls}"` : ''} datetime="${isoDate(date)}">${text}</time>`;
+  return '<p class="post-meta"><span><span class="post-meta-items">'
+    + [
+      time('', post.date, formatDateIn(post.date, lang)),
+      post.updated && time('post-updated', post.updated, updatedLabel(formatDateIn(post.updated, lang), lang)),
+      `<span class="reading-time">${readingLabel(readingMinutes(articleHtml), lang)}</span>`,
+    ].filter(Boolean).join(' ')
+    + '</span></span></p>';
+}
+
 // Creates both /posts/slug.html AND /posts/slug/index.html for extensionless URL support;
 // a bilingual post also gets /zh/posts/slug.html and /zh/posts/slug/index.html.
 function generatePosts(posts) {
@@ -657,7 +673,7 @@ function generatePosts(posts) {
         .replace('{{LANG_REDIRECT}}', () => (bilingual ? langRedirectScript(post, lang) : ''))
         .replace(/\{\{TITLE\}\}/g, () => title)
         .replace(/\{\{SOCIAL_META\}\}/g, () => socialMeta)
-        .replace(/\{\{DATE\}\}/g, () => formatDateIn(post.date, lang))
+        .replace('{{POST_META}}', () => postMeta(post, lang, figures))
         .replace('{{LANG_TOGGLE}}', () => (bilingual ? langToggle(post, lang) : ''))
         // before CONTENT, so a post that mentions the placeholder is left alone
         .replace('{{READ_NEXT}}', () => readNextBlock(reading[lang].get(post.slug), lang))
