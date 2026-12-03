@@ -10,7 +10,8 @@ import path from 'path';
 import { spawn } from 'child_process';
 import { fileURLToPath } from 'url';
 import { findChrome } from '../browser.js';
-import { REGISTER_TAG, withRegistration, wantsRegistration } from '../offline.js';
+import { HOME_SAVED, HOME_SAVED_TAG, REGISTER_TAG, isHome, serviceWorkerSource, withRegistration, wantsRegistration } from '../offline.js';
+import { secureHtml } from '../security.js';
 
 const SCRIPTS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ROOT = path.join(SCRIPTS, '..');
@@ -22,6 +23,23 @@ const ZH = '/zh/posts/ralph-wiggum-loop-claude-code';
 
 const write = (name, text) => { const f = path.join(tmp, `${Math.random().toString(36).slice(2)}-${name}`); fs.writeFileSync(f, text); return f; };
 const page = url => fs.readFileSync(path.join(ROOT, `${url}.html`), 'utf-8');
+const read = f => fs.readFileSync(path.join(ROOT, f), 'utf-8');
+// both home pages changed by `change` (the CSP hashes are made again, as the build would)
+const homes = change => {
+  const out = {};
+  for (const [url, file] of [['/', 'index.html'], ['/zh/', 'zh/index.html']]) {
+    const html = secureHtml(change(read(file)));
+    const f = write('home.html', html);
+    out[url] = f; out[`/${file}`] = f;
+  }
+  return out;
+};
+const swWith = (from, to) => {
+  const sw = read('sw.js');
+  const out = sw.replace(from, to);
+  assert.notEqual(out, sw, `sw.js has no ${from}`);
+  return { '/sw.js': write('sw.js', out) };
+};
 // the same changed file at /x and /x.html, the two addresses Pages answers for a post
 const both = (url, file) => ({ [url]: file, [`${url}.html`]: file });
 
@@ -49,6 +67,17 @@ test('the registration goes before </body> once, on pages and not on the offline
   assert.match(REGISTER_TAG, /addEventListener\('load'/);
   assert.match(REGISTER_TAG, /__blogDev/);
   assert.match(REGISTER_TAG, /updateViaCache:'none'/);
+  // the two home pages (BLO-67) also get the saved-posts script, once, before the registration
+  assert.ok(isHome('index.html') && isHome('zh/index.html') && !isHome('zh/about.html') && !isHome('posts/index.html'));
+  const home = withRegistration(withRegistration(html, [HOME_SAVED_TAG, REGISTER_TAG]), [HOME_SAVED_TAG, REGISTER_TAG]);
+  assert.equal(home.split(HOME_SAVED_TAG).length, 2);
+  assert.ok(home.indexOf(HOME_SAVED_TAG) < home.indexOf(REGISTER_TAG));
+  assert.equal(withRegistration(home), once);
+  // it only reads the pages cache after load: no request, nothing before the first paint
+  assert.match(HOME_SAVED, /addEventListener\('load'/);
+  assert.doesNotMatch(HOME_SAVED, /fetch\(|XMLHttpRequest|style\./);
+  // a home page that links a stylesheet of its own (css/home.css, BLO-65) still registers
+  assert.ok(wantsRegistration('index.html', html.replace('/css/style.css', 'css/home.css')));
 });
 
 test('the committed site reads offline', { skip }, async () => {
@@ -57,6 +86,9 @@ test('the committed site reads offline', { skip }, async () => {
   assert.match(out, /✓ offline \/posts\//);
   assert.match(out, /✓ offline \/zh\/posts\//);
   assert.match(out, /✓ new deploy/);
+  assert.match(out, /✓ online home \/: /);
+  assert.match(out, /✓ offline home \/zh\/: saved copy/);
+  assert.match(out, /✓ new deploy: the home page shows the new one/);
 });
 
 test('posts without the registration fail', { skip }, async () => {
@@ -74,10 +106,53 @@ test('a worker that saves nothing fails offline', { skip }, async () => {
 
 test('a worker that serves saved pages first (stale after a deploy) fails', { skip }, async () => {
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf-8');
-  const cacheFirst = sw.replace('const saved = caches.match(key, { cacheName: PAGES });',
-    'const saved = caches.match(key, { cacheName: PAGES }); const early = await saved; if (early) return early;');
+  const cacheFirst = sw.replace('const saved = caches.match(key, { cacheName: PAGES }).then(savedCopy);',
+    'const saved = caches.match(key, { cacheName: PAGES }).then(savedCopy); const early = await saved; if (early) return early;');
   assert.notEqual(cacheFirst, sw);
   const { code, out } = await check({ '/sw.js': write('sw.js', cacheFirst) });
   assert.equal(code, 1, out);
   assert.match(out, /still shows the saved copy/);
+  assert.match(out, /the home page still shows the saved copy/);
+});
+
+// Home pages (BLO-67)
+test('a worker that does not keep the home pages fails: they show the offline page', { skip }, async () => {
+  const { code, out } = await check(swWith('async function savePage(key, res) {\n', 'async function savePage(key, res) {\n  if (homeKeys.has(key)) return;\n'));
+  assert.equal(code, 1, out);
+  assert.match(out, /\/: offline home: shows the offline page/);
+  assert.match(out, /\/zh\/: offline home: shows the offline page/);
+});
+
+test('home pages without the saved-posts script fail: no post is tagged', { skip }, async () => {
+  const { code, out } = await check(homes(h => h.replace(`  ${HOME_SAVED_TAG}\n`, '')));
+  assert.equal(code, 1, out);
+  assert.match(out, /online home: no "Saved" tag on \/posts\/rag-architectures-overview/);
+  assert.match(out, /online home: no "已存" tag on \/zh\/posts\/ralph-wiggum-loop-claude-code/);
+  assert.match(out, /offline home: no <html data-net="off">/);
+});
+
+test('a script that tags posts not read fails', { skip }, async () => {
+  const broken = HOME_SAVED.replace('var s=!!have[key(a.href)]', 'var s=true');
+  assert.notEqual(broken, HOME_SAVED);
+  const { code, out } = await check(homes(h => h.replace(HOME_SAVED, broken)));
+  assert.equal(code, 1, out);
+  assert.match(out, /online home: tags posts not saved here/);
+});
+
+test('a tag that takes room in the card (cards move) fails', { skip }, async () => {
+  const css = read('css/style.css');
+  const flow = css.replace('position: absolute; top: 8px; right: 8px; z-index: 1;', 'position: static;');
+  assert.notEqual(flow, css);
+  const cssFile = write('style.css', flow);
+  const sw = write('sw.js', serviceWorkerSource(ROOT, { 'css/style.css': cssFile }));
+  const { code, out } = await check({ '/css/style.css': cssFile, '/sw.js': sw });
+  assert.equal(code, 1, out);
+  assert.match(out, /the tags move cards/);
+});
+
+test('a worker whose saved copy does not say so fails: the posts not saved are not set aside', { skip }, async () => {
+  const { code, out } = await check(swWith('.then(savedCopy)', ''));
+  assert.equal(code, 1, out);
+  assert.match(out, /offline home: not marked as the saved copy/);
+  assert.match(out, /offline home: no <html data-net="off">/);
 });

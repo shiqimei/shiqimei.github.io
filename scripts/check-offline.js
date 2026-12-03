@@ -12,6 +12,14 @@
 //   4. a post never opened shows the offline page in its language (not the browser's error), listing the saved posts
 //   5. start the server again as a "new deploy" (changed post text and stylesheet, so a new sw.js): the post shows the
 //      new text at once, the new worker takes over, drops the old stylesheet and the page gets the new one
+// Home pages (BLO-67), as a 390px phone:
+//   1b. online, after the two posts: the English home tags exactly the English post read, the Chinese home exactly the
+//       Chinese one ("Saved" / "已存", and the link's name says "for offline reading" / "可离线阅读"); no card is
+//       set aside; the tags move no card (each card's box is the same with the tags taken out) and cover no text
+//   3b. offline: both homes open (not the offline page) with their hero, every card and the styles, marked as a saved
+//       copy; the read post keeps its tag, every other card is dashed and named "needs a connection"; still no card
+//       moves; axe finds no contrast or name problem in light and in dark
+//   5b. the new deploy's home (changed hero) shows at once online, not the saved one
 //
 //   node scripts/check-offline.js [--static-only]
 //
@@ -24,7 +32,8 @@ import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { sitePages } from './security.js';
-import { OFFLINE_PAGE, PAGES_CACHE, REGISTER_TAG, assetFiles, hashOf, serviceWorkerSource, wantsRegistration } from './offline.js';
+import { createRequire } from 'module';
+import { HOME_SAVED_TAG, OFFLINE_PAGE, PAGES_CACHE, REGISTER_TAG, SAVED_TEXT, assetFiles, hashOf, isHome, serviceWorkerSource, wantsRegistration } from './offline.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -42,6 +51,13 @@ const UNREAD = [
   { url: '/zh/posts/the-living-kernel', lang: 'zh' },
 ];
 const OFFLINE_TEXT = { en: 'No connection right now.', zh: '现在没有网络。' };
+// Home pages (BLO-67) and the post each should tag once the posts above are read
+const HOMES = [
+  { url: '/', file: 'index.html', lang: 'en', tagged: [READ[0].url] },
+  { url: '/zh/', file: 'zh/index.html', lang: 'zh', tagged: [READ[1].url] },
+];
+const PHONE = { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
+const require = createRequire(import.meta.url);
 
 // ---- static ----
 let registered = 0;
@@ -56,7 +72,11 @@ for (const file of sitePages(ROOT)) {
   registered++;
   if (count !== 1) fail(file, count ? `registers the service worker ${count} times` : 'does not register the service worker (run npm run build)');
   else if (html.indexOf(REGISTER_TAG) > html.lastIndexOf('</body>')) fail(file, 'the registration is not inside <body>');
+  const marks = html.split(HOME_SAVED_TAG).length - 1;
+  if (isHome(file) && marks !== 1) fail(file, marks ? `has the saved-posts script ${marks} times` : 'has no saved-posts script (run npm run build)');
+  if (!isHome(file) && marks) fail(file, 'has the home pages\' saved-posts script');
 }
+for (const h of HOMES) if (!sitePages(ROOT).includes(h.file)) fail(h.file, 'missing');
 if (!fs.existsSync(path.join(ROOT, OFFLINE_PAGE))) fail(OFFLINE_PAGE, 'missing (scripts/build.js writes it)');
 else {
   const html = read(OFFLINE_PAGE);
@@ -129,7 +149,93 @@ async function allFigures(page, ms) {
     .every(i => i.complete && i.naturalWidth > 0), null, ms);
 }
 
+// In a home page: the cards, which are tagged, which set aside, and whether the tags moved anything
+async function homeLook() {
+  const d = document.documentElement;
+  const cards = [...document.querySelectorAll('a.post-card')];
+  const path = a => new URL(a.href).pathname;
+  const box = el => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(v => Math.round(v * 2) / 2).join(','); };
+  const overlap = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  const sheet = [...document.styleSheets].find(s => /\/css\/[a-z-]+\.css$/.test(s.href || ''));
+  let rules = 0;
+  try { rules = sheet ? sheet.cssRules.length : 0; } catch {}
+  const tagged = cards.filter(a => a.querySelector('.saved-tag')).map(a => {
+    const t = a.querySelector('.saved-tag'), r = t.getBoundingClientRect(), c = a.getBoundingClientRect();
+    // the lines of text themselves (the date is a full-width block; its text is not)
+    const lines = e => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()]; };
+    const covers = [...a.querySelectorAll('.post-card-date, .post-card-title, .post-card-excerpt')]
+      .filter(e => e.getClientRects().length && lines(e).some(l => l.width && overlap(r, l))).map(e => e.className);
+    const cs = getComputedStyle(t);
+    return { href: path(a), text: [...t.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim(), name: a.textContent.replace(/\s+/g, ' ').trim(), covers,
+      shown: r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.opacity !== '0' && r.left >= c.left - 4 && r.right <= c.right + 4 && r.top >= c.top - 4 };
+  });
+  // the same page without what the script added: no card may sit or size differently
+  const before = cards.map(box);
+  const added = [...document.querySelectorAll('.saved-tag, .need-net')];
+  const parents = added.map(e => e.parentNode), net = d.getAttribute('data-net'), saved = cards.filter(a => a.classList.contains('saved'));
+  added.forEach(e => e.remove()); d.removeAttribute('data-net'); saved.forEach(a => a.classList.remove('saved'));
+  const moved = cards.filter((a, i) => box(a) !== before[i]).map(path);
+  added.forEach((e, i) => parents[i].appendChild(e)); if (net) d.setAttribute('data-net', net); saved.forEach(a => a.classList.add('saved'));
+  return {
+    url: location.href, lang: d.lang, offline: !!document.getElementById('offRetry'),
+    hero: (document.querySelector('.hero-title') || {}).textContent?.trim() || '',
+    cards: cards.length, styled: rules > 0 && getComputedStyle(d).getPropertyValue('--clay').trim() !== '',
+    copy: d.hasAttribute('data-saved-copy'), net, tagged, moved,
+    need: cards.filter(a => a.querySelector('.need-net')).map(a => ({ href: path(a), name: a.textContent.replace(/\s+/g, ' ').trim() })),
+    dashed: cards.filter(a => getComputedStyle(a).borderTopStyle === 'dashed').map(path),
+  };
+}
+
+// Open a home page as a phone and wait for its script to tag the saved posts
+async function openHome(h, label) {
+  const tab = await browser.newPage();
+  await tab.emulate({ viewport: PHONE, userAgent: (await browser.userAgent()).replace('Headless', '') + ' Mobile' });
+  let res = null;
+  try { res = await tab.goto(base + h.url, { waitUntil: 'load', timeout: 20000 }); } catch (e) { fail(h.url, `${label}: did not open (${e.message.split('\n')[0]})`); return { tab, now: null }; }
+  if (!res || !res.ok()) { fail(h.url, `${label}: status ${res && res.status()}`); return { tab, now: null }; }
+  if (!await untilTrue(tab, n => document.querySelectorAll('.saved-tag').length >= n, h.tagged.length, 8000)) {
+    // not there yet, or never coming: look once more after a pause either way
+    await wait(500);
+  }
+  await wait(400); // a script that tags too many would have done so by now
+  return { tab, now: await tab.evaluate(homeLook) };
+}
+
+function checkTags(h, now, label) {
+  const T = SAVED_TEXT[h.lang];
+  const got = now.tagged.map(t => t.href).sort();
+  const want = [...h.tagged].sort();
+  if (got.join() !== want.join()) {
+    const extra = got.filter(x => !want.includes(x)), missing = want.filter(x => !got.includes(x));
+    fail(h.url, `${label}: ${missing.length ? `no "${T.saved}" tag on ${missing.join(', ')}` : ''}${missing.length && extra.length ? '; ' : ''}${extra.length ? `tags posts not saved here: ${extra.slice(0, 4).join(', ')}${extra.length > 4 ? ` (+${extra.length - 4})` : ''}` : ''}`);
+  }
+  for (const t of now.tagged) {
+    if (t.text !== T.saved) fail(h.url, `${label}: tag on ${t.href} reads "${t.text}", expected "${T.saved}"`);
+    if (!t.name.includes(T.saved + T.savedMore)) fail(h.url, `${label}: the link to ${t.href} is not named "${T.saved + T.savedMore}" (name: "${t.name.slice(-60)}")`);
+    if (!t.shown) fail(h.url, `${label}: tag on ${t.href} is not shown inside its card`);
+    if (t.covers.length) fail(h.url, `${label}: tag on ${t.href} covers the card's ${t.covers.join(', ')}`);
+  }
+  if (now.moved.length) fail(h.url, `${label}: the tags move cards (layout shift): ${now.moved.slice(0, 4).join(', ')}`);
+}
+
+async function axeHome(tab, h, label) {
+  await tab.evaluate(fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf-8'));
+  const out = [];
+  for (const scheme of ['light', 'dark']) {
+    await tab.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: scheme }]);
+    await wait(100);
+    const v = await tab.evaluate(() => window.axe.run(document.querySelector('.post-grid'), {
+      runOnly: ['color-contrast', 'link-name', 'aria-hidden-focus', 'nested-interactive', 'svg-img-alt'], resultTypes: ['violations'] })
+      .then(r => r.violations.map(x => `${x.id} (${x.nodes.length}): ${x.nodes[0].failureSummary.split('\n').slice(1, 2).join('').trim()}`)));
+    for (const x of v) out.push(`${scheme}: ${x}`);
+  }
+  await tab.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);
+  for (const x of out) fail(h.url, `${label}: axe ${x}`);
+  return out.length === 0;
+}
+
 const seen = {};
+const homeSeen = {};
 try {
   // 1. read two posts online
   const tab = await browser.newPage();
@@ -155,6 +261,20 @@ try {
     if (!seen[p.url].images.length) fail(p.url, 'online: no figures shown (pick a post with figures)');
   }
   await tab.close();
+
+  // 1b. the home pages tag the posts just read, and only those
+  for (const h of HOMES) {
+    const { tab: home, now } = await openHome(h, 'online home');
+    if (now) {
+      homeSeen[h.url] = now;
+      if (now.offline || now.cards < 10) fail(h.url, `online home: ${now.offline ? 'the offline page' : `${now.cards} post cards`}`);
+      if (now.copy || now.net) fail(h.url, `online home: treated as offline (${now.copy ? 'data-saved-copy' : ''} ${now.net ? `data-net=${now.net}` : ''})`);
+      if (now.dashed.length || now.need.length) fail(h.url, `online home: ${now.dashed.length || now.need.length} cards set aside as needing a connection`);
+      checkTags(h, now, 'online home');
+      console.log(`  ✓ online home ${h.url}: ${now.cards} cards, "${SAVED_TEXT[h.lang].saved}" on ${now.tagged.map(t => t.href).join(', ') || 'none'}, no card moved`);
+    }
+    await home.close();
+  }
 
   // 2. a weak network: connections open, no answer
   await stop();
@@ -196,6 +316,32 @@ try {
     console.log(`  ✓ offline ${p.url}: "${now.title}", ${now.text} characters, ${now.images.length} figures, styled`);
   }
 
+  // 3b. the home pages open without a network, with the saved post tagged and the rest set aside
+  for (const h of HOMES) {
+    const { tab: home, now } = await openHome(h, 'offline home');
+    if (now) {
+      const was = homeSeen[h.url] || {};
+      if (now.offline) fail(h.url, 'offline home: shows the offline page, not the saved home page');
+      else {
+        if (!now.hero || now.hero !== was.hero) fail(h.url, `offline home: hero "${now.hero}", online "${was.hero}"`);
+        if (now.cards !== was.cards) fail(h.url, `offline home: ${now.cards} post cards, online ${was.cards}`);
+        if (!now.styled) fail(h.url, 'offline home: the stylesheet did not load');
+        if (!now.lang.startsWith(h.lang)) fail(h.url, `offline home: lang="${now.lang}"`);
+        if (!now.copy) fail(h.url, 'offline home: not marked as the saved copy (<html data-saved-copy>)');
+        if (now.net !== 'off') fail(h.url, 'offline home: no <html data-net="off">: cards not saved are not set aside');
+        checkTags(h, now, 'offline home');
+        const T = SAVED_TEXT[h.lang];
+        const rest = now.cards - h.tagged.length;
+        const unnamed = now.need.filter(n => !n.name.endsWith(T.need.trim())).map(n => n.href);
+        if (now.need.length !== rest || unnamed.length) fail(h.url, `offline home: ${now.need.length - unnamed.length} of ${rest} posts not saved are named "${T.need.trim()}"`);
+        if (now.dashed.length !== rest || now.dashed.some(x => h.tagged.includes(x))) fail(h.url, `offline home: ${now.dashed.length} cards set aside (dashed), expected the ${rest} not saved`);
+        const clean = await axeHome(home, h, 'offline home');
+        console.log(`  ✓ offline home ${h.url}: saved copy, ${now.cards} cards, "${T.saved}" on ${now.tagged.map(t => t.href).join(', ')}, ${now.need.length} set aside, no card moved${clean ? ', axe clean light and dark' : ''}`);
+      }
+    }
+    await home.close();
+  }
+
   // 4. posts never opened: the offline page in their language
   for (const p of UNREAD) {
     let res = null;
@@ -226,8 +372,16 @@ try {
   fs.writeFileSync(newSw, files['/sw.js'] ? fs.readFileSync(files['/sw.js'], 'utf-8') : serviceWorkerSource(ROOT, { 'css/style.css': newCss }));
   const oldCss = `/css/style.css?v=${hashOf(fs.readFileSync(path.join(ROOT, 'css/style.css')))}`;
   const newCssKey = `/css/style.css?v=${hashOf(fs.readFileSync(newCss))}`;
-  server = await serve(ROOT, { ...files, [p.url]: newPost, [`${p.url}.html`]: newPost, '/css/style.css': newCss, '/sw.js': newSw }, port, { serviceWorker: true });
+  const homeMarker = 'Offline check: a new home.';
+  const newHome = path.join(tmp, 'index.html');
+  fs.writeFileSync(newHome, fs.readFileSync(files['/'] || path.join(ROOT, 'index.html'), 'utf-8').replace(/(<h1 class="hero-title">)[^<]*/, `$1${homeMarker}`));
+  server = await serve(ROOT, { ...files, [p.url]: newPost, [`${p.url}.html`]: newPost, '/css/style.css': newCss, '/sw.js': newSw, '/': newHome, '/index.html': newHome }, port, { serviceWorker: true });
   const again = await browser.newPage();
+  // 5b. first the home, while the old worker still answers (the new one saves the new home when it installs)
+  await again.goto(base + '/', { waitUntil: 'load' });
+  const hero = await again.evaluate(() => (document.querySelector('.hero-title') || {}).textContent || '');
+  if (hero !== homeMarker) fail('/', `after a new deploy: the home page still shows the saved copy ("${hero.slice(0, 40)}")`);
+  else console.log('  ✓ new deploy: the home page shows the new one at once');
   await again.goto(base + p.url, { waitUntil: 'load' });
   if (!await again.$('#deploy-marker')) fail(p.url, 'after a new deploy: the page still shows the saved copy, not the new one');
   // the browser checks sw.js on each visit; the new worker installs, takes over and drops the old stylesheet
@@ -263,6 +417,6 @@ function finish() {
     for (const e of errors) console.error(`  ✗ ${e}`);
     process.exit(1);
   }
-  console.log('Offline reading: read posts open without a network, others show the offline page, a new deploy replaces old files');
+  console.log('Offline reading: read posts and both home pages open without a network (the homes tag what is saved), others show the offline page, a new deploy replaces old files');
   process.exit(0);
 }

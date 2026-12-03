@@ -24,16 +24,49 @@ export const SW_REGISTER = "(function(){var w=navigator.serviceWorker;if(!w)retu
   + "if(w.controller)keep();else w.addEventListener('controllerchange',keep,{once:true})}).catch(function(){})})})();";
 export const REGISTER_TAG = `<script>${SW_REGISTER}</script>`;
 
+// Home pages (BLO-67): after load, each post card whose page is saved on this device gets a small "Saved" / "已存"
+// tag (absolutely placed in the card's top corner, so nothing moves; its text is part of the link's name). When the
+// page has no network (navigator.onLine false, or the worker showed its saved copy: <html data-saved-copy>), the
+// <html> gets data-net="off": cards not saved look faded and dashed, and their name ends "needs a connection".
+// Reads only the pages cache: no request. Runs again when the page comes back from the back/forward cache and when
+// the connection changes. Inline (hashed by the CSP like the registration), only on the two home pages.
+export const HOME_PAGES = ['index.html', 'zh/index.html'];
+export const SAVED_TEXT = {
+  en: { saved: 'Saved', savedMore: ' for offline reading', need: ' (needs a connection)' },
+  zh: { saved: '已存', savedMore: '，可离线阅读', need: '（需联网）' },
+};
+export const HOME_SAVED = "(function(){var d=document.documentElement,w=window;if(!w.caches)return;"
+  + `var T=d.lang.indexOf('zh')===0?${JSON.stringify(SAVED_TEXT.zh)}:${JSON.stringify(SAVED_TEXT.en)},copy=d.hasAttribute('data-saved-copy'),off=null;`
+  + "function key(h){return new URL(h,location.href).pathname.replace(/\\/index\\.html$/,'/').replace(/\\.html$/,'')}"
+  + "function span(c,t){var s=document.createElement('span');s.className=c;s.textContent=t;return s}"
+  + "function mark(){caches.open(" + JSON.stringify(PAGES_CACHE) + ").then(function(c){return c.keys()}).then(function(keys){var have={};"
+  + "keys.forEach(function(k){have[key(k.url)]=1});"
+  + "Array.prototype.forEach.call(document.querySelectorAll('a.post-card'),function(a){var s=!!have[key(a.href)],t=a.querySelector('.saved-tag'),n=a.querySelector('.need-net');"
+  + "a.classList.toggle('saved',s);"
+  + "if(s&&!t){t=span('saved-tag','');t.innerHTML='<svg aria-hidden=\"true\" viewBox=\"0 0 12 12\"><path d=\"M2.2 6.4l2.3 2.4 5.3-5.6\"/></svg>';"
+  + "t.appendChild(document.createTextNode(T.saved));t.appendChild(span('vh',T.savedMore));a.appendChild(t)}else if(!s&&t)t.remove();"
+  + "if(!s&&off&&!n)a.appendChild(span('vh need-net',T.need));else if((s||!off)&&n)n.remove()})}).catch(function(){})}"
+  + "function net(o){off=o;if(o)d.setAttribute('data-net','off');else d.removeAttribute('data-net');mark()}"
+  + "function start(){net(copy||navigator.onLine===false)}"
+  + "if(document.readyState==='complete')start();else addEventListener('load',start);"
+  + "addEventListener('pageshow',function(e){if(e.persisted)start()});"
+  + "addEventListener('offline',function(){net(true)});addEventListener('online',function(){copy=false;net(false)})})();";
+export const HOME_SAVED_TAG = `<script>${HOME_SAVED}</script>`;
+
 // A page that is really a page: has the site stylesheet and is not a redirect stub
 export const wantsRegistration = (file, html) => path.basename(file) !== OFFLINE_PAGE
-  && /<link rel="stylesheet" href="\/?css\/style\.css">/.test(html) && !/<meta http-equiv="refresh"/i.test(html);
+  && /<link rel="stylesheet" href="\/?css\/[a-z-]+\.css">/.test(html) && !/<meta http-equiv="refresh"/i.test(html);
 
-export function withRegistration(html) {
-  const out = html.split(`  ${REGISTER_TAG}\n`).join('');
+// `tags` go before </body>, each once, in this order
+export function withRegistration(html, tags = [REGISTER_TAG]) {
+  let out = html;
+  for (const t of [REGISTER_TAG, HOME_SAVED_TAG]) out = out.split(`  ${t}\n`).join('');
   const at = out.lastIndexOf('</body>');
   if (at < 0) throw new Error('no </body> to put the service worker registration before');
-  return `${out.slice(0, at)}  ${REGISTER_TAG}\n${out.slice(at)}`;
+  return `${out.slice(0, at)}${tags.map(t => `  ${t}\n`).join('')}${out.slice(at)}`;
 }
+
+export const isHome = file => HOME_PAGES.includes(file.split(path.sep).join('/'));
 
 export function registerOnPages(root) {
   let pages = 0;
@@ -42,7 +75,7 @@ export function registerOnPages(root) {
     const html = fs.readFileSync(p, 'utf-8');
     if (!wantsRegistration(file, html)) continue;
     pages++;
-    const out = withRegistration(html);
+    const out = withRegistration(html, isHome(file) ? [HOME_SAVED_TAG, REGISTER_TAG] : [REGISTER_TAG]);
     if (out !== html) fs.writeFileSync(p, out);
   }
   return pages;

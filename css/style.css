@@ -829,6 +829,26 @@ html.js .topic-filter { display: flex; flex-wrap: wrap; }
   margin-top: 8px;
 }
 
+/* Saved for offline reading (BLO-67): the home pages' script tags each card whose post is saved on this device
+   after load. The tag is placed absolutely in the card's top corner (a small paper tag like the skip link), so the
+   cards never move; its hidden part completes the link's name. With no network (<html data-net="off">) the cards
+   not saved look set aside: dashed edge, faded picture, no lift on hover. Text keeps its AA colours. */
+.post-card { position: relative; }
+.saved-tag {
+  position: absolute; top: 8px; right: 8px; z-index: 1;
+  display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px 1px 6px;
+  font: 500 0.75rem/1.5 var(--sans); color: var(--ink-2); white-space: nowrap;
+  background: var(--card); border: 1px solid var(--sage);
+  border-radius: 9px 11px 8px 12px / 11px 8px 12px 9px;
+  transform: rotate(-2deg); pointer-events: none;
+}
+.saved-tag svg { width: 11px; height: 11px; fill: none; stroke: var(--sage); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.post-card .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html[data-net="off"] .post-card:not(.saved) { border-style: dashed; border-color: var(--ink-3); background: transparent; }
+html[data-net="off"] .post-card:not(.saved) .post-card-thumb { opacity: .4; }
+html[data-net="off"] .post-card:not(.saved) .post-card-title { color: var(--ink-2); }
+html[data-net="off"] .post-card:not(.saved):hover { transform: none; box-shadow: none; }
+
 /* Featured (latest) post: always shows its picture and excerpt */
 .post-card.featured { grid-template-columns: 1fr; gap: 14px; }
 .post-card.featured .post-card-thumb { aspect-ratio: 2.2; }
@@ -1653,7 +1673,7 @@ html.lightbox-open { overflow: hidden; }
   .post-header { padding-top: 0; }
 
   .site-header, .lang-toggle, .search-btn, .search-modal, .topic-filter, .toc, .section-link, .section-link-tip,
-  .copy-btn, .read-next, .site-footer, .lightbox, .read-progress, .to-top { display: none !important; }
+  .copy-btn, .read-next, .site-footer, .lightbox, .read-progress, .to-top, .saved-tag { display: none !important; }
 
   /* Code: wrap long lines instead of cutting them at the card edge; plain card, no scroll shadows */
   .post-content pre, .post-content .shiki {

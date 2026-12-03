@@ -9,7 +9,8 @@
 //   CDN or the HTTP cache is never kept as the new one. When a deploy changes a file, sw.js changes with it, the new
 //   worker drops every saved file whose hash is no longer listed as soon as it is installed (again on activate) and
 //   takes over; unchanged files stay.
-// - Installed with the shell (SHELL: offline page, stylesheet, scripts, core fonts, favicon) and both home pages;
+// - Installed with the shell (SHELL: offline page, stylesheet, scripts, core fonts, favicon) and both home pages
+//   (network first like any page, so a deploy's new home shows at once; the saved one only without a network);
 //   posts and their figures are saved when a reader opens them (the page sends what it loaded, then loads its
 //   lazy figures so the whole post is kept). PAGE_LIMIT pages and ASSET_LIMIT files at most, oldest out first.
 // - Site files are always fetched with cache: 'no-cache' (revalidated): the HTTP cache may still hold the version
@@ -99,12 +100,20 @@ self.addEventListener('activate', event => {
 
 const offlinePage = async () => (await caches.match(assetKey(OFFLINE), { cacheName: ASSETS })) || Response.error();
 
+// A saved copy shown in place of the network's answer says so: <html data-saved-copy>. The home pages read it
+// (with navigator.onLine, which stays true on a dead Wi-Fi) to show the posts not saved here as needing a connection.
+async function savedCopy(res) {
+  if (!res) return res;
+  const html = (await res.text()).replace(/<html(?=[\s>])/i, '<html data-saved-copy');
+  return new Response(html, { status: res.status, statusText: res.statusText, headers: res.headers });
+}
+
 async function page(event) {
   const key = pageKey(event.request.url);
   const network = fetch(event.request);
   // a redirect (opaqueredirect) or a 404 is passed on to the browser but not saved
   event.waitUntil(network.then(res => (res.ok && res.type === 'basic' && !res.redirected ? savePage(key, res.clone()) : null)).catch(() => {}));
-  const saved = caches.match(key, { cacheName: PAGES });
+  const saved = caches.match(key, { cacheName: PAGES }).then(savedCopy);
   let res;
   try {
     res = await Promise.race([network, new Promise(r => setTimeout(r, NETWORK_TIMEOUT))]);
