@@ -48,6 +48,20 @@ npm run new-post -- <slug> [--title "English title"] [--title-zh "中文标题"]
 - `--topics` takes 1-3 of the site's topics and refuses any other; `npm run new-post -- --topics` lists them with their English / Chinese names and post counts, and the template's `topics:` comment lists them too
 - Then runs the post check on it and lists what is still to fill. Fill every TODO, `npm run precheck -- <slug>`, then `npm run build`. The full build needs real text in both blocks (the search check wants 200+ characters each)
 
+Live preview while writing (BLO-48):
+
+```bash
+npm run dev [-- <slug>] [--port N] [--host H]
+```
+
+- `scripts/dev.js` serves the repo root like GitHub Pages (`/posts/x` → `posts/x.html`, `/zh/` → `zh/index.html`, `404.html` with status 404; `src/`, `scripts/`, `templates/` are not served) on port 4000 (next free one if taken; `--port` fixes it), on 0.0.0.0, and prints the English and Chinese addresses, plus the LAN address for a phone
+- Watches `src/ templates/ css/ js/ images/ scripts/ fonts/` and `about.html`, `projects.html` (one non-recursive `fs.watch` per directory: Node's recursive watch on Linux loses a file that an editor or git replaces). Not watched: `images/og/`, `images/feed/`, generated pages
+- On save it runs og-images.js, feed-images.js and build.js (the same as precheck's build; about 0.8 s, 1.2 s when a title changes and a share card is drawn). build.js is not incremental: home, feeds, search and "Reading on" depend on every post, and the full run is fast enough. It writes exactly what `npm run build` writes, so the committed-site check (`node scripts/build.js && git diff --exit-code`) is unaffected. It does not run the checks
+- It hashes the served HTML before and after and reloads only the open tabs whose page changed (EventSource `/__dev/events`); `css/`, `js/`, `fonts/`, `images/` changes reload every tab
+- The reload script (`<script src="/__dev/reload.js" defer>`) is inserted into HTML responses only, never written to a file. Being same-origin, it runs under each page's real CSP (`script-src 'self'`, `connect-src 'self'`), so the preview also catches CSP breakage
+- After a rebuild caused by a post (`src/posts/<slug>.md`, `images/<slug>/`) it runs `precheck -- <slug> --no-build` in the background and prints the ✗ items; never blocking. A failed build keeps serving the last good one
+- Test: `scripts/tests/dev.test.js` (copy of the site in a temp dir)
+
 Before pushing a new or edited post (BLO-40):
 
 ```bash
