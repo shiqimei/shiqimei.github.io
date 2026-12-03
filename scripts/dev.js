@@ -52,12 +52,20 @@ export function pageKey(p) {
 
 // The browser side: kept tiny and served from memory. Reloads when its own page (or everything) changed,
 // and once after the dev server restarts (a new server id).
+// window.__blogDev tells the pages not to register the offline service worker (BLO-64), which would serve saved
+// copies instead of the rebuilt files.
 const CLIENT = `(function(){
+window.__blogDev=true;
 function key(p){p=p.replace(/\\/index\\.html$/,'/').replace(/\\.html$/,'').replace(/\\/+$/,'');return p||'/'}
 var id=null,es=new EventSource('/__dev/events');
 es.addEventListener('hello',function(e){if(id&&id!==e.data)location.reload();id=e.data});
 es.addEventListener('reload',function(e){var d=JSON.parse(e.data);if(d.all||d.pages.indexOf(key(location.pathname))>=0)location.reload()});
 })();
+`;
+
+export const DEV_SERVICE_WORKER = `self.addEventListener('install',function(){self.skipWaiting()});
+self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))})
+.then(function(){return self.registration.unregister()}).then(function(){return self.clients.matchAll()}).then(function(c){c.forEach(function(x){x.navigate(x.url)})}))});
 `;
 
 // Served HTML files and a hash of each, to tell which pages a rebuild really changed
@@ -250,6 +258,12 @@ export async function startDev({ root = DEFAULT_ROOT, port = 4000, host = '0.0.0
     if (url.pathname === '/__dev/reload.js') {
       res.writeHead(200, { 'content-type': TYPES['.js'], 'cache-control': 'no-store' });
       return res.end(CLIENT);
+    }
+    // A service worker this address got from elsewhere (a built site served on the same port) would answer with saved
+    // copies; this one removes itself and its caches, and the pages here do not register one (BLO-64)
+    if (url.pathname === '/sw.js') {
+      res.writeHead(200, { 'content-type': TYPES['.js'], 'cache-control': 'no-store' });
+      return res.end(DEV_SERVICE_WORKER);
     }
     if (url.pathname === '/__dev/events') {
       res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive' });

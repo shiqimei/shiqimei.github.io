@@ -168,8 +168,8 @@ function main() {
     }
   }
 
-  // The 404 page has no share tags, but readers land on it too
-  results.push({ file: '404.html', meta: [], errors: themeErrors(fs.readFileSync(path.join(ROOT, '404.html'), 'utf-8')) });
+  // The 404 and offline pages (BLO-35, BLO-64) have no share tags, but readers land on them too
+  for (const file of ['404.html', 'offline.html']) results.push({ file, meta: [], errors: themeErrors(fs.readFileSync(path.join(ROOT, file), 'utf-8')) });
 
   const show = process.argv.includes('--show') ? process.argv.slice(process.argv.indexOf('--show') + 1) : [];
   for (const r of results) {

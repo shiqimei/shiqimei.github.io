@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-5yGTELgPYoiiw7ZZiJATirm37ekLrANjwyt7K/X8ak8=' 'sha256-vvbOpRfMYl0LdVn6OsOZ4oAAgGSxoDPE96lAWV5eLvU='; style-src 'self' 'sha256-zjXY9SjrlUlurqznpw6cb/K+65QfAL4Uce00AuRBx9U='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#faf7f0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1916" media="(prefers-color-scheme: dark)">
+  <title>Offline - Shiqi Mei</title>
+  <script>(function(){document.documentElement.classList.add('nf-wait');if(/^\/zh(\/|$)/.test(location.pathname)||/[?&]lang=zh(&|$)/.test(location.search)){var d=document.documentElement;d.lang='zh-CN';d.setAttribute('data-lang','zh');document.title="离线 - Shiqi Mei"}})();</script>
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preload" href="/fonts/source-serif-4-latin-core.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin-core.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .offline .hero { padding-bottom: 32px; }
+    .offline .hero-title { font-size: clamp(2.25rem, 8vw, 4rem); }
+    .off-code { font-family: var(--serif); font-size: 1.125rem; color: var(--clay-dark); letter-spacing: .08em; margin-bottom: 10px; }
+    .off-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+    .off-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); color: var(--ink); font: 0.9375rem/1.2 var(--sans); cursor: pointer; transition: border-color .2s, background .2s; }
+    .off-btn:hover { border-color: var(--clay); }
+    .off-btn.primary { background: var(--ink); border-color: var(--ink); color: var(--cream); }
+    .off-btn.primary:hover { background: var(--ink-strong); }
+    .off-btn svg { width: 16px; height: 16px; }
+    .offline .hero-art { max-height: 200px; }
+    @media (min-width: 860px) { .offline .hero-art { max-height: 340px; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="site-header">
+      <a class="skip-link" href="#main" data-zh="跳到正文">Skip to content</a>
+      <a class="brand" href="/" data-zh-href="/zh/">
+        <svg class="brand-mark sketch" viewBox="0 0 32 32" aria-hidden="true"><path class="clay" d="M28.3 16.1l-.5 2.5 -1 2.5 -1.3 2.1 -1.7 1.9 -2 1.5 -2.2 1.2 -2.3 .8 -2.1 .1 -2.2-.4 -2.1-1 -1.9-1.3 -1.8-1.7 -1.5-2.1 -1.1-2.3 -.6-2.6 -.2-2.4 .4-2.5 .8-2.4 1.4-2.2 1.9-2 2.2-1.4 2.4-.9 2.5-.2 2.4 .3 2.6 .8 2.2 1.3 2.1 1.6 1.7 1.9 1.2 2.1 .6 2.4z"/><path d="M9.7 18.3l.2-.5 .3-.5 .2-.5 .3-.4 .3-.5 .4-.4 .4-.4 .4-.4 .5-.3 .5-.3 .5-.3 .6-.2 .5-.1 .6-.1 .6-.1 .6 0 .5 .1 .6 .2 .6 .2 .5 .3 .5 .3 .4 .3 .5 .4 .4 .4 .3 .4 .3 .5 .3 .4 .3 .5 .2 .5 .2 .5"/></svg>
+        <span>Shiqi Mei</span>
+      </a>
+      <nav class="site-nav">
+        <a href="/" data-zh-href="/zh/" data-zh="文章" class="nav-link">Writing</a>
+        <a href="/gists.html" data-zh-href="/zh/gists.html" data-zh="小记" class="nav-link">Gists</a>
+        <a href="/projects.html" data-zh-href="/zh/projects.html" data-zh="项目" class="nav-link">Projects</a>
+        <a href="/about.html" data-zh-href="/zh/about.html" data-zh="关于" class="nav-link">About</a>
+      </nav>
+    </header>
+
+    <main id="main" class="offline">
+    <section class="hero">
+      <div class="hero-text">
+        <p class="off-code" data-zh="离线">Offline</p>
+        <h1 class="hero-title" data-zh="现在没有网络。">No connection right now.</h1>
+        <p class="hero-description" data-zh="这一页还没存到这台设备上。读过的文章没有网络也能打开，连上网后点「重试」就好。">This page isn&rsquo;t saved on this device yet. Posts you&rsquo;ve read here open without a connection; once you&rsquo;re back online, try again.</p>
+        <div class="off-actions">
+          <button type="button" class="off-btn primary" id="offRetry"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><path d="M21 4v5h-5"></path></svg><span data-zh="重试">Try again</span></button>
+          <a class="off-btn" href="/" data-zh-href="/zh/" data-zh="回到首页">Back to home</a>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg class="sketch" viewBox="0 0 420 380">
+          <path class="draw" d="M118.5 213.2l2.8 .1 2.7 .2 2.7 .2 2.6 .2 2.5 .2 2.4 .2 2.4 .1 2.4 .1 2.4 0 2.4 -.1 2.5 -.1 2.6 -.2 2.6 -.2 2.7 -.1 2.7 -.1 2.8 0 2.8 0 2.7 .1 2.7 .2 2.6 .2 2.5 .2 2.5 .2 2.4 .2 2.4 .1 2.4 0 2.4 0 2.4 -.1 2.5 -.2 2.6 -.2 2.6 -.2 2.7 -.2 2.8 -.2 2.8 -.1 2.8 0 2.8 0 2.7 .1 2.7 .1 2.6 .2 2.5 .2 2.5 .1 2.4 .1 2.4 0 2.4 -.1 2.5 -.1 2.6 -.2 2.6 -.2 2.7 -.2 2.8 -.2 2.8 -.2 2.8 -.1 2.8 0 2.8 .1 2.7 .1 2.7 .2 2.6 .2 2.5 .2 2.5 .2 2.4 .1 2.4 .1 2.4 0 2.5 -.1 2.5 -.1 2.6 -.2 2.7 -.2 2.7 -.1 2.8 -.1 2.8 0 2.8 0 2.7 .1 2.7 .2 -1.4 .1 2.5 -.1 2.4 -.3 2.3 -.5 2.2 -.8 2.1 -1 2 -1.3 2 -1.5 1.9 -1.7 1.8 -1.9 1.7 -2.1 1.6 -2.2 1.5 -2.2 1.3 -2.3 1.2 -2.3 .9 -2.3 .7 -2.3 .4 -2.3 .1 -2.3 -.2 -2.3 -.4 -2.3 -.7 -2.3 -.9 -2.4 -1.1 -2.4 -1.2 -2.4 -1.4 -2.3 -1.5 -2.3 -1.6 -2.1 -1.6 -2 -1.7 -1.8 -1.9 -1.6 -2 -1.3 -23.1 -29.1 -.5 -2.3 -.7 -2.2 -.9 -2.2 -1.1 -2.1 -1.3 -2.1 -1.4 -2.1 -1.5 -2.1 -1.6 -2.1 -1.7 -2.1 -1.7 -2.1 -1.8 -2 -1.8 -1.9 -1.8 -1.8 -1.8 -1.7 -1.9 -1.5 -2 -1.3 -2.1 -1.1 -2.2 -1 -2.3 -.8 -2.5 -.7 -2.6 -.6 -2.7 -.5 -2.8 -.4 -2.8 -.4 -2.8 -.3 -2.8 -.3 -2.7 -.2 -2.6 -.1 -2.6 0 -2.5 .2 -2.4 .3 -2.4 .5 -2.3 .7 -2.3 .9 -2.3 1.1 -2.4 1.2 -2.4 1.4 -2.4 1.5 -2.4 1.5 -2.3 1.6 -2.2 1.6 -2.1 1.6 -2 1.6 -1.8 1.7 -1.7 1.7 -1.5 1.8 -1.3 1.9 -1.1 2 -1 2.1 -.9 2.2 -.8 2.4 -.7 2.5 -.7 2.6 -21 12.6 -2.4 -.8 -2.5 -.7 -2.6 -.6 -2.7 -.5 -2.7 -.4 -2.7 -.3 -2.6 -.2 -2.5 -.1 -2.4 .1 -2.4 .3 -2.3 .5 -2.2 .7 -2.2 .9 -2.1 1.1 -2.1 1.3 -2.1 1.5 -2.1 1.6 -2 1.8 -2 1.8 -1.9 1.9 -1.7 1.9 -1.6 1.9 -1.4 1.9 -1.2 2 -.9 2 -.7 2 -.5 2.1 -.3 2.2 -.1 2.3 .1 2.3 .2 2.4 .3 2.5 .4 2.5 .5 2.5 .6 2.4 .7 2.3 .9 2.2 1 2 1.2 1.9 -15.5 -.5 -.9 2 -.5 2.1 -.1 2.1 .3 2.2 .7 2.2 1 2.1 1.3 2.1 1.6 2 1.8 1.9 2 1.7 2.1 1.5 2.2 1.2 2.3 .9 2.4 .5 2.4 .1z"/>
+          <path class="draw d2 clay" d="M260.5 284.8l1.6 -1.8 1.7 -1.7 1.7 -1.7 1.8 -1.6 1.9 -1.6 2 -1.6 2.1 -1.5 2.2 -1.5 2.4 -1.4 2.5 -1.2 2.6 -1.1 2.7 -.9 2.7 -.7 2.8 -.5 2.7 -.3 2.7 -.1 2.6 0 2.6 .2 2.5 .3 2.4 .4 2.4 .4 2.4 .5 2.4 .6 2.4 .6 2.4 .7 2.5 .8 2.5 .9 2.5 1.1 2.4 1.3 2.4 1.4 2.3 1.6 2.1 1.8 2 2 1.8 2.1 1.7 2.2"/>
+          <path class="draw d2 clay" d="M274.2 296.3l1.6 -1.8 1.7 -1.8 1.9 -1.7 2 -1.6 2.2 -1.5 2.4 -1.3 2.5 -1.1 2.6 -.9 2.7 -.6 2.8 -.4 2.8 -.1 2.7 .2 2.6 .4 2.5 .6 2.4 .8 2.3 1 2.2 1.1 2.1 1.2 2 1.3 1.9 1.4 1.9 1.5 1.8 1.6 1.7 1.7"/>
+          <path class="draw d2 clay" d="M287.3 308.5l1.7 -2 2 -1.7 2.3 -1.4 2.5 -1 2.6 -.5 2.7 -.1 2.7 .4 2.6 .8 2.3 1.3 2.1 1.7 1.7 2"/>
+          <path class="draw d4 clay" d="M302.4 329.5l0 .8 -.2 .7 -.5 .6 -.7 .4 -.8 .2 -.8 -.1 -.8 -.4 -.6 -.6 -.4 -.7 -.1 -.8 .2 -.8 .4 -.7 .7 -.6 .8 -.3 .9 -.1 .9 .2 .8 .5 .6 .7 .3 .9z"/>
+          <path class="draw d4" d="M252.3 251.7l2 1.8 2 1.9 1.9 2 1.8 2 1.8 2 1.7 2 1.7 1.9 1.6 1.8 1.7 1.7 1.7 1.7 1.8 1.6 1.8 1.6 1.9 1.5 2 1.6 2 1.6 2.1 1.6 2.1 1.7 2.1 1.8 2 1.9 2 1.9 1.9 1.9 1.8 1.9 1.8 1.9 1.7 1.9 1.7 1.8 1.7 1.7 1.8 1.6 1.8 1.6 1.9 1.6 2 1.5 2 1.6 2.1 1.6 2.1 1.7 2.1 1.7 2.1 1.8 2.1 1.9 2 1.9 1.9 2 1.8 2 1.8 2 1.7 1.9 1.7 1.8 1.7 1.8 1.7 1.7 1.8 1.6 1.9 1.6 1.9 1.6 2 1.6 2 1.7 2.1 1.7 2.1 1.8 2 1.9"/>
+          <path class="dash" d="M150.4 237.7l-1 2.6 -1.1 2.6 -1.1 2.5 -1.2 2.5 -1.2 2.4 -1.1 2.3 -1.1 2.3 -1 2.2 -.9 2.2 -.9 2.2"/>
+          <path class="dash" d="M192.6 240.4l-1.2 2.5 -1.2 2.5 -1.2 2.4 -1.2 2.3 -1.1 2.3 -1 2.2 -1 2.2 -.9 2.3 -.9 2.3 -.8 2.4"/>
+          <path class="dash" d="M233.4 238.8l-1.2 2.3 -1.1 2.2 -1 2.2 -.9 2.2 -.9 2.2 -.8 2.2 -.8 2.3 -.8 2.4 -.8 2.4 -.9 2.5"/>
+          <path class="draw faint" d="M23.7 351.7l2.7 -.2 2.8 -.2 2.8 -.1 2.8 0 2.8 0 2.8 .1 2.7 .2 2.6 .2 2.6 .2 2.5 .2 2.4 .2 2.4 .1 2.4 .1 2.4 0 2.4 -.1 2.5 -.1 2.6 -.2 2.6 -.2 2.7 -.1 2.7 -.1 2.8 0 2.8 0 2.7 .1 2.7 .2 2.6 .2 2.5 .2 2.5 .2 2.4 .1 2.4 .1 2.4 0 2.4 -.1 2.4 -.1 2.5 -.2 2.6 -.2 2.7 -.2 2.7 -.2 2.8 -.2 2.8 -.1 2.8 0 2.8 0 2.7 .1 2.6 .1 2.6 .2 2.5 .2 2.5 .1 2.4 .1 2.4 0 2.5 -.1 2.5 -.1 2.6 -.2 2.6 -.2 2.7 -.2 2.8 -.2 2.8 -.1 2.8 -.1 2.8 0 2.8 .1 2.7 .2 2.7 .2 2.6 .2 2.5 .2 2.5 .2 2.4 .1 2.4 .1 2.4 0 2.5 -.1 2.5 -.1 2.6 -.2 2.7 -.2 2.7 -.1 2.8 -.1 2.8 0 2.8 .1 2.7 .1 2.7 .2 2.6 .2 2.5 .2 2.4 .2 2.4 .2 2.4 .1 2.4 0 2.4 0 2.4 -.1 2.5 -.2 2.6 -.2 2.7 -.2 2.7 -.2 2.8 -.1 2.8 -.1 2.8 0 2.7 .1 2.7 .1 2.6 .2 2.5 .2 2.5 .2 2.4 .1 2.4 .1 2.4 0 2.4 -.1 2.5 -.2 2.6 -.2 2.6 -.2 2.7 -.2 2.8 -.2 2.8 -.1 2.8 -.1 2.8 0 2.8 .1 2.7 .1 2.7 .2 2.6 .2 2.5 .2 2.5 .2 2.4 .1 2.4 0 2.5 0 2.5 -.1 2.6 -.1 2.6 -.2 2.7 -.2 2.8 -.1 2.8 -.1 2.8 0 2.8 .1 2.7 .1 2.7 .2 2.6 .2 2.5 .2 2.5 .2 2.4 .2 2.4 .1 2.4 0 2.4 0 2.4 -.1 2.5 -.2 2.6 -.2 2.6 -.2 2.7 -.2 2.8 -.1 2.8 0 2.8 0 2.7 .1 2.7 .1"/>
+        </svg>
+      </div>
+    </section>
+
+    <section id="offSaved" hidden>
+      <h2 class="section-title" data-zh="可以离线读的文章">Saved for offline reading</h2>
+      <ul class="read-next-related" id="offList"></ul>
+    </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>&copy; 2026 Shiqi Mei</p>
+    </footer>
+  </div>
+  <script>(function(){var d=document.documentElement,zh=d.getAttribute('data-lang')==='zh';
+function each(s,f){Array.prototype.forEach.call(document.querySelectorAll(s),f)}
+if(zh){each('[data-zh]',function(e){e.textContent=e.getAttribute('data-zh')});
+each('[data-zh-href]',function(e){e.setAttribute('href',e.getAttribute('data-zh-href'))});
+document.querySelector('.site-footer p').textContent="© 2026 世祺"}
+document.getElementById('offRetry').addEventListener('click',function(){location.reload()});
+if(!window.caches)return;
+function isZh(k){return new URL(k.url).pathname.indexOf('/zh/')===0}
+caches.open("blog-pages-v1").then(function(c){return c.keys().then(function(keys){
+keys=keys.filter(function(k){return /\/posts\/[^/]+$/.test(new URL(k.url).pathname)}).reverse();
+keys=keys.filter(function(k){return isZh(k)===zh}).concat(keys.filter(function(k){return isZh(k)!==zh})).slice(0,12);
+return Promise.all(keys.map(function(k){return c.match(k).then(function(r){return r.text()}).then(function(t){
+var m=t.match(/<title>([^<]*)<\/title>/),x=document.createElement('textarea');x.innerHTML=m?m[1]:'';
+return{href:new URL(k.url).pathname,title:x.value.replace(/ - Shiqi Mei$/,''),zh:isZh(k)}})}))})}).then(function(items){
+var list=document.getElementById('offList');items.forEach(function(it){if(!it.title)return;var li=document.createElement('li'),a=document.createElement('a');
+a.href=it.href;a.textContent=it.title;if(it.zh!==zh)a.lang=it.zh?'zh-CN':'en';li.appendChild(a);list.appendChild(li)});
+if(list.children.length)document.getElementById('offSaved').hidden=false}).catch(function(){})})();</script>
+</body>
+</html>

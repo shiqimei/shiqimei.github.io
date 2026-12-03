@@ -119,11 +119,12 @@ let redirects = 0;
 for (const file of allFiles) {
   if (/^google[0-9a-f]+\.html$/.test(file)) continue; // Search Console verification file, not a page
   const page = readPage(file);
-  if (file === '404.html') {
-    // Not a page of its own: served at missing addresses (BLO-35). noindex, no canonical, in no sitemap or feed
+  if (file === '404.html' || file === 'offline.html') {
+    // Not pages of their own: 404.html is served at missing addresses (BLO-35), offline.html by the service worker
+    // when a page is not saved and there is no network (BLO-64). noindex, no canonical, in no sitemap or feed
     if (!/<meta name="robots" content="noindex">/.test(page.html)) fail(file, 'no <meta name="robots" content="noindex">');
     if (page.canonical.length) fail(file, `has a canonical ${show(page.canonical)}`);
-    for (const f of ['sitemap.xml', 'feed.xml', 'zh/feed.xml']) if (fs.readFileSync(path.join(ROOT, f), 'utf-8').includes('/404.html')) fail(f, 'lists 404.html');
+    for (const f of ['sitemap.xml', 'feed.xml', 'zh/feed.xml']) if (fs.readFileSync(path.join(ROOT, f), 'utf-8').includes(`/${file}`)) fail(f, `lists ${file}`);
     continue;
   }
   if (page.redirect) {

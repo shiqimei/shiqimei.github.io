@@ -2,7 +2,7 @@
 <html lang="en" data-lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9guOxSCSHiDee7Ee52TrhZyKq+9T8LDe7ZDQUxj/bCo=' 'sha256-WuDDqCMiAu5K5TL3t+2P3TrcElTqgfrtUjxuT8KcJhI='; style-src 'self' 'sha256-+SRXCdyCswamDi9j/wzQ3uUfOyr3wKFMHd46jLnnI0U='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9guOxSCSHiDee7Ee52TrhZyKq+9T8LDe7ZDQUxj/bCo=' 'sha256-MgR2F6L4XQWn8pkz4yxqWvp7xY3FdauTeRLeREptPZU=' 'sha256-WuDDqCMiAu5K5TL3t+2P3TrcElTqgfrtUjxuT8KcJhI='; style-src 'self' 'sha256-+SRXCdyCswamDi9j/wzQ3uUfOyr3wKFMHd46jLnnI0U='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
@@ -126,5 +126,6 @@ if(zh&&!best.zhTitle)a.lang='en';
 box.textContent=zh?'你是不是要找：':'Were you looking for ';box.appendChild(a);box.appendChild(document.createTextNode(zh?'？':'?'));box.hidden=false
 }finally{d.classList.remove('nf-wait')}})();</script>
   <script src="/js/search.js" defer></script>
+  <script>(function(){var w=navigator.serviceWorker;if(!w)return;addEventListener('load',function(){if(window.__blogDev)return;w.register('/sw.js',{updateViaCache:'none'}).then(function(){return w.ready}).then(function(){function keep(){var c=navigator.connection;w.controller.postMessage({type:'keep',page:location.href,files:performance.getEntriesByType('resource').map(function(e){return e.name})});if(c&&c.saveData)return;Array.prototype.forEach.call(document.querySelectorAll('img[loading=lazy]'),function(i){if(i.getClientRects().length)i.loading='eager'})}if(w.controller)keep();else w.addEventListener('controllerchange',keep,{once:true})}).catch(function(){})})})();</script>
 </body>
 </html>

@@ -21,9 +21,16 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
 
 // `files` maps a site path to a file served in its place (check-search tests a broken js/search.js this way).
 // `port` 0 picks a free one.
-export function serve(ROOT, files = {}, port = 0) {
+// /sw.js is a worker that does nothing unless `serviceWorker` is set: the pages still register it, but the other
+// checks see every request reach this server, as they were written for (offline reading is check-offline's, BLO-64).
+export const NO_OP_SERVICE_WORKER = '// test server: a service worker without a fetch handler (scripts/browser.js)\n';
+export function serve(ROOT, files = {}, port = 0, { serviceWorker = false } = {}) {
   const server = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    if (p === '/sw.js' && !serviceWorker && !files[p]) {
+      res.writeHead(200, { 'Content-Type': TYPES['.js'], 'Cache-Control': 'no-store' });
+      return res.end(NO_OP_SERVICE_WORKER);
+    }
     let file = files[p] || path.join(ROOT, p);
     if (!files[p] && !file.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
     if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/check-posts.js --allow-todo && node scripts/og-images.js && node scripts/feed-images.js && node scripts/photos.js && node scripts/build.js && node scripts/check-links.js && node scripts/check-meta.js && node scripts/check-jsonld.js && node scripts/check-share.js && node scripts/check-post-meta.js && node scripts/check-feeds.js && node scripts/check-alt.js && node scripts/check-author-name.js && node scripts/check-perf.js && node scripts/check-photos.js && npm run check-html && npm run check-a11y && npm run check-search && npm run check-topics && npm run check-404 && npm run check-csp && npm run check-lightbox && npm run check-code-blocks && npm run check-tap-targets && npm run check-print",
+    "build": "node scripts/check-posts.js --allow-todo && node scripts/og-images.js && node scripts/feed-images.js && node scripts/photos.js && node scripts/build.js && node scripts/check-links.js && node scripts/check-meta.js && node scripts/check-jsonld.js && node scripts/check-share.js && node scripts/check-post-meta.js && node scripts/check-feeds.js && node scripts/check-alt.js && node scripts/check-author-name.js && node scripts/check-perf.js && node scripts/check-photos.js && npm run check-html && npm run check-a11y && npm run check-search && npm run check-topics && npm run check-404 && npm run check-csp && npm run check-lightbox && npm run check-code-blocks && npm run check-tap-targets && npm run check-print && npm run check-offline",
     "dev": "node scripts/dev.js",
     "new-post": "node scripts/new-post.js",
     "bake-svg": "node scripts/bake-rough-svg.js",
@@ -39,7 +39,8 @@
     "check-code-blocks": "node scripts/check-code-blocks.js",
     "check-tap-targets": "node scripts/check-tap-targets.js",
     "check-cls": "node scripts/check-cls.js",
-    "check-print": "node scripts/check-print.js"
+    "check-print": "node scripts/check-print.js",
+    "check-offline": "node scripts/check-offline.js"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",

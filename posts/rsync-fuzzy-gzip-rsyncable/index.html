@@ -2,7 +2,7 @@
 <html lang="en" data-lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-R+QB2pEvYlvm0tXlL29U1SjUaC39oq6qhD3DIZbTfbk='; style-src 'self' 'unsafe-hashes' 'sha256-9690AwoBP8egMunfBlKG4vXZHDJeh+uN6+C9QHUfCuU=' 'sha256-IgsHr2DHbovjwpvRl0jMgrHYrI3vMsXpilPKCg9cHAM=' 'sha256-MMls6rLm/4pFmoVH5rc0rjWoYYnDDT1NQdMJ5hRER8w=' 'sha256-MVxl601hTBFXVQZ46bfNe5Pw5OTvc4WTTEf53/4X8Qs=' 'sha256-UtfrClQZ2r4kAWcywGTAYRsyX/s2pkl4siMRQYgPck4=' 'sha256-Xhva48m1xRHTFKOJUmvuWlK5iY4UBEMyNgk91BDEzc4=' 'sha256-eTLznzCaBWPUSg2LoC8yI9fKhsPgZ0TuErByKDD8Rhg=' 'sha256-f8xtKShAI6QDJbusiUA2p7OJV641YJmuPkFuaYoCTNU='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-MgR2F6L4XQWn8pkz4yxqWvp7xY3FdauTeRLeREptPZU=' 'sha256-R+QB2pEvYlvm0tXlL29U1SjUaC39oq6qhD3DIZbTfbk='; style-src 'self' 'unsafe-hashes' 'sha256-9690AwoBP8egMunfBlKG4vXZHDJeh+uN6+C9QHUfCuU=' 'sha256-IgsHr2DHbovjwpvRl0jMgrHYrI3vMsXpilPKCg9cHAM=' 'sha256-MMls6rLm/4pFmoVH5rc0rjWoYYnDDT1NQdMJ5hRER8w=' 'sha256-MVxl601hTBFXVQZ46bfNe5Pw5OTvc4WTTEf53/4X8Qs=' 'sha256-UtfrClQZ2r4kAWcywGTAYRsyX/s2pkl4siMRQYgPck4=' 'sha256-Xhva48m1xRHTFKOJUmvuWlK5iY4UBEMyNgk91BDEzc4=' 'sha256-eTLznzCaBWPUSg2LoC8yI9fKhsPgZ0TuErByKDD8Rhg=' 'sha256-f8xtKShAI6QDJbusiUA2p7OJV641YJmuPkFuaYoCTNU='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
@@ -297,5 +297,6 @@
   <script src="/js/copy-code.js" defer></script>
   <script src="/js/search.js" defer></script>
   <script src="/js/section-link.js" defer></script>
+  <script>(function(){var w=navigator.serviceWorker;if(!w)return;addEventListener('load',function(){if(window.__blogDev)return;w.register('/sw.js',{updateViaCache:'none'}).then(function(){return w.ready}).then(function(){function keep(){var c=navigator.connection;w.controller.postMessage({type:'keep',page:location.href,files:performance.getEntriesByType('resource').map(function(e){return e.name})});if(c&&c.saveData)return;Array.prototype.forEach.call(document.querySelectorAll('img[loading=lazy]'),function(i){if(i.getClientRects().length)i.loading='eager'})}if(w.controller)keep();else w.addEventListener('controllerchange',keep,{once:true})}).catch(function(){})})})();</script>
 </body>
 </html>

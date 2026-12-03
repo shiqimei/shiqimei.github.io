@@ -11,6 +11,7 @@ import { isPhoto, photoFormats, srcsetEntries } from './photos.js';
 import { TOPICS, TOPIC_UI, topicName } from './topics.js';
 import { fitSentences } from './share-text.js';
 import { secureSite } from './security.js';
+import { OFFLINE_PAGE, PAGES_CACHE, offlineArt, registerOnPages, writeServiceWorker } from './offline.js';
 import { addHeadingIds, addSectionLinks, countWords, needsToc, pairSections, tocBlock } from './toc.js';
 import { readingMinutes, readingLabel, updatedLabel, updatedFor } from './reading-time.js';
 
@@ -1342,9 +1343,10 @@ if(zh&&!best.zhTitle)a.lang='en';
 box.textContent=zh?'你是不是要找：':'Were you looking for ';box.appendChild(a);box.appendChild(document.createTextNode(zh?'？':'?'));box.hidden=false
 }finally{d.classList.remove('nf-wait')}})();`;
 
-function generate404(posts) {
+// The site header (from the post template) for a page that switches language by address (404, offline): nothing
+// marked current; each link and label carries its Chinese form
+function bilingualHeader(label) {
   const post = readTemplate('post.html');
-  // The site header (from the post template), nothing marked current; each link and label carries its Chinese form
   const header = post.match(/    <header class="site-header">[\s\S]*?<\/header>\n/)[0]
     .replace('class="nav-link active"', 'class="nav-link"')
     .replace('<nav class="site-nav" aria-label="Site">', '<nav class="site-nav">') // the one nav on this page needs no name
@@ -1353,7 +1355,12 @@ function generate404(posts) {
       (m, href, page, label) => `<a href="${href}" data-zh-href="${pagePath(href, 'zh')}" data-zh="${ZH_CHROME.nav[label]}" class="nav-link">${label}</a>`)
     .replace('<a class="skip-link" href="#main">', `<a class="skip-link" href="#main" data-zh="${ZH_CHROME.skip}">`)
     .replace('<span class="search-label">', `<span class="search-label" data-zh="${ZH_CHROME.search}">`);
-  if (!/skip-link" href="#main" data-zh=/.test(header) || (header.match(/data-zh-href/g) || []).length !== 5) throw new Error('templates/post.html: header not as expected for 404.html');
+  if (!/skip-link" href="#main" data-zh=/.test(header) || (header.match(/data-zh-href/g) || []).length !== 5) throw new Error(`templates/post.html: header not as expected for ${label}`);
+  return header;
+}
+
+function generate404(posts) {
+  const header = bilingualHeader('404.html');
   const recent = posts.slice(0, NOT_FOUND_RECENT).map(p => {
     const zh = isBilingual(p);
     const title = escapeAttribute(postTitle(p, 'en'));
@@ -1370,6 +1377,42 @@ function generate404(posts) {
   console.log('Generated 404.html');
 }
 
+// offline.html (BLO-64): what the service worker (sw.js, scripts/offline.js) shows for a page that is not saved
+// when there is no network. Like 404.html it is one file for both languages, Chinese at /zh/ addresses, and lists
+// the posts saved on this device. No search button: search needs the network.
+const OFFLINE_TITLE = { en: `Offline - ${SITE_TITLE}`, zh: `离线 - ${SITE_TITLE}` };
+const OFFLINE_HEAD_SCRIPT = NOT_FOUND_HEAD_SCRIPT.replace(JSON.stringify(NOT_FOUND_TITLE.zh), JSON.stringify(OFFLINE_TITLE.zh));
+const OFFLINE_SCRIPT = `(function(){var d=document.documentElement,zh=d.getAttribute('data-lang')==='zh';
+function each(s,f){Array.prototype.forEach.call(document.querySelectorAll(s),f)}
+if(zh){each('[data-zh]',function(e){e.textContent=e.getAttribute('data-zh')});
+each('[data-zh-href]',function(e){e.setAttribute('href',e.getAttribute('data-zh-href'))});
+document.querySelector('.site-footer p').textContent=${JSON.stringify(ZH_CHROME.footer.replace('&copy;', '©'))}}
+document.getElementById('offRetry').addEventListener('click',function(){location.reload()});
+if(!window.caches)return;
+function isZh(k){return new URL(k.url).pathname.indexOf('/zh/')===0}
+caches.open(${JSON.stringify(PAGES_CACHE)}).then(function(c){return c.keys().then(function(keys){
+keys=keys.filter(function(k){return /\\/posts\\/[^/]+$/.test(new URL(k.url).pathname)}).reverse();
+keys=keys.filter(function(k){return isZh(k)===zh}).concat(keys.filter(function(k){return isZh(k)!==zh})).slice(0,12);
+return Promise.all(keys.map(function(k){return c.match(k).then(function(r){return r.text()}).then(function(t){
+var m=t.match(/<title>([^<]*)<\\/title>/),x=document.createElement('textarea');x.innerHTML=m?m[1]:'';
+return{href:new URL(k.url).pathname,title:x.value.replace(/ - ${SITE_TITLE}$/,''),zh:isZh(k)}})}))})}).then(function(items){
+var list=document.getElementById('offList');items.forEach(function(it){if(!it.title)return;var li=document.createElement('li'),a=document.createElement('a');
+a.href=it.href;a.textContent=it.title;if(it.zh!==zh)a.lang=it.zh?'zh-CN':'en';li.appendChild(a);list.appendChild(li)});
+if(list.children.length)document.getElementById('offSaved').hidden=false}).catch(function(){})})();`;
+
+function generateOffline() {
+  const header = bilingualHeader(OFFLINE_PAGE)
+    .replace(/\n      <button type="button" class="search-btn"[\s\S]*?<\/button>/, '');
+  if (header.includes('search-btn')) throw new Error('templates/post.html: search button not found for offline.html');
+  const html = readTemplate('offline.html')
+    .replace('{{OFFLINE_HEAD}}', () => `  <script>${OFFLINE_HEAD_SCRIPT}</script>\n`)
+    .replace('{{HEADER}}', () => header)
+    .replace('{{OFFLINE_ART}}', () => offlineArt())
+    .replace('{{OFFLINE_SCRIPT}}', () => OFFLINE_SCRIPT);
+  fs.writeFileSync(path.join(ROOT, OFFLINE_PAGE), html);
+  console.log(`Generated ${OFFLINE_PAGE}`);
+}
+
 // Main build function
 function build() {
   console.log('Building site...\n');
@@ -1382,6 +1425,7 @@ function build() {
   generateGists(gists);
   generateZhStaticPages();
   generate404(posts);
+  generateOffline();
   generateSearchIndex(posts, gists);
   generateSearchBody(posts);
   generateSitemap(posts);
@@ -1389,8 +1433,13 @@ function build() {
   generateRobots();
   generateLlmsTxt(posts, gists);
   // Last: every served page (generated or hand-written) gets its CSP + referrer metas and noopener (BLO-37)
+  // Offline reading (BLO-64): pages register the service worker (before the CSP hashes their scripts), then sw.js
+  // lists every site file as it now is
+  const registered = registerOnPages(ROOT);
   const secured = secureSite(ROOT);
   console.log(`Security metas: ${secured.pages} pages, ${secured.changed} updated`);
+  const sw = writeServiceWorker(ROOT);
+  console.log(`Service worker: registered on ${registered} pages, sw.js lists ${sw.files} files`);
 
   console.log('\nBuild complete!');
 }

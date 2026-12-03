@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-BIvGyu80tiS84fo6LYSjGsWN/abTfIR7wyK5I1+NRXI=' 'sha256-W+9BP+MKpKCwjGzLvGw9rK+WrhC07+S1j0iN2+dKR4M='; style-src 'self' 'sha256-y21TtUzn7vGt5DMbawCxvw7bkGC43UcZfjXBs8NB8Wk=' 'unsafe-hashes' 'sha256-1K+too5JbEShi969tcndT2kTwfjfpJp4kZsugLlJMfg=' 'sha256-crDVDF7bqV8M03R6rEGRUuryQEg/TydJYcz6i1W+9O4=' 'sha256-ldffktJmq5oMo8gezmaNXbFVd3RM3hOTnjZcJdr13DE=' 'sha256-yPny2carDvBRFkU1LNRwzQlBGeyxHf562rx1r9ChRzU='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-BIvGyu80tiS84fo6LYSjGsWN/abTfIR7wyK5I1+NRXI=' 'sha256-MgR2F6L4XQWn8pkz4yxqWvp7xY3FdauTeRLeREptPZU=' 'sha256-W+9BP+MKpKCwjGzLvGw9rK+WrhC07+S1j0iN2+dKR4M='; style-src 'self' 'sha256-y21TtUzn7vGt5DMbawCxvw7bkGC43UcZfjXBs8NB8Wk=' 'unsafe-hashes' 'sha256-1K+too5JbEShi969tcndT2kTwfjfpJp4kZsugLlJMfg=' 'sha256-crDVDF7bqV8M03R6rEGRUuryQEg/TydJYcz6i1W+9O4=' 'sha256-ldffktJmq5oMo8gezmaNXbFVd3RM3hOTnjZcJdr13DE=' 'sha256-yPny2carDvBRFkU1LNRwzQlBGeyxHf562rx1r9ChRzU='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
@@ -400,5 +400,6 @@ show(cur(),false);if(window.ResizeObserver){var ro=new ResizeObserver(reveal);ro
     </footer>
   </div>
   <script src="/js/search.js" defer></script>
+  <script>(function(){var w=navigator.serviceWorker;if(!w)return;addEventListener('load',function(){if(window.__blogDev)return;w.register('/sw.js',{updateViaCache:'none'}).then(function(){return w.ready}).then(function(){function keep(){var c=navigator.connection;w.controller.postMessage({type:'keep',page:location.href,files:performance.getEntriesByType('resource').map(function(e){return e.name})});if(c&&c.saveData)return;Array.prototype.forEach.call(document.querySelectorAll('img[loading=lazy]'),function(i){if(i.getClientRects().length)i.loading='eager'})}if(w.controller)keep();else w.addEventListener('controllerchange',keep,{once:true})}).catch(function(){})})})();</script>
 </body>
 </html>

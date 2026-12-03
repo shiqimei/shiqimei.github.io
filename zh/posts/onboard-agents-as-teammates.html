@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-lang="zh">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-o/Ta0e2hXc7vE6HWYcMpq7OOG/+a07ESPA3qDogllBE='; style-src 'self' 'unsafe-hashes' 'sha256-UtfrClQZ2r4kAWcywGTAYRsyX/s2pkl4siMRQYgPck4='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-MgR2F6L4XQWn8pkz4yxqWvp7xY3FdauTeRLeREptPZU=' 'sha256-o/Ta0e2hXc7vE6HWYcMpq7OOG/+a07ESPA3qDogllBE='; style-src 'self' 'unsafe-hashes' 'sha256-UtfrClQZ2r4kAWcywGTAYRsyX/s2pkl4siMRQYgPck4='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
@@ -273,5 +273,6 @@
   <script src="/js/copy-code.js" defer></script>
   <script src="/js/search.js" defer></script>
   <script src="/js/section-link.js" defer></script>
+  <script>(function(){var w=navigator.serviceWorker;if(!w)return;addEventListener('load',function(){if(window.__blogDev)return;w.register('/sw.js',{updateViaCache:'none'}).then(function(){return w.ready}).then(function(){function keep(){var c=navigator.connection;w.controller.postMessage({type:'keep',page:location.href,files:performance.getEntriesByType('resource').map(function(e){return e.name})});if(c&&c.saveData)return;Array.prototype.forEach.call(document.querySelectorAll('img[loading=lazy]'),function(i){if(i.getClientRects().length)i.loading='eager'})}if(w.controller)keep();else w.addEventListener('controllerchange',keep,{once:true})}).catch(function(){})})})();</script>
 </body>
 </html>

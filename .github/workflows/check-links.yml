@@ -92,6 +92,11 @@ jobs:
       # title, date line, text, figures and code kept; external links print their address; full page width, code wraps,
       # tables fit; black on white; figures, code and tables keep together; an A4 PDF has a sensible number of pages
       - run: npm run check-print
+      # Offline reading (BLO-64): every page registers sw.js after load and sw.js lists the current files; in Chrome an
+      # English and a Chinese post read online open again with text, styles and every figure once the server is gone
+      # (and within ~3 s on a network that never answers); a post never opened shows the offline page in its language;
+      # a new deploy shows new text at once and the new worker replaces the old stylesheet. npm test breaks it on purpose
+      - run: npm run check-offline
       # Phones: no page sticks out sideways at 390/360/320px, English and /zh/ pages opened at their own addresses (BLO-5, BLO-24)
       - run: npm run check-overflow
       # The committed HTML must match the Markdown sources

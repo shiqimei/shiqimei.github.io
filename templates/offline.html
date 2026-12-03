@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#faf7f0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1916" media="(prefers-color-scheme: dark)">
+  <title>Offline - Shiqi Mei</title>
+{{OFFLINE_HEAD}}  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preload" href="/fonts/source-serif-4-latin-core.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin-core.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .offline .hero { padding-bottom: 32px; }
+    .offline .hero-title { font-size: clamp(2.25rem, 8vw, 4rem); }
+    .off-code { font-family: var(--serif); font-size: 1.125rem; color: var(--clay-dark); letter-spacing: .08em; margin-bottom: 10px; }
+    .off-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+    .off-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); color: var(--ink); font: 0.9375rem/1.2 var(--sans); cursor: pointer; transition: border-color .2s, background .2s; }
+    .off-btn:hover { border-color: var(--clay); }
+    .off-btn.primary { background: var(--ink); border-color: var(--ink); color: var(--cream); }
+    .off-btn.primary:hover { background: var(--ink-strong); }
+    .off-btn svg { width: 16px; height: 16px; }
+    .offline .hero-art { max-height: 200px; }
+    @media (min-width: 860px) { .offline .hero-art { max-height: 340px; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+{{HEADER}}
+    <main id="main" class="offline">
+    <section class="hero">
+      <div class="hero-text">
+        <p class="off-code" data-zh="离线">Offline</p>
+        <h1 class="hero-title" data-zh="现在没有网络。">No connection right now.</h1>
+        <p class="hero-description" data-zh="这一页还没存到这台设备上。读过的文章没有网络也能打开，连上网后点「重试」就好。">This page isn&rsquo;t saved on this device yet. Posts you&rsquo;ve read here open without a connection; once you&rsquo;re back online, try again.</p>
+        <div class="off-actions">
+          <button type="button" class="off-btn primary" id="offRetry"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><path d="M21 4v5h-5"></path></svg><span data-zh="重试">Try again</span></button>
+          <a class="off-btn" href="/" data-zh-href="/zh/" data-zh="回到首页">Back to home</a>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+{{OFFLINE_ART}}
+      </div>
+    </section>
+
+    <section id="offSaved" hidden>
+      <h2 class="section-title" data-zh="可以离线读的文章">Saved for offline reading</h2>
+      <ul class="read-next-related" id="offList"></ul>
+    </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>&copy; 2026 Shiqi Mei</p>
+    </footer>
+  </div>
+  <script>{{OFFLINE_SCRIPT}}</script>
+</body>
+</html>
