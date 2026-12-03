@@ -1318,6 +1318,7 @@ article + .site-footer, .post-main + .site-footer { max-width: 700px; margin-lef
 @media (hover: none) and (pointer: coarse) {
   .search-close { min-width: 44px; min-height: 44px; margin: -10px -8px -10px 0; padding: 0 8px; justify-content: center; font-family: var(--sans); font-size: 0.9375rem; color: var(--clay-dark); }
   .search-close .search-kbd { display: none; }
+  .search-input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; } /* one way to close: 取消 / Cancel */
   .search-close-text { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
 }
 .search-results { max-height: 60vh; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
