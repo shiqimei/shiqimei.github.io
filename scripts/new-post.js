@@ -71,18 +71,25 @@ date: ${date}
 # updated: YYYY-MM-DD  # optional, add later: the day of a real content change (not typo fixes); shown as "Updated …" / "…更新" under the title, also JSON-LD dateModified and article:modified_time; must not be before date
 ${topicLine}
 excerpt: ${excerpt ? q(excerpt) : '"TODO One or two sentences for the home card, search, feed and share previews."'}
+# The Chinese summary is the first paragraph of the lang-zh block (Chinese home card, feed, search and share card),
+# so write that paragraph as one or two whole sentences. Optional card-only summaries, each one sentence of at most
+# 160 columns (a Chinese character counts 2): description: "…" (English) / description_zh: "…" (Chinese)
 ---
 
 <!-- TODO delete this note when the figures are in.
 Figures go in /images/${slug}/ as hand-drawn SVG: plain vector paths drawn on paper (#faf7f0), no black background,
-no SVG filter element and no CSS filter (they blur on phones; bake the wobble with ~/.local/share/blog-tools/bake-rough-svg.js).
+no SVG filter element and no CSS filter (they blur on phones; npm run bake-svg -- in.svg out.svg bakes a rough filter into the paths).
 At least 700 wide. Put one in each language block, with alt text written in that block's language:
 <img class="illustration" src="/images/${slug}/<name>.svg" alt="…">
 The alt says in one or two sentences what the figure shows, as a reader who cannot see it needs it (not its title
 or drawing style; 8+ English words, 12+ Chinese characters). A figure outside the blocks (shown in both) takes the
 English alt plus data-alt-zh="中文说明". Pure decoration: alt="" role="presentation". npm run precheck checks this.
-Sections: use ## and ### headings. A long post (4+ of them and 800+ words) gets a contents list in both
-languages from the build, with an id for every heading; do not write one by hand.
+A photo (jpg/webp) at the top goes before the language blocks, with a phone-sized copy: see 写一篇新文章.md (照片).
+Sections: use ## and ### headings, the same ones in the same order in both blocks (the language switch takes the
+reader to the same section; precheck fails otherwise). A long post (4+ of them and 800+ words) gets a contents list
+in both languages from the build, with an id for every heading; do not write one by hand.
+Publish: npm run precheck, then npm run build, then commit the post AND what the build wrote (posts/, zh/,
+images/og/, images/feed/, feeds, sitemap, search files): CI fails when a rebuild changes a file.
 -->
 
 <div class="lang-en">
@@ -140,7 +147,8 @@ export function newPost(argv, { log = console.log, root: defaultRoot = DEFAULT_R
   npm run dev -- ${opts.slug}    (live preview: prints the English and Chinese addresses; pages reload as you save)
 then
   npm run precheck -- ${opts.slug}    (builds this post and says, item by item, whether it can be published)
-  npm run build    (builds the whole site and also runs the browser checks)`);
+  npm run build    (builds the whole site and also runs the browser checks), then commit everything it wrote
+Guide (命令、必填字段、常见报错): 写一篇新文章.md`);
   return result.errors.length ? 1 : 0;
 }
 

@@ -7,6 +7,7 @@
     "build": "node scripts/check-posts.js --allow-todo && node scripts/og-images.js && node scripts/feed-images.js && node scripts/build.js && node scripts/check-links.js && node scripts/check-meta.js && node scripts/check-jsonld.js && node scripts/check-share.js && node scripts/check-post-meta.js && node scripts/check-feeds.js && node scripts/check-alt.js && node scripts/check-author-name.js && node scripts/check-perf.js && npm run check-html && npm run check-a11y && npm run check-search && npm run check-topics && npm run check-404 && npm run check-csp && npm run check-lightbox && npm run check-code-blocks && npm run check-tap-targets",
     "dev": "node scripts/dev.js",
     "new-post": "node scripts/new-post.js",
+    "bake-svg": "node scripts/bake-rough-svg.js",
     "check-posts": "node scripts/check-posts.js",
     "precheck": "node scripts/precheck.js",
     "test": "node --test scripts/tests/*.test.js",

@@ -106,7 +106,10 @@ const renderer = {
   code({ text, lang }) {
     const language = lang || 'text';
     if (language in bundledLanguages || PLAIN_LANGS.has(language)) {
-      const html = highlighter.codeToHtml(text, { lang: language, theme: SHIKI_THEME, colorReplacements: SHIKI_COLOR_REPLACEMENTS });
+      // tokenizeTimeLimit 0: no time limit per line. Shiki's default (500 ms) gives up on a line when the machine is
+      // busy and colours it coarsely, so a loaded laptop or runner wrote different HTML (BLO-56) and failed the
+      // rebuild-has-no-diff check; on an idle machine the output is the same as with the limit
+      const html = highlighter.codeToHtml(text, { lang: language, theme: SHIKI_THEME, colorReplacements: SHIKI_COLOR_REPLACEMENTS, tokenizeTimeLimit: 0 });
       return `<div class="code-block">${html}${COPY_BUTTON}</div>`;
     }
     // Unknown language: plain block, with the same copy button

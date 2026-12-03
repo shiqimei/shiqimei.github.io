@@ -6,6 +6,8 @@ https://shiqimei.github.io
 
 ## Writing a post
 
+中文说明（命令、必填字段、照片、常见报错）：[写一篇新文章.md](写一篇新文章.md)
+
 ```bash
 npm ci
 npm run new-post -- my-post-slug --title "My title" --title-zh "我的标题" --topics claude-code

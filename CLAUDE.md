@@ -37,6 +37,8 @@ Static blog site for Shiqi Mei hosted at https://shiqimei.github.io
 
 ### Adding Content
 
+The author's guide, in Chinese, is `写一篇新文章.md` (commands, fields, figures, photos, common errors; BLO-56): keep it in step when a command, field or check message changes.
+
 New post (both languages in one file, as every post is):
 
 ```bash
@@ -46,6 +48,8 @@ npm run new-post -- <slug> [--title "English title"] [--title-zh "中文标题"]
 - Writes `src/posts/<slug>.md` with every front matter field, an English and a Chinese block, and a note on figures; creates `images/<slug>/` for them. Anything not passed is a `TODO`. `--date` defaults to today on this computer
 - Refuses (and writes nothing) when the slug is not lowercase-hyphenated, is taken by a post, or is an old redirect address (`posts/<slug>.html`), or the date is not a real `YYYY-MM-DD`
 - `--topics` takes 1-3 of the site's topics and refuses any other; `npm run new-post -- --topics` lists them with their English / Chinese names and post counts, and the template's `topics:` comment lists them too
+- The template's comments cover the Chinese summary (first lang-zh paragraph, or `description_zh`), photos, paired sections and committing the built files
+- SVG drawn with a feTurbulence rough filter: `npm run bake-svg -- in.svg out.svg` (`scripts/bake-rough-svg.js`, needs Chrome) bakes it into the paths
 - Then runs the post check on it and lists what is still to fill. Fill every TODO, `npm run precheck -- <slug>`, then `npm run build`. The full build needs real text in both blocks (the search check wants 200+ characters each)
 
 Live preview while writing (BLO-48):
@@ -68,7 +72,7 @@ Before pushing a new or edited post (BLO-40):
 npm run precheck [-- <slug> ...] [--external] [--no-build] [--all] [--base <ref>]
 ```
 
-- `scripts/precheck.js` rebuilds (og-images.js, build.js), then runs check-posts (strict), `og-images --check`, check-links, check-meta, check-jsonld and check-share, (after the build, these run side by side, BLO-52: about 0.65 s instead of 1.1 s for one post) and sorts what they report into ✓/✗ items: build; both languages (fields, blocks, both pages built, no TODO); figures; Chinese half-width punctuation; share cards; links and anchors; metadata. Problems in built pages are pointed back to the Markdown line. It holds no check logic of its own: change a rule in the check script and both precheck and CI follow
+- `scripts/precheck.js` rebuilds (og-images.js, build.js), then runs check-posts (strict), `og-images --check`, check-links, check-meta, check-jsonld and check-share, (after the build, these run side by side, BLO-52: about 0.65 s instead of 1.1 s for one post) and sorts what they report into ✓/✗ items: build; both languages (fields, blocks, both pages built, no TODO); figures; Chinese half-width punctuation; share cards; links and anchors; sections paired across languages (check-links, BLO-54, pointed at the Markdown heading); metadata; feeds; alt text; page speed (check-perf: a photo without phone-sized srcset copies fails here, not only in `npm run build`, BLO-56); author name. Problems in built pages are pointed back to the Markdown line. It holds no check logic of its own: change a rule in the check script and both precheck and CI follow
 - Without a slug: posts whose `src/posts/<slug>.md` or `images/<slug>/` changed against origin/main (committed, uncommitted, untracked). Problems elsewhere on the site are listed as "elsewhere on the site" and still fail, since CI would
 - `--external` checks this post's external links online (check-links `--external-posts`); off by default. `--no-build` checks the files as they are
 - CI runs `npm run precheck -- --all --no-build` in place of the separate check-posts / check-links / check-meta / check-og-images / check-jsonld / check-share steps. The browser checks (HTML, a11y, search, topics, 404, CSP, figure viewer) stay in `npm run build` and CI

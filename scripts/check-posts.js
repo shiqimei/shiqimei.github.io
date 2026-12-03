@@ -76,7 +76,7 @@ const styleProp = (style, prop) => (new RegExp(`(?:^|;)\\s*${prop}\\s*:\\s*([^;]
 // Problems of one SVG file: runtime filters (blur on phones) and a black background (BLO-1..BLO-4)
 export function svgProblems(svg) {
   const problems = [];
-  if (/<filter\b/.test(svg)) problems.push('uses an SVG <filter> (blurs on phones; bake the effect into the paths, e.g. ~/.local/share/blog-tools/bake-rough-svg.js)');
+  if (/<filter\b/.test(svg)) problems.push('uses an SVG <filter> (blurs on phones; bake the effect into the paths: npm run bake-svg -- in.svg out.svg)');
   if (/\sfilter\s*=\s*["']/.test(svg) || /[{;"'\s]filter\s*:/.test(svg.replace(/<text\b[\s\S]*?<\/text>/g, ''))) problems.push('uses a CSS filter (blurs on phones; bake the colours into the SVG)');
   const root = (svg.match(/<svg\b[^>]*>/) || [''])[0];
   const rootBg = styleProp(attr(root, 'style'), 'background(?:-color)?');
@@ -91,7 +91,7 @@ export function svgProblems(svg) {
     const full = v => v === '100%';
     if ((full(w) || parseFloat(w) >= vw) && (full(h) || parseFloat(h) >= vh)) firstBg = attr(first, 'fill') || styleProp(attr(first, 'style'), 'fill');
   }
-  if (isDark(rootBg) || isDark(firstBg)) problems.push(`is drawn on a dark background (${rootBg || firstBg}); draw on paper (#faf7f0) or bake with ~/.local/share/blog-tools/bake-css-paper-filter.py`);
+  if (isDark(rootBg) || isDark(firstBg)) problems.push(`is drawn on a dark background (${rootBg || firstBg}); draw on paper (#faf7f0)`);
   return problems;
 }
 

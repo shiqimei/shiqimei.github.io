@@ -4,6 +4,7 @@
 exclude:
   - CLAUDE.md
   - README.md
+  - 写一篇新文章.md
   - src/
   - templates/
   - scripts/

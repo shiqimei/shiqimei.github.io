@@ -112,3 +112,35 @@ test('precheck reports a missing Chinese version', () => {
   assert.match(lang, /no Chinese version/);
   assert.match(lang, new RegExp(`zh/posts/${slug}\\.html does not exist`));
 });
+
+test('precheck reports unpaired sections at the Markdown heading and a full-size photo under Page speed', () => {
+  const dir = siteCopy();
+  // The Chinese page turns one ### into ## (as when a heading level is mistyped in the lang-zh block)
+  const slug = 'websocket-cold-start-react-strictmode';
+  const h3 = '<div class="section-heading section-h3"><h3 id="第一步-后端结构化日志">第一步：后端结构化日志</h3>';
+  for (const page of [`zh/posts/${slug}.html`, `zh/posts/${slug}/index.html`]) {
+    const f = path.join(dir, page);
+    const html = fs.readFileSync(f, 'utf-8');
+    assert.ok(html.includes(h3), `${page} has the heading`);
+    fs.writeFileSync(f, html.replace(h3, h3.replace(/section-h3/, 'section-h2').replace(/h3/g, 'h2')));
+  }
+  const line = fs.readFileSync(path.join(dir, 'src/posts', slug + '.md'), 'utf-8').split('\n').indexOf('### 第一步：后端结构化日志') + 1;
+  const r = precheck(dir, slug);
+  assert.equal(r.status, 1);
+  const sections = section(r.stdout, 'Sections').join('\n');
+  assert.match(sections, new RegExp(`✗[\\s\\S]*src/posts/${slug}\\.md:${line}: sections do not line up: .*h2 "第一步：后端结构化日志" in Chinese.*\\(English heading at src/posts/${slug}\\.md:\\d+\\)`));
+  assert.match(sections, /→ give both language blocks the same ## \/ ### headings/);
+  assert.match(section(r.stdout, 'Links').join('\n'), /^✓/, 'section pairing is not reported under Links');
+
+  // A 3840px photo without its srcset copies
+  const photo = 'human-ai-production-era';
+  for (const page of [`posts/${photo}.html`, `posts/${photo}/index.html`, `zh/posts/${photo}.html`, `zh/posts/${photo}/index.html`]) {
+    const f = path.join(dir, page);
+    fs.writeFileSync(f, fs.readFileSync(f, 'utf-8').replace(/(<img src="\/images\/human-ai-production-era\.jpg") srcset="[^"]*"/, '$1'));
+  }
+  const p = precheck(dir, photo);
+  assert.equal(p.status, 1);
+  const speed = section(p.stdout, 'Page speed').join('\n');
+  assert.match(speed, /✗[\s\S]*posts\/human-ai-production-era\.html: <img src="\/images\/human-ai-production-era\.jpg"> is 3840px/);
+  assert.match(speed, /→ .*sips --resampleWidth 1600/);
+});

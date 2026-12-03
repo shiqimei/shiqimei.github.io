@@ -69,6 +69,9 @@ function run(script, ...a) {
     child.on('close', status => resolve({ ok: status === 0, out, err, status }));
   });
 }
+// Items that read the same script's report share one run of it
+const shared = new Map();
+const runShared = (...a) => { const k = a.join('\0'); if (!shared.has(k)) shared.set(k, run(...a)); return shared.get(k); };
 const lines = s => s.split('\n').map(l => l.trimEnd()).filter(l => l.trim());
 
 // Does a message from a site-wide check concern one of these posts? (slug bounded by non-slug characters)
@@ -139,24 +142,25 @@ for (const s of slugs) {
 item('Both languages: title, Chinese title, excerpt, date, topics; English and Chinese pages built', [...bySort.lang, ...pages],
   pages.length && !BUILD ? 'fill the fields named above; run npm run build to write the pages' : 'fill the fields named above (both languages live in the one src/posts/<slug>.md, see npm run new-post)');
 item('Figures: under /images/, no SVG or CSS filter, no dark background', bySort.figures,
-  'draw on paper (#faf7f0) without filters; bake old art with ~/.local/share/blog-tools/bake-rough-svg.js or bake-css-paper-filter.py (CLAUDE.md, Adding Content)');
+  'draw on paper (#faf7f0) without filters; an SVG drawn with a rough/turbulence filter: npm run bake-svg -- in.svg out.svg bakes the wobble into the paths (写一篇新文章.md, 插图)');
 item('Chinese text: no half-width quotes or parentheses', bySort.zh, 'use “…” and （…） in lang-zh blocks; code, links and HTML are not checked');
 
 // --- checks on the built site; the post's own problems first, the rest of the site after ---
 // The checks read the built site and nothing else, so they all start at once; each item keeps its place in the report
 const pending = [];
-function siteCheck(title, scripts, fix, { pick = r => lines(r.err), map = m => m } = {}) {
+// failed(r): whether a run's failure belongs to this item (an item reading part of a shared report says when)
+function siteCheck(title, scripts, fix, { pick = r => lines(r.err), map = m => m, failed: failedRun = r => !r.ok } = {}) {
   if (!built) return item(title, ['not run: the build failed'], 'fix the build first');
   const slot = { title, problems: [], fix };
   items.push(slot);
-  pending.push(Promise.all(scripts.map(a => run(...a))).then(runs => {
+  pending.push(Promise.all(scripts.map(a => runShared(...a))).then(runs => {
     const found = [];
     let failed = false;
     for (const r of runs) {
-      if (!r.ok) failed = true;
       const msgs = pick(r);
+      if (failedRun(r)) failed = true;
       found.push(...msgs);
-      if (!r.ok && !msgs.length) found.push(...lines(r.err + r.out).slice(-5));
+      if (failedRun(r) && !msgs.length) found.push(...lines(r.err + r.out).slice(-5));
     }
     // Each post is served as posts/<slug>.html and posts/<slug>/index.html with the same content: report it once
     const once = m => m.replace(/((?:zh\/)?posts\/[^/\s:()]+)\/index\.html/g, '$1.html');
@@ -171,10 +175,16 @@ siteCheck('Share images: English and Chinese cards exist and match the titles', 
   'npm run build renders them; commit images/og/ (including manifest.json)',
   { pick: r => lines(r.err).filter(l => /^og-images: /.test(l)).map(l => l.replace(/^og-images: (?!images\/)/, 'og-images: images/og/')) });
 
+// Links and Sections split check-links' report; either shows raw output only when it failed without error lines
+// Section pairing (BLO-54): the language switch lands on the same section, so both languages need the same ## / ### sequence
+const SECTION_PAIRING = /sections do not line up|data-pair|UNPAIRED_SECTIONS/;
+const linksCrashed = r => !r.ok && !lines(r.out).some(l => l.startsWith('error: '));
+
 siteCheck('Links: internal links, anchors and contents list', [['check-links.js']],
-  'fix the link in the Markdown line shown (posts link to /posts/<slug>, Chinese text to /zh/posts/<slug>; anchors are the heading text, e.g. #处理流程)',
+  'fix the link in the Markdown line shown (link other posts as /posts/<slug> in both blocks: the build points Chinese pages at /zh/posts/<slug>; an anchor is the heading text, e.g. #处理流程)',
   {
-    pick: r => lines(r.out).filter(l => l.startsWith('error: ')).map(l => l.slice(7)),
+    failed: linksCrashed,
+    pick: r => lines(r.out).filter(l => l.startsWith('error: ') && !SECTION_PAIRING.test(l)).map(l => l.slice(7)),
     // "/posts/x (posts/x.html:120): broken link /nope (-> /nope)" -> "src/posts/x.md:42: broken link /nope (built page posts/x.html:120)"
     map: m => {
       const w = /^\S+ \(((?:zh\/)?posts\/([^/.]+)\.html):(\d+)\): (.*)$/.exec(m);
@@ -183,6 +193,24 @@ siteCheck('Links: internal links, anchors and contents list', [['check-links.js'
       const src = sourceLine(w[2], w[1], ref);
       const what = w[4].replace(/ \(-> [^)]*\)$/, '');
       return src ? `${src}: ${what} (built page ${w[1]}:${w[3]})` : `${w[1]}:${w[3]}: ${what}`;
+    },
+  });
+
+siteCheck('Sections: English and Chinese headings pair up (## with ##, ### with ###, in the same order)', [['check-links.js']],
+  'give both language blocks the same ## / ### headings in the same order (the language switch takes the reader to the same section); a section written in one language only goes in UNPAIRED_SECTIONS in scripts/toc.js',
+  {
+    failed: linksCrashed,
+    pick: r => lines(r.out).filter(l => l.startsWith('error: ') && SECTION_PAIRING.test(l)).map(l => l.slice(7)),
+    // "posts/x.html / zh/posts/x.html: sections do not line up: …; section 2 is h3 "A" in English, h2 "B" in Chinese. …"
+    // -> "src/posts/x.md:58: sections do not line up: … (English heading at src/posts/x.md:31)"
+    map: m => {
+      const w = /^posts\/([^/.]+)\.html \/ zh\/posts\/[^:]+: (.*)$/.exec(m);
+      if (!w) return m;
+      const h = /section \d+ is (?:h\d "(.*?)"|nothing) in English, (?:h\d "(.*?)"|nothing) in Chinese/.exec(w[2]) || [];
+      const en = h[1] && sourceLine(w[1], `posts/${w[1]}.html`, h[1]);
+      const zh = h[2] && sourceLine(w[1], `zh/posts/${w[1]}.html`, h[2]);
+      const first = zh || en || `src/posts/${w[1]}.md`;
+      return `${first}: ${w[2]}${zh && en ? ` (English heading at ${en})` : ''}`;
     },
   });
 
@@ -201,6 +229,11 @@ siteCheck('Alt text: every figure explained in its page\'s language', [['check-a
     pick: r => lines(r.err).map(l => l.trim()),
     map: m => { const w = /^(\S+?:\d+): (.*) \((src\/posts\/[^)]+?)\)$/.exec(m); return w ? `${w[3]}: ${w[2]} (built page ${w[1]})` : m; },
   });
+
+// Photos: a phone loads the srcset copy; the full-size file alone fails check-perf in npm run build and CI
+siteCheck('Page speed: photos have phone-sized copies, images within budget', [['check-perf.js']],
+  'a photo wider than 1600px or over 300 KB needs smaller copies of the same shape in srcset; on a Mac: sips --resampleWidth 1600 photo.jpg --out photo-1600.jpg && sips --resampleWidth 800 photo.jpg --out photo-800.jpg, then use the tag in 写一篇新文章.md (照片) and drop the full-size file',
+  { pick: r => lines(r.err).map(l => l.trim()).filter(l => !/^warning: /.test(l)) });
 
 siteCheck('Author name: the Chinese name is 世祺 everywhere', [['check-author-name.js']],
   'write 世祺 in the Markdown, template or script shown, rebuild, and commit the built files',
