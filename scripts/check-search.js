@@ -7,8 +7,19 @@
 //   - while the text file is loading, or if it fails, titles and summaries are still searched and a
 //     short note says so
 //   - axe (the BLOCKING rules of check-a11y.js) passes on the palette with text hits and with the note
+// BLO-51:
+//   - fixed queries find the posts readers expect, in both languages (QUERIES): Chinese words of 2 and
+//     4 characters, Chinese with English (Agent 架构, Agent架构, RAG), a Chinese phrase not in any post
+//     as a whole (智能体架构), English case, plurals, hyphens and words inside other words (rag is not
+//     "fragile"); every result is marked, links to the page's language, and results come in the order
+//     title → summary → text → other language
+//   - a query found only in the other language's titles/summaries shows that line, marked, last
+//   - no results: a hint in the page's language
+//   - on a phone (390px, touch): a tap opens the palette with the keyboard in the input, Cancel/取消 is
+//     a 44px button that closes it, letters typed while a Chinese input method composes are not
+//     searched, and with the keyboard up the result list ends above it and scrolls
 //
-//   node scripts/check-search.js
+//   node scripts/check-search.js [--only=queries,phone]   (CHECK_SEARCH_JS=file serves file as js/search.js)
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -34,6 +45,46 @@ const TEXT_ONLY = [
 ];
 const MIXED = ['/index.html', 'agent']; // hits in titles, summaries and text: checks the order
 
+// Fixed queries (BLO-51): [page, query, expectations]. Posts by slug. first: the first result;
+// top: [n, slugs] all within the first n; has: anywhere; not: absent; match: every result's data-match.
+const ZH = '/zh/index.html', EN = '/index.html';
+const QUERIES = [
+  [ZH, '智能体', { top: [3, ['onboard-agents-as-teammates', 'ai-agents-code-universal-tool', 'claude-code-fork-agent-subagents']] }],
+  [ZH, '上下文', { top: [2, ['agent-skill-vs-mcp-context-efficiency', 'the-context-protocol']] }],
+  [ZH, '数据分析', { first: 'claude-code-data-analysis-codebases-all-you-need' }],
+  [ZH, '知识图谱', { first: 'rag-architectures-overview' }],
+  [ZH, '出海', { first: 'tech-company-going-global-guide' }],
+  [ZH, 'Agent 架构', { first: 'agent-skill-vs-mcp-context-efficiency', has: ['rag-architectures-overview'] }],
+  [ZH, 'Agent架构', { first: 'agent-skill-vs-mcp-context-efficiency', has: ['rag-architectures-overview'] }],
+  [ZH, 'RAG', { first: 'rag-architectures-overview' }],
+  [ZH, 'rag 架构', { first: 'rag-architectures-overview' }],
+  [ZH, '分块 图谱', { first: 'rag-architectures-overview' }],
+  [ZH, '智能体架构', { has: ['onboard-agents-as-teammates'] }],
+  [ZH, 'Claude Code 技能', { first: 'claude-code-fork-agent-subagents' }],
+  [ZH, 'agents', { top: [3, ['let-agents-act-humans-decide', 'agent-skill-vs-mcp-context-efficiency']] }],
+  ['/zh/posts/the-living-kernel.html', '范式翻转', { first: 'end-of-human-bandwidth' }],
+  [ZH, 'context window', { has: ['claude-code-fork-agent-subagents'], match: 'other' }],
+  [EN, 'agent', { top: [5, ['onboard-agents-as-teammates', 'let-agents-act-humans-decide', 'claude-code-fork-agent-subagents', 'agent-skill-vs-mcp-context-efficiency', 'ai-agents-code-universal-tool']] }],
+  [EN, 'AGENTS', { top: [5, ['onboard-agents-as-teammates', 'let-agents-act-humans-decide', 'claude-code-fork-agent-subagents', 'agent-skill-vs-mcp-context-efficiency', 'ai-agents-code-universal-tool']] }],
+  [EN, 'sub-agents', { first: 'claude-code-fork-agent-subagents' }],
+  [EN, 'subagents', { first: 'claude-code-fork-agent-subagents' }],
+  [EN, 'sub agents', { first: 'claude-code-fork-agent-subagents' }],
+  [EN, 'multi agent', { has: ['onboard-agents-as-teammates', 'the-bootstrap-spiral', 'ralph-wiggum-loop-claude-code', 'rag-architectures-overview'] }],
+  [EN, 'rag', { first: 'rag-architectures-overview', not: ['end-of-human-bandwidth', 'the-bootstrap-spiral', 'web-scraping-infrastructure-complexity'] }],
+  [EN, 'kernels', { first: 'the-living-kernel' }],
+  [EN, 'proxies', { first: 'claude-code-zero-tokens-hang' }],
+  [EN, 'WebSocket StrictMode', { first: 'websocket-cold-start-react-strictmode' }],
+  [EN, 'scraping', { first: 'web-scraping-infrastructure-complexity' }],
+  [EN, 'claude code skills', { first: 'claude-code-fork-agent-subagents' }],
+  [EN, 'context window', { has: ['agent-skill-vs-mcp-context-efficiency', 'rag-architectures-overview'] }],
+  ['/posts/rag-architectures-overview.html', 'graph rag', { first: 'rag-architectures-overview' }],
+  [EN, '智能体', { has: ['onboard-agents-as-teammates'], match: 'other' }],
+];
+const EMPTY = { [ZH]: /^没有找到与「xyzzy」相关的内容试试.*[\u4e00-\u9fff]/, [EN]: /^No results for “xyzzy”Try [^\u4e00-\u9fff]*$/ };
+const RANK = { title: 0, summary: 1, text: 2, other: 3 };
+const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
+const run = part => !only.length || only.includes(part);
+
 const errors = [];
 const fail = msg => errors.push(msg);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -44,8 +95,11 @@ async function results(page) {
   return page.$$eval('#searchResults .search-result-item', els => els.map(a => ({
     href: a.getAttribute('href'), match: a.dataset.match || '',
     snippet: a.querySelector('.search-result-snippet')?.innerHTML || null,
+    marks: a.querySelectorAll('mark').length,
+    other: a.querySelector('.search-result-excerpt [lang]')?.innerHTML || null,
   })));
 }
+const slug = href => href.replace(/^\/(zh\/)?posts\//, '').replace(/\.html$/, '');
 
 async function query(page, q) {
   await page.$eval('#searchInput', el => { el.value = ''; });
@@ -88,12 +142,12 @@ async function main() {
     if (!hits(lang, q).length) fail(`test word "${q}" is not in any ${lang} post text`);
   }
 
-  const server = await serve(ROOT);
+  const server = await serve(ROOT, process.env.CHECK_SEARCH_JS ? { '/js/search.js': path.resolve(process.env.CHECK_SEARCH_JS) } : {});
   const base = `http://127.0.0.1:${server.address().port}`;
   const browser = await puppeteer.launch({ executablePath: chrome, args: ['--no-sandbox', '--disable-gpu'] });
   try {
     // 1. Text-only words, both languages; lazy loading; language of links and of the file
-    for (const [url, q, lang] of TEXT_ONLY) {
+    for (const [url, q, lang] of run('basic') ? TEXT_ONLY : []) {
       const page = await browser.newPage();
       const bodyRequests = [];
       page.on('request', r => { if (/search-body/.test(r.url())) bodyRequests.push(new URL(r.url()).pathname); });
@@ -120,14 +174,14 @@ async function main() {
     }
 
     // 2. Order: title hits, then summary hits, then text-only hits
-    {
+    if (run('basic')) {
       const page = await browser.newPage();
       await page.goto(base + MIXED[0], { waitUntil: 'networkidle0' });
       await openPalette(page);
       await querySettled(page, MIXED[1]);
       const got = await results(page);
-      const rank = { title: 0, summary: 1, text: 2 };
-      const order = got.map(r => rank[r.match]);
+      const order = got.filter(r => r.match !== 'other').map(r => RANK[r.match]);
+      if (got.some(r => r.match === 'other')) fail(`"${MIXED[1]}" is in English titles: no result should come only from the Chinese ones`);
       if (new Set(order).size < 3) fail(`"${MIXED[1]}" should hit titles, summaries and text (got ${[...new Set(got.map(r => r.match))].join(', ')})`);
       if (order.some((v, i) => i && v < order[i - 1])) fail(`"${MIXED[1]}": results not ordered title → summary → text: ${got.map(r => r.match).join(' ')}`);
       if (got.some(r => (r.match === 'text') !== (r.snippet !== null))) fail(`"${MIXED[1]}": only text-only hits should show a passage`);
@@ -135,7 +189,7 @@ async function main() {
     }
 
     // 3. Text file slow, then failing: titles and summaries still searched, with a note
-    for (const mode of ['slow', 'fail']) {
+    for (const mode of run('basic') ? ['slow', 'fail'] : []) {
       for (const [url, lang] of [['/index.html', 'en'], ['/zh/index.html', 'zh']]) {
         const page = await browser.newPage();
         await page.setRequestInterception(true);
@@ -170,6 +224,100 @@ async function main() {
         }
         await page.close();
       }
+    }
+
+    // 4. Fixed queries → expected posts, both languages (BLO-51)
+    const pages = {};
+    for (const [url, q, want] of run('queries') ? QUERIES : []) {
+      if (!pages[url]) {
+        pages[url] = await browser.newPage();
+        pages[url].on('pageerror', e => fail(`${url}: script error ${e.message}`));
+        await pages[url].goto(base + url, { waitUntil: 'networkidle0' });
+        await openPalette(pages[url]);
+      }
+      const page = pages[url];
+      await querySettled(page, q);
+      const got = await results(page);
+      const slugs = got.map(r => slug(r.href));
+      const label = `${url} "${q}"`;
+      const list = `got: ${slugs.slice(0, 6).join(', ') || 'none'}`;
+      if (want.first && slugs[0] !== want.first) fail(`${label}: first result should be ${want.first} (${list})`);
+      if (want.top) for (const x of want.top[1]) if (!slugs.slice(0, want.top[0]).includes(x)) fail(`${label}: ${x} should be in the first ${want.top[0]} (${list})`);
+      for (const x of want.has || []) if (!slugs.includes(x)) fail(`${label}: should find ${x} (${list})`);
+      for (const x of want.not || []) if (slugs.includes(x)) fail(`${label}: should not find ${x}, the word is only inside other words there`);
+      if (want.match && got.some(r => r.match !== want.match)) fail(`${label}: every result should be data-match="${want.match}" (got ${got.map(r => r.match).join(' ')})`);
+      if (want.match === 'other' && got.some(r => !r.other || !r.other.includes('<mark>'))) fail(`${label}: other-language hits should show the marked line they were found in`);
+      const zh = url.startsWith('/zh/');
+      for (const r of got) {
+        if (!r.href.startsWith(zh ? '/zh/' : '/') || (!zh && r.href.startsWith('/zh/'))) fail(`${label}: ${r.href} is not a ${zh ? 'Chinese' : 'English'} page`);
+        if (!r.marks) fail(`${label}: nothing marked in the result ${r.href}`);
+      }
+      const order = got.map(r => RANK[r.match]);
+      if (order.some((v, i) => v === undefined || (i && v < order[i - 1]))) fail(`${label}: results not ordered title → summary → text → other (${got.map(r => r.match).join(' ')})`);
+    }
+    for (const url of run('queries') ? [ZH, EN] : []) {
+      const page = pages[url];
+      await querySettled(page, 'xyzzy');
+      const empty = await page.$eval('#searchResults', el => el.querySelector('.search-empty')?.textContent.trim() || '');
+      if (!EMPTY[url].test(empty)) fail(`${url} "xyzzy": no-results hint missing or in the wrong language: "${empty}"`);
+      await axe(page, `${url} no results`);
+    }
+    for (const page of Object.values(pages)) await page.close();
+
+    // 5. Phones (BLO-51): tap to open, Cancel button, Chinese input method, keyboard up
+    for (const url of run('phone') ? [ZH, EN] : []) {
+      const zh = url === ZH;
+      const page = await browser.newPage();
+      page.on('pageerror', e => fail(`${url} (phone): script error ${e.message}`));
+      await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+      // A stand-in for the visual viewport, so the test can raise the on-screen keyboard
+      await page.evaluateOnNewDocument(() => {
+        const vv = Object.assign(new EventTarget(), { width: innerWidth, height: innerHeight, offsetTop: 0, offsetLeft: 0, pageTop: 0, scale: 1 });
+        Object.defineProperty(window, 'visualViewport', { get: () => vv, configurable: true });
+      });
+      await page.goto(base + url, { waitUntil: 'networkidle0' });
+      await page.tap('#searchBtn');
+      if (!(await page.$('#searchModal.active'))) { fail(`${url} (phone): tapping the search button did not open search`); await page.close(); continue; }
+      if (!(await page.evaluate(() => document.activeElement?.id === 'searchInput'))) fail(`${url} (phone): the search input is not focused after the tap`);
+      const close = await page.evaluate(() => {
+        const b = document.querySelector('#searchModal button.search-close');
+        if (!b) return { w: 0, h: 0, right: 0, text: '', kbd: '' };
+        const r = b.getBoundingClientRect(), k = b.querySelector('kbd');
+        return { w: r.width, h: r.height, right: r.right, text: b.innerText.trim(), kbd: k ? getComputedStyle(k).display : 'none' };
+      });
+      if (close.w < 44 || close.h < 44) fail(`${url} (phone): the close button is ${close.w}×${close.h}px, under 44px`);
+      if (close.right > 390) fail(`${url} (phone): the close button sticks out of the screen`);
+      if (close.text !== (zh ? '取消' : 'Cancel') || close.kbd !== 'none') fail(`${url} (phone): the close button should read ${zh ? '取消' : 'Cancel'} instead of the Esc key (got "${close.text}")`);
+      // A Chinese input method types pinyin first: no search (and no "no results") until the characters arrive
+      await page.$eval('#searchInput', el => {
+        el.dispatchEvent(new CompositionEvent('compositionstart'));
+        el.value = 'zhineng';
+        el.dispatchEvent(new InputEvent('input', { isComposing: true, inputType: 'insertCompositionText', data: 'zhineng' }));
+      });
+      await sleep(350);
+      if (await page.$('#searchResults .search-empty')) fail(`${url} (phone): searched the pinyin while the input method was still composing`);
+      await page.$eval('#searchInput', el => {
+        el.value = '智能体';
+        el.dispatchEvent(new CompositionEvent('compositionend', { data: '智能体' }));
+      });
+      await page.waitForFunction(() => !document.getElementById('searchStatus').textContent, { timeout: 5000 }).catch(() => {});
+      await sleep(350);
+      const found = (await results(page)).map(r => slug(r.href));
+      if (!found.includes('onboard-agents-as-teammates')) fail(`${url} (phone): 智能体 not searched after the input method finished (${found.slice(0, 3).join(', ') || 'none'})`);
+      // Keyboard up: 844 - 336 px visible. The list must end above the keyboard and scroll to its last result
+      await page.evaluate(() => { visualViewport.height = 508; visualViewport.dispatchEvent(new Event('resize')); });
+      await sleep(100);
+      const fit = await page.$eval('#searchResults', el => {
+        el.scrollTop = el.scrollHeight;
+        const items = el.querySelectorAll('.search-result-item');
+        return { bottom: el.getBoundingClientRect().bottom, last: items[items.length - 1]?.getBoundingClientRect().bottom || 0, n: items.length };
+      });
+      if (fit.n < 3) fail(`${url} (phone): too few results (${fit.n}) to test the keyboard`);
+      if (fit.bottom > 508 || fit.last > 508) fail(`${url} (phone): with the keyboard up the results end at ${Math.round(Math.max(fit.bottom, fit.last))}px, under the keyboard (visible: 508px)`);
+      await axe(page, `${url} (phone)`);
+      if (await page.$('#searchModal button.search-close')) await page.tap('#searchModal button.search-close');
+      if (await page.$('#searchModal.active')) fail(`${url} (phone): tapping ${close.text} did not close search`);
+      await page.close();
     }
   } finally {
     await browser.close();

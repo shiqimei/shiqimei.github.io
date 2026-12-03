@@ -15,6 +15,7 @@
 
   // DOM elements
   let modal, input, results, status;
+  let composing = false; // a Chinese/Japanese input method is composing in the search input
 
   // Initialize search
   function init() {
@@ -25,9 +26,13 @@
   // Chinese pages (under /zh/) get Chinese wording
   const zhPage = document.documentElement.lang.startsWith('zh');
   const text = zhPage
-    ? { dialog: '搜索', placeholder: '搜索…', input: '搜索文章、小记和项目', empty: '没有找到结果',
+    ? { dialog: '搜索', placeholder: '搜索…', input: '搜索文章、小记和项目', empty: '没有找到结果', close: '取消',
+        none: q => `没有找到与「${q}」相关的内容`, hint: '试试少输几个字、换个说法，或搜英文关键词，比如 Agent、RAG。',
+        other: '英文：',
         loading: '正文还在加载，暂时只搜标题和摘要', error: '正文暂时搜不到，只搜了标题和摘要' }
-    : { dialog: 'Search', placeholder: 'Search...', input: 'Search posts, gists and projects', empty: 'No results found',
+    : { dialog: 'Search', placeholder: 'Search...', input: 'Search posts, gists and projects', empty: 'No results found', close: 'Cancel',
+        none: q => `No results for “${q}”`, hint: 'Try fewer or shorter words, or a different spelling.',
+        other: 'Chinese: ',
         loading: 'Full text still loading: titles and summaries only for now', error: 'Full text unavailable: searched titles and summaries only' };
   const bodyLang = zhPage ? 'zh' : 'en';
 
@@ -42,8 +47,8 @@
               <circle cx="11" cy="11" r="8"></circle>
               <path d="M21 21l-4.35-4.35"></path>
             </svg>
-            <input type="search" class="search-input" id="searchInput" placeholder="${text.placeholder}" aria-label="${text.input}" autocomplete="off">
-            <kbd class="search-kbd" aria-hidden="true">ESC</kbd>
+            <input type="search" class="search-input" id="searchInput" placeholder="${text.placeholder}" aria-label="${text.input}" autocomplete="off" enterkeyhint="search">
+            <button type="button" class="search-close" id="searchClose"><kbd class="search-kbd" aria-hidden="true">ESC</kbd><span class="search-close-text">${text.close}</span></button>
           </div>
           <div class="search-status" id="searchStatus" role="status"></div>
           <div class="search-results" id="searchResults"></div>
@@ -139,8 +144,21 @@
     // Click backdrop to close
     modal.querySelector('.search-backdrop').addEventListener('click', closeModal);
 
-    // Search on input
-    input.addEventListener('input', debounce(search, 150));
+    // Search on input. While a Chinese/Japanese input method is still composing (pinyin letters
+    // on the way to 智能体), wait for the characters instead of searching the letters.
+    const later = debounce(search, 150);
+    input.addEventListener('input', e => { if (!e.isComposing) later(); });
+    input.addEventListener('compositionstart', () => { composing = true; });
+    input.addEventListener('compositionend', () => { composing = false; later(); });
+
+    // Close button (ESC key cap on desktop, 取消 / Cancel on touch screens)
+    modal.querySelector('#searchClose').addEventListener('click', closeModal);
+
+    // Phones: keep the palette inside the part of the screen the keyboard leaves visible
+    if (window.visualViewport) {
+      visualViewport.addEventListener('resize', fitViewport);
+      visualViewport.addEventListener('scroll', fitViewport);
+    }
 
     // Keyboard navigation
     input.addEventListener('keydown', handleNavigation);
@@ -167,17 +185,164 @@
     renderResults(searchIndex);
     setStatus('');
     document.body.style.overflow = 'hidden';
+    fitViewport();
   }
 
   // Close modal
   function closeModal() {
     modal.classList.remove('active');
     document.body.style.overflow = '';
+    modal.style.top = modal.style.height = '';
+    composing = false;
   }
 
-  // Search function: title hits first, then summary hits, then hits in the post text only
-  // (those show a short passage around the hit). Same date order within each group.
+  // The palette covers the visual viewport, which shrinks when the on-screen keyboard is up, so
+  // the result list ends above the keyboard and scrolls there (same size as before on desktop)
+  function fitViewport() {
+    const vv = window.visualViewport;
+    if (!vv || !modal.classList.contains('active')) return;
+    modal.style.top = vv.offsetTop + 'px';
+    modal.style.height = vv.height + 'px';
+  }
+
+  // ---- Matching (BLO-51) ----
+  // A query is split into terms at spaces and punctuation, and where Chinese meets Latin letters
+  // ("Agent架构" → agent, 架构). A post matches when every term is found in it.
+  //   - Latin terms match at the start of a word (rag finds RAG and GraphRAG, not "fragile"), with a
+  //     light plural/-ing/-ed trim (agents finds agent) and hyphens optional (subagents finds
+  //     Sub-Agents, multi agent finds multi-agent). One- and two-letter terms match whole words.
+  //   - Chinese has no spaces, so a Chinese run matches as a substring; a run of 3+ characters that
+  //     is not there as a whole still matches when every character is covered by one of its
+  //     two-character pieces that is (智能体架构 → 智能 能体 架构), ignoring 的/吗/呢/吧/啊.
+  // Rank: posts whose terms are all in the title (this page's language), then in title + summary,
+  // then in the post text, then those found only through the other language's title or summary.
+  // Within a group: more and denser hits first, then the index order (newest first).
+  const CJK = '぀-ヿ㐀-䶿一-鿿豈-﫿가-힯';
+  const CJK_RUNS = new RegExp(`[${CJK}]+|[^${CJK}]+`, 'g');
+  const IS_CJK = new RegExp(`^[${CJK}]`);
+  const SEP = /[\s,，、。;；:：!！?？"'“”‘’()（）[\]【】《》〈〉<>{}/\\|·~`*=^$@%&]+/;
+  const WORD = /[A-Za-z0-9À-ɏ]/;
+  const STOP = new Set(['a', 'an', 'the', 'of', 'to', 'in', 'on', 'for', 'and', 'or', 'is', 'are', 'with', 'how', 'what', 'why']);
+  const FILLER = '的吗呢吧啊';
+  const LEVELS = ['title', 'summary', 'text', 'other'];
+
+  function parseQuery(raw) {
+    const words = [];
+    for (const piece of raw.normalize('NFKC').split(SEP)) {
+      for (const run of piece.match(CJK_RUNS) || []) {
+        const w = IS_CJK.test(run) ? run : run.toLowerCase().replace(/^[-‐‑_.]+|[-‐‑_.]+$/g, '');
+        if (w && !words.includes(w)) words.push(w);
+      }
+    }
+    const kept = words.filter(w => !STOP.has(w));
+    return (kept.length ? kept : words).slice(0, 8).map(makeTerm);
+  }
+
+  // agents → agent, libraries → librar, scraping → scrap, connected → connect (matched as a prefix)
+  function trim(w) {
+    if (!/^[a-z]+$/.test(w.slice(-4))) return w;
+    if (w.length > 5 && /ies$/.test(w)) return w.slice(0, -3);
+    if (w.length > 4 && /(ches|shes|sses|xes)$/.test(w)) return w.slice(0, -2);
+    if (w.length > 3 && /[^siu]s$/.test(w)) return w.slice(0, -1);
+    if (w.length > 6 && /ing$/.test(w)) return w.slice(0, -3);
+    if (w.length > 5 && /ed$/.test(w)) return w.slice(0, -2);
+    return w;
+  }
+
+  function makeTerm(w) {
+    if (IS_CJK.test(w)) {
+      const grams = [];
+      if (w.length >= 3) for (let i = 0; i < w.length - 1; i++) grams.push(w.slice(i, i + 2));
+      return { cjk: true, text: w, re: new RegExp(escapeRegex(w), 'g'), grams };
+    }
+    const t = trim(w);
+    let src = '';
+    for (let i = 0; i < t.length; i++) {
+      const c = t[i];
+      if (/[-‐‑_]/.test(c)) { if (!src.endsWith('\\s]?')) src += '[-‐‑_\\s]?'; continue; }
+      if (i && /[a-z0-9]/.test(c) && /[a-z0-9]/.test(t[i - 1])) src += '[-‐‑]?';
+      src += escapeRegex(c);
+    }
+    return { cjk: false, text: w, re: new RegExp(src, 'gi'), grams: [], whole: t.length <= 2, wordStart: WORD.test(t[0]) };
+  }
+
+  // [start, end) of the hits of a pattern in str (at most max)
+  function scan(term, re, str, max) {
+    const out = [];
+    re.lastIndex = 0;
+    let m;
+    while (out.length < max && (m = re.exec(str))) {
+      const i = m.index, j = i + m[0].length;
+      if (j === i) { re.lastIndex = i + 1; continue; }
+      if (!term.cjk) {
+        const prev = str[i - 1] || ' ';
+        const start = !term.wordStart || !WORD.test(prev) || (/[a-z]/.test(prev) && /[A-Z]/.test(str[i]));
+        const end = !term.whole || !/[a-z0-9]/.test(str[j] || ' ');
+        if (!start || !end) { re.lastIndex = i + 1; continue; }
+      }
+      out.push([i, j]);
+    }
+    return out;
+  }
+
+  // Hits of a term in str: { hits, exact }. A Chinese run that is not there as a whole falls back
+  // to its two-character pieces, all close together (within a few characters of the run's length).
+  function find(term, str, max = 20) {
+    if (!str) return { hits: [], exact: true };
+    const hits = scan(term, term.re, str, max);
+    if (hits.length || !term.grams.length) return { hits, exact: true };
+    const reach = term.text.length + 8;
+    const anchors = [];
+    for (const g of term.grams) for (let i = str.indexOf(g), n = 0; i !== -1 && n < 30; i = str.indexOf(g, i + 1), n++) anchors.push(i);
+    anchors.sort((a, b) => a - b);
+    const seen = new Set();
+    let done = -1;
+    for (const p of anchors) {
+      if (p < done || seen.size >= max) continue;
+      const from = Math.max(0, p - reach), part = str.slice(from, p + reach);
+      const found = term.grams.map(g => part.includes(g));
+      if (![...term.text].every((c, i) => FILLER.includes(c) || found[i - 1] || found[i])) continue;
+      term.grams.forEach((g, i) => {
+        if (found[i]) for (let k = part.indexOf(g); k !== -1; k = part.indexOf(g, k + 1)) seen.add(from + k);
+      });
+      done = p + reach;
+    }
+    return { hits: [...seen].sort((a, b) => a - b).map(i => [i, i + 2]), exact: false };
+  }
+
+  // How a post matches the terms, or null. Fields: [text, level, weight]
+  function match(item, terms, phrase) {
+    const fields = [
+      [item.title, 0, 10], [item.excerpt, 1, 5], [bodies && bodies[item.key], 2, 1],
+      [item.otherTitle, 3, 4], [item.otherExcerpt, 3, 2],
+    ];
+    let level = 0, score = 0;
+    const levels = [];
+    for (const term of terms) {
+      let best = 4;
+      for (const [str, lv, weight] of fields) {
+        if (lv === 3 && best < 3) break; // the other language only counts when this one has nothing
+        const { hits, exact } = find(term, str);
+        if (!hits.length) continue;
+        best = Math.min(best, lv);
+        score += weight * (exact ? 1 : 0.5) * (lv === 2 ? 1 + Math.log2(hits.length) : 1);
+      }
+      if (best === 4) return null;
+      levels.push(best);
+      level = Math.max(level, best);
+    }
+    if (phrase) {
+      if (find(phrase, item.title, 1).hits.length) score += 12;
+      else if (find(phrase, item.excerpt, 1).hits.length) score += 8;
+      else if (find(phrase, bodies && bodies[item.key], 1).hits.length) score += 8;
+    }
+    return { level, score, levels };
+  }
+
+  // Search: see the rank above. Text hits show a short passage around a word found only in the
+  // text; hits through the other language show that language's title or summary.
   function search() {
+    if (composing) return; // also when the index or text arrives mid-composition
     const query = input.value.trim();
 
     if (!query) {
@@ -186,16 +351,28 @@
       return;
     }
 
-    const q = query.toLowerCase();
-    const has = s => s.toLowerCase().includes(q);
-    const groups = [[], [], []];
-    for (const item of searchIndex) {
-      if (has(item.title) || has(item.otherTitle)) groups[0].push({ item, match: 'title' });
-      else if (has(item.excerpt) || has(item.otherExcerpt)) groups[1].push({ item, match: 'summary' });
-      else if (bodies && bodies[item.key] && has(bodies[item.key])) groups[2].push({ item, match: 'text', snippet: snippet(bodies[item.key], query) });
-    }
+    const terms = parseQuery(query);
+    // Several Latin words: also look for them side by side ("multi agent" → multi-agent)
+    const phrase = terms.length > 1 && terms.every(t => !t.cjk) ? makeTerm(terms.map(t => t.text).join('-')) : null;
+    const found = [];
+    searchIndex.forEach((item, order) => {
+      const m = terms.length && match(item, terms, phrase);
+      if (m) found.push({ item, order, ...m });
+    });
+    found.sort((a, b) => a.level - b.level || b.score - a.score || a.order - b.order);
 
-    renderResults(groups.flat(), query);
+    renderResults(found.map(f => {
+      const entry = { item: f.item, match: LEVELS[f.level], terms };
+      if (f.level === 2) {
+        const body = bodies[f.item.key];
+        const k = Math.max(0, f.levels.indexOf(2));
+        const hit = (phrase && find(phrase, body, 1).hits[0]) || find(terms[k], body, 1).hits[0];
+        if (hit) entry.snippet = snippet(body, hit);
+      } else if (f.level === 3) {
+        entry.other = terms.some(t => find(t, f.item.otherTitle, 1).hits.length) ? f.item.otherTitle : f.item.otherExcerpt;
+      }
+      return entry;
+    }), query);
     setStatus(bodyState === 'loading' || bodyState === 'idle' ? text.loading : bodyState === 'error' ? text.error : '');
   }
 
@@ -203,22 +380,20 @@
     if (status.textContent !== message) status.textContent = message;
   }
 
-  // A short passage of `body` around the first hit of `query`, cut at word boundaries in English
-  function snippet(body, query) {
-    const m = new RegExp(escapeRegex(query), 'i').exec(body);
-    if (!m) return '';
+  // A short passage of `body` around the hit [i, j), cut at word boundaries in English
+  function snippet(body, [i, j]) {
     const before = zhPage ? 24 : 50;
     const after = zhPage ? 56 : 110;
-    let start = Math.max(0, m.index - before);
-    let end = Math.min(body.length, m.index + m[0].length + after);
+    let start = Math.max(0, i - before);
+    let end = Math.min(body.length, j + after);
     if (!zhPage) {
       if (start > 0) {
         const space = body.indexOf(' ', start);
-        if (space !== -1 && space < m.index) start = space + 1;
+        if (space !== -1 && space < i) start = space + 1;
       }
       if (end < body.length) {
         const space = body.lastIndexOf(' ', end);
-        if (space > m.index + m[0].length) end = space;
+        if (space > j) end = space;
       }
     }
     return (start > 0 ? '…' : '') + body.slice(start, end) + (end < body.length ? '…' : '');
@@ -228,18 +403,24 @@
   function renderResults(items, query = '') {
     if (items.length === 0) {
       // Nothing yet while the index is still on its way (it is redrawn when it arrives)
-      results.innerHTML = indexState === 'loading' ? '' : `<div class="search-empty">${text.empty}</div>`;
+      results.innerHTML = indexState === 'loading' ? ''
+        : query ? `<div class="search-empty"><p>${escapeHtml(text.none(query))}</p><p class="search-empty-hint">${text.hint}</p></div>`
+        : `<div class="search-empty">${text.empty}</div>`;
       return;
     }
 
+    const otherLang = zhPage ? 'en' : 'zh-CN';
     results.innerHTML = items.map((entry, index) => {
       const item = entry.item || entry;
+      const terms = entry.terms || [];
       const below = entry.snippet
-        ? `<div class="search-result-snippet">${highlight(entry.snippet, query)}</div>`
-        : `<div class="search-result-excerpt">${highlight(item.excerpt, query)}</div>`;
+        ? `<div class="search-result-snippet">${highlight(entry.snippet, terms)}</div>`
+        : entry.other
+          ? `<div class="search-result-excerpt">${text.other}<span lang="${otherLang}">${highlight(entry.other, terms)}</span></div>`
+          : `<div class="search-result-excerpt">${highlight(item.excerpt, terms)}</div>`;
       return `
       <a href="${escapeHtml(item.url)}" class="search-result-item${index === 0 ? ' active' : ''}"${entry.match ? ` data-match="${entry.match}"` : ''}>
-        <div class="search-result-title">${highlight(item.title, query)}</div>
+        <div class="search-result-title">${highlight(item.title, terms)}</div>
         ${below}
         ${item.date ? `<div class="search-result-date">${escapeHtml(item.date)}</div>` : ''}
       </a>
@@ -247,12 +428,18 @@
     }).join('');
   }
 
-  // Highlight matching text (text is escaped; only <mark> is added)
-  function highlight(text, query) {
-    if (!query) return escapeHtml(text);
-    return text.split(new RegExp(`(${escapeRegex(query)})`, 'gi'))
-      .map((part, i) => (i % 2 ? `<mark>${escapeHtml(part)}</mark>` : escapeHtml(part)))
-      .join('');
+  // Mark every hit of the terms (text is escaped; only <mark> is added)
+  function highlight(str, terms) {
+    str = String(str || '');
+    const hits = terms.flatMap(t => find(t, str, 50).hits).sort((a, b) => a[0] - b[0]);
+    let html = '', at = 0;
+    for (const [i, j] of hits) {
+      if (j <= at) continue;
+      const from = Math.max(i, at);
+      html += escapeHtml(str.slice(at, from)) + `<mark>${escapeHtml(str.slice(from, j))}</mark>`;
+      at = j;
+    }
+    return (html + escapeHtml(str.slice(at))).replace(/<\/mark><mark>/g, '');
   }
 
   function escapeHtml(str) {

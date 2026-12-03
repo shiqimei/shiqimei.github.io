@@ -51,6 +51,9 @@ jobs:
       # Screen readers and WCAG AA text contrast: axe-core on every page, English and /zh/, and the old ?lang= links land on the right page (fails only on rules already fixed; see scripts/check-a11y.js)
       - run: npm run check-a11y
       # Search palette: post text in both languages is found, loads only when the palette opens, title > summary > text order, works without the text file (BLO-22)
+      # BLO-51: fixed Chinese and English queries find the expected posts (words split at spaces and between Chinese and English,
+      # Chinese pieces, word starts, plurals, hyphens), hits marked, own language first, no-results hint; on a 390px phone a tap
+      # opens it, 取消/Cancel closes it, pinyin is not searched mid-composition, results stay above the keyboard
       - run: npm run check-search
       # Home page topic filter: every topic's address shows exactly its posts, clicks / Back / Forward work, all posts show without JS (BLO-29)
       - run: npm run check-topics
