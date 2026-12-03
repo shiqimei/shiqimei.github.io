@@ -379,6 +379,43 @@
   --radius: 18px;
 }
 
+/* Chinese pages (BLO-31): the Latin fonts first in the stacks also have — “ ” …, so in Chinese text a —— was
+   two short Latin dashes with a gap and quotes were narrow Latin ones. These faces send only those characters
+   to a Chinese font already on the device (local() only: nothing is downloaded), the serif one in a Song face
+   where there is one, like the Chinese body text. Used only by the :lang(zh) stacks below. */
+@font-face {
+  font-family: "ZH Punct Serif";
+  font-weight: 100 500;
+  font-display: swap;
+  src: local("STSongti-SC-Regular"), local("Songti SC Regular"), local("NotoSerifCJKsc-Regular"), local("Noto Serif CJK SC"), local("SourceHanSerifSC-Regular"), local("Source Han Serif SC"), local("PingFangSC-Regular"), local("PingFang SC Regular"), local("NotoSansCJKsc-Regular"), local("Noto Sans CJK SC"), local("MicrosoftYaHei"), local("Microsoft YaHei");
+  unicode-range: U+2014, U+201C-201D, U+2026;
+}
+@font-face {
+  font-family: "ZH Punct Serif";
+  font-weight: 501 900;
+  font-display: swap;
+  src: local("STSongti-SC-Bold"), local("Songti SC Bold"), local("NotoSerifCJKsc-Bold"), local("Noto Serif CJK SC Bold"), local("SourceHanSerifSC-Bold"), local("Source Han Serif SC Bold"), local("PingFangSC-Semibold"), local("PingFang SC Semibold"), local("NotoSansCJKsc-Bold"), local("Noto Sans CJK SC Bold"), local("MicrosoftYaHei-Bold"), local("Microsoft YaHei Bold");
+  unicode-range: U+2014, U+201C-201D, U+2026;
+}
+@font-face {
+  font-family: "ZH Punct Sans";
+  font-weight: 100 500;
+  font-display: swap;
+  src: local("PingFangSC-Regular"), local("PingFang SC Regular"), local("NotoSansCJKsc-Regular"), local("Noto Sans CJK SC"), local("SourceHanSansSC-Regular"), local("Source Han Sans SC"), local("MicrosoftYaHei"), local("Microsoft YaHei");
+  unicode-range: U+2014, U+201C-201D, U+2026;
+}
+@font-face {
+  font-family: "ZH Punct Sans";
+  font-weight: 501 900;
+  font-display: swap;
+  src: local("PingFangSC-Semibold"), local("PingFang SC Semibold"), local("NotoSansCJKsc-Bold"), local("Noto Sans CJK SC Bold"), local("SourceHanSansSC-Bold"), local("Source Han Sans SC Bold"), local("MicrosoftYaHei-Bold"), local("Microsoft YaHei Bold");
+  unicode-range: U+2014, U+201C-201D, U+2026;
+}
+:root:lang(zh) {
+  --serif: "ZH Punct Serif", "Source Serif 4", "Iowan Old Style", "Charter", Georgia, "Noto Serif SC", "Source Han Serif SC", "Songti SC", serif;
+  --sans: "ZH Punct Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 html {
@@ -762,6 +799,17 @@ html[data-lang="en"] .lang-en, html[data-lang="zh"] .lang-zh { display: block; }
 }
 
 .post-content .lang-zh { font-size: 1.03em; line-height: 1.85; }
+
+/* Chinese pages (/zh/, <html lang="zh-CN">): reading typography (BLO-31). Every rule is scoped to :lang(zh),
+   so English pages are unchanged. Chinese has no italic (browsers slant the glyphs), no negative tracking,
+   a thin space where Chinese meets Latin letters or digits (text-autospace adds it only where the text has none),
+   an opening bracket or quote at the start of a line set flush (no half-blank indent),
+   and no paragraph ending on one lone character. Code keeps exact spacing. */
+:root:lang(zh) { text-autospace: normal; text-spacing-trim: trim-start; }
+:root:lang(zh) code, :root:lang(zh) pre, :root:lang(zh) kbd { text-autospace: no-autospace; text-spacing-trim: space-all; }
+:root:lang(zh) .post-content p, :root:lang(zh) .post-content li { text-wrap: pretty; }
+:root:lang(zh) .post-content em, :root:lang(zh) .post-content blockquote { font-style: normal; }
+:root:lang(zh) .post-title, :root:lang(zh) .hero-title, :root:lang(zh) .post-card-title { letter-spacing: 0; }
 
 .post-content h2 {
   font-family: var(--serif);
