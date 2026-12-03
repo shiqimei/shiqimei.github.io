@@ -21,6 +21,12 @@
 //       moves; axe finds no contrast or name problem in light and in dark
 //   5b. the new deploy's home (changed hero) shows at once online, not the saved one
 //
+//   0. data (BLO-69), each in a fresh browser on a server that caches like GitHub Pages (ETag, max-age=600): a phone
+//      saving data (navigator.connection.saveData, then a 2g connection) opens the home page: the worker fetches
+//      nothing in the background, yet keeps that home page; then a post, which opens without a network, styled.
+//      On a normal network the worker registers only after load, saves what it saved before (the shell, both homes)
+//      and takes the files the page had just loaded from the browser's HTTP cache, not the network.
+//
 //   node scripts/check-offline.js [--static-only]
 //
 // CHECK_OFFLINE_FILES='{"/site/path":"file"}' serves those files in place of the built ones (scripts/tests/
@@ -34,7 +40,7 @@ import { fileURLToPath } from 'url';
 import { sitePages } from './security.js';
 import { POST_CSS, postCss } from './home-css.js';
 import { createRequire } from 'module';
-import { HOME_SAVED_TAG, OFFLINE_PAGE, PAGES_CACHE, REGISTER_TAG, SAVED_TEXT, assetFiles, hashOf, isHome, serviceWorkerSource, wantsRegistration } from './offline.js';
+import { HOME_SAVED_TAG, OFFLINE_PAGE, PAGES_CACHE, REGISTER_TAG, SAVE_DATA_CACHE, SAVED_TEXT, assetFiles, hashOf, isHome, serviceWorkerSource, wantsRegistration } from './offline.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -235,9 +241,100 @@ async function axeHome(tab, h, label) {
   return out.length === 0;
 }
 
+// A server that caches like GitHub Pages (Cache-Control max-age=600, ETag, 304 on a match) and writes down every
+// request with its Sec-Fetch-Dest: the worker's own fetches are "empty", the worker script "serviceworker"
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml',
+  '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2', '.json': 'application/json' };
+function cachingServer() {
+  const log = [];
+  const srv = http.createServer((req, res) => {
+    const p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    let file = files[p] || path.join(ROOT, p);
+    if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
+    else if (!fs.existsSync(file) && fs.existsSync(`${file}.html`)) file += '.html';
+    if (!file.startsWith(ROOT) && !files[p] || !fs.existsSync(file)) { res.writeHead(404); return res.end(); }
+    const body = fs.readFileSync(file), etag = `"${hashOf(body)}"`, same = req.headers['if-none-match'] === etag;
+    log.push({ at: Date.now(), path: p, dest: req.headers['sec-fetch-dest'] || '', status: same ? 304 : 200 });
+    res.writeHead(same ? 304 : 200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'max-age=600', ETag: etag });
+    res.end(same ? undefined : body);
+  });
+  return new Promise(r => srv.listen(0, '127.0.0.1', () => r({ srv, log, base: `http://127.0.0.1:${srv.address().port}` })));
+}
+
+// What the page and the worker have saved: cache name -> site paths (with ?v=)
+const savedKeys = () => (async () => {
+  const out = {};
+  for (const n of await caches.keys()) out[n] = (await (await caches.open(n)).keys()).map(r => { const u = new URL(r.url); return u.pathname + u.search; });
+  return out;
+})();
+
+// 0. data (BLO-69): what the worker downloads in the background on a first visit
+async function dataCheck(mode) {
+  const { srv, log, base: at } = await cachingServer();
+  const ctx = await browser.createBrowserContext();
+  const label = `${mode.name}, first visit`;
+  try {
+    const tab = await ctx.newPage();
+    await tab.emulate({ viewport: PHONE, userAgent: (await browser.userAgent()).replace('Headless', '') + ' Mobile' });
+    if (mode.connection) {
+      await tab.evaluateOnNewDocument(c => {
+        const conn = { ...c, downlink: 0.3, rtt: 1200, addEventListener() {}, removeEventListener() {} };
+        Object.defineProperty(Navigator.prototype, 'connection', { get: () => conn, configurable: true });
+      }, mode.connection);
+    }
+    await tab.goto(`${at}/`, { waitUntil: 'load' });
+    const loaded = await tab.evaluate(() => ({ at: performance.timeOrigin + performance.getEntriesByType('navigation')[0].loadEventStart,
+      files: ['/', ...performance.getEntriesByType('resource').map(e => new URL(e.name).pathname)] }));
+    if (!await untilTrue(tab, () => !!navigator.serviceWorker?.controller, null, 15000)) { fail('/', `${label}: no service worker took control within 15 s`); return; }
+    // the home page saved (keep() done), then quiet: no request for 1.5 s
+    if (!await untilTrue(tab, cacheName => caches.match(location.origin + '/', { cacheName }).then(Boolean), PAGES_CACHE, 10000)) fail('/', `${label}: the home page was not saved`);
+    for (let n = -1; n !== log.length;) { n = log.length; await wait(1500); }
+    const worker = log.filter(e => e.dest === 'empty');
+    const script = log.find(e => e.dest === 'serviceworker');
+    const keys = await tab.evaluate(savedKeys);
+    const assets = (keys['blog-assets-v1'] || []).map(k => k.replace(/\?.*/, ''));
+    const sheet = loaded.files.find(f => /^\/css\/[a-z-]+\.css$/.test(f));
+    if (!assets.includes(sheet)) fail('/', `${label}: the home page's stylesheet ${sheet} was not kept (saved: ${assets.join(', ') || 'nothing'})`);
+    if (script && script.at < loaded.at) fail('/', `${label}: the worker was registered before the load event`);
+    const shown = list => list.slice(0, 6).map(e => `${e.path}${e.status === 304 ? ' (304)' : ''}`).join(', ') + (list.length > 6 ? ` (+${list.length - 6})` : '');
+    if (mode.light) {
+      if (worker.length) fail('/', `${label}: the worker downloaded ${worker.length} file(s) in the background: ${shown(worker)}`);
+      if (!keys[SAVE_DATA_CACHE]) fail('/', `${label}: the page left no ${SAVE_DATA_CACHE} mark for the worker`);
+      if (!worker.length) console.log(`  ✓ ${mode.name}: home page kept with its stylesheet; no download in the background`);
+      if (mode.post) {
+        // a post read while saving data is kept and opens without a network
+        await tab.goto(at + READ[0].url, { waitUntil: 'load' });
+        const kept = await untilTrue(tab, cacheName => caches.match(location.origin + location.pathname, { cacheName }).then(Boolean), PAGES_CACHE, 10000);
+        await wait(1000);
+        await new Promise(r => { srv.closeAllConnections(); srv.close(() => r()); });
+        let now = null;
+        try { await tab.goto(at + READ[0].url, { waitUntil: 'load', timeout: 20000 }); now = await tab.evaluate(look); } catch {}
+        if (!kept || !now || now.offline || now.text < 500 || !now.styled) fail(READ[0].url, `${label}: the post read while saving data does not open without a network${now ? ` (${now.offline ? 'offline page' : `${now.text} characters, ${now.styled ? 'styled' : 'no stylesheet'}`})` : ''}`);
+        else console.log(`  ✓ ${mode.name}: ${READ[0].url} read while saving data opens without a network, styled`);
+      }
+    } else {
+      const again = worker.filter(e => loaded.files.includes(e.path));
+      if (again.length) fail('/', `${label}: the worker fetched again what the page had just loaded (not from the HTTP cache): ${shown(again)}`);
+      if (keys[SAVE_DATA_CACHE]) fail('/', `${label}: a ${SAVE_DATA_CACHE} mark without Save-Data`);
+      const missing = ['/zh/', '/offline.html', '/css/style.css'].filter(f => !(keys[PAGES_CACHE] || []).some(k => k === f) && !assets.includes(f));
+      if (missing.length) fail('/', `${label}: the worker did not save ${missing.join(', ')} in the background`);
+      console.log(`  ✓ ${mode.name}: registered after load; ${worker.length} background download(s), none of the ${loaded.files.length} files the page loaded`);
+    }
+  } finally {
+    await ctx.close();
+    await new Promise(r => { srv.closeAllConnections(); srv.close(() => r()); });
+  }
+}
+
 const seen = {};
 const homeSeen = {};
 try {
+  for (const mode of [
+    { name: 'Save-Data', light: true, post: true, connection: { saveData: true, effectiveType: '4g' } },
+    { name: '2g', light: true, connection: { saveData: false, effectiveType: '2g' } },
+    { name: 'normal network' },
+  ]) await dataCheck(mode);
+
   // 1. read two posts online
   const tab = await browser.newPage();
   for (const p of READ) {

@@ -4,7 +4,7 @@
 //   - registerOnPages(root): every served page but offline.html and the redirect stubs gets SW_REGISTER, a small
 //     inline script that registers /sw.js after the load event (so it costs the first screen nothing), then sends the
 //     worker the page's address and the files it loaded and loads the page's lazy figures, so the whole post is saved.
-//     Not on a dev preview (npm run dev sets window.__blogDev) or when the reader asked to save data.
+//     Not on a dev preview (npm run dev sets window.__blogDev). A reader saving data gets no background downloads (BLO-69).
 //   - writeServiceWorker(root): /sw.js from templates/sw.js with the MANIFEST of every site file (css, js, fonts,
 //     images; not share or feed images) and its hash, and the SHELL it caches when installed. Run after the pages are
 //     final; the output only depends on the files, so a rebuild gives the same sw.js.
@@ -17,11 +17,21 @@ import { sitePages } from './security.js';
 export const OFFLINE_PAGE = 'offline.html';
 export const PAGES_CACHE = 'blog-pages-v1';
 
+// Saving data (BLO-69): navigator.connection.saveData, or a 2g / slow-2g connection (Chrome, Edge and Samsung Internet
+// tell; Safari and Firefox do not, so there the page acts as on a normal network). Then the page leaves an empty
+// SAVE_DATA_CACHE as a mark for the worker (which installs before the page can tell it anything), says so with its
+// files, and does not load its lazy figures ahead; the worker downloads nothing in the background. Otherwise the mark
+// goes and the worker is registered when the browser is idle after load (requestIdleCallback, at most 3 s later;
+// Safari has none: 1 s after load).
+export const SAVE_DATA_CACHE = 'blog-save-data';
 export const SW_REGISTER = "(function(){var w=navigator.serviceWorker;if(!w)return;addEventListener('load',function(){if(window.__blogDev)return;"
-  + "w.register('/sw.js',{updateViaCache:'none'}).then(function(){return w.ready}).then(function(){"
-  + "function keep(){var c=navigator.connection;w.controller.postMessage({type:'keep',page:location.href,files:performance.getEntriesByType('resource').map(function(e){return e.name})});"
-  + "if(c&&c.saveData)return;Array.prototype.forEach.call(document.querySelectorAll('img[loading=lazy]'),function(i){if(i.getClientRects().length)i.loading='eager'})}"
-  + "if(w.controller)keep();else w.addEventListener('controllerchange',keep,{once:true})}).catch(function(){})})})();";
+  + "var c=navigator.connection,light=!!(c&&(c.saveData||/2g$/.test(c.effectiveType||''))),k=window.caches;"
+  + `function go(){(k?(light?k.open('${SAVE_DATA_CACHE}'):k.delete('${SAVE_DATA_CACHE}')).catch(function(){}):Promise.resolve()).then(function(){`
+  + "return w.register('/sw.js',{updateViaCache:'none'})}).then(function(){return w.ready}).then(function(){"
+  + "function keep(){w.controller.postMessage({type:'keep',page:location.href,light:light,files:performance.getEntriesByType('resource').map(function(e){return e.name})});"
+  + "if(light)return;Array.prototype.forEach.call(document.querySelectorAll('img[loading=lazy]'),function(i){if(i.getClientRects().length)i.loading='eager'})}"
+  + "if(w.controller)keep();else w.addEventListener('controllerchange',keep,{once:true})}).catch(function(){})}"
+  + "if(window.requestIdleCallback)requestIdleCallback(go,{timeout:3000});else setTimeout(go,1000)})})();";
 export const REGISTER_TAG = `<script>${SW_REGISTER}</script>`;
 
 // Home pages (BLO-67): after load, each post card whose page is saved on this device gets a small "Saved" / "已存"

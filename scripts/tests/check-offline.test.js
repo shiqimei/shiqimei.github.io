@@ -10,7 +10,7 @@ import path from 'path';
 import { spawn } from 'child_process';
 import { fileURLToPath } from 'url';
 import { findChrome } from '../browser.js';
-import { HOME_SAVED, HOME_SAVED_TAG, REGISTER_TAG, isHome, serviceWorkerSource, withRegistration, wantsRegistration } from '../offline.js';
+import { HOME_SAVED, HOME_SAVED_TAG, REGISTER_TAG, SW_REGISTER, isHome, serviceWorkerSource, withRegistration, wantsRegistration } from '../offline.js';
 import { secureHtml } from '../security.js';
 
 const SCRIPTS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -67,6 +67,8 @@ test('the registration goes before </body> once, on pages and not on the offline
   assert.match(REGISTER_TAG, /addEventListener\('load'/);
   assert.match(REGISTER_TAG, /__blogDev/);
   assert.match(REGISTER_TAG, /updateViaCache:'none'/);
+  // when the browser is idle after load, or a second later where there is no requestIdleCallback (Safari) (BLO-69)
+  assert.match(REGISTER_TAG, /requestIdleCallback\(go,\{timeout:3000\}\);else setTimeout\(go,1000\)/);
   // the two home pages (BLO-67) also get the saved-posts script, once, before the registration
   assert.ok(isHome('index.html') && isHome('zh/index.html') && !isHome('zh/about.html') && !isHome('posts/index.html'));
   const home = withRegistration(withRegistration(html, [HOME_SAVED_TAG, REGISTER_TAG]), [HOME_SAVED_TAG, REGISTER_TAG]);
@@ -89,6 +91,10 @@ test('the committed site reads offline', { skip }, async () => {
   assert.match(out, /✓ online home \/: /);
   assert.match(out, /✓ offline home \/zh\/: saved copy/);
   assert.match(out, /✓ new deploy: the home page shows the new one/);
+  assert.match(out, /✓ Save-Data: home page kept with its stylesheet; no download in the background/);
+  assert.match(out, /✓ Save-Data: \/posts\/rag-architectures-overview read while saving data opens without a network/);
+  assert.match(out, /✓ 2g: home page kept/);
+  assert.match(out, /✓ normal network: registered after load; \d+ background download\(s\), none of the/);
 });
 
 test('posts without the registration fail', { skip }, async () => {
@@ -159,4 +165,42 @@ test('a worker whose saved copy does not say so fails: the posts not saved are n
   assert.equal(code, 1, out);
   assert.match(out, /offline home: not marked as the saved copy/);
   assert.match(out, /offline home: no <html data-net="off">/);
+});
+
+// Data (BLO-69): no background download for a reader saving data; the HTTP cache before the network
+const LIGHT = "light=!!(c&&(c.saveData||/2g$/.test(c.effectiveType||'')))";
+const pagesWith = (from, to) => {
+  assert.ok(SW_REGISTER.includes(LIGHT), 'the registration has no Save-Data test');
+  return homes(h => h.replace(SW_REGISTER, SW_REGISTER.replace(from, to)));
+};
+
+test('pages that ignore Save-Data and 2g fail: the worker downloads in the background', { skip }, async () => {
+  const { code, out } = await check(pagesWith(LIGHT, 'light=false'));
+  assert.equal(code, 1, out);
+  assert.match(out, /Save-Data, first visit: the worker downloaded \d+ file/);
+  assert.match(out, /2g, first visit: the worker downloaded \d+ file/);
+  assert.match(out, /left no blog-save-data mark/);
+});
+
+test('pages that only look at Save-Data fail on 2g', { skip }, async () => {
+  const { code, out } = await check(pagesWith(LIGHT, 'light=!!(c&&c.saveData)'));
+  assert.equal(code, 1, out);
+  assert.match(out, /2g, first visit: the worker downloaded \d+ file/);
+  assert.doesNotMatch(out, /Save-Data, first visit: the worker downloaded/);
+});
+
+test('a worker that ignores the Save-Data mark fails', { skip }, async () => {
+  const sw = read('sw.js');
+  const broken = sw.replace('async function savingData() {\n', 'async function savingData() {\n  return false;\n').replace('d.light === true', 'false');
+  assert.equal(broken.split('return false;\n').length > sw.split('return false;\n').length && !broken.includes('d.light === true'), true, 'sw.js has no savingData() / light flag');
+  const { code, out } = await check({ '/sw.js': write('sw.js', broken) });
+  assert.equal(code, 1, out);
+  assert.match(out, /Save-Data, first visit: the worker downloaded \d+ file/);
+  assert.match(out, /2g, first visit: the worker downloaded \d+ file/);
+});
+
+test('a worker that fetches again what the page just loaded fails', { skip }, async () => {
+  const { code, out } = await check(swWith("try { return await fetch(path, { cache: 'only-if-cached', mode: 'same-origin' }); } catch { return null; }", 'return null;'));
+  assert.equal(code, 1, out);
+  assert.match(out, /normal network, first visit: the worker fetched again what the page had just loaded \(not from the HTTP cache\): .*\/css\/home\.css/);
 });

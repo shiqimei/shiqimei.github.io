@@ -16,9 +16,15 @@
 // - Site files are always fetched with cache: 'no-cache' (revalidated): the HTTP cache may still hold the version
 //   before a deploy, which a worker that is just being replaced would otherwise save again under its old hash.
 // - Everything else (feeds, sitemap, share images, search data, video, other sites) is left to the browser.
+// - Data (BLO-69): a file the page has just loaded is taken from the browser's HTTP cache (no request) when its bytes
+//   are this build's version; only then from the network. A reader who saves data (Save-Data, or a 2g connection;
+//   the page leaves the SAVE_DATA cache as a mark, since a worker installs before it can be told) gets no
+//   download in the background: the worker keeps only what the pages they read loaded, the shell and the other
+//   home page are not fetched, and a failed install is not tried again for them.
 'use strict';
 const ASSETS = 'blog-assets-v1';
 const PAGES = 'blog-pages-v1';
+const SAVE_DATA = 'blog-save-data';
 const MANIFEST = {{MANIFEST}};
 const SHELL = {{SHELL}};
 const HOMES = ['/', '/zh/'];
@@ -43,6 +49,34 @@ async function hashOf(res) {
 async function trim(cache, limit, keep) {
   const keys = (await cache.keys()).filter(k => !keep(k.url));
   for (const k of keys.slice(0, Math.max(0, keys.length - limit))) await cache.delete(k);
+}
+
+// The reader saves data: the page's mark, or what this worker itself sees of the connection
+async function savingData() {
+  const c = self.navigator.connection;
+  if (c && (c.saveData || /2g$/.test(c.effectiveType || ''))) return true;
+  try { return await caches.has(SAVE_DATA); } catch { return false; }
+}
+
+// For keep(), which runs in the worker that controls the page: a newer worker is installing or has taken over, so
+// this one must not save its (older) versions from the HTTP cache any more (the new one has dropped them)
+const superseded = () => {
+  const r = self.registration, me = self.serviceWorker;
+  return me ? [r.installing, r.waiting, r.active].some(w => w && w !== me) : !!(r.installing || r.waiting);
+};
+
+// The copy the browser already has (the page just loaded it): no request. Stale copies are fine, saveAsset checks
+// the bytes against this build's hash anyway.
+async function fromHttpCache(path) {
+  try { return await fetch(path, { cache: 'only-if-cached', mode: 'same-origin' }); } catch { return null; }
+}
+
+// Save a site file: the browser's copy if it is this version, else (unless the reader saves data) the network's
+async function store(path, light, fromPage = false) {
+  const hit = await fromHttpCache(path);
+  if (hit && !(fromPage && superseded()) && await saveAsset(path, hit)) return true;
+  if (light) return false;
+  return saveAsset(path, await fetch(path, { cache: 'no-cache' }));
 }
 
 const shellKeys = new Set(SHELL.map(p => new URL(assetKey(p), location.href).href));
@@ -71,17 +105,30 @@ async function prune() {
   }
 }
 
+// The shell files not saved yet, and both home pages (again on install, so a deploy's new homes are kept; only if
+// missing when `topUp`). All of the shell or nothing: a failed install is tried again on the next visit. `light` (the
+// reader saves data): only what the browser already has, no home page (keep() saves the one the reader opened); the
+// rest is kept as their pages load it, or topped up by their first visit on a normal network.
+async function precache(light, topUp = false) {
+  const assets = await caches.open(ASSETS);
+  await Promise.all(SHELL.map(async p => {
+    if (await assets.match(assetKey(p))) return;
+    if (!await store(p, light) && !light) throw new Error(`${p} is not the version this worker lists`);
+  }));
+  if (light) return;
+  // the browser's copy if still fresh, as for any page it opens
+  await Promise.all(HOMES.map(async h => {
+    try {
+      if (topUp && await caches.match(pageKey(h), { cacheName: PAGES })) return;
+      const res = await fetch(h);
+      if (res.ok && res.type === 'basic' && !res.redirected) await savePage(pageKey(h), res);
+    } catch {}
+  }));
+}
+
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
-    const assets = await caches.open(ASSETS);
-    // all of the shell or nothing: a failed install is tried again on the next visit
-    await Promise.all(SHELL.map(async p => {
-      if (await assets.match(assetKey(p))) return;
-      if (!await saveAsset(p, await fetch(p, { cache: 'no-cache' }))) throw new Error(`${p} is not the version this worker lists`);
-    }));
-    await Promise.all(HOMES.map(async h => {
-      try { const res = await fetch(h, { cache: 'no-cache' }); if (res.ok && !res.redirected) await savePage(pageKey(h), res); } catch {}
-    }));
+    await precache(await savingData());
     // Old versions go now, not only on activate: Chrome sometimes holds activation back for a long time (seen in
     // check-offline after a dead network), and a worker that is being replaced then finds no copy and gets the new
     // file from the network instead of serving the old one.
@@ -92,7 +139,7 @@ self.addEventListener('install', event => {
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    for (const name of await caches.keys()) if (name.startsWith('blog-') && name !== ASSETS && name !== PAGES) await caches.delete(name);
+    for (const name of await caches.keys()) if (name.startsWith('blog-') && ![ASSETS, PAGES, SAVE_DATA].includes(name)) await caches.delete(name);
     await prune();
     await self.clients.claim();
   })());
@@ -143,8 +190,10 @@ self.addEventListener('fetch', event => {
   if (isAsset(u)) event.respondWith(asset(event, u.pathname));
 });
 
-// From a page after it loaded: its own address and the site files it loaded (some before this worker controlled it)
-async function keep(pageUrl, files) {
+// From a page after it loaded: its own address and the site files it loaded (some before this worker controlled it).
+// All of them are in the browser's HTTP cache, so this costs no download; `light` (the reader saves data): nothing
+// that is not.
+async function keep(pageUrl, files, light) {
   try {
     const u = new URL(pageUrl);
     if (isPage(u)) {
@@ -158,14 +207,16 @@ async function keep(pageUrl, files) {
   for (const raw of files.slice(0, 300)) {
     try {
       const u = new URL(raw);
-      if (isAsset(u) && !await caches.match(assetKey(u.pathname), { cacheName: ASSETS })) await saveAsset(u.pathname, await fetch(u.pathname, { cache: 'no-cache' }));
+      if (isAsset(u) && !await caches.match(assetKey(u.pathname), { cacheName: ASSETS })) await store(u.pathname, light, true);
     } catch {}
   }
+  // installed while the reader saved data: what was left out then (nothing to fetch if all is there)
+  if (!light && !superseded()) await precache(false, true).catch(() => {});
 }
 
 self.addEventListener('message', event => {
   const d = event.data;
   if (d && d.type === 'keep' && typeof d.page === 'string' && Array.isArray(d.files)) {
-    event.waitUntil(keep(d.page, d.files.filter(x => typeof x === 'string')));
+    event.waitUntil(keep(d.page, d.files.filter(x => typeof x === 'string'), d.light === true));
   }
 });
