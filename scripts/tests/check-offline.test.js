@@ -140,12 +140,16 @@ test('a script that tags posts not read fails', { skip }, async () => {
 });
 
 test('a tag that takes room in the card (cards move) fails', { skip }, async () => {
-  const css = read('css/style.css');
-  const flow = css.replace('position: absolute; top: 8px; right: 8px; z-index: 1;', 'position: static;');
-  assert.notEqual(flow, css);
-  const cssFile = write('style.css', flow);
-  const sw = write('sw.js', serviceWorkerSource(ROOT, { 'css/style.css': cssFile }));
-  const { code, out } = await check({ '/css/style.css': cssFile, '/sw.js': sw });
+  // in every stylesheet that has the rule: the home pages link css/home.css (BLO-65), the posts css/style.css
+  const served = {}, swFiles = {};
+  for (const f of ['css/style.css', 'css/home.css'].filter(f => fs.existsSync(path.join(ROOT, f)))) {
+    const css = read(f);
+    const flow = css.replace('position: absolute; top: 8px; right: 8px; z-index: 1;', 'position: static;');
+    assert.notEqual(flow, css, `${f} has no saved-tag position rule`);
+    swFiles[f] = served[`/${f}`] = write(path.basename(f), flow);
+  }
+  const sw = write('sw.js', serviceWorkerSource(ROOT, swFiles));
+  const { code, out } = await check({ ...served, '/sw.js': sw });
   assert.equal(code, 1, out);
   assert.match(out, /the tags move cards/);
 });
