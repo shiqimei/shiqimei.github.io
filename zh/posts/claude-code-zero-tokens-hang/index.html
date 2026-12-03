@@ -89,22 +89,22 @@
 <span class="line"><span style="color:#6F42C1">Enabled:</span><span style="color:#032F62"> No</span><span style="color:#6A737D">          # 代理已"禁用"</span></span>
 <span class="line"><span style="color:#6F42C1">Server:</span><span style="color:#005CC5"> 127.0.0.1</span><span style="color:#6A737D">    # 但服务器地址仍然配置着</span></span>
 <span class="line"><span style="color:#6F42C1">Port:</span><span style="color:#005CC5"> 7897</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p><strong>2. Clash 读取了这个配置</strong>并将代理环境变量注入到终端会话中：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">HTTP_PROXY</span><span style="color:#d73948">=</span><span style="color:#032F62">http://127.0.0.1:7897</span></span>
 <span class="line"><span style="color:#24292E">HTTPS_PROXY</span><span style="color:#d73948">=</span><span style="color:#032F62">http://127.0.0.1:7897</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p><strong>3. Claude Code 遵守这些代理环境变量</strong>并通过代理路由 API 请求。</p>
 <p><strong>4. 代理没有正确处理 SSE（Server-Sent Events）流：</strong></p>
@@ -118,32 +118,32 @@
 <p>完全移除代理服务器设置，而不仅仅是禁用它们：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">networksetup</span><span style="color:#005CC5"> -setwebproxy</span><span style="color:#032F62"> Wi-Fi</span><span style="color:#032F62"> ""</span><span style="color:#032F62"> ""</span><span style="color:#032F62"> off</span></span>
 <span class="line"><span style="color:#6F42C1">networksetup</span><span style="color:#005CC5"> -setsecurewebproxy</span><span style="color:#032F62"> Wi-Fi</span><span style="color:#032F62"> ""</span><span style="color:#032F62"> ""</span><span style="color:#032F62"> off</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><h3 id="方案-2-为-anthropic-域名绕过代理">方案 2：为 Anthropic 域名绕过代理</h3>
 <p>添加到 <code>~/.zshrc</code> 或 <code>~/.zshenv</code>：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">export</span><span style="color:#24292E"> NO_PROXY</span><span style="color:#d73948">=</span><span style="color:#032F62">"api.anthropic.com,claude.ai,statsig.anthropic.com,sentry.io,localhost,127.0.0.1"</span></span>
 <span class="line"><span style="color:#d73948">export</span><span style="color:#24292E"> no_proxy</span><span style="color:#d73948">=</span><span style="color:#032F62">"</span><span style="color:#24292E">$NO_PROXY</span><span style="color:#032F62">"</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p>然后重新加载：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#005CC5">source</span><span style="color:#032F62"> ~/.zshrc</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><h2 id="诊断命令">诊断命令</h2>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># 检查代理环境变量</span></span>
@@ -162,12 +162,12 @@
 <span class="line"></span>
 <span class="line"><span style="color:#6A737D"># 使用调试模式运行 Claude</span></span>
 <span class="line"><span style="color:#6F42C1">claude</span><span style="color:#005CC5"> --debug</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><h2 id="关键要点">关键要点</h2>
 <p>代理在 macOS UI 中是“禁用”的，但服务器地址仍然配置着。Clash 读取了这个配置并将代理环境变量注入到终端会话中。Claude Code 尝试通过一个没有正确处理流式连接的代理进行路由，导致“0 tokens”挂起。</p>

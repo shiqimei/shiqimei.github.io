@@ -117,12 +117,12 @@
 <h2 id="数学原理">数学原理</h2>
 <p>指数衰减遵循公式：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>count(bucket_i) = initial_count × decay_factor^i</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p>对于我们的案例，1000条高质量记录分布在10000个位置（10个各1000的桶）：</p>
 <ul>
@@ -132,12 +132,12 @@
 <p>求解衰减因子<code>k</code>：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>300 × (1 + k + k² + ... + k⁹) = 1000</span></span>
 <span class="line"><span>300 × (1 - k¹⁰) / (1 - k) = 1000</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p>得到<code>k ≈ 0.72</code>。</p>
 <h2 id="分布结果">分布结果</h2>
@@ -249,12 +249,12 @@
 <span class="line"><span style="color:#d73948">  const</span><span style="color:#005CC5"> scale</span><span style="color:#d73948"> =</span><span style="color:#24292E"> totalQuality </span><span style="color:#d73948">/</span><span style="color:#24292E"> sum;</span></span>
 <span class="line"><span style="color:#d73948">  return</span><span style="color:#24292E"> targets.</span><span style="color:#6F42C1">map</span><span style="color:#24292E">(</span><span style="color:#c25408">t</span><span style="color:#d73948"> =></span><span style="color:#24292E"> Math.</span><span style="color:#6F42C1">round</span><span style="color:#24292E">(t </span><span style="color:#d73948">*</span><span style="color:#24292E"> scale));</span></span>
 <span class="line"><span style="color:#24292E">}</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p><strong>步骤2：在每个桶内随机分配位置</strong></p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">function</span><span style="color:#6F42C1"> randomPositions</span><span style="color:#24292E">(</span></span>
@@ -276,12 +276,12 @@
 <span class="line"></span>
 <span class="line"><span style="color:#d73948">  return</span><span style="color:#24292E"> selected;</span></span>
 <span class="line"><span style="color:#24292E">}</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p><strong>步骤3：构建最终数据集</strong></p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// 将高质量记录分配到位置</span></span>
@@ -311,12 +311,12 @@
 <span class="line"><span style="color:#24292E">    result[i] </span><span style="color:#d73948">=</span><span style="color:#24292E"> noiseRecords[nIdx</span><span style="color:#d73948">++</span><span style="color:#24292E">];</span></span>
 <span class="line"><span style="color:#24292E">  }</span></span>
 <span class="line"><span style="color:#24292E">}</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><h2 id="参数调优">参数调优</h2>
 <p><strong>衰减因子控制曲线陡峭程度：</strong></p>

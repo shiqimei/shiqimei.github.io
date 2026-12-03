@@ -99,12 +99,12 @@
 <h2 id="理解资源结构">理解资源结构</h2>
 <p>窗口外观由以下位置的资源控制：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>/System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p>窗口圆角相关的关键资源：</p>
 <table>
@@ -130,12 +130,12 @@
 <h2 id="提取和修改资源">提取和修改资源</h2>
 <h3 id="步骤-1-备份原始文件">步骤 1：备份原始文件</h3>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">cp</span><span style="color:#032F62"> /System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car</span><span style="color:#032F62"> ~/Downloads/Aqua.car</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><h3 id="步骤-2-在-themeengine-中打开">步骤 2：在 ThemeEngine 中打开</h3>
 <p>在 ThemeEngine 中打开 <code>~/Downloads/Aqua.car</code>，找到 WindowFrame_WindowShapeEdges 资源。</p>
@@ -151,12 +151,12 @@
 <span class="line"></span>
 <span class="line"><span style="color:#6A737D"># 基础图片（完全透明）</span></span>
 <span class="line"><span style="color:#6F42C1">magick</span><span style="color:#005CC5"> -size</span><span style="color:#032F62"> 54x54</span><span style="color:#032F62"> xc:'rgba(0,0,0,0)'</span><span style="color:#032F62"> output.png</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><h3 id="步骤-4-导入回-themeengine">步骤 4：导入回 ThemeEngine</h3>
 <p>将编辑后的 PNG 拖回 ThemeEngine 对应的资源槽位，保存（Cmd+Shift+S）。</p>
@@ -179,12 +179,12 @@
 <span class="line"></span>
 <span class="line"><span style="color:#6A737D"># 5. 重启</span></span>
 <span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> shutdown</span><span style="color:#005CC5"> -r</span><span style="color:#032F62"> now</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><h2 id="还原修改">还原修改</h2>
 <p>要恢复原始外观：</p>
@@ -194,24 +194,24 @@
 <span class="line"><span style="color:#6A737D"># 重新 bless 并重启</span></span>
 <span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> bless</span><span style="color:#005CC5"> --mount</span><span style="color:#032F62"> ~/live_disk_mnt</span><span style="color:#005CC5"> --bootefi</span><span style="color:#005CC5"> --create-snapshot</span></span>
 <span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> shutdown</span><span style="color:#005CC5"> -r</span><span style="color:#032F62"> now</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p>或者在恢复模式中重新启用 SIP 和 Authenticated Root 来恢复系统完整性。</p>
 <h2 id="替代方案-jankyborders">替代方案：JankyBorders</h2>
 <p>如果想要侵入性更小的方法，<a href="https://github.com/FelixKratz/JankyBorders">JankyBorders</a> 可以添加自定义窗口边框（但无法移除原生边框）：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">brew</span><span style="color:#032F62"> install</span><span style="color:#032F62"> FelixKratz/formulae/borders</span></span>
 <span class="line"><span style="color:#6F42C1">borders</span><span style="color:#032F62"> style=square</span><span style="color:#032F62"> active_color=</span><span style="color:#005CC5">0xff000000</span><span style="color:#032F62"> width=</span><span style="color:#005CC5">2.0</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><h2 id="参考资料">参考资料</h2>
 <ul>

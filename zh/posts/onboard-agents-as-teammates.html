@@ -126,12 +126,12 @@
 <span class="line"><span>       └── 意图生成</span></span>
 <span class="line"><span>            ├── Task（小事——直接做）</span></span>
 <span class="line"><span>            └── Mission（大事——规划、拆解、执行）</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p>Scope 是生成源。Task 和 Mission 只是从中流出的不同规模的意图。智能体自己决定某件事是快速修复（Task）还是需要规划（Mission）。</p>
 <p>这颠倒了现有的架构。不再是任务创建智能体，而是智能体从自己的 Scope 中创建任务。</p>
@@ -192,12 +192,12 @@
 <span class="line"><span>Contracts    →  类型检查、Schema 验证、API 一致性</span></span>
 <span class="line"><span>Constraints  →  属性测试、不变量断言、边界检查</span></span>
 <span class="line"><span>Transformations →  输入→输出测试、集成测试、前后差异对比</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p>关键洞察：CCT 的每个维度都直接映射到一类确定性测试。“完成”不是人类的主观判断，而是测试套件通过。智能体在工作开始前定义“正确”的样子，根据这个定义生成测试，然后用测试结果决定是继续还是标记完成。</p>
 <p>这形成了闭环：</p>
@@ -210,12 +210,12 @@
 <span class="line"><span>  → 运行测试</span></span>
 <span class="line"><span>  → 通过？ → TaskComplete 事件 → 智能体被唤醒</span></span>
 <span class="line"><span>  → 失败？ → TaskFailed 事件 → 智能体被唤醒，调整方案</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p>验证环节中没有人类。验收标准本身就是治理机制。</p>
 <h2 id="什么会改变">什么会改变</h2>

@@ -65,6 +65,12 @@ jobs:
       # opens in the viewer and closes by Esc / button / background tap / Back without leaving the post; pinch, + and double tap zoom
       # with the SVG redrawn at its zoomed size (no leftover transform scale)
       - run: npm run check-lightbox
+      # Code blocks (BLO-47): every block has a copy button in the page's language (also around English code on /zh/ pages);
+      # at 390px it covers no code, is a 44px tall target and wide blocks show the scroll shadow; Tab reaches it and
+      # Enter / Space copy exactly the code with "Copied" / "已复制" feedback; on desktop it shows on hover and keyboard focus
+      - run: npm run check-code-blocks
+      # Phones (BLO-47): every link and button that stands on its own answers taps in at least 44x44px, English and /zh/
+      - run: npm run check-tap-targets
       # Phones: no page sticks out sideways at 390/360/320px, English and /zh/ pages opened at their own addresses (BLO-5, BLO-24)
       - run: npm run check-overflow
       # The committed HTML must match the Markdown sources

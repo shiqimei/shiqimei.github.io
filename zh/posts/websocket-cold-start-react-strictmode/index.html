@@ -122,12 +122,12 @@
 <span class="line"></span>
 <span class="line"><span style="color:#6A737D">// 改造后：结构化字段，自动时间戳，与业务逻辑分离</span></span>
 <span class="line"><span style="color:#24292E">log.</span><span style="color:#6F42C1">info</span><span style="color:#24292E">({ client: clientId, path, boot: </span><span style="color:#6F42C1">bootMs</span><span style="color:#24292E">() }, </span><span style="color:#032F62">"ws: open"</span><span style="color:#24292E">);</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p>这样我们得到了干净、可过滤的服务端日志，每个操作都有 <code>boot</code>（服务启动后毫秒数）、<code>durationMs</code> 和 <code>session</code> ID 用于关联。我们立刻看到服务端连接处理耗时不到 1ms。问题不在这里。</p>
 <h3 id="第二步-客户端精确打点">第二步：客户端精确打点</h3>
@@ -142,12 +142,12 @@
 <span class="line"><span style="color:#24292E">console.</span><span style="color:#6F42C1">log</span><span style="color:#24292E">(</span><span style="color:#032F62">`[${</span><span style="color:#6F42C1">pageMs</span><span style="color:#032F62">()</span><span style="color:#032F62">}] ws OPEN (handshake=${</span><span style="color:#24292E">handshakeMs</span><span style="color:#032F62">}ms)`</span><span style="color:#24292E">);</span></span>
 <span class="line"><span style="color:#6A737D">// ...</span></span>
 <span class="line"><span style="color:#24292E">console.</span><span style="color:#6F42C1">log</span><span style="color:#24292E">(</span><span style="color:#032F62">`[${</span><span style="color:#6F42C1">pageMs</span><span style="color:#032F62">()</span><span style="color:#032F62">}] ws CLOSED code=${</span><span style="color:#24292E">ev</span><span style="color:#032F62">.</span><span style="color:#24292E">code</span><span style="color:#032F62">}`</span><span style="color:#24292E">);</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p>关键埋点位置：</p>
 <ul>
@@ -168,12 +168,12 @@
 <span class="line"><span>[21983ms] ERROR（又是 10 秒！）</span></span>
 <span class="line"><span>[22984ms] 重试 → new WebSocket</span></span>
 <span class="line"><span>[23300ms] OPEN（316ms 握手）</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p>三个规律一目了然：</p>
 <ol>
@@ -199,23 +199,23 @@
 <span class="line"><span style="color:#24292E">    reconnectTimer </span><span style="color:#d73948">=</span><span style="color:#6F42C1"> setTimeout</span><span style="color:#24292E">(connect, </span><span style="color:#005CC5">1000</span><span style="color:#24292E">);</span></span>
 <span class="line"><span style="color:#24292E">  }</span></span>
 <span class="line"><span style="color:#24292E">}, </span><span style="color:#005CC5">10_000</span><span style="color:#24292E">); </span><span style="color:#6A737D">// 10 秒！</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p>对于本该在 100ms 内完成的 localhost 连接来说，10 秒荒谬至极。每次失败都要白白耗尽整整 10 秒才会重试。</p>
 <h2 id="根因三-localhost-触发-ipv6-回退">根因三：<code>localhost</code> 触发 IPv6 回退</h2>
 <p>WebSocket URL 使用了 <code>localhost</code>：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> wsUrl</span><span style="color:#d73948"> =</span><span style="color:#032F62"> `ws://localhost:5689/ws`</span><span style="color:#24292E">;</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p>Chrome 解析 <code>localhost</code> 时优先尝试 IPv6（<code>::1</code>）。但我们的 Bun 服务器监听在 <code>0.0.0.0</code>（仅 IPv4）。Chrome 的 IPv6 尝试失败后才回退到 IPv4 的 <code>127.0.0.1</code>。这给每次成功连接多加了数百毫秒——本该 10ms 以内完成的 localhost 握手变成了 316ms。</p>
 <h2 id="修复">修复</h2>
@@ -225,12 +225,12 @@
 <span class="line"></span>
 <span class="line"><span style="color:#6A737D">// 修改后</span></span>
 <span class="line"><span style="color:#6F42C1">createRoot</span><span style="color:#24292E">(root).</span><span style="color:#6F42C1">render</span><span style="color:#24292E">(&#x3C;</span><span style="color:#005CC5">App</span><span style="color:#24292E"> />);</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p><strong>2. 连接超时从 10 秒降到 1 秒</strong>，重试间隔 100ms。</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">connectTimeout </span><span style="color:#d73948">=</span><span style="color:#6F42C1"> setTimeout</span><span style="color:#24292E">(() </span><span style="color:#d73948">=></span><span style="color:#24292E"> {</span></span>
@@ -239,23 +239,23 @@
 <span class="line"><span style="color:#6F42C1">    setTimeout</span><span style="color:#24292E">(connect, </span><span style="color:#005CC5">100</span><span style="color:#24292E">);</span></span>
 <span class="line"><span style="color:#24292E">  }</span></span>
 <span class="line"><span style="color:#24292E">}, </span><span style="color:#005CC5">1000</span><span style="color:#24292E">);</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p><strong>3. 用 <code>127.0.0.1</code> 替代 <code>localhost</code></strong>，彻底跳过 IPv6 解析。</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> wsHost</span><span style="color:#d73948"> =</span><span style="color:#24292E"> location.port </span><span style="color:#d73948">===</span><span style="color:#032F62"> "5688"</span></span>
 <span class="line"><span style="color:#d73948">  ?</span><span style="color:#032F62"> "127.0.0.1:5689"</span></span>
 <span class="line"><span style="color:#d73948">  :</span><span style="color:#24292E"> location.host;</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><h2 id="效果">效果</h2>
 <p>修复前：23 秒。修复后：500ms 以内。与 Playwright 压力测试的结果完全一致。</p>
@@ -270,12 +270,12 @@
 <span class="line"><span style="color:#24292E">  Array.</span><span style="color:#6F42C1">from</span><span style="color:#24292E">({ length: </span><span style="color:#005CC5">20</span><span style="color:#24292E"> }, (</span><span style="color:#c25408">_</span><span style="color:#24292E">, </span><span style="color:#c25408">i</span><span style="color:#24292E">) </span><span style="color:#d73948">=></span></span>
 <span class="line"><span style="color:#6F42C1">    measureTab</span><span style="color:#24292E">(context, </span><span style="color:#032F62">`warm-${</span><span style="color:#24292E">i</span><span style="color:#d73948">+</span><span style="color:#005CC5">1</span><span style="color:#032F62">}`</span><span style="color:#24292E">, </span><span style="color:#032F62">"warm"</span><span style="color:#24292E">,</span></span>
 <span class="line"><span style="color:#032F62">      `ws://127.0.0.1:${</span><span style="color:#24292E">port</span><span style="color:#032F62">}/ws`</span><span style="color:#24292E">)));</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="Copy code">
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">Copy</span>
+          <span class="copy-text">复制</span>
         </button>
       </div><p>修复后的结果：冷启动 p99 &lt; 200ms，20 个同时连接的标签页热连接 p99 &lt; 500ms。</p>
 <h2 id="核心启示">核心启示</h2>
