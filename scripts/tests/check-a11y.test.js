@@ -44,7 +44,7 @@ const read = site => fs.readFileSync(path.join(ROOT, site), 'utf-8');
 const BREAKS = [
   ['a figure loses its alt text (critical)', POST, POST, /alt="RAG architectures overview[^"]*"/, '', 'image-alt', '(light)'],
   ['a wide table cannot be reached by keyboard on phones', ZH_POST, ZH_POST, /<table tabindex="0">/g, '<table>', 'scrollable-region-focusable', '(light, phone)'],
-  ['dark mode grey text too faint', '/index.html', '/css/style.css', '--ink-2: #c4bbad;', '--ink-2: #6a6359;', 'color-contrast', '(dark, phone)'],
+  ['dark mode grey text too faint', '/index.html', '/css/home.css', '--ink-2: #c4bbad;', '--ink-2: #6a6359;', 'color-contrast', '(dark, phone)'],
   ['an unknown ARIA role (a critical rule not in BLOCKING)', '/about.html', '/about.html',
     '<div class="about-content">', '<div class="about-content" role="profile">', 'aria-roles', '(light)'],
   ['the search button name differs from its text', '/about.html', '/about.html', 'id="searchBtn" aria-keyshortcuts', 'id="searchBtn" aria-label="Find" aria-keyshortcuts', 'label-content-name-mismatch', '(light)'],
