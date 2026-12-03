@@ -150,6 +150,9 @@ This generates:
 ### Feeds and sitemap
 - Every page's `<head>` links both feeds (`templates/*.html`, plus static `about.html` / `projects.html` by hand)
 - CI validates `sitemap.xml` against `scripts/schemas/sitemap-hreflang.xsd` and checks the feeds are well-formed (xmllint)
+- Full text for feed readers (BLO-41): each item has `<content:encoded>` with the article in its language as the page shows it, cleaned by `feedContent` in `scripts/build.js`: absolute addresses, no contents list / figure links / copy buttons / classes / ids / styles, code as plain `<pre><code>`, photos at their largest copy up to 1600px
+- SVG figures appear in the feeds as PNG copies (`images/feed/<path>.png`, 1400px on paper `#faf7f0`): several readers' image proxies drop SVG, and a transparent SVG is dark-on-dark in a dark reader. `node scripts/feed-images.js` (part of `npm run build` and precheck) renders new or changed ones; commit `images/feed/` with the figure
+- `npm run check-feeds` (in build, precheck and CI): the rules above, item text = page article text, PNGs up to date, and the W3C Feed Validator (`FEEDVALIDATOR` = a w3c/feedvalidator checkout, `FEEDVALIDATOR_PYTHON` with html5lib + rdflib; CI installs both, locally skipped when absent)
 - Feed dates come from post dates, not build time, so the committed output matches a fresh build
 
 ### Share metadata (Open Graph / Twitter)

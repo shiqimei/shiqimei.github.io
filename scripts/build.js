@@ -631,6 +631,7 @@ function generatePosts(posts) {
       const { html: withIds, headings } = lang === 'en' ? enContent : addHeadingIds(post.htmlByLang[lang], reservedIds);
       let content = resolveSharedAlts(withIds, lang);
       if (lang === 'zh') content = localizePostLinks(content, zhSlugs);
+      (post.feedHtml ||= {})[lang] = content; // the feeds' full text starts from here (feedContent)
       const toc = hasToc && headings.length ? tocBlock(headings, lang) : '';
       const figures = figureLinks(optimizeImages(content), lang);
       const html = localizeHeader(template, lang)
@@ -1002,6 +1003,60 @@ function oldZhUrl(post) {
   return `${SITE_URL}/posts/${post.slug}?lang=zh`;
 }
 
+// Full text for feed readers (BLO-41): the article as the page shows it in that language, minus what only means
+// something on the web page, with every address absolute (readers resolve relative ones against the feed, or not at all).
+//   - no contents list, figure-viewer links, copy buttons, scripts, comments, or wrapper <div>s
+//   - code blocks become plain <pre><code> (the page's Shiki colours are inline styles that readers drop or that clash
+//     with a dark theme)
+//   - only the attributes a reader uses are kept: href, src, alt, title, colspan/rowspan, align, start (no class, id,
+//     style, lang, aria-*, data-*, loading, tabindex)
+//   - SVG figures become their PNG copy (scripts/feed-images.js); photos with a srcset use their largest copy up to 1600px
+// scripts/check-feeds.js checks the result in CI.
+const FEED_KEEP_ATTRS = { a: ['href', 'title'], img: ['src', 'alt', 'title'], td: ['colspan', 'rowspan', 'align'],
+  th: ['colspan', 'rowspan', 'align'], ol: ['start'] };
+const FEED_MAX_PHOTO_WIDTH = 1600;
+const feedImagePath = src => src.replace(/^\/images\/(.+)\.svg$/, '/images/feed/$1.png'); // as scripts/feed-images.js
+
+function feedPhotoSrc(tag, src) {
+  const srcset = (tag.match(/\ssrcset="([^"]*)"/) || [])[1];
+  if (!srcset) return src;
+  const copies = srcset.split(',').map(s => s.trim().split(/\s+/)).map(([url, w]) => ({ url, w: parseInt(w, 10) || 0 }));
+  const fit = copies.filter(c => c.w && c.w <= FEED_MAX_PHOTO_WIDTH).sort((a, b) => b.w - a.w)[0];
+  return fit ? fit.url : src;
+}
+
+function feedContent(html, pageUrl) {
+  const absolute = url => (/^[a-z][a-z0-9+.-]*:/i.test(url) ? url : new URL(url.replace(/&amp;/g, '&'), pageUrl).href.replace(/&/g, '&amp;'));
+  return html
+    .replace(COMMENT, '')
+    // Shiki and plain code blocks: text only (Shiki's markup is one <span> per line and token)
+    .replace(/<pre\b[^>]*>\s*<code\b[^>]*>([\s\S]*?)<\/code>\s*<\/pre>/g, (m, code) => `<pre><code>${code.replace(/<[^>]+>/g, '')}</code></pre>`)
+    .replace(/<button\b[\s\S]*?<\/button>/g, '')
+    .replace(/<script\b[\s\S]*?<\/script>/g, '')
+    .replace(/<\/?div\b[^>]*>/g, '')
+    .replace(/<(\w+)((?:\s[^>]*)?)>/g, (tag, name, attrs) => {
+      const keep = FEED_KEEP_ATTRS[name.toLowerCase()] || [];
+      let kept = [...attrs.matchAll(/\s([\w:-]+)(?:="([^"]*)")?/g)].filter(([, a]) => keep.includes(a.toLowerCase()));
+      if (name === 'img') {
+        kept = kept.map(([raw, a, v]) => {
+          if (a !== 'src') return [raw, a, v];
+          const src = v.endsWith('.svg') && v.startsWith('/images/') ? feedImagePath(v) : feedPhotoSrc(tag, v);
+          return [raw, a, src];
+        });
+      }
+      const out = kept.map(([, a, v]) => ` ${a}="${a === 'href' || a === 'src' ? absolute(v) : v ?? ''}"`).join('');
+      return `<${name}${out}>`;
+    })
+    // indentation and blank lines the removed copy buttons left behind (code blocks keep theirs)
+    .split(/(<pre>[\s\S]*?<\/pre>)/)
+    .map((part, i) => (i % 2 ? part : part.replace(/^[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n')))
+    .join('')
+    .trim();
+}
+
+// HTML inside CDATA; the only sequence that would end it early is split across two sections
+const cdata = s => `<![CDATA[${s.replace(/]]>/g, ']]]]><![CDATA[>')}]]>`;
+
 // Generate one RSS 2.0 feed per language
 function generateFeeds(posts) {
   for (const lang of LANGS) {
@@ -1020,17 +1075,18 @@ function generateFeeds(posts) {
       <guid isPermaLink="true">${escapeXml(guid)}</guid>
       <pubDate>${rfc822(post.date)}</pubDate>
       <description>${escapeXml(summary)}</description>
+      <content:encoded>${cdata(feedContent(post.feedHtml[zh ? 'zh' : 'en'], link))}</content:encoded>
     </item>`;
     }).join('\n');
 
     // Newest post date, not the build time: the committed feed must match a fresh build (CI).
     const updated = posts.length ? rfc822(posts[0].date) : rfc822(0);
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>${escapeXml(lang.feedTitle)}</title>
     <link>${SITE_URL}${lang.code === 'zh' ? '/zh/' : '/'}</link>
-    <description>${escapeXml(SITE_DESCRIPTION)}</description>
+    <description>${escapeXml(lang.code === 'zh' ? markdownToText(ZH_HOME.description) : SITE_DESCRIPTION)}</description>
     <language>${lang.rss}</language>
     <lastBuildDate>${updated}</lastBuildDate>
     <atom:link href="${feedUrl}" rel="self" type="application/rss+xml"/>

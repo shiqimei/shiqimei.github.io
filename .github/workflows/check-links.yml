@@ -18,11 +18,22 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
+      # W3C Feed Validator for check-feeds (BLO-41, run by the precheck below), pinned to a commit; it is not on PyPI
+      - name: Install the W3C Feed Validator
+        run: |
+          git clone -q https://github.com/w3c/feedvalidator "$RUNNER_TEMP/feedvalidator"
+          git -C "$RUNNER_TEMP/feedvalidator" checkout -q e2700985840aedba33744317f0045dfecb7fd709
+          python3 -m venv "$RUNNER_TEMP/fv-venv"
+          "$RUNNER_TEMP/fv-venv/bin/pip" install -q html5lib==1.1 rdflib==7.6.0
+          echo "FEEDVALIDATOR=$RUNNER_TEMP/feedvalidator" >> "$GITHUB_ENV"
+          echo "FEEDVALIDATOR_PYTHON=$RUNNER_TEMP/fv-venv/bin/python" >> "$GITHUB_ENV"
       # Pre-publish check of every post, the same command authors run locally (npm run precheck, BLO-40). It runs and sorts:
       # check-posts (both languages, required front matter, real dates, images exist with no filters or black backgrounds,
       # no half-width quotes/parentheses around Chinese, no TODO left from npm run new-post), og-images --check (share images match
       # the titles; hashes only), check-links (internal links, anchors, contents lists on the committed site; external links are
-      # not checked here), check-meta, check-jsonld and check-share (share cards, JSON-LD, hreflang, sitemap and feeds, BLO-33)
+      # not checked here), check-meta, check-jsonld and check-share (share cards, JSON-LD, hreflang, sitemap and feeds, BLO-33),
+      # check-feeds (both feeds carry full text with absolute addresses, PNG figures up to date with their SVGs, no page-only
+      # markup, the article of the right language, valid by the W3C Feed Validator, BLO-41)
       - run: npm run precheck -- --all --no-build
       # Tests for npm run new-post, the post check and the link checker (samples are written to a temp dir, never the repo)
       - run: npm test

@@ -1,7 +1,7 @@
 // Pre-publish check for new or edited posts: one command that says whether a post can go out, before pushing.
 // It runs the same checks as CI (no copy of their logic) and sorts what they find by post and by topic:
 //
-//   1. Build          share images (og-images.js) and pages (build.js) regenerated from the sources
+//   1. Build          share images (og-images.js), feed figures (feed-images.js) and pages (build.js) regenerated
 //   2. Both languages title, title_zh, date, excerpt, topics present; English and Chinese blocks paired;
 //                     /posts/<slug> and /zh/posts/<slug> built; no TODO left     (check-posts.js)
 //   3. Figures        images exist under /images/, SVGs have no filter and no dark background (check-posts.js)
@@ -9,7 +9,9 @@
 //   5. Share images   English and Chinese cards exist and match the titles       (og-images.js --check)
 //   6. Links          internal links, anchors, contents list, images, language links (check-links.js)
 //   7. Metadata       share tags, JSON-LD, hreflang, sitemap, feeds              (check-meta, check-jsonld, check-share)
-//   8. External links only with --external (goes online; this post's links only)
+//   8. Feeds          full text in both feeds reads cleanly in feed readers: absolute addresses, PNG figures,
+//                     no page-only markup, valid by the W3C Feed Validator    (check-feeds, BLO-41)
+//   9. External links only with --external (goes online; this post's links only)
 //
 // Usage: npm run precheck [-- <slug> ...] [--all] [--external] [--no-build] [--base <ref>]
 //   no slug       posts changed against origin/main (committed, uncommitted and new files, figures included)
@@ -110,10 +112,11 @@ for (const r of results) {
 let built = true;
 if (BUILD) {
   const og = run('og-images.js');
-  const b = og.ok ? run('build.js') : null;
-  built = og.ok && b.ok;
-  const failed = !og.ok ? og : b;
-  item('Build: share images and pages regenerated', built ? [] : lines(failed.err + failed.out).slice(-8),
+  const fi = og.ok ? run('feed-images.js') : null;
+  const b = og.ok && fi.ok ? run('build.js') : null;
+  built = og.ok && fi.ok && b.ok;
+  const failed = !og.ok ? og : !fi.ok ? fi : b;
+  item('Build: share images, feed figures and pages regenerated', built ? [] : lines(failed.err + failed.out).slice(-8),
     'fix the error above (often a front matter problem listed below), then run the precheck again');
 }
 
@@ -170,6 +173,10 @@ siteCheck('Links: internal links, anchors and contents list', [run('check-links.
 siteCheck('Metadata: share tags, JSON-LD, hreflang, sitemap and feeds agree', [run('check-meta.js'), run('check-jsonld.js'), run('check-share.js')],
   'these pages are written by the build from the front matter: fix the field, rebuild, and commit the built files',
   { pick: r => lines(r.err).map(l => l.trim()).filter(l => !/^Structured data: /.test(l)) });
+
+siteCheck('Feeds: full text reads cleanly in feed readers', [run('check-feeds.js')],
+  'the feeds are written by the build (feedContent in scripts/build.js): rebuild, run node scripts/feed-images.js for new or changed SVG figures, and commit feed.xml, zh/feed.xml and images/feed/',
+  { pick: r => lines(r.err).map(l => l.trim()) });
 
 if (EXTERNAL) {
   const ext = run('check-links.js', '--external', ...(ALL ? [] : ['--external-posts', slugs.join(',')]));
