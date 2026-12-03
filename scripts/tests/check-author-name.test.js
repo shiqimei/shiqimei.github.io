@@ -101,5 +101,5 @@ test('npm run build and the precheck run the check', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(REPO, 'package.json'), 'utf-8'));
   assert.match(pkg.scripts.build, /node scripts\/check-author-name\.js/);
   assert.equal(pkg.scripts['check-author-name'], 'node scripts/check-author-name.js');
-  assert.match(fs.readFileSync(path.join(REPO, 'scripts/precheck.js'), 'utf-8'), /run\('check-author-name\.js'\)/);
+  assert.match(fs.readFileSync(path.join(REPO, 'scripts/precheck.js'), 'utf-8'), /siteCheck\([^\n]*\[\['check-author-name\.js'\]\]/);
 });

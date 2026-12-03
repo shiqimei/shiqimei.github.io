@@ -1,6 +1,6 @@
-// Tap targets on phones (BLO-47): in Chrome at 390x844 with touch, on every page (English and /zh/), every link,
-// button and summary that stands on its own answers taps in an area at least 44px tall and 44px wide
-// (Apple's guideline; WCAG 2.5.8 asks only 24px). Measured where a tap actually lands (elementFromPoint), so an
+// Tap targets on phones (BLO-47; Chinese pages without exceptions since BLO-52): in Chrome at 390x844 with touch,
+// on every page (English and /zh/), every link, button and summary that stands on its own answers taps in an area
+// at least 44px tall and 44px wide (Apple's guideline; WCAG 2.5.8 asks only 24px). Measured where a tap actually lands (elementFromPoint), so an
 // invisible hit area (CSS ::before) counts and anything covering the target does not.
 // Links inside running text (a paragraph, list item, table cell or quote) are left out, as WCAG does: they cannot
 // grow without spreading the lines apart.
@@ -68,12 +68,7 @@ try {
           w = Math.max(w, reach(-1, 0) + reach(1, 0) + 1);
         }
         if (!seen) { small.push(`${describe(el)}: covered by something else`); continue; }
-        // Known exception: on Chinese pages the related posts are single lines 36px apart, so neighbours share the
-        // space between them (every point of a row still lands on its link). Growing it would move the Chinese page,
-        // which BLO-47 had to leave pixel for pixel as it was; follow-up in the queue's AGENDA.
-        // Same reason: the brand link (also a way home besides the first nav link) stays 28px tall on Chinese pages.
-        const minH = el.matches(':root:lang(zh) .read-next-related a') ? 36 : el.matches(':root:lang(zh) .brand') ? 28 : MIN;
-        if (h < minH || w < MIN) small.push(`${describe(el)}: tap area ${w}x${h}px`);
+        if (h < MIN || w < MIN) small.push(`${describe(el)}: tap area ${w}x${h}px`);
       }
       function describe(el) {
         const cls = el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/)[0] : '';
@@ -93,4 +88,4 @@ if (failures.length) {
   console.error(`check-tap-targets: ${failures.length} target(s) under ${MIN}px\n` + failures.map(f => `  ✗ ${f}`).join('\n'));
   process.exit(1);
 }
-console.log(`check-tap-targets: ${pages.length} pages at 390px, ${counted} links and buttons all answer taps in at least ${MIN}x${MIN}px (Chinese pages: related-post rows 36px, brand 28px, see the comments above)`);
+console.log(`check-tap-targets: ${pages.length} pages at 390px, ${counted} links and buttons all answer taps in at least ${MIN}x${MIN}px`);

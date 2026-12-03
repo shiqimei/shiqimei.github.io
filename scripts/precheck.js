@@ -24,7 +24,7 @@
 // Exit code 0 when everything passes, 1 otherwise. Problems elsewhere on the site also fail, since CI would.
 import fs from 'fs';
 import path from 'path';
-import { spawnSync } from 'child_process';
+import { spawn, spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { checkPosts, DEFAULT_ROOT, postFiles } from './check-posts.js';
 
@@ -58,9 +58,16 @@ function changedSlugs(base) {
   return { ref, slugs: [...slugs].sort() };
 }
 
+// One check script in its own Node process, without blocking: the site checks below run side by side (BLO-52)
 function run(script, ...a) {
-  const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts', script), ...a], { cwd: ROOT, encoding: 'utf-8', maxBuffer: 64 << 20 });
-  return { ok: r.status === 0, out: r.stdout || '', err: r.stderr || '', status: r.status };
+  return new Promise(resolve => {
+    const child = spawn(process.execPath, [path.join(ROOT, 'scripts', script), ...a], { cwd: ROOT });
+    let out = '', err = '';
+    child.stdout.setEncoding('utf-8').on('data', d => { out += d; });
+    child.stderr.setEncoding('utf-8').on('data', d => { err += d; });
+    child.on('error', e => resolve({ ok: false, out, err: err + e.message, status: null }));
+    child.on('close', status => resolve({ ok: status === 0, out, err, status }));
+  });
 }
 const lines = s => s.split('\n').map(l => l.trimEnd()).filter(l => l.trim());
 
@@ -114,9 +121,9 @@ for (const r of results) {
 // --- build ---
 let built = true;
 if (BUILD) {
-  const og = run('og-images.js');
-  const fi = og.ok ? run('feed-images.js') : null;
-  const b = og.ok && fi.ok ? run('build.js') : null;
+  const og = await run('og-images.js');
+  const fi = og.ok ? await run('feed-images.js') : null;
+  const b = og.ok && fi.ok ? await run('build.js') : null;
   built = og.ok && fi.ok && b.ok;
   const failed = !og.ok ? og : !fi.ok ? fi : b;
   item('Build: share images, feed figures and pages regenerated', built ? [] : lines(failed.err + failed.out).slice(-8),
@@ -136,29 +143,35 @@ item('Figures: under /images/, no SVG or CSS filter, no dark background', bySort
 item('Chinese text: no half-width quotes or parentheses', bySort.zh, 'use “…” and （…） in lang-zh blocks; code, links and HTML are not checked');
 
 // --- checks on the built site; the post's own problems first, the rest of the site after ---
-function siteCheck(title, runs, fix, { pick = r => lines(r.err), map = m => m } = {}) {
+// The checks read the built site and nothing else, so they all start at once; each item keeps its place in the report
+const pending = [];
+function siteCheck(title, scripts, fix, { pick = r => lines(r.err), map = m => m } = {}) {
   if (!built) return item(title, ['not run: the build failed'], 'fix the build first');
-  const found = [];
-  let failed = false;
-  for (const r of runs) {
-    if (!r.ok) failed = true;
-    const msgs = pick(r);
-    found.push(...msgs);
-    if (!r.ok && !msgs.length) found.push(...lines(r.err + r.out).slice(-5));
-  }
-  // Each post is served as posts/<slug>.html and posts/<slug>/index.html with the same content: report it once
-  const once = m => m.replace(/((?:zh\/)?posts\/[^/\s:()]+)\/index\.html/g, '$1.html');
-  const ours = [...new Set(found.filter(mine).map(once).map(map))];
-  const other = [...new Set(found.filter(m => !mine(m)).map(once))];
-  if (failed && !ours.length && !other.length) other.push('the check failed (see npm run ' + title + ')');
-  item(title, [...ours, ...other.map(m => `elsewhere on the site: ${m}`)], fix);
+  const slot = { title, problems: [], fix };
+  items.push(slot);
+  pending.push(Promise.all(scripts.map(a => run(...a))).then(runs => {
+    const found = [];
+    let failed = false;
+    for (const r of runs) {
+      if (!r.ok) failed = true;
+      const msgs = pick(r);
+      found.push(...msgs);
+      if (!r.ok && !msgs.length) found.push(...lines(r.err + r.out).slice(-5));
+    }
+    // Each post is served as posts/<slug>.html and posts/<slug>/index.html with the same content: report it once
+    const once = m => m.replace(/((?:zh\/)?posts\/[^/\s:()]+)\/index\.html/g, '$1.html');
+    const ours = [...new Set(found.filter(mine).map(once).map(map))];
+    const other = [...new Set(found.filter(m => !mine(m)).map(once))];
+    if (failed && !ours.length && !other.length) other.push('the check failed (see npm run ' + title + ')');
+    slot.problems = [...ours, ...other.map(m => `elsewhere on the site: ${m}`)];
+  }));
 }
 
-siteCheck('Share images: English and Chinese cards exist and match the titles', [run('og-images.js', '--check')],
+siteCheck('Share images: English and Chinese cards exist and match the titles', [['og-images.js', '--check']],
   'npm run build renders them; commit images/og/ (including manifest.json)',
   { pick: r => lines(r.err).filter(l => /^og-images: /.test(l)).map(l => l.replace(/^og-images: (?!images\/)/, 'og-images: images/og/')) });
 
-siteCheck('Links: internal links, anchors and contents list', [run('check-links.js')],
+siteCheck('Links: internal links, anchors and contents list', [['check-links.js']],
   'fix the link in the Markdown line shown (posts link to /posts/<slug>, Chinese text to /zh/posts/<slug>; anchors are the heading text, e.g. #处理流程)',
   {
     pick: r => lines(r.out).filter(l => l.startsWith('error: ')).map(l => l.slice(7)),
@@ -173,28 +186,28 @@ siteCheck('Links: internal links, anchors and contents list', [run('check-links.
     },
   });
 
-siteCheck('Metadata: share tags, JSON-LD, hreflang, sitemap, date line and reading time agree', [run('check-meta.js'), run('check-jsonld.js'), run('check-share.js'), run('check-post-meta.js')],
+siteCheck('Metadata: share tags, JSON-LD, hreflang, sitemap, date line and reading time agree', [['check-meta.js'], ['check-jsonld.js'], ['check-share.js'], ['check-post-meta.js']],
   'these pages are written by the build from the front matter: fix the field, rebuild, and commit the built files',
   { pick: r => lines(r.err).map(l => l.trim()).filter(l => !/^(Structured data|Post meta): /.test(l)) });
 
-siteCheck('Feeds: full text reads cleanly in feed readers', [run('check-feeds.js')],
+siteCheck('Feeds: full text reads cleanly in feed readers', [['check-feeds.js']],
   'the feeds are written by the build (feedContent in scripts/build.js): rebuild, run node scripts/feed-images.js for new or changed SVG figures, and commit feed.xml, zh/feed.xml and images/feed/',
   { pick: r => lines(r.err).map(l => l.trim()) });
 
 // "posts/x.html:120: /images/a.svg: alt "…" only names the figure… (src/posts/x.md:45)" -> "src/posts/x.md:45: …"
-siteCheck('Alt text: every figure explained in its page\'s language', [run('check-alt.js')],
+siteCheck('Alt text: every figure explained in its page\'s language', [['check-alt.js']],
   'write the alt in one or two sentences on what the figure shows, in the language of its block (a figure outside the blocks: English alt plus data-alt-zh); purely decorative images get alt="" role="presentation"; rebuild and commit',
   {
     pick: r => lines(r.err).map(l => l.trim()),
     map: m => { const w = /^(\S+?:\d+): (.*) \((src\/posts\/[^)]+?)\)$/.exec(m); return w ? `${w[3]}: ${w[2]} (built page ${w[1]})` : m; },
   });
 
-siteCheck('Author name: the Chinese name is 世祺 everywhere', [run('check-author-name.js')],
+siteCheck('Author name: the Chinese name is 世祺 everywhere', [['check-author-name.js']],
   'write 世祺 in the Markdown, template or script shown, rebuild, and commit the built files',
   { pick: r => lines(r.err).map(l => l.trim()).filter(l => !/^Author name: /.test(l)) });
 
 if (EXTERNAL) {
-  const ext = run('check-links.js', '--external', ...(ALL ? [] : ['--external-posts', slugs.join(',')]));
+  const ext = await run('check-links.js', '--external', ...(ALL ? [] : ['--external-posts', slugs.join(',')]));
   const bad = [];
   const out = lines(ext.out);
   out.forEach((l, i) => {
@@ -208,6 +221,7 @@ if (EXTERNAL) {
 }
 
 // --- report ---
+await Promise.all(pending);
 let ok = true;
 for (const it of items) {
   const pass = !it.problems.length;

@@ -23,11 +23,26 @@ function siteCopy() {
   return dir;
 }
 
-// The next event of this kind from the dev server, or fail after a while
-const next = (dev, kind, ms = 20000) => new Promise((resolve, reject) => {
-  const t = setTimeout(() => { off(); reject(new Error(`no ${kind} event in ${ms} ms`)); }, ms);
-  const off = dev.on((event, data) => { if (event === kind) { clearTimeout(t); off(); resolve(data); } });
-});
+// The next event of this kind caused by a save made after this call. Waits on readiness, not a clock (BLO-52): a
+// rebuild plus precheck takes about 2 s alone but over 20 s on a CI runner busy with the browser tests next to it,
+// so the dev server gets as long as it is still working on the save (save pending, rebuild queued or running,
+// precheck running), up to the test's own timeout. Once it has noticed the save and has nothing left to do without
+// sending the event, the wait fails at once with the server's log; so does a save the watcher has not noticed in
+// 10 s (noticing is one file event and a 120 ms pause, no build work).
+const NOTICE_MS = 10000;
+const next = (dev, kind, lines = []) => {
+  const before = dev.state().batches;
+  const t0 = Date.now();
+  return new Promise((resolve, reject) => {
+    const done = (fn, v) => { clearInterval(poll); off(); fn(v); };
+    const off = dev.on((event, data) => { if (event === kind && data.batch > before) done(resolve, data); });
+    const poll = setInterval(() => {
+      const { batches, busy } = dev.state();
+      if (batches === before && Date.now() - t0 > NOTICE_MS) done(reject, new Error(`the dev server did not notice the save in ${NOTICE_MS} ms`));
+      else if (batches > before && !busy) done(reject, new Error(`the dev server finished the save without a ${kind} event:\n${lines.slice(-12).join('\n')}`));
+    }, 50);
+  });
+};
 
 test('page keys: every address form of a page is the same page', () => {
   for (const p of ['/posts/x', '/posts/x.html', '/posts/x/', '/posts/x/index.html']) assert.equal(pageKey(p), '/posts/x');
@@ -58,7 +73,7 @@ test('saving a post rebuilds its page, reloads only the changed pages, and write
     // Edit the English text only: the English page reloads, the Chinese page does not
     const src = path.join(root, 'src/posts', `${SLUG}.md`);
     const orig = fs.readFileSync(src, 'utf-8');
-    let reload = next(dev, 'reload');
+    let reload = next(dev, 'reload', lines);
     fs.writeFileSync(src, orig.replace('<div class="lang-en">', '<div class="lang-en">\n\nDev preview marker paragraph.\n'));
     let r = await reload;
     assert.ok(r.pages.includes(`/posts/${SLUG}`), JSON.stringify(r));
@@ -68,8 +83,9 @@ test('saving a post rebuilds its page, reloads only the changed pages, and write
     assert.match(await (await fetch(`${base}/posts/${SLUG}`)).text(), /Dev preview marker paragraph/);
 
     // A precheck problem is reported in the terminal, and the preview keeps going
-    const checked = next(dev, 'precheck');
-    reload = next(dev, 'reload');
+    const checked = next(dev, 'precheck', lines);
+    checked.catch(() => {}); // awaited below, after the reload
+    reload = next(dev, 'reload', lines);
     fs.writeFileSync(src, orig.replace(/^title_zh: .*$/m, 'title_zh: TODO'));
     await reload;
     const pc = await checked;
@@ -77,7 +93,7 @@ test('saving a post rebuilds its page, reloads only the changed pages, and write
     assert.ok(lines.some(l => /still a placeholder: title_zh: TODO/.test(l)), lines.join('\n'));
 
     // Back to the original: the built pages are exactly what they were, with no trace of the dev server
-    reload = next(dev, 'reload');
+    reload = next(dev, 'reload', lines);
     fs.writeFileSync(src, orig);
     await reload;
     await dev.idle();
@@ -88,9 +104,34 @@ test('saving a post rebuilds its page, reloads only the changed pages, and write
     }
 
     // A stylesheet change reloads every page
-    reload = next(dev, 'reload');
+    reload = next(dev, 'reload', lines);
     fs.appendFileSync(path.join(root, 'css/style.css'), '\n');
     assert.equal((await reload).all, true);
+  } finally {
+    await dev.close();
+  }
+});
+
+test('a save that ends without the awaited event fails the wait at once, not after a timeout', { timeout: 60000 }, async () => {
+  const root = siteCopy();
+  const lines = [];
+  const dev = await startDev({ root, port: 0, host: '127.0.0.1', log: l => lines.push(l), precheck: false });
+  try {
+    const src = path.join(root, 'src/posts', `${SLUG}.md`);
+    const reload = next(dev, 'reload', lines);
+    const checked = next(dev, 'precheck', lines); // never sent: precheck is off
+    checked.catch(() => {});
+    fs.appendFileSync(src, '\n');
+    const r = await reload;
+    assert.ok(r.batch > 0, JSON.stringify(r));
+    const t0 = Date.now();
+    await assert.rejects(checked, /finished the save without a precheck event/);
+    assert.ok(Date.now() - t0 < 2000, `took ${Date.now() - t0} ms after the rebuild`);
+    // A stale event from an earlier save does not satisfy a wait started later
+    const late = next(dev, 'reload', lines);
+    late.catch(() => {});
+    fs.appendFileSync(src, '\n');
+    assert.ok((await late).batch > r.batch);
   } finally {
     await dev.close();
   }

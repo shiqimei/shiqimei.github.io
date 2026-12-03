@@ -97,6 +97,8 @@ export async function startDev({ root = DEFAULT_ROOT, port = 4000, host = '0.0.0
   // --- build ---
   let hashes = htmlHashes(root);
   let building = false, checking = null, lastBuildEnd = 0;
+  // Saves noticed so far (each batch of changed files is one) and how many are still waiting for or in a rebuild
+  let batches = 0, queued = 0;
   let urls = { local: `http://localhost:${port}`, lan: [] };
   const runStep = ([script, ...args]) => new Promise(resolve => {
     const child = spawn(process.execPath, [path.join(root, 'scripts', script), ...args], { cwd: root });
@@ -106,7 +108,7 @@ export async function startDev({ root = DEFAULT_ROOT, port = 4000, host = '0.0.0
     child.on('close', status => resolve({ status, out }));
   });
 
-  async function rebuild(changed) {
+  async function rebuild(changed, batch = 0) {
     if (checking) { checking.kill(); checking = null; }
     building = true;
     const t0 = Date.now();
@@ -133,11 +135,11 @@ export async function startDev({ root = DEFAULT_ROOT, port = 4000, host = '0.0.0
     const list = [...pages].sort();
     const what = all ? 'reloading every page' : list.length ? `reloading ${list.length > 6 ? list.slice(0, 6).join(' ') + ` +${list.length - 6}` : list.join(' ')}` : 'no page changed';
     log(`↻ ${names}: rebuilt in ${ms} ms, ${what}`);
-    send('reload', { all, pages: list, ms });
+    send('reload', { all, pages: list, ms, batch });
     return { ok: true, ms, pages: list, all };
   }
 
-  function runPrecheck(slugs) {
+  function runPrecheck(slugs, batch = 0) {
     if (!precheck || !slugs.length) return;
     const child = spawn(process.execPath, [path.join(root, 'scripts/precheck.js'), ...slugs, '--no-build'], { cwd: root });
     checking = child;
@@ -147,7 +149,7 @@ export async function startDev({ root = DEFAULT_ROOT, port = 4000, host = '0.0.0
     child.on('close', code => {
       if (checking !== child) return; // superseded by a newer save
       checking = null;
-      if (code === 0) { log(`  ✓ precheck ${slugs.join(', ')}: nothing to fix`); send('precheck', { ok: true, slugs }); return; }
+      if (code === 0) { log(`  ✓ precheck ${slugs.join(', ')}: nothing to fix`); send('precheck', { ok: true, slugs, batch }); return; }
       if (code === null) return;
       // Only the ✗ items and their lines, not the ✓ list
       const report = [];
@@ -158,18 +160,20 @@ export async function startDev({ root = DEFAULT_ROOT, port = 4000, host = '0.0.0
       }
       log(`  ⚠ precheck ${slugs.join(', ')} (not blocking; npm run precheck -- ${slugs.join(' ')} for the full list):`);
       for (const l of report.length ? report : out.trim().split('\n').slice(-6)) log(`    ${l}`);
-      send('precheck', { ok: false, slugs, report });
+      send('precheck', { ok: false, slugs, report, batch });
     });
   }
 
   let queue = Promise.resolve();
   function schedule(changed) {
+    const batch = ++batches;
+    queued++;
     queue = queue.then(async () => {
-      const r = await rebuild(changed);
+      const r = await rebuild(changed, batch).finally(() => { queued--; });
       const slugs = [...new Set([...changed].map(f => postOf(f, root)).filter(Boolean))];
       if (r.ok) {
         for (const s of slugs) log(`    ${s}:  ${urls.local}/posts/${s}   ${urls.local}/zh/posts/${s}`);
-        runPrecheck(slugs);
+        runPrecheck(slugs, batch);
       }
       return r;
     });
@@ -188,6 +192,7 @@ export async function startDev({ root = DEFAULT_ROOT, port = 4000, host = '0.0.0
     changedFiles.add(rel);
     clearTimeout(timer);
     timer = setTimeout(() => {
+      timer = null;
       // Keep files that exist and deletions of real sources; drop editors' and sed's short-lived temp files
       const batch = new Set([...changedFiles].filter(f => {
         try { return fs.statSync(path.join(root, f)).isFile(); } catch { return SOURCE_EXT.test(f); }
@@ -288,6 +293,9 @@ export async function startDev({ root = DEFAULT_ROOT, port = 4000, host = '0.0.0
     port: actual, urls, server,
     on: fn => { listeners.add(fn); return () => listeners.delete(fn); },
     idle: () => queue,
+    // Readiness for tests and tools: saves noticed so far, and whether anything is still to come from them
+    // (a save waiting out the 120 ms pause, a rebuild queued or running, a precheck running)
+    state: () => ({ batches, busy: Boolean(timer) || queued > 0 || Boolean(checking) }),
     close: async () => {
       clearTimeout(timer);
       for (const w of watchers.values()) w.close();

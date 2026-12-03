@@ -1453,9 +1453,13 @@ html.lightbox-open { overflow: hidden; }
    Nothing moves or changes colour; only the area that answers a tap grows. */
 :is(.nav-link, .lang-toggle a, .topic-filter a, .toc summary, .read-next-related a, .read-next-feed, .about-links a) { position: relative; }
 .lang-toggle a { z-index: 0; } /* without it the active pill's shadow paints differently */
-/* The brand link only on English pages (its ::before too, or it would stretch over the whole screen): positioning it changes how Chrome antialiases text on the Chinese home page,
-   which BLO-47 had to leave pixel for pixel as it was (it stays 28px tall there; follow-up in the queue's AGENDA) */
+/* The brand link (28px mark) needs a 44px tap area too. English pages position it and give it the ::before area below.
+   On Chinese pages any change to the link's own box (position, padding, margin, min-height) makes Chrome antialias
+   the Chinese home page slightly differently (BLO-47, BLO-52), so there the area is an absolutely positioned ::before
+   left at its static place: the inline-flex link centres it over its 28px row, and the link itself does not change.
+   translateZ(0) paints it in its own layer, without which the home page still shifted by a few pixels. */
 :root:not(:lang(zh)) .brand { position: relative; }
+:root:lang(zh) .brand::before { content: ""; position: absolute; width: 110px; height: 44px; transform: translateZ(0); }
 :is(.nav-link, .lang-toggle a, .topic-filter a, .toc summary, .read-next-related a, .read-next-feed, .about-links a, :root:not(:lang(zh)) .brand)::before {
   content: "";
   position: absolute;
@@ -1466,6 +1470,10 @@ html.lightbox-open { overflow: hidden; }
 }
 /* Related post titles are text links that may run over two lines, so they get a fixed margin around their lines */
 .read-next-related a::before { left: 0; right: 0; top: -12px; bottom: -12px; }
+/* On Chinese pages a title and its date usually fit on one line, so rows stood 36px apart and neighbours split the
+   space between them. A 19px gap puts single-line rows 44px apart, so each answers taps in 44px (BLO-52); type,
+   size and line height are unchanged. English rows already stand 61px apart (the date wraps under the title). */
+:root:lang(zh) .read-next-related { gap: 19px; }
 
 /* English pages (BLO-47) */
 /* A command-line flag in a title ("gzip --rsyncable") wraps as one word, not after its dashes */
