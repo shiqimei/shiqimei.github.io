@@ -4,6 +4,7 @@ title_zh: "让智能体像队友一样入职"
 date: 2026-03-09
 topics: [startup, human-ai-work]
 excerpt: "Current agent systems treat agents as interns — assign task, get result, done. What's missing is scope: a persistent area of ownership that lets agents generate their own work proactively."
+description: "Current agent systems treat agents as interns. What's missing is scope: a persistent area of ownership that lets agents find their own work."
 ---
 
 <div class="lang-en">

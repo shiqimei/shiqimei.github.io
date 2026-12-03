@@ -4,6 +4,8 @@ title_zh: "Ralph Wiggum 循环：一个 bash while true 怎么成了 AI 开发�
 date: 2026-02-03
 topics: [claude-code, agent-context]
 excerpt: Inside the Ralph Wiggum plugin for Claude Code -- the stop hook architecture, completion promises, and the debate over independent context windows vs continuous sessions.
+description: "Inside the Ralph Wiggum plugin for Claude Code: the stop hook, completion promises, and fresh context windows vs one continuous session."
+description_zh: "把 Claude Code 包进 bash 循环，让它自己一直跑，这就是 Ralph Wiggum 循环。本文拆解它的停止钩子和完成承诺。"
 ---
 
 <img src="/images/ralph-wiggum/stop-hook-flow.svg" class="post-hero on-paper" alt="Stop hook loop lifecycle: when Claude tries to exit, the hook allows it if the promise is found or the iteration limit is reached, otherwise it blocks the exit and starts the next iteration" data-alt-zh="Stop Hook 循环生命周期：Claude 想退出时，找到 promise 或达到最大轮数就放行，否则拦下退出、开始下一轮">

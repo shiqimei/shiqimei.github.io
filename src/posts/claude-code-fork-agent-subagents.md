@@ -4,6 +4,7 @@ title_zh: "Claude Code 技能的 fork 和 agent 参数：在子智能体里运�
 date: 2026-01-11
 topics: [claude-code, agent-context]
 excerpt: The context fork and agent arguments let skills run in isolated sub-agents, keeping intermediate steps out of the main conversation's context window.
+description_zh: "技能的 context: fork 和 agent 参数让技能在独立的子智能体里运行，中间步骤不再占用主对话的上下文。"
 ---
 
 <div class="lang-en">

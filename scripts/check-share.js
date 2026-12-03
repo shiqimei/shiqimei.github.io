@@ -16,11 +16,23 @@
 //   headline = og:title = <h1>, and image (when set) = og:image
 // sitemap.xml lists every page (with the same hreflang set) and nothing else; feed.xml lists every English post,
 //   zh/feed.xml every Chinese post, by address and with the title the page shows.
+// What platform fetchers need (BLO-43; Facebook, X, LinkedIn, Slack, Telegram, Discord, and WeChat for <title>/description):
+//   - every share tag is in <head> and ends within the first 32 KB of the file (some fetchers read only the start)
+//   - meta description = og:description = twitter:description, and it fits on a card: at most 160 columns (a Chinese
+//     character counts 2) and ends at the end of a sentence, not with "…" (scripts/share-text.js)
+//   - og:site_name; og:locale en_US / zh_CN by address, og:locale:alternate the other one; twitter:title = og:title
+//   - og:image:secure_url = og:image, og:image:type image/png, og:image:width/height = the file's pixels, og:image:alt
+//     and twitter:image:alt not empty, twitter:card summary_large_image
+//   - posts: <title> is "<og:title> - Shiqi Mei" (WeChat's card title); article:published_time = JSON-LD datePublished,
+//     article:modified_time only with and equal to JSON-LD dateModified; 1+ article:tag, each a site topic named
+//     in the page's language (scripts/topics.js)
 // Usage: node scripts/check-share.js [--root <dir>]
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import imageSize from 'image-size';
+import { descriptionProblem } from './share-text.js';
+import { TOPICS } from './topics.js';
 
 const rootArg = process.argv.indexOf('--root');
 const ROOT = rootArg > 0 ? path.resolve(process.argv[rootArg + 1]) : path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -29,6 +41,8 @@ const OG_SIZE = [1200, 630];
 // Folders that are sources or tools, not served pages
 const NOT_SITE = new Set(['node_modules', 'src', 'templates', 'scripts', '.git', '.github', '.lighthouseci']);
 const HAN = /\p{Script=Han}/u;
+const HEAD_BYTES = 32 * 1024; // the share tags must end within this many bytes of the file
+const SHARE_KEY = /^(description|og:.*|twitter:.*|article:.*)$/;
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 const decode = s => s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => e[0] !== '#' ? (ENTITIES[e] ?? m)
@@ -57,13 +71,20 @@ function filesFor(url) {
 
 function readPage(file) {
   const html = fs.readFileSync(path.join(ROOT, file), 'utf-8');
-  const head = (html.match(/<head>([\s\S]*?)<\/head>/) || [, ''])[1];
+  const headMatch = html.match(/<head>([\s\S]*?)<\/head>/);
+  const head = (headMatch || [, ''])[1];
+  const headStart = headMatch ? headMatch.index + '<head>'.length : 0;
   const meta = {};
-  for (const [tag] of head.matchAll(/<meta\b[^>]*>/g)) {
+  let shareTagsEnd = 0; // byte offset in the file where the last share tag ends
+  for (const m of head.matchAll(/<meta\b[^>]*>/g)) {
+    const tag = m[0];
     const key = attr(tag, 'property') || attr(tag, 'name');
     const content = attr(tag, 'content');
     if (key && content !== undefined) (meta[key] ||= []).push(content);
+    if (key && SHARE_KEY.test(key)) shareTagsEnd = Buffer.byteLength(html.slice(0, headStart + m.index + tag.length));
   }
+  // share tags outside <head> are not read as the page's card
+  const strayShareTags = [...html.slice(headMatch ? headMatch.index + headMatch[0].length : 0).matchAll(/<meta\b[^>]*\b(?:property|name)="(?:og:|twitter:|article:)[^"]*"[^>]*>/g)].length;
   const canonical = [];
   const hreflang = {};
   for (const [tag] of head.matchAll(/<link\b[^>]*>/g)) {
@@ -79,7 +100,8 @@ function readPage(file) {
   }
   const h1 = html.match(/<h1 class="post-title"[^>]*>([\s\S]*?)<\/h1>/);
   return {
-    file, html, meta, canonical, hreflang, jsonld, jsonErrors,
+    file, html, meta, canonical, hreflang, jsonld, jsonErrors, shareTagsEnd, strayShareTags,
+    title: decode(((html.match(/<title>([^<]*)<\/title>/) || [, ''])[1]).trim()),
     one: k => (meta[k] || [])[0],
     htmlLang: attr((html.match(/<html\b[^>]*>/) || [''])[0], 'lang'),
     h1: h1 ? decode(h1[1].replace(/<[^>]+>/g, '')).trim() : undefined,
@@ -172,6 +194,63 @@ for (const p of pages.filter(isPost)) {
   if (ld.inLanguage !== (zh ? 'zh-CN' : 'en')) fail(p.file, `JSON-LD inLanguage ${show(ld.inLanguage)} on ${zh ? 'a /zh/' : 'an English'} page`);
   const ldImage = typeof ld.image === 'object' && ld.image ? ld.image.url : ld.image;
   if (ldImage !== undefined && ldImage !== p.one('og:image')) fail(p.file, `JSON-LD image ${ldImage} differs from og:image ${p.one('og:image')}`);
+}
+
+// 2b. What platform fetchers need (BLO-43)
+const TOPIC_NAMES = { en: new Set(TOPICS.map(t => t.en)), zh: new Set(TOPICS.map(t => t.zh)) };
+for (const p of pages) {
+  const zh = p.file.startsWith('zh/');
+  const one = k => {
+    const v = p.meta[k] || [];
+    if (!v.length || !v[0].trim()) { fail(p.file, `missing ${k}`); return undefined; }
+    if (v.length > 1) fail(p.file, `${k} appears ${v.length} times`);
+    return v[0];
+  };
+  if (p.shareTagsEnd > HEAD_BYTES) fail(p.file, `share tags end at byte ${p.shareTagsEnd}, past the first ${HEAD_BYTES / 1024} KB that some fetchers read: move them up in <head>`);
+  if (p.strayShareTags) fail(p.file, `${p.strayShareTags} share tag(s) outside <head>, which fetchers ignore`);
+
+  const description = one('description');
+  const ogDescription = p.one('og:description');
+  if (description !== undefined && ogDescription !== undefined && description !== ogDescription) fail(p.file, `meta description ${show(description)} differs from og:description ${show(ogDescription)}`);
+  if (ogDescription !== undefined && one('twitter:description') !== ogDescription) fail(p.file, `twitter:description differs from og:description`);
+  if (ogDescription) {
+    const problem = descriptionProblem(ogDescription);
+    if (problem) fail(p.file, `og:description ${problem}: ${show(ogDescription)}${isPost(p) ? ` (set description${zh ? '_zh' : ''} in the post's front matter)` : ''}`);
+  }
+
+  one('og:site_name');
+  const locale = one('og:locale');
+  const [own, other] = zh ? ['zh_CN', 'en_US'] : ['en_US', 'zh_CN'];
+  if (locale && locale !== own) fail(p.file, `og:locale ${locale} on ${zh ? 'a /zh/' : 'an English'} page, expected ${own}`);
+  const alternates = p.meta['og:locale:alternate'] || [];
+  if (show(alternates) !== show([other])) fail(p.file, `og:locale:alternate is ${show(alternates)}, expected ${show([other])} (the page has a translation)`);
+  if (p.one('og:title') !== undefined && one('twitter:title') !== p.one('og:title')) fail(p.file, 'twitter:title differs from og:title');
+
+  const image = p.one('og:image');
+  if (image) {
+    if (one('og:image:secure_url') !== undefined && p.one('og:image:secure_url') !== image) fail(p.file, `og:image:secure_url ${p.one('og:image:secure_url')} differs from og:image ${image}`);
+    const type = one('og:image:type');
+    if (type !== undefined && type !== 'image/png') fail(p.file, `og:image:type is ${type}, the card is image/png`);
+    const w = one('og:image:width');
+    const h = one('og:image:height');
+    if (w !== undefined && h !== undefined && (w !== String(OG_SIZE[0]) || h !== String(OG_SIZE[1]))) fail(p.file, `og:image:width/height say ${w}x${h}, the card is ${OG_SIZE.join('x')}`);
+    one('og:image:alt');
+    one('twitter:image:alt');
+    if (p.one('twitter:card') !== undefined && p.one('twitter:card') !== 'summary_large_image') fail(p.file, `twitter:card is ${p.one('twitter:card')}, expected summary_large_image for a page with a card image`);
+  }
+
+  if (!isPost(p)) continue;
+  const title = p.one('og:title');
+  if (title !== undefined && p.title !== `${title} - Shiqi Mei`) fail(p.file, `<title> ${show(p.title)} is not ${show(`${title} - Shiqi Mei`)} (WeChat shows <title> as the card title)`);
+  const ld = p.jsonld.find(b => b['@type'] === 'BlogPosting') || {};
+  const published = one('article:published_time');
+  if (published !== undefined && published !== ld.datePublished) fail(p.file, `article:published_time ${published} differs from JSON-LD datePublished ${ld.datePublished}`);
+  const modified = (p.meta['article:modified_time'] || [])[0];
+  if (modified !== ld.dateModified) fail(p.file, `article:modified_time ${modified} differs from JSON-LD dateModified ${ld.dateModified}`);
+  if (modified !== undefined && published !== undefined && modified < published) fail(p.file, `article:modified_time ${modified} is before article:published_time ${published}`);
+  const tags = p.meta['article:tag'] || [];
+  if (!tags.length) fail(p.file, 'no article:tag (the post\'s topics)');
+  for (const t of tags) if (!TOPIC_NAMES[zh ? 'zh' : 'en'].has(t)) fail(p.file, `article:tag ${show(t)} is not a site topic in ${zh ? 'Chinese' : 'English'} (scripts/topics.js)`);
 }
 
 // 3. hreflang: both languages, pointing at existing pages that point back

@@ -14,6 +14,7 @@
     "check-meta": "node scripts/check-meta.js",
     "check-jsonld": "node scripts/check-jsonld.js",
     "check-share": "node scripts/check-share.js",
+    "check-share:live": "node scripts/check-share-live.js",
     "feed-images": "node scripts/feed-images.js",
     "check-feeds": "node scripts/check-feeds.js",
     "check-links": "node scripts/check-links.js",

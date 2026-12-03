@@ -16,15 +16,16 @@
   <link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/rsync-fuzzy-gzip-rsyncable">
   <link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/rsync-fuzzy-gzip-rsyncable">
   <link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/rsync-fuzzy-gzip-rsyncable">
-  <meta name="description" content="Our publish pipeline hit a 2.5 Mbps VPS bandwidth cap. We cut upload time from 20s to 3.4s without changing the pipe — by combining gzip --rsyncable with rsync --fuzzy against versioned tarballs.">
+  <meta name="description" content="Our publish pipeline hit a 2.5 Mbps bandwidth cap. gzip --rsyncable with rsync --fuzzy cut each upload from 20s to 3.4s on the same pipe.">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Shiqi Mei">
   <meta property="og:title" content="rsync --fuzzy + gzip --rsyncable: Cutting Release Uploads 6× at the Same Bandwidth">
-  <meta property="og:description" content="Our publish pipeline hit a 2.5 Mbps VPS bandwidth cap. We cut upload time from 20s to 3.4s without changing the pipe — by combining gzip --rsyncable with rsync --fuzzy against versioned tarballs.">
+  <meta property="og:description" content="Our publish pipeline hit a 2.5 Mbps bandwidth cap. gzip --rsyncable with rsync --fuzzy cut each upload from 20s to 3.4s on the same pipe.">
   <meta property="og:url" content="https://shiqimei.github.io/posts/rsync-fuzzy-gzip-rsyncable">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="zh_CN">
   <meta property="article:published_time" content="2026-04-17">
+  <meta property="article:tag" content="Engineering">
   <meta property="og:image" content="https://shiqimei.github.io/images/og/rsync-fuzzy-gzip-rsyncable.png">
   <meta property="og:image:secure_url" content="https://shiqimei.github.io/images/og/rsync-fuzzy-gzip-rsyncable.png">
   <meta property="og:image:type" content="image/png">
@@ -33,7 +34,7 @@
   <meta property="og:image:alt" content="rsync --fuzzy + gzip --rsyncable: Cutting Release Uploads 6× at the Same Bandwidth">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="rsync --fuzzy + gzip --rsyncable: Cutting Release Uploads 6× at the Same Bandwidth">
-  <meta name="twitter:description" content="Our publish pipeline hit a 2.5 Mbps VPS bandwidth cap. We cut upload time from 20s to 3.4s without changing the pipe — by combining gzip --rsyncable with rsync --fuzzy against versioned tarballs.">
+  <meta name="twitter:description" content="Our publish pipeline hit a 2.5 Mbps bandwidth cap. gzip --rsyncable with rsync --fuzzy cut each upload from 20s to 3.4s on the same pipe.">
   <meta name="twitter:image" content="https://shiqimei.github.io/images/og/rsync-fuzzy-gzip-rsyncable.png">
   <meta name="twitter:image:alt" content="rsync --fuzzy + gzip --rsyncable: Cutting Release Uploads 6× at the Same Bandwidth">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://shiqimei.github.io/posts/rsync-fuzzy-gzip-rsyncable#article","mainEntityOfPage":"https://shiqimei.github.io/posts/rsync-fuzzy-gzip-rsyncable","url":"https://shiqimei.github.io/posts/rsync-fuzzy-gzip-rsyncable","headline":"rsync --fuzzy + gzip --rsyncable: Cutting Release Uploads 6× at the Same Bandwidth","description":"Our publish pipeline hit a 2.5 Mbps VPS bandwidth cap. We cut upload time from 20s to 3.4s without changing the pipe — by combining gzip --rsyncable with rsync --fuzzy against versioned tarballs.","datePublished":"2026-04-17","inLanguage":"en","author":{"@type":"Person","@id":"https://shiqimei.github.io/#person","name":"Shiqi Mei","url":"https://shiqimei.github.io/"},"isPartOf":{"@id":"https://shiqimei.github.io/#website"},"workTranslation":{"@type":"BlogPosting","@id":"https://shiqimei.github.io/zh/posts/rsync-fuzzy-gzip-rsyncable#article","inLanguage":"zh-CN","url":"https://shiqimei.github.io/zh/posts/rsync-fuzzy-gzip-rsyncable"}}</script>

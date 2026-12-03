@@ -4,6 +4,7 @@ title_zh: "修复 Claude Code 卡在「0 tokens」：macOS 代理与 SSE 流式�
 date: 2025-12-16
 topics: [claude-code, engineering]
 excerpt: Why Claude Code hangs at "0 tokens" when macOS has disabled-but-configured proxy settings that interfere with SSE streaming.
+description_zh: "Claude Code 每次会话的第一条消息都卡在 0 tokens，也不报错。原因是 macOS 里停用却仍有配置的代理干扰了 SSE 流。"
 ---
 
 <div class="lang-en">

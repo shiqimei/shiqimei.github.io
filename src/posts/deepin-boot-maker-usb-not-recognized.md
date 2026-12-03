@@ -4,6 +4,7 @@ title_zh: "Deepin 启动盘制作工具识别不到 U 盘"
 date: 2018-02-21
 topics: [systems]
 excerpt: Why PE tools cause USB drives to be misidentified as local disks, and how to work around it.
+description_zh: "用 Windows PE 工具做过启动盘后，Deepin 启动盘制作工具就识别不到 U 盘了。本文讲原因和修复方法。"
 ---
 
 <div class="lang-en">

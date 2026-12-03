@@ -5,6 +5,8 @@ date: 2026-02-24
 topics: [new-engine, agent-context]
 series_part: 4
 excerpt: "The context protocol described the water. The bootstrap spiral described the motion. Neither exists without the pipe — a versioned, governed, replayable runtime where context is the primary citizen and agents are ephemeral compute. ContextOS is that pipe. And its deepest proof of concept is that it builds itself."
+description: "Context needs a pipe: a versioned, governed, replayable runtime where agents are ephemeral compute. ContextOS is that pipe, and it builds itself."
+description_zh: "上下文需要一根管道：版本化、受治理、可重放的运行时，智能体只是临时算力。ContextOS 就是这根管道，而且它构建它自己。"
 ---
 
 <img src="/images/the-living-kernel/kernel-architecture.svg" class="post-hero on-paper" alt="The living kernel: agents propose changes, the context kernel's governance validates them and commits to an append-only commit DAG" data-alt-zh="活的内核：agent 提出修改，上下文内核的治理模块校验后提交到只追加的提交 DAG">

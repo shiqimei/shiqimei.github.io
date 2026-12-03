@@ -16,15 +16,17 @@
   <link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/claude-code-fork-agent-subagents">
   <link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/claude-code-fork-agent-subagents">
   <link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/claude-code-fork-agent-subagents">
-  <meta name="description" content="在上一篇文章中，我讨论了 Agent Skills 如何通过渐进式披露和脚本执行实现上下文效率。但我指出了一个局限性：不支持嵌套技能。复杂工作流无法委托给子技能而不污染主上下文。">
+  <meta name="description" content="技能的 context: fork 和 agent 参数让技能在独立的子智能体里运行，中间步骤不再占用主对话的上下文。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Shiqi Mei">
   <meta property="og:title" content="Claude Code 技能的 fork 和 agent 参数：在子智能体里运行技能">
-  <meta property="og:description" content="在上一篇文章中，我讨论了 Agent Skills 如何通过渐进式披露和脚本执行实现上下文效率。但我指出了一个局限性：不支持嵌套技能。复杂工作流无法委托给子技能而不污染主上下文。">
+  <meta property="og:description" content="技能的 context: fork 和 agent 参数让技能在独立的子智能体里运行，中间步骤不再占用主对话的上下文。">
   <meta property="og:url" content="https://shiqimei.github.io/zh/posts/claude-code-fork-agent-subagents">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="article:published_time" content="2026-01-11">
+  <meta property="article:tag" content="Claude Code">
+  <meta property="article:tag" content="智能体与上下文">
   <meta property="og:image" content="https://shiqimei.github.io/images/og/zh/claude-code-fork-agent-subagents.png">
   <meta property="og:image:secure_url" content="https://shiqimei.github.io/images/og/zh/claude-code-fork-agent-subagents.png">
   <meta property="og:image:type" content="image/png">
@@ -33,7 +35,7 @@
   <meta property="og:image:alt" content="Claude Code 技能的 fork 和 agent 参数：在子智能体里运行技能">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Claude Code 技能的 fork 和 agent 参数：在子智能体里运行技能">
-  <meta name="twitter:description" content="在上一篇文章中，我讨论了 Agent Skills 如何通过渐进式披露和脚本执行实现上下文效率。但我指出了一个局限性：不支持嵌套技能。复杂工作流无法委托给子技能而不污染主上下文。">
+  <meta name="twitter:description" content="技能的 context: fork 和 agent 参数让技能在独立的子智能体里运行，中间步骤不再占用主对话的上下文。">
   <meta name="twitter:image" content="https://shiqimei.github.io/images/og/zh/claude-code-fork-agent-subagents.png">
   <meta name="twitter:image:alt" content="Claude Code 技能的 fork 和 agent 参数：在子智能体里运行技能">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://shiqimei.github.io/zh/posts/claude-code-fork-agent-subagents#article","mainEntityOfPage":"https://shiqimei.github.io/zh/posts/claude-code-fork-agent-subagents","url":"https://shiqimei.github.io/zh/posts/claude-code-fork-agent-subagents","headline":"Claude Code 技能的 fork 和 agent 参数：在子智能体里运行技能","datePublished":"2026-01-11","inLanguage":"zh-CN","author":{"@type":"Person","@id":"https://shiqimei.github.io/#person","name":"Shiqi Mei","url":"https://shiqimei.github.io/"},"isPartOf":{"@id":"https://shiqimei.github.io/#website"},"translationOfWork":{"@type":"BlogPosting","@id":"https://shiqimei.github.io/posts/claude-code-fork-agent-subagents#article","inLanguage":"en","url":"https://shiqimei.github.io/posts/claude-code-fork-agent-subagents"}}</script>

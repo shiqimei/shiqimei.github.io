@@ -4,6 +4,7 @@ title_zh: "用 Claude Code 做数据分析：把大数据集当代码库就够�
 date: 2026-01-18
 topics: [claude-code, data]
 excerpt: How to use Claude Code for enterprise data analysis by transforming the problem into codebase file editing. Covers embeddings + clustering limitations, the IR workflow pattern, parallel Task agents, and report validation to prevent hallucinations.
+description: "Use Claude Code for enterprise data analysis by turning it into codebase editing: the IR workflow, parallel Task agents, and report validation."
 ---
 
 <img src="/images/claude-code-data-analysis-pipeline.svg" class="post-hero on-paper" alt="News intelligence processing pipeline: load and pre-classify data, embed and cluster, summarize clusters with small models, deduplicate and merge with Claude Code, then generate reports with agent skills" data-alt-zh="新闻情报处理流水线：加载并预分类数据，向量化并聚类，小模型摘要各簇，Claude Code 去重合并，再用 agent skills 生成报告">

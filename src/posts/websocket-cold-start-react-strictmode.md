@@ -4,6 +4,8 @@ title_zh: "为什么我们的 WebSocket 要 23 秒才连上（React StrictMode +
 date: 2026-02-08
 topics: [engineering]
 excerpt: A WebSocket connection that should take 100ms was taking 23 seconds. Debugging it required structured logging on both frontend and backend to isolate the problem to React StrictMode zombie WebSockets and IPv6 fallback delays.
+description: "A WebSocket connection that should take 100ms took 23 seconds. The causes: zombie WebSockets from React StrictMode and IPv6 fallback delays."
+description_zh: "本该半秒内连上的 WebSocket，每次却要等 20 多秒。原因是 React StrictMode 留下的僵尸连接和 IPv6 回退延迟。"
 ---
 
 <div class="lang-en">

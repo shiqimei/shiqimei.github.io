@@ -11,6 +11,8 @@
 //     <filter> or CSS filter and is not drawn on a black background (filters blur on phones, BLO-1..BLO-4)
 //   - no TODO left from `npm run new-post`
 //   - every topic is one of the site's topics (scripts/topics.js: the home page filter row and "Reading on" use them)
+//   - description / description_zh (optional share-card summaries, BLO-43), when set, fit on a card and end at the
+//     end of a sentence (scripts/share-text.js); description_zh is Chinese, description is not
 //
 // Usage: node scripts/check-posts.js [--allow-todo] [slug ...]
 //   --allow-todo   report leftover TODOs as "to fill" instead of failing (npm run build uses this, so a draft
@@ -21,11 +23,12 @@ import { fileURLToPath } from 'url';
 import matter from 'gray-matter';
 import { zhFontLacks, ZH_FONT_FAMILY } from './og/zh-font.js';
 import { TOPIC_IDS, MERGED_TOPICS } from './topics.js';
+import { descriptionProblem } from './share-text.js';
 
 export const DEFAULT_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 export const REQUIRED = ['title', 'title_zh', 'date', 'excerpt', 'topics'];
-export const OPTIONAL = ['series_part', 'ogImage', 'updated'];
+export const OPTIONAL = ['series_part', 'ogImage', 'updated', 'description', 'description_zh'];
 export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const TOPIC_RE = SLUG_RE;
 const CJK = /[㐀-鿿]/;
@@ -191,7 +194,7 @@ export function checkPost(file, { root = DEFAULT_ROOT } = {}) {
   for (const k of missing) errors.push(`missing front matter field "${k}"`);
   for (const key of Object.keys(data)) {
     if (!REQUIRED.includes(key) && !OPTIONAL.includes(key)) {
-      const hint = { titleZh: 'title_zh', title_cn: 'title_zh', summary: 'excerpt', description: 'excerpt', tags: 'topics', keywords: 'topics', og_image: 'ogImage' }[key];
+      const hint = { titleZh: 'title_zh', title_cn: 'title_zh', summary: 'excerpt', tags: 'topics', keywords: 'topics', og_image: 'ogImage' }[key];
       errors.push(`unknown front matter field "${key}"${hint ? ` (did you mean "${hint}"?)` : ''}; fields are ${[...REQUIRED, ...OPTIONAL].join(', ')}`);
     }
   }
@@ -204,6 +207,15 @@ export function checkPost(file, { root = DEFAULT_ROOT } = {}) {
     if (!CJK.test(data.title_zh)) errors.push(`title_zh "${data.title_zh}" has no Chinese characters`);
     const lacking = zhFontLacks(data.title_zh);
     if (lacking.length) errors.push(`title_zh uses ${lacking.join(' ')}, which the Chinese share-card font (${ZH_FONT_FAMILY}) lacks: use another character`);
+  }
+
+  for (const k of ['description', 'description_zh']) {
+    if (data[k] === undefined || isTodo(data[k])) continue;
+    if (typeof data[k] !== 'string') { errors.push(`"${k}" must be text (put it in quotes)`); continue; }
+    const problem = descriptionProblem(data[k]);
+    if (problem) errors.push(`${k} ${problem}: write a shorter summary of whole sentences`);
+    if (k === 'description_zh' && !CJK.test(data[k])) errors.push('description_zh has no Chinese characters');
+    if (k === 'description' && CJK.test(data[k])) errors.push('description (English pages) has Chinese characters; the Chinese summary goes in description_zh');
   }
 
   for (const k of ['date', 'updated']) {

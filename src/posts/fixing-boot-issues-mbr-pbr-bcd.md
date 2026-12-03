@@ -4,6 +4,7 @@ title_zh: "修复引导问题：深入理解 MBR、PBR 和 BCD"
 date: 2018-02-21
 topics: [systems]
 excerpt: Understanding and repairing Windows boot failures after removing a Linux dual-boot partition.
+description_zh: "删掉双系统里的 Linux 分区后，重启只剩 grub rescue>。本文讲清 MBR、PBR 和 BCD，并修好 Windows 引导。"
 ---
 
 <div class="lang-en">

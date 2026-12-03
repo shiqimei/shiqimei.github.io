@@ -114,3 +114,57 @@ test('a post missing from the sitemap or a feed fails', () => {
     /zh\/feed.xml: missing https:\/\/shiqimei.github.io\/zh\/posts\/rag-architectures-overview/,
     /zh\/feed.xml: item https:\/\/shiqimei.github.io\/posts\/rag-architectures-overview is not a Chinese post/);
 });
+
+// BLO-43: what platform fetchers need
+
+test('a summary too long for a card, cut off, or out of step with og:description fails', () => {
+  const root = site();
+  const long = 'A summary that goes on and on about everything in the post, then keeps going past where Facebook, Slack and search results cut it, so readers see half a sentence.';
+  edit(root, EN, h => h.replace(/(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")[^"]*/g, `$1${long}`));
+  edit(root, ZH, h => h.replace(/(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")[^"]*/g, '$1用 xterm.js 做远程终端时，你会发现基本功能并不是开箱即用的。用户期望…'));
+  edit(root, ['about.html'], h => h.replace(/(<meta name="description" content=")[^"]*/, '$1Something else.'));
+  fails(root, /posts\/rag-architectures-overview.html: og:description is 1\d\d columns long, over 160 .*\(set description in the post's front matter\)/,
+    /zh\/posts\/rag-architectures-overview.html: og:description ends with an ellipsis.*\(set description_zh/,
+    /about.html: meta description "Something else." differs from og:description/);
+
+  const root2 = site();
+  edit(root2, ZH, h => h.replace(/(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")[^"]*/g, '$1检索增强生成已成为默认架构，但它已经历了显著的演进'));
+  fails(root2, /zh\/posts\/rag-architectures-overview.html: og:description does not end at the end of a sentence/);
+});
+
+test('share tags past the first 32 KB or outside <head> fail', () => {
+  const root = site();
+  // 40 KB of inline style before the share tags pushes them past what some fetchers read
+  edit(root, EN, h => h.replace('<link rel="canonical"', `<style>/*${'x'.repeat(40 * 1024)}*/</style>\n  <link rel="canonical"`));
+  edit(root, ['projects.html'], h => h.replace('</body>', '<meta property="og:title" content="Late">\n</body>'));
+  fails(root, /posts\/rag-architectures-overview.html: share tags end at byte \d+, past the first 32 KB/,
+    /projects.html: 1 share tag\(s\) outside <head>/);
+});
+
+test('missing or wrong image size, alt text, locale and site name fail', () => {
+  const root = site();
+  edit(root, EN, h => h.replace('<meta property="og:image:width" content="1200">', '<meta property="og:image:width" content="600">')
+    .replace(/ *<meta name="twitter:image:alt"[^>]*>\n/, ''));
+  edit(root, ZH, h => h.replace('<meta property="og:locale:alternate" content="en_US">', '<meta property="og:locale:alternate" content="zh_CN">'));
+  edit(root, ['zh/index.html'], h => h.replace(/ *<meta property="og:site_name"[^>]*>\n/, '').replace('<meta property="og:locale" content="zh_CN">', '<meta property="og:locale" content="en_US">'));
+  edit(root, ['gists.html'], h => h.replace('content="summary_large_image"', 'content="summary"'));
+  fails(root, /posts\/rag-architectures-overview.html: og:image:width\/height say 600x630, the card is 1200x630/,
+    /posts\/rag-architectures-overview.html: missing twitter:image:alt/,
+    /zh\/posts\/rag-architectures-overview.html: og:locale:alternate is \["zh_CN"\], expected \["en_US"\]/,
+    /zh\/index.html: missing og:site_name/, /zh\/index.html: og:locale en_US on a \/zh\/ page, expected zh_CN/,
+    /gists.html: twitter:card is summary, expected summary_large_image/);
+});
+
+test('a post without topics as article:tag, with dates off its JSON-LD, or another <title> fails', () => {
+  const root = site();
+  edit(root, EN, h => h.replace(/ *<meta property="article:tag"[^>]*>\n/g, '')
+    .replace(/(<meta property="article:published_time" content=")[^"]*/, '$12020-01-01'));
+  edit(root, ZH, h => h.replace(/(<meta property="article:tag" content=")[^"]*/, '$1Data')
+    .replace(/(<meta property="article:published_time"[^>]*>)/, '$1\n  <meta property="article:modified_time" content="2026-06-01">')
+    .replace(/<title>[^<]*<\/title>/, '<title>Shiqi Mei</title>'));
+  fails(root, /^posts\/rag-architectures-overview.html: no article:tag/m,
+    /^posts\/rag-architectures-overview.html: article:published_time 2020-01-01 differs from JSON-LD datePublished/m,
+    /zh\/posts\/rag-architectures-overview.html: article:tag "Data" is not a site topic in Chinese/,
+    /zh\/posts\/rag-architectures-overview.html: article:modified_time 2026-06-01 differs from JSON-LD dateModified undefined/,
+    /zh\/posts\/rag-architectures-overview.html: <title> "Shiqi Mei" is not "从分块到图谱：RAG 架构概览 - Shiqi Mei" \(WeChat/);
+});

@@ -16,15 +16,17 @@
   <link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/ralph-wiggum-loop-claude-code">
   <link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/ralph-wiggum-loop-claude-code">
   <link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/ralph-wiggum-loop-claude-code">
-  <meta name="description" content="2025年7月，开发者 Geoffrey Huntley 发表了一篇题为“Ralph Wiggum as a software engineer”的文章，改变了人们使用 Claude Code 的方式。核心思路是一行命令：将 Claude Code 包在 bash 循环里，管道传入提示文件，让它自己跑。">
+  <meta name="description" content="把 Claude Code 包进 bash 循环，让它自己一直跑，这就是 Ralph Wiggum 循环。本文拆解它的停止钩子和完成承诺。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Shiqi Mei">
   <meta property="og:title" content="Ralph Wiggum 循环：一个 bash while true 怎么成了 AI 开发模式">
-  <meta property="og:description" content="2025年7月，开发者 Geoffrey Huntley 发表了一篇题为“Ralph Wiggum as a software engineer”的文章，改变了人们使用 Claude Code 的方式。核心思路是一行命令：将 Claude Code 包在 bash 循环里，管道传入提示文件，让它自己跑。">
+  <meta property="og:description" content="把 Claude Code 包进 bash 循环，让它自己一直跑，这就是 Ralph Wiggum 循环。本文拆解它的停止钩子和完成承诺。">
   <meta property="og:url" content="https://shiqimei.github.io/zh/posts/ralph-wiggum-loop-claude-code">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="article:published_time" content="2026-02-03">
+  <meta property="article:tag" content="Claude Code">
+  <meta property="article:tag" content="智能体与上下文">
   <meta property="og:image" content="https://shiqimei.github.io/images/og/zh/ralph-wiggum-loop-claude-code.png">
   <meta property="og:image:secure_url" content="https://shiqimei.github.io/images/og/zh/ralph-wiggum-loop-claude-code.png">
   <meta property="og:image:type" content="image/png">
@@ -33,7 +35,7 @@
   <meta property="og:image:alt" content="Ralph Wiggum 循环：一个 bash while true 怎么成了 AI 开发模式">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Ralph Wiggum 循环：一个 bash while true 怎么成了 AI 开发模式">
-  <meta name="twitter:description" content="2025年7月，开发者 Geoffrey Huntley 发表了一篇题为“Ralph Wiggum as a software engineer”的文章，改变了人们使用 Claude Code 的方式。核心思路是一行命令：将 Claude Code 包在 bash 循环里，管道传入提示文件，让它自己跑。">
+  <meta name="twitter:description" content="把 Claude Code 包进 bash 循环，让它自己一直跑，这就是 Ralph Wiggum 循环。本文拆解它的停止钩子和完成承诺。">
   <meta name="twitter:image" content="https://shiqimei.github.io/images/og/zh/ralph-wiggum-loop-claude-code.png">
   <meta name="twitter:image:alt" content="Ralph Wiggum 循环：一个 bash while true 怎么成了 AI 开发模式">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://shiqimei.github.io/zh/posts/ralph-wiggum-loop-claude-code#article","mainEntityOfPage":"https://shiqimei.github.io/zh/posts/ralph-wiggum-loop-claude-code","url":"https://shiqimei.github.io/zh/posts/ralph-wiggum-loop-claude-code","headline":"Ralph Wiggum 循环：一个 bash while true 怎么成了 AI 开发模式","datePublished":"2026-02-03","inLanguage":"zh-CN","author":{"@type":"Person","@id":"https://shiqimei.github.io/#person","name":"Shiqi Mei","url":"https://shiqimei.github.io/"},"isPartOf":{"@id":"https://shiqimei.github.io/#website"},"translationOfWork":{"@type":"BlogPosting","@id":"https://shiqimei.github.io/posts/ralph-wiggum-loop-claude-code#article","inLanguage":"en","url":"https://shiqimei.github.io/posts/ralph-wiggum-loop-claude-code"}}</script>

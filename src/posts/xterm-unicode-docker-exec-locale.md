@@ -4,6 +4,7 @@ title_zh: "修复 xterm.js 的 Unicode 渲染：问题不在前端"
 date: 2026-01-28
 topics: [engineering]
 excerpt: Why Unicode characters render as underscores in web terminals, and how the real fix is passing LANG/LC_ALL to docker exec.
+description_zh: "xterm.js 里的 Unicode 字符显示成下划线，问题不在字体或前端。真正的修复在后端：给 docker exec 传 LANG/LC_ALL。"
 ---
 
 <div class="lang-en">

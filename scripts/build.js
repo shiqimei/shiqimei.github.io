@@ -7,7 +7,8 @@ import { createHighlighter, bundledLanguages } from 'shiki';
 import imageSize from 'image-size';
 import { CARD_TINTS, CARD_DOODLES } from './sketch-art.js';
 import { COMMENT } from './html-comments.js';
-import { TOPICS, TOPIC_UI } from './topics.js';
+import { TOPICS, TOPIC_UI, topicName } from './topics.js';
+import { fitSentences } from './share-text.js';
 import { secureSite } from './security.js';
 import { addHeadingIds, countWords, needsToc, tocBlock } from './toc.js';
 
@@ -227,7 +228,7 @@ function languageLinks(self, en, zh) {
 // Share-card metadata (Open Graph + Twitter + meta description) for one page.
 // Each language has its own address (/posts/slug, /zh/posts/slug), so crawlers that do not run JS
 // still get the card in the page's language; a page with a translation announces the other locale.
-function socialMetaTags({ title, description, url, type = 'website', publishedTime, locale = 'en_US', alternateLocale, image }) {
+function socialMetaTags({ title, description, url, type = 'website', publishedTime, modifiedTime, tags: articleTags = [], locale = 'en_US', alternateLocale, image }) {
   const t = escapeAttribute(title);
   const d = escapeAttribute(description);
   const tags = [
@@ -241,6 +242,8 @@ function socialMetaTags({ title, description, url, type = 'website', publishedTi
   ];
   if (alternateLocale) tags.push(`<meta property="og:locale:alternate" content="${alternateLocale}">`);
   if (publishedTime) tags.push(`<meta property="article:published_time" content="${publishedTime}">`);
+  if (modifiedTime) tags.push(`<meta property="article:modified_time" content="${modifiedTime}">`);
+  for (const tag of articleTags) tags.push(`<meta property="article:tag" content="${escapeAttribute(tag)}">`);
   if (image) {
     const imageUrl = new URL(image, SITE_URL).href;
     tags.push(
@@ -409,6 +412,9 @@ function readMarkdownFiles(dir) {
       titleZh: data.title_zh || '',
       date: data.date,
       excerpt: data.excerpt || '',
+      // share-card summaries when the excerpt / first Chinese paragraph is too long for a card (scripts/share-text.js)
+      description: data.description || '',
+      descriptionZh: data.description_zh || '',
       ogImage: data.ogImage || '',
       topics: Array.isArray(data.topics) ? data.topics.map(String) : [],
       seriesPart: Number(data.series_part) || 0,
@@ -623,16 +629,18 @@ function generatePosts(posts) {
     for (const lang of bilingual ? ['en', 'zh'] : ['en']) {
       const url = postUrl(post, lang);
       const title = escapeAttribute(postTitle(post, lang));
-      const summary = lang === 'zh' ? (chineseExcerpt(post) || post.excerpt) : post.excerpt;
       const head = bilingual
         ? languageLinks(url, postUrl(post, 'en'), postUrl(post, 'zh'))
         : (post.ogImage ? `  <link rel="canonical" href="${url}">\n` : '');
       const socialMeta = head + socialMetaTags({
         title: postTitle(post, lang),
-        description: summary,
+        description: shareDescription(post, lang),
         url,
         type: 'article',
         publishedTime: isoDate(post.date),
+        // only a date the author set: the page has no other record of when it last changed in a way that matters
+        modifiedTime: post.updated ? isoDate(post.updated) : null,
+        tags: post.topics.map(id => topicName(id, lang)),
         locale: LANG_INFO[lang].ogLocale,
         alternateLocale: bilingual ? LANG_INFO[otherLang(lang)].ogLocale : null,
         image: postOgImage(post, lang),
@@ -983,6 +991,16 @@ function markdownToText(md) {
     .replace(/&rarr;/g, '→').replace(/&larr;/g, '←').replace(/&amp;/g, '&')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+// Summary on the share card and in the meta description (BLO-43): front matter description / description_zh when
+// set, else as many whole sentences of the excerpt / first Chinese paragraph as fit on a card (scripts/share-text.js).
+// When not even one sentence fits, the full text goes out and check-share asks for a description.
+function shareDescription(post, lang) {
+  const own = lang === 'zh' ? post.descriptionZh : post.description;
+  if (own) return own;
+  const text = lang === 'zh' ? (chineseExcerpt(post) || post.excerpt) : post.excerpt;
+  return fitSentences(text) || text;
 }
 
 // Summary of the Chinese version: its first prose paragraph, cut at a sentence end if long.

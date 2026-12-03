@@ -4,6 +4,7 @@ title_zh: "科技创业公司出海完全指南"
 date: 2023-11-12
 topics: [startup]
 excerpt: A practical guide covering corporate structure, payment infrastructure, banking, team management, cloud services, and visa options for tech founders expanding to North America.
+description: "A practical guide for tech founders expanding to North America: company structure, payments, banking, teams, cloud services and visas."
 ---
 
 <img src="/images/tech-company-going-global.jpg" srcset="/images/tech-company-going-global-802.jpg 802w, /images/tech-company-going-global.jpg 1200w" sizes="(min-width: 740px) 700px, calc(100vw - 40px)" alt="Container ship representing global expansion" data-alt-zh="一艘集装箱船，象征出海" class="post-hero">

@@ -48,3 +48,18 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # Share cards as the platforms fetch them, on the site just published (BLO-43): every sitemap address with the
+  # Facebook, X, LinkedIn, Slack, Telegram and Discord fetchers' user agents; 200 with no redirect, share tags in the
+  # first 32 KB, og:url/og:image absolute https, every card image 200 image/png under 5 MB at its declared size
+  live-share-cards:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: node scripts/check-share-live.js

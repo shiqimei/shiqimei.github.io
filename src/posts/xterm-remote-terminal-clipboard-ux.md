@@ -4,6 +4,7 @@ title_zh: "做一个更好用的远程终端：xterm.js 的剪贴板、多行输
 date: 2026-01-29
 topics: [engineering, claude-code]
 excerpt: How to implement Shift+Enter multiline input, tmux yank to local clipboard via OSC 52, and Ctrl+V image paste for Claude Code in a web-based terminal.
+description_zh: "用 xterm.js 做远程终端，多行输入、复制到本地剪贴板和粘贴图片都不是开箱即用的。本文讲怎么实现。"
 ---
 
 <div class="lang-en">

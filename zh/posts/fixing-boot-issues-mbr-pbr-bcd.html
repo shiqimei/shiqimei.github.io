@@ -16,15 +16,16 @@
   <link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/fixing-boot-issues-mbr-pbr-bcd">
   <link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/fixing-boot-issues-mbr-pbr-bcd">
   <link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/fixing-boot-issues-mbr-pbr-bcd">
-  <meta name="description" content="我最近在双启动 Windows 10 和 Linux。当我决定移除 Linux 时，我只是从 Windows PE 格式化了 Linux 分区。糟糕的决定。重启后，我看到了 grub rescue&gt;。是时候学习启动系统实际是如何工作的了。">
+  <meta name="description" content="删掉双系统里的 Linux 分区后，重启只剩 grub rescue&gt;。本文讲清 MBR、PBR 和 BCD，并修好 Windows 引导。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Shiqi Mei">
   <meta property="og:title" content="修复引导问题：深入理解 MBR、PBR 和 BCD">
-  <meta property="og:description" content="我最近在双启动 Windows 10 和 Linux。当我决定移除 Linux 时，我只是从 Windows PE 格式化了 Linux 分区。糟糕的决定。重启后，我看到了 grub rescue&gt;。是时候学习启动系统实际是如何工作的了。">
+  <meta property="og:description" content="删掉双系统里的 Linux 分区后，重启只剩 grub rescue&gt;。本文讲清 MBR、PBR 和 BCD，并修好 Windows 引导。">
   <meta property="og:url" content="https://shiqimei.github.io/zh/posts/fixing-boot-issues-mbr-pbr-bcd">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="article:published_time" content="2018-02-21">
+  <meta property="article:tag" content="系统与工具">
   <meta property="og:image" content="https://shiqimei.github.io/images/og/zh/fixing-boot-issues-mbr-pbr-bcd.png">
   <meta property="og:image:secure_url" content="https://shiqimei.github.io/images/og/zh/fixing-boot-issues-mbr-pbr-bcd.png">
   <meta property="og:image:type" content="image/png">
@@ -33,7 +34,7 @@
   <meta property="og:image:alt" content="修复引导问题：深入理解 MBR、PBR 和 BCD">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="修复引导问题：深入理解 MBR、PBR 和 BCD">
-  <meta name="twitter:description" content="我最近在双启动 Windows 10 和 Linux。当我决定移除 Linux 时，我只是从 Windows PE 格式化了 Linux 分区。糟糕的决定。重启后，我看到了 grub rescue&gt;。是时候学习启动系统实际是如何工作的了。">
+  <meta name="twitter:description" content="删掉双系统里的 Linux 分区后，重启只剩 grub rescue&gt;。本文讲清 MBR、PBR 和 BCD，并修好 Windows 引导。">
   <meta name="twitter:image" content="https://shiqimei.github.io/images/og/zh/fixing-boot-issues-mbr-pbr-bcd.png">
   <meta name="twitter:image:alt" content="修复引导问题：深入理解 MBR、PBR 和 BCD">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://shiqimei.github.io/zh/posts/fixing-boot-issues-mbr-pbr-bcd#article","mainEntityOfPage":"https://shiqimei.github.io/zh/posts/fixing-boot-issues-mbr-pbr-bcd","url":"https://shiqimei.github.io/zh/posts/fixing-boot-issues-mbr-pbr-bcd","headline":"修复引导问题：深入理解 MBR、PBR 和 BCD","datePublished":"2018-02-21","inLanguage":"zh-CN","author":{"@type":"Person","@id":"https://shiqimei.github.io/#person","name":"Shiqi Mei","url":"https://shiqimei.github.io/"},"isPartOf":{"@id":"https://shiqimei.github.io/#website"},"translationOfWork":{"@type":"BlogPosting","@id":"https://shiqimei.github.io/posts/fixing-boot-issues-mbr-pbr-bcd#article","inLanguage":"en","url":"https://shiqimei.github.io/posts/fixing-boot-issues-mbr-pbr-bcd"}}</script>

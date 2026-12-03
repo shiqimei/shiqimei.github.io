@@ -5,6 +5,7 @@ date: 2026-02-21
 topics: [new-engine, human-ai-work]
 series_part: 1
 excerpt: Meetings, specs, UIs, alignment reviews — none of these are natural law. They're compensatory structures for human bandwidth. When agents replace humans on the main execution path, those structures don't get optimized — they evaporate.
+description: "Meetings, specs, UIs and reviews are compensatory structures for human bandwidth. When agents take the main execution path, they evaporate."
 ---
 
 <img src="/images/end-of-human-bandwidth/paradigm-flip.svg" class="post-hero on-paper" alt="The paradigm flip: human-centralized work needs four nodes and a translation at every step; agent-centralized work needs two nodes and none" data-alt-zh="范式翻转：以人为中心要经过四个节点、每一步都要翻译；以 agent 为中心只有两个节点，不需要翻译">

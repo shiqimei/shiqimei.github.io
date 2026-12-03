@@ -16,15 +16,17 @@
   <link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux">
   <link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/xterm-remote-terminal-clipboard-ux">
   <link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux">
-  <meta name="description" content="使用 xterm.js 构建连接远程服务器的 Web 终端时，你会发现基本的终端功能并不是开箱即用的。用户期望…">
+  <meta name="description" content="用 xterm.js 做远程终端，多行输入、复制到本地剪贴板和粘贴图片都不是开箱即用的。本文讲怎么实现。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Shiqi Mei">
   <meta property="og:title" content="做一个更好用的远程终端：xterm.js 的剪贴板、多行输入和图片粘贴">
-  <meta property="og:description" content="使用 xterm.js 构建连接远程服务器的 Web 终端时，你会发现基本的终端功能并不是开箱即用的。用户期望…">
+  <meta property="og:description" content="用 xterm.js 做远程终端，多行输入、复制到本地剪贴板和粘贴图片都不是开箱即用的。本文讲怎么实现。">
   <meta property="og:url" content="https://shiqimei.github.io/zh/posts/xterm-remote-terminal-clipboard-ux">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="article:published_time" content="2026-01-29">
+  <meta property="article:tag" content="工程实践">
+  <meta property="article:tag" content="Claude Code">
   <meta property="og:image" content="https://shiqimei.github.io/images/og/zh/xterm-remote-terminal-clipboard-ux.png">
   <meta property="og:image:secure_url" content="https://shiqimei.github.io/images/og/zh/xterm-remote-terminal-clipboard-ux.png">
   <meta property="og:image:type" content="image/png">
@@ -33,7 +35,7 @@
   <meta property="og:image:alt" content="做一个更好用的远程终端：xterm.js 的剪贴板、多行输入和图片粘贴">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="做一个更好用的远程终端：xterm.js 的剪贴板、多行输入和图片粘贴">
-  <meta name="twitter:description" content="使用 xterm.js 构建连接远程服务器的 Web 终端时，你会发现基本的终端功能并不是开箱即用的。用户期望…">
+  <meta name="twitter:description" content="用 xterm.js 做远程终端，多行输入、复制到本地剪贴板和粘贴图片都不是开箱即用的。本文讲怎么实现。">
   <meta name="twitter:image" content="https://shiqimei.github.io/images/og/zh/xterm-remote-terminal-clipboard-ux.png">
   <meta name="twitter:image:alt" content="做一个更好用的远程终端：xterm.js 的剪贴板、多行输入和图片粘贴">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://shiqimei.github.io/zh/posts/xterm-remote-terminal-clipboard-ux#article","mainEntityOfPage":"https://shiqimei.github.io/zh/posts/xterm-remote-terminal-clipboard-ux","url":"https://shiqimei.github.io/zh/posts/xterm-remote-terminal-clipboard-ux","headline":"做一个更好用的远程终端：xterm.js 的剪贴板、多行输入和图片粘贴","datePublished":"2026-01-29","inLanguage":"zh-CN","author":{"@type":"Person","@id":"https://shiqimei.github.io/#person","name":"Shiqi Mei","url":"https://shiqimei.github.io/"},"isPartOf":{"@id":"https://shiqimei.github.io/#website"},"translationOfWork":{"@type":"BlogPosting","@id":"https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux#article","inLanguage":"en","url":"https://shiqimei.github.io/posts/xterm-remote-terminal-clipboard-ux"}}</script>

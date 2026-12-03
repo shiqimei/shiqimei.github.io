@@ -4,6 +4,7 @@ title_zh: "如何给 Karabiner Elements 添加高级映射规则"
 date: 2021-11-03
 topics: [systems]
 excerpt: Create conditional key remapping rules that exclude specific applications using Karabiner Elements' Complex Modifications.
+description_zh: "我在 Mac 上用 Karabiner Elements 交换左 Command 和左 Control，但有些应用里不想换。高级规则可以把它们排除在外。"
 ---
 
 <div class="lang-en">

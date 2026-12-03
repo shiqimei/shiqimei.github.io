@@ -4,6 +4,7 @@ title_zh: "信息分配、深度思考与认知的形成"
 date: 2023-11-29
 topics: [startup]
 excerpt: Information quality determines decision quality. Your cognition - built from deep thinking about the information you acquire - shapes every decision you make.
+description_zh: "信息质量决定决策质量。我们的认知来自对所获信息的深度思考，它影响我们做的每一个决定。"
 ---
 
 <div class="lang-en">
