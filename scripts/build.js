@@ -12,7 +12,7 @@ import { TOPICS, TOPIC_UI, topicName } from './topics.js';
 import { fitSentences } from './share-text.js';
 import { secureSite } from './security.js';
 import { OFFLINE_PAGE, PAGES_CACHE, offlineArt, registerOnPages, writeServiceWorker } from './offline.js';
-import { writeHomeCss } from './home-css.js';
+import { writeHomeCss, writePostCss } from './home-css.js';
 import { addHeadingIds, addSectionLinks, countWords, needsToc, pairSections, tocBlock } from './toc.js';
 import { readingMinutes, readingLabel, updatedLabel, updatedFor } from './reading-time.js';
 
@@ -234,7 +234,24 @@ function figureLinks(html, lang) {
     return `<a class="figure-link" href="${src}"${full} aria-label="${FIGURE_LINK_LABEL[lang]}${alt}">${tag}</a>`;
   });
 }
-const LIGHTBOX_SCRIPT = '  <script src="/js/lightbox.js" defer></script>\n';
+// js/lightbox.js (3.7 KB gzipped) loads when the reader reaches for a figure, not with the page (BLO-68): pointer
+// over or focus on a figure link, or a touch on one. A click or tap that comes before the file is in opens the viewer
+// as soon as it is; if the file cannot load, the link opens the full image as it does without JS. The loader also
+// does at once what lightbox.js does on load: names the links as opening a dialog, and forgets a viewer left open in
+// the history before a reload. scripts/check-lightbox.js tests a tap that arrives before the file.
+const LIGHTBOX_LOADER = `(function(){var d=document,state=0,pending=null,L=d.querySelectorAll('a.figure-link');
+for(var i=0;i<L.length;i++)L[i].setAttribute('aria-haspopup','dialog');if(history.state&&history.state.lightbox)history.replaceState(null,'');
+function fig(e){return e.target.closest&&e.target.closest('a.figure-link')}
+function load(){if(state)return;state=1;var s=d.createElement('script');s.src='/js/lightbox.js';
+s.onload=function(){off();var a=pending;pending=null;if(a)a.click()};
+s.onerror=function(){state=0;s.remove();var a=pending;pending=null;if(a)location.href=a.href};d.body.appendChild(s)}
+function near(e){if(fig(e))load()}
+function click(e){var a=fig(e);if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();pending=a;load()}
+function off(){d.removeEventListener('pointerover',near);d.removeEventListener('focusin',near);d.removeEventListener('touchstart',near);d.removeEventListener('click',click)}
+d.addEventListener('pointerover',near);d.addEventListener('focusin',near);d.addEventListener('touchstart',near,{passive:true});d.addEventListener('click',click)})();`;
+const LIGHTBOX_SCRIPT = `  <script>${LIGHTBOX_LOADER}</script>\n`;
+// js/copy-code.js only on a page with a code block (BLO-68: it was on every post)
+const COPY_CODE_SCRIPT = '  <script src="/js/copy-code.js" defer></script>\n';
 // Section links beside headings (BLO-49, scripts/toc.js addSectionLinks), plus the reading progress bar and
 // back-to-top button (BLO-63): every post page loads it, also one without headings
 const SECTION_LINK_SCRIPT = '  <script src="/js/section-link.js" defer></script>\n';
@@ -755,6 +772,9 @@ function generatePosts(posts) {
         .replace('{{READ_NEXT}}', () => readNextBlock(reading[lang].get(post.slug), lang))
         .replace('{{LIGHTBOX}}', () => (figures.includes('class="figure-link"') ? LIGHTBOX_SCRIPT : ''))
         .replace('{{SECTION_LINK}}', () => SECTION_LINK_SCRIPT)
+        .replace('{{COPY_CODE}}', () => (figures.includes('class="code-block"') ? COPY_CODE_SCRIPT : ''))
+        // js/search.js loads when the reader reaches for search, as on the home pages (BLO-65, BLO-68)
+        .replace('{{SEARCH_LOADER}}', () => `  <script>${SEARCH_LOADER}</script>\n`)
         .replace(/\{\{CONTENT\}\}/g, () => toc + figures)
         .replace(/(<h1 class="post-title">)([^<]*)(<\/h1>)/, (m, a, t, b) => a + (lang === 'en' ? keepFlagsWhole(t) : t) + b);
       html = localizeCopyButtons(html, lang);
@@ -853,8 +873,8 @@ addEventListener('popstate',function(){var t=new URLSearchParams(location.search
 show(cur(),false);if(window.ResizeObserver){var ro=new ResizeObserver(reveal);ro.observe(nav);for(var k=0;k<links.length;k++)ro.observe(links[k])}else if(document.fonts)document.fonts.ready.then(reveal)})()`;
 
 // Generate index.html with timeline (and zh/index.html)
-// Home pages: js/search.js (8 KB gzipped, the page's only script) loads when the reader reaches for
-// search, not with the page (BLO-65): pointer on or focus to the search button, a tap or click on it, or
+// Home pages and posts: js/search.js (8 KB gzipped) loads when the reader reaches for
+// search, not with the page (BLO-65; posts since BLO-68): pointer on or focus to the search button, a tap or click on it, or
 // Cmd/Ctrl+K. A tap or key that comes before the file is in opens the palette as soon as it is: the click
 // first focuses an invisible input inside the tap, so iPhone Safari raises the keyboard, and the palette's
 // input then takes the focus over, with anything typed in the meantime. A failed load leaves the button to try again.
@@ -1459,6 +1479,9 @@ function build() {
   // The home pages link css/home.css: the rules of css/style.css they can use (BLO-65, scripts/home-css.js)
   writeHomeCss(ROOT);
   console.log('Generated css/home.css');
+  // Posts link css/post.css: the rules of css/style.css any post page can use (BLO-68), one file for all posts
+  writePostCss(ROOT);
+  console.log('Generated css/post.css');
   const sw = writeServiceWorker(ROOT);
   console.log(`Service worker: registered on ${registered} pages, sw.js lists ${sw.files} files`);
 

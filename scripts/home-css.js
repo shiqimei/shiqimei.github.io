@@ -1,4 +1,4 @@
-// css/home.css: the part of css/style.css the home pages can use (BLO-65). The English and Chinese
+// css/home.css: the part of css/style.css the home pages can use (BLO-65); css/post.css the same for posts (BLO-68). The English and Chinese
 // home pages link it in place of css/style.css, so a reader's first visit downloads about 6 KB of
 // CSS instead of 15 KB (gzipped). Written by scripts/build.js after the pages; never edit it by hand:
 // change css/style.css and build.
@@ -162,8 +162,7 @@ export function vocabulary(root, pages) {
   return vocab;
 }
 
-export function homeCss(root) {
-  const css = fs.readFileSync(path.join(root, 'css/style.css'), 'utf-8');
+export function homeCss(root, css = fs.readFileSync(path.join(root, 'css/style.css'), 'utf-8')) {
   return HEADER + pruneCss(css, vocabulary(root, HOME_PAGES));
 }
 
@@ -171,6 +170,35 @@ export function writeHomeCss(root) {
   const out = homeCss(root);
   const file = path.join(root, HOME_CSS);
   // Only when it changed: the dev server watches css/, and rewriting the same bytes would start another build, forever
+  if (!fs.existsSync(file) || fs.readFileSync(file, 'utf-8') !== out) fs.writeFileSync(file, out);
+  return out;
+}
+
+// css/post.css (BLO-68): the same for the post pages, English and Chinese. One file for every post (the union of
+// what all of them can use), so a reader going from post to post downloads it once. A post page is a file in posts/
+// or zh/posts/ built from templates/post.html (the redirect stubs of renamed posts are not).
+export const POST_CSS = 'css/post.css';
+const POST_HEADER = '/* Made by scripts/build.js from css/style.css: the rules the post pages can use (BLO-68). Do not edit; change css/style.css and build. */\n';
+export function postPages(root) {
+  const out = [];
+  for (const dir of ['posts', 'zh/posts']) {
+    if (!fs.existsSync(path.join(root, dir))) continue;
+    for (const f of fs.readdirSync(path.join(root, dir)).sort()) {
+      const rel = `${dir}/${f}`;
+      if (f.endsWith('.html') && fs.readFileSync(path.join(root, rel), 'utf-8').includes(`href="/${POST_CSS}"`)) out.push(rel);
+    }
+  }
+  return out;
+}
+
+export function postCss(root, css = fs.readFileSync(path.join(root, 'css/style.css'), 'utf-8')) {
+  return POST_HEADER + pruneCss(css, vocabulary(root, postPages(root)));
+}
+
+export function writePostCss(root) {
+  const out = postCss(root);
+  const file = path.join(root, POST_CSS);
+  // Only when it changed, as writeHomeCss (the dev server watches css/)
   if (!fs.existsSync(file) || fs.readFileSync(file, 'utf-8') !== out) fs.writeFileSync(file, out);
   return out;
 }

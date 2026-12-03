@@ -2,7 +2,8 @@
 //   static, every post page in both languages:
 //     - every article image (alt text, not aria-hidden, not in an HTML comment) sits in <a class="figure-link">
 //       whose href is the image's own file and whose aria-label names it in the page's language
-//     - a page loads js/lightbox.js (deferred) exactly when it has figure links; no figure link outside the article
+//     - a page has the lightbox loader exactly when it has figure links, and does not load js/lightbox.js with the
+//       page (BLO-68: it loads when the reader reaches for a figure); no figure link outside the article
 //   in Chrome at 390x844 with touch, every post with figures, English and /zh/:
 //     - every figure opens in the dialog (language label, the same image with the same alt text, fitted to the screen, focus on Close,
 //       a history entry, address unchanged) and closes again by Esc, the close button, a tap on the background
@@ -10,6 +11,12 @@
 //     - on one SVG and one photo per language: + zooms, two-finger pinch zooms, double tap toggles; after each,
 //       the image's real width is the zoomed width (no transform scale left: SVGs are redrawn as vectors)
 //     - no console error or CSP violation
+//     - js/lightbox.js is not downloaded with the page; on the first post with figures in each language, a tap that
+//       comes while it is still loading opens the viewer once it arrives (not the image file), and when it cannot
+//       load the tap opens the image file as without JS
+//
+//   LIGHTBOX_FILES='{"/posts/x.html":"/tmp/x.html"}' serves those files in place of the built ones (in Chrome;
+//   scripts/tests/check-lightbox.test.js breaks the loader this way)
 //
 //   node scripts/check-lightbox.js [--static] [--only <slug>]
 //
@@ -27,7 +34,9 @@ const ONLY = args.includes('--only') ? args[args.indexOf('--only') + 1] : null;
 const LABEL = { en: 'View full screen: ', zh: '全屏查看：' };
 const DIALOG = { en: 'Image viewer', zh: '图片查看' };
 const CLOSE = { en: 'Close', zh: '关闭' };
-const SCRIPT_TAG = '<script src="/js/lightbox.js" defer></script>';
+const SCRIPT_TAG = '<script src="/js/lightbox.js"';
+const LOADER = "s.src='/js/lightbox.js'"; // scripts/build.js LIGHTBOX_LOADER, inline
+const FILES = process.env.LIGHTBOX_FILES ? JSON.parse(process.env.LIGHTBOX_FILES) : {};
 
 const failures = [];
 const fail = (where, msg) => failures.push(`${where}: ${msg}`);
@@ -39,7 +48,7 @@ for (const [lang, dir] of [['en', 'posts'], ['zh', 'zh/posts']]) {
     const slug = f.replace(/\.html$/, '');
     if (ONLY && slug !== ONLY) continue;
     const rel = `${dir}/${f}`;
-    const html = fs.readFileSync(path.join(ROOT, rel), 'utf-8');
+    const html = fs.readFileSync(FILES[`/${rel}`] || path.join(ROOT, rel), 'utf-8');
     if (/http-equiv="refresh"/i.test(html)) continue; // redirect stub
     const start = html.indexOf('<div class="post-content">');
     const end = html.indexOf('</article>', start);
@@ -63,9 +72,10 @@ for (const [lang, dir] of [['en', 'posts'], ['zh', 'zh/posts']]) {
     }
     const linksOutside = (html.slice(0, start) + html.slice(end)).match(/class="figure-link"/g);
     if (linksOutside) fail(rel, 'figure link outside the article');
-    const loads = html.includes(SCRIPT_TAG);
-    if (figures && !loads) fail(rel, `has ${figures} figure(s) but does not load js/lightbox.js with defer`);
-    if (!figures && loads) fail(rel, 'loads js/lightbox.js but has no figures');
+    const loads = html.includes(LOADER);
+    if (html.includes(SCRIPT_TAG)) fail(rel, 'loads js/lightbox.js with the page; the inline loader (scripts/build.js LIGHTBOX_LOADER) loads it when the reader reaches for a figure');
+    if (figures && !loads) fail(rel, `has ${figures} figure(s) but no lightbox loader`);
+    if (!figures && loads) fail(rel, 'has the lightbox loader but no figures');
     pages.push({ rel, lang, slug, figures, address: `/${dir}/${slug}` });
   }
 }
@@ -82,14 +92,60 @@ async function browserChecks() {
     return;
   }
   const { default: puppeteer } = await import('puppeteer-core');
-  const server = await serve(ROOT);
+  const server = await serve(ROOT, FILES);
   const base = `http://127.0.0.1:${server.address().port}`;
   const browser = await puppeteer.launch({ executablePath: chrome, headless: true, args: ['--no-sandbox'] });
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const zoomTested = { en: { svg: false, photo: false }, zh: { svg: false, photo: false } };
   let opened = 0;
 
+  // js/lightbox.js loads when the reader reaches for a figure (BLO-68): not with the page; a tap while it loads opens
+  // the viewer when it arrives; a failed load leaves the tap to open the image file
+  const onDemand = async (p, mode) => {
+    const where = `${p.address} (lightbox.js ${mode === 'fail' ? 'fails to load' : 'held while loading'})`;
+    const page = await browser.newPage();
+    await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    page.on('pageerror', e => fail(where, `script error ${e.message}`));
+    await page.setRequestInterception(true);
+    const held = [];
+    let asked = 0, loaded = false;
+    page.on('request', r => {
+      if (!/\/js\/lightbox\.js$/.test(r.url())) return r.continue();
+      if (!loaded) { asked++; return r.continue(); } // with the page: let it through, counted
+      if (mode === 'fail') return r.respond({ status: 500, body: '' });
+      held.push(r);
+    });
+    await page.goto(base + p.address, { waitUntil: 'networkidle0' });
+    loaded = true;
+    if (asked) fail(where, 'js/lightbox.js was downloaded with the page, before the reader reached for a figure');
+    const link = await page.$('.post-content a.figure-link');
+    const href = await link.evaluate(a => { a.scrollIntoView({ block: 'center' }); return a.href; });
+    await sleep(50);
+    await link.tap();
+    if (mode === 'fail') {
+      await page.waitForFunction(h => location.href === h, { timeout: 5000 }, href)
+        .catch(async () => fail(where, `a tap on a figure did not open the image file ${href} (now at ${await page.evaluate(() => location.href)})`));
+    } else {
+      for (let i = 0; i < 40 && !held.length; i++) await sleep(50);
+      if (!held.length) fail(where, 'a tap on a figure did not ask for js/lightbox.js');
+      await sleep(200);
+      if (page.url() !== base + p.address) fail(where, `while js/lightbox.js loaded, the tap left the post for ${page.url()}`);
+      for (const r of held.splice(0)) r.continue();
+      const open = await page.waitForFunction(() => document.querySelector('dialog.lightbox[open]'), { timeout: 5000 }).then(() => true, () => false);
+      if (!open) fail(where, 'a tap that came while js/lightbox.js loaded did not open the viewer when it arrived');
+      else if (page.url() !== base + p.address) fail(where, `the address changed to ${page.url()}`);
+      else console.log(`  ✓ ${p.address}: lightbox.js loads on the tap, and the viewer opens when it arrives`);
+    }
+    await page.close();
+  };
+
   try {
+    for (const lang of ['en', 'zh']) {
+      const p = withFigures.find(x => x.lang === lang);
+      if (!p) continue;
+      await onDemand(p, 'hold');
+      await onDemand(p, 'fail');
+    }
     for (const p of withFigures) {
       const where = p.address;
       const page = await browser.newPage();

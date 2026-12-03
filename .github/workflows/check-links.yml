@@ -99,10 +99,11 @@ jobs:
       - run: npm run check-offline
       # Phones: no page sticks out sideways at 390/360/320px, English and /zh/ pages opened at their own addresses (BLO-5, BLO-24)
       - run: npm run check-overflow
-      # First visit to the home pages on a phone (BLO-65): the English and Chinese home pages, opened cold at 390px and served
-      # gzipped like GitHub Pages, stay within their byte and request budgets (scripts/check-transfer.js BUDGET; the HTML,
-      # css/home.css, the two core fonts and the favicon; js/search.js only when the reader reaches for search), and
-      # css/home.css draws them exactly like css/style.css (computed styles at 390/1280px, light/dark, topic, search, print)
+      # First visit on a phone (BLO-65 home pages, BLO-68 posts): the English and Chinese home pages and six posts (long,
+      # photo hero, short), opened cold at 390px and served gzipped like GitHub Pages, stay within their byte and request
+      # budgets (scripts/check-transfer.js BUDGET; js/search.js and js/lightbox.js only when the reader reaches for them),
+      # and css/home.css / css/post.css draw them exactly like css/style.css (computed styles at 390/1280px, light/dark,
+      # topic, search, print; on posts also the figure viewer and the end of the article)
       - run: npm run check-transfer
       # The committed HTML must match the Markdown sources
       - run: node scripts/build.js && git diff --exit-code

@@ -32,6 +32,7 @@ import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { sitePages } from './security.js';
+import { POST_CSS, postCss } from './home-css.js';
 import { createRequire } from 'module';
 import { HOME_SAVED_TAG, OFFLINE_PAGE, PAGES_CACHE, REGISTER_TAG, SAVED_TEXT, assetFiles, hashOf, isHome, serviceWorkerSource, wantsRegistration } from './offline.js';
 
@@ -120,7 +121,7 @@ function look() {
   const block = document.querySelector(`.post-content .lang-${lang}`) || document.querySelector('.post-content');
   const shown = el => el.getClientRects().length > 0;
   const imgs = block ? [...block.querySelectorAll('img')].filter(shown) : [];
-  const sheet = [...document.styleSheets].find(s => /\/css\/style\.css$/.test(s.href || ''));
+  const sheet = [...document.styleSheets].find(s => /\/css\/[a-z-]+\.css$/.test(s.href || '')); // css/post.css since BLO-68
   let rules = 0;
   try { rules = sheet ? sheet.cssRules.length : 0; } catch {}
   return {
@@ -366,16 +367,19 @@ try {
   const postFile = path.join(ROOT, `${p.url}.html`);
   const newPost = path.join(tmp, 'post.html');
   fs.writeFileSync(newPost, fs.readFileSync(files[`${p.url}.html`] || postFile, 'utf-8').replace(/(<div class="post-content">)/, `$1<p id="deploy-marker">${marker}</p>`));
+  // css/style.css changes, so does css/post.css made from it (BLO-68), the stylesheet the post links
   const newCss = path.join(tmp, 'style.css');
   fs.writeFileSync(newCss, fs.readFileSync(path.join(ROOT, 'css/style.css'), 'utf-8') + '\n:root { --offline-check: deployed; }\n');
+  const newPostCss = path.join(tmp, 'post.css');
+  fs.writeFileSync(newPostCss, postCss(ROOT, fs.readFileSync(newCss, 'utf-8')));
   const newSw = path.join(tmp, 'sw.js');
-  fs.writeFileSync(newSw, files['/sw.js'] ? fs.readFileSync(files['/sw.js'], 'utf-8') : serviceWorkerSource(ROOT, { 'css/style.css': newCss }));
-  const oldCss = `/css/style.css?v=${hashOf(fs.readFileSync(path.join(ROOT, 'css/style.css')))}`;
-  const newCssKey = `/css/style.css?v=${hashOf(fs.readFileSync(newCss))}`;
+  fs.writeFileSync(newSw, files['/sw.js'] ? fs.readFileSync(files['/sw.js'], 'utf-8') : serviceWorkerSource(ROOT, { 'css/style.css': newCss, [POST_CSS]: newPostCss }));
+  const oldCss = `/${POST_CSS}?v=${hashOf(fs.readFileSync(path.join(ROOT, POST_CSS)))}`;
+  const newCssKey = `/${POST_CSS}?v=${hashOf(fs.readFileSync(newPostCss))}`;
   const homeMarker = 'Offline check: a new home.';
   const newHome = path.join(tmp, 'index.html');
   fs.writeFileSync(newHome, fs.readFileSync(files['/'] || path.join(ROOT, 'index.html'), 'utf-8').replace(/(<h1 class="hero-title">)[^<]*/, `$1${homeMarker}`));
-  server = await serve(ROOT, { ...files, [p.url]: newPost, [`${p.url}.html`]: newPost, '/css/style.css': newCss, '/sw.js': newSw, '/': newHome, '/index.html': newHome }, port, { serviceWorker: true });
+  server = await serve(ROOT, { ...files, [p.url]: newPost, [`${p.url}.html`]: newPost, '/css/style.css': newCss, [`/${POST_CSS}`]: newPostCss, '/sw.js': newSw, '/': newHome, '/index.html': newHome }, port, { serviceWorker: true });
   const again = await browser.newPage();
   // 5b. first the home, while the old worker still answers (the new one saves the new home when it installs)
   await again.goto(base + '/', { waitUntil: 'load' });

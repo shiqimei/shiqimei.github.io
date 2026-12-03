@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-lang="zh">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-MgR2F6L4XQWn8pkz4yxqWvp7xY3FdauTeRLeREptPZU=' 'sha256-yxTmguANPNuthuq5+1S9M2JVLw6fUfpoyu0JhO9woP8='; style-src 'self' 'unsafe-hashes' 'sha256-3IxMD8dqMJDDG89zCUnjFTb4+qzWfC818RqNTWjefvc=' 'sha256-8tz/HPB5udY8IG6XgmKYChZs2WaFd5p9f3ZxT/MhQDs=' 'sha256-O8B9EXKcG/utAoup2pPCL7q7bzgBYKm4y8gh43wLo9I=' 'sha256-UtfrClQZ2r4kAWcywGTAYRsyX/s2pkl4siMRQYgPck4='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-MgR2F6L4XQWn8pkz4yxqWvp7xY3FdauTeRLeREptPZU=' 'sha256-O9IeECPav1455U6s9qTGLRbYolBFn+1Icy7jwsnttlg=' 'sha256-yxTmguANPNuthuq5+1S9M2JVLw6fUfpoyu0JhO9woP8=' 'sha256-ztAT1+iDc395lY2orQcAwWVmRuQ9l3I9bMtrxJCX/r0='; style-src 'self' 'unsafe-hashes' 'sha256-3IxMD8dqMJDDG89zCUnjFTb4+qzWfC818RqNTWjefvc=' 'sha256-8tz/HPB5udY8IG6XgmKYChZs2WaFd5p9f3ZxT/MhQDs=' 'sha256-O8B9EXKcG/utAoup2pPCL7q7bzgBYKm4y8gh43wLo9I=' 'sha256-UtfrClQZ2r4kAWcywGTAYRsyX/s2pkl4siMRQYgPck4='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
@@ -45,7 +45,7 @@
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="preload" href="/fonts/source-serif-4-latin-core.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/inter-latin-core.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/post.css">
   <link rel="alternate" type="application/rss+xml" hreflang="zh" title="Shiqi Mei（中文）" href="/zh/feed.xml">
   <link rel="alternate" type="application/rss+xml" hreflang="en" title="Shiqi Mei (English)" href="/feed.xml">
 </head>
@@ -441,8 +441,26 @@
     </footer>
   </div>
   <script src="/js/copy-code.js" defer></script>
-  <script src="/js/search.js" defer></script>
-  <script src="/js/lightbox.js" defer></script>
+  <script>(function(){var d=document,b=d.getElementById('searchBtn'),state=0,open=0,warm=0,proxy=null;if(!b)return;
+function drop(){if(proxy){proxy.remove();proxy=null}}
+function load(){if(state)return;state=1;var s=d.createElement('script');s.src='/js/search.js';
+s.onload=function(){off();if(warm)b.dispatchEvent(new Event('pointerenter'));if(open){b.click();var i=d.getElementById('searchInput');if(proxy&&proxy.value&&i){i.value=proxy.value;i.dispatchEvent(new Event('input'))}}drop()};
+s.onerror=function(){state=0;open=0;s.remove();drop()};d.body.appendChild(s)}
+function hover(){warm=1;load()}
+function click(e){e.preventDefault();open=1;if(!proxy){proxy=d.createElement('input');proxy.className='search-focus-proxy';proxy.tabIndex=-1;proxy.setAttribute('aria-hidden','true');d.body.appendChild(proxy);proxy.focus({preventScroll:true})}load()}
+function key(e){if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();open=1;load()}}
+function off(){b.removeEventListener('pointerenter',hover);b.removeEventListener('focus',hover);b.removeEventListener('click',click);d.removeEventListener('keydown',key)}
+b.addEventListener('pointerenter',hover);b.addEventListener('focus',hover);b.addEventListener('click',click);d.addEventListener('keydown',key)})();</script>
+  <script>(function(){var d=document,state=0,pending=null,L=d.querySelectorAll('a.figure-link');
+for(var i=0;i<L.length;i++)L[i].setAttribute('aria-haspopup','dialog');if(history.state&&history.state.lightbox)history.replaceState(null,'');
+function fig(e){return e.target.closest&&e.target.closest('a.figure-link')}
+function load(){if(state)return;state=1;var s=d.createElement('script');s.src='/js/lightbox.js';
+s.onload=function(){off();var a=pending;pending=null;if(a)a.click()};
+s.onerror=function(){state=0;s.remove();var a=pending;pending=null;if(a)location.href=a.href};d.body.appendChild(s)}
+function near(e){if(fig(e))load()}
+function click(e){var a=fig(e);if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();pending=a;load()}
+function off(){d.removeEventListener('pointerover',near);d.removeEventListener('focusin',near);d.removeEventListener('touchstart',near);d.removeEventListener('click',click)}
+d.addEventListener('pointerover',near);d.addEventListener('focusin',near);d.addEventListener('touchstart',near,{passive:true});d.addEventListener('click',click)})();</script>
   <script src="/js/section-link.js" defer></script>
   <script>(function(){var w=navigator.serviceWorker;if(!w)return;addEventListener('load',function(){if(window.__blogDev)return;w.register('/sw.js',{updateViaCache:'none'}).then(function(){return w.ready}).then(function(){function keep(){var c=navigator.connection;w.controller.postMessage({type:'keep',page:location.href,files:performance.getEntriesByType('resource').map(function(e){return e.name})});if(c&&c.saveData)return;Array.prototype.forEach.call(document.querySelectorAll('img[loading=lazy]'),function(i){if(i.getClientRects().length)i.loading='eager'})}if(w.controller)keep();else w.addEventListener('controllerchange',keep,{once:true})}).catch(function(){})})})();</script>
 </body>

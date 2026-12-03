@@ -5,6 +5,7 @@ import fs from 'fs';
 import http from 'http';
 import path from 'path';
 import zlib from 'zlib';
+import { homeCss, postCss } from './home-css.js';
 
 export function findChrome() {
   const candidates = [
@@ -26,10 +27,25 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
 // /sw.js is a worker that does nothing unless `serviceWorker` is set: the pages still register it, but the other
 // checks see every request reach this server, as they were written for (offline reading is check-offline's, BLO-64).
 export const NO_OP_SERVICE_WORKER = '// test server: a service worker without a fetch handler (scripts/browser.js)\n';
+// A css/style.css served in place of the built one also flows into css/home.css and css/post.css (made from it by
+// the build, BLO-65 / BLO-68) unless those are given too: a check that breaks style.css on purpose sees the broken
+// rules on every page, as after a rebuild.
 const GZIP = /\.(html|css|js|json|svg|xml|txt)$/;
 export function serve(ROOT, files = {}, port = 0, { serviceWorker = false, gzip = false } = {}) {
+  const derived = {};
+  if (files['/css/style.css']) {
+    const css = () => fs.readFileSync(files['/css/style.css'], 'utf-8');
+    if (!files['/css/home.css']) derived['/css/home.css'] = () => homeCss(ROOT, css());
+    if (!files['/css/post.css']) derived['/css/post.css'] = () => postCss(ROOT, css());
+  }
   const server = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    if (derived[p]) {
+      if (typeof derived[p] === 'function') derived[p] = Buffer.from(derived[p]());
+      const gz = gzip && /\bgzip\b/.test(req.headers['accept-encoding'] || '');
+      res.writeHead(200, { 'Content-Type': TYPES['.css'], ...(gz ? { 'Content-Encoding': 'gzip', 'Vary': 'Accept-Encoding' } : {}) });
+      return res.end(gz ? zlib.gzipSync(derived[p], { level: 9 }) : derived[p]);
+    }
     if (p === '/sw.js' && !serviceWorker && !files[p]) {
       res.writeHead(200, { 'Content-Type': TYPES['.js'], 'Cache-Control': 'no-store' });
       return res.end(NO_OP_SERVICE_WORKER);

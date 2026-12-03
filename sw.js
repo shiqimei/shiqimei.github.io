@@ -24,6 +24,7 @@ const MANIFEST = {
   "/avatar.png": "1e453ae682bd71f5",
   "/avatar.webp": "7ee13d5b4a04b0ae",
   "/css/home.css": "e6ce8475389be722",
+  "/css/post.css": "a9552dc4bb9236a2",
   "/css/style.css": "946aab852a5fad3a",
   "/favicon.png": "05238346612218f7",
   "/fonts/inter-cyrillic-ext.woff2": "fccca918fea40089",
@@ -117,6 +118,7 @@ const MANIFEST = {
 };
 const SHELL = [
   "/css/home.css",
+  "/css/post.css",
   "/css/style.css",
   "/favicon.png",
   "/fonts/inter-latin-core.woff2",
