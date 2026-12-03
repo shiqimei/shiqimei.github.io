@@ -27,6 +27,10 @@ jobs:
       - run: npm run check-og-images
       # Structured data: every post has a BlogPosting JSON-LD that matches its front matter, the home page has WebSite + Person
       - run: npm run check-jsonld
+      # Share cards and language links, read from the built pages alone (BLO-33): og:title/description/url/image and twitter:card on every page,
+      # og:url = canonical = the page itself, og:image a 1200x630 PNG in the build (Chinese card on /zh/ pages), JSON-LD headline/image = the page's,
+      # hreflang en/zh/x-default point to existing pages that point back, sitemap and both feeds list every post in its language
+      - run: npm run check-share
       # Page speed guard: image sizes and lazy loading, no third-party fonts/scripts, size budgets
       - run: npm run check-perf
       # Sitemap matches the sitemaps.org schema (with hreflang links); feeds are well-formed XML

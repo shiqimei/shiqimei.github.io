@@ -3,6 +3,7 @@
 //   images/og/site.png          one card for the whole site (home, gists, and posts under the "site" style)
 //   images/og/<slug>.png        one card per post: English title + byline (skipped when the post sets its own ogImage)
 //   images/og/zh/<slug>.png     the same card with the post's title_zh, for its Chinese page under /zh/posts/
+//   images/og/zh/site.png       the site card in Chinese, for /zh/, /zh/about.html, /zh/projects.html and /zh/gists.html
 //
 // Rendering uses the site's own fonts (fonts/*.woff2) in headless Chrome, the same browser check-a11y already uses.
 // Chinese text uses LXGW WenKai from node_modules (scripts/og/zh-font.js): Chrome loads only the font chunks the
@@ -178,6 +179,28 @@ ${hero}
 </body></html>`;
 }
 
+// The site card in Chinese: the Chinese home page's hero line (ZH_HOME.heroTitle in build.js, read from there so the
+// two never drift) over a Chinese version of the English card's line. Its own style and markup go into this card's
+// hash only, so adding it changed no other card.
+const ZH_SITE = {
+  title: read('scripts/build.js').match(/heroTitle: '([^']*)'/)[1],
+  sub: '石琦记下把工作交给机器、同时让人始终掌控的心得。',
+};
+const ZH_SITE_STYLE = `
+:lang(zh) .sub { font-family: 'Inter', '${ZH_FONT_FAMILY}', sans-serif; }
+`;
+function zhSiteCardHtml(card) {
+  const hero = HERO.replace('<svg class="sketch"', '<svg class="sketch hero"');
+  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><style>${STYLE}${zhFont().css}${ZH_STYLE}${ZH_SITE_STYLE}</style></head><body class="site">
+<div class="left">
+  <div class="label">${BRAND}<span>shiqimei.github.io</span></div>
+  <div class="titlebox"><h1 id="t">${titleZhHtml(card.title)}</h1>${underline}</div>
+  <div class="sub">${esc(card.sub)}</div>
+</div>
+${hero}
+</body></html>`;
+}
+
 // Largest title size (in 2px steps) that keeps the title inside its box, at most 5 lines (4 on the site card)
 const FIT = `(() => {
   const t = document.getElementById('t'), box = t.parentElement, line = box.querySelector('.underline');
@@ -225,7 +248,7 @@ function readCards() {
     if (!data.ogImage || ONLY) cards.push({ file: `${slug}.png`, slug, title: data.title, date, ...art });
     if (data.title_zh) cards.push({ file: `zh/${slug}.png`, slug, lang: 'zh', title: keepWordsTogether(data.title_zh), date, ...art });
   }
-  if (!ONLY) cards.unshift({ file: 'site.png', site: true });
+  if (!ONLY) cards.unshift({ file: 'site.png', site: true }, { file: 'zh/site.png', site: true, lang: 'zh', title: keepWordsTogether(ZH_SITE.title), sub: ZH_SITE.sub });
   return cards;
 }
 
@@ -243,6 +266,7 @@ const DESIGN = crypto.createHash('sha1')
 // Chinese cards also depend on their own style and the font (its CSS lists every chunk; VERSION pins the release)
 const zhDesign = () => crypto.createHash('sha1').update(ZH_STYLE).update(dateTextZh.toString()).update(zhFont().css).update(zhFont().version).digest('hex');
 const hashOf = card => crypto.createHash('sha1').update(DESIGN).update(card.lang === 'zh' ? zhDesign() : '')
+  .update(card.site && card.lang === 'zh' ? zhSiteCardHtml.toString() + ZH_SITE_STYLE : '')
   .update(JSON.stringify(card)).digest('hex').slice(0, 16);
 
 function findChrome() {
@@ -270,7 +294,7 @@ async function render(cards, outDir) {
       req.respond({ status: 200, contentType: file.endsWith('.woff2') ? 'font/woff2' : 'application/octet-stream', body: fs.readFileSync(file) });
     });
     for (const card of cards) {
-      html = card.site ? siteCardHtml() : postCardHtml(card);
+      html = card.site ? (card.lang === 'zh' ? zhSiteCardHtml(card) : siteCardHtml()) : postCardHtml(card);
       await page.goto(`${ORIGIN}/`, { waitUntil: 'load' });
       // unicode-range chunks load lazily: ask for the title's characters, then wait once the size is fitted
       if (card.lang === 'zh') await page.evaluate(f => document.fonts.load(`400 76px '${f}'`, document.body.textContent), ZH_FONT_FAMILY);
@@ -290,7 +314,7 @@ async function render(cards, outDir) {
 // Chinese titles may only use characters the Chinese font has (ASCII comes from the Latin fonts)
 function uncovered(cards) {
   return cards.filter(c => c.lang === 'zh')
-    .map(c => [c.file, zhFontLacks(withoutGlue(c.title))])
+    .map(c => [c.file, zhFontLacks(withoutGlue(c.title) + (c.sub || ''))])
     .filter(([, missing]) => missing.length);
 }
 

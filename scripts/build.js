@@ -23,6 +23,8 @@ const SITE_DESCRIPTION = 'notes on software, systems, and tools';
 // The home page and gists always use site.png; a post's own `ogImage` front matter wins in both styles.
 const OG_IMAGE_STYLE = 'per-post';
 const SITE_OG_IMAGE = '/images/og/site.png';
+// The same card in Chinese (Chinese hero line), for the /zh/ copies of home, About, Projects and Gists
+const SITE_OG_IMAGE_ZH = '/images/og/zh/site.png';
 // The Chinese page of a post with a title_zh always gets its own card with the Chinese title (images/og/zh/<slug>.png),
 // even when the post has a hand-drawn ogImage: those are drawn in English and stay on the English page
 const postOgImage = (post, lang = 'en') => {
@@ -624,7 +626,7 @@ function generatePosts(posts) {
 
 // Chinese version of a top-level page, made from the English page: <html lang>, head metadata,
 // header links and <main> are replaced; relative asset paths become root-absolute (the page sits in /zh/).
-function writeZhPage(enHtml, { file, title, description, main, image = SITE_OG_IMAGE }) {
+function writeZhPage(enHtml, { file, title, description, main, image = SITE_OG_IMAGE_ZH }) {
   const p = '/' + file.replace(/^index\.html$/, '');
   const head = languageLinks(SITE_URL + pagePath(p, 'zh'), SITE_URL + p, SITE_URL + pagePath(p, 'zh')) + socialMetaTags({
     title, description, url: SITE_URL + pagePath(p, 'zh'), locale: 'zh_CN', alternateLocale: 'en_US', image,
@@ -968,11 +970,12 @@ function generateFeeds(posts) {
   for (const lang of LANGS) {
     const feedUrl = SITE_URL + lang.feedPath;
     const items = posts.map(post => {
-      // English items keep their ?lang=en links. Chinese items link to the Chinese page but keep the
-      // old ?lang=zh address as guid (it still works), so feed readers do not show every post again as new.
+      // Items link to the page's own address (its canonical). The guid keeps the address the item had before
+      // each language got its own page (?lang=en / ?lang=zh, both still work), so feed readers do not show
+      // every post again as new.
       const zh = lang.code === 'zh' && isBilingual(post);
-      const link = zh ? postUrl(post, 'zh') : isBilingual(post) ? `${postUrl(post)}?lang=en` : postUrl(post);
-      const guid = zh ? oldZhUrl(post) : link;
+      const link = postUrl(post, zh ? 'zh' : 'en');
+      const guid = zh ? oldZhUrl(post) : isBilingual(post) ? `${postUrl(post)}?lang=en` : link;
       const summary = lang.code === 'zh' ? (chineseExcerpt(post) || post.excerpt) : post.excerpt;
       return `    <item>
       <title>${escapeXml(postTitle(post, zh ? 'zh' : 'en'))}</title>
