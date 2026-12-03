@@ -2,9 +2,12 @@
 <html lang="en" data-lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-BPiLZiZlIyTUtTM6Ea5u3NqPUTtGwZfQctlyeZNDVAg='; style-src 'self' 'unsafe-hashes' 'sha256-6MsZSWMGaZeFBlc6XORhFbg+cjTiFd5UulY2jxOgfCk=' 'sha256-FUiRyGeSidFdYsf8jrRFhyBcFLRDCixePvY6icZMPQE=' 'sha256-UOEtmEW2x3VFo4BK84BIDN657Ucpx7F7F3UQn37Bo7U=' 'sha256-bH7Xh5E8sxz/pZ5o7c6Q5/7pA3fFI0J6VKXT5xONiD8=' 'sha256-hIJCnosM2HhOrw0unHFmCYptU2CDMD4RV1iELESrOQM=' 'sha256-yGMAqKtDR45z9ZRBMVHtL7fOxp8Clq75tYDKqFbRCcM='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-BPiLZiZlIyTUtTM6Ea5u3NqPUTtGwZfQctlyeZNDVAg='; style-src 'self' 'unsafe-hashes' 'sha256-MMls6rLm/4pFmoVH5rc0rjWoYYnDDT1NQdMJ5hRER8w=' 'sha256-MVxl601hTBFXVQZ46bfNe5Pw5OTvc4WTTEf53/4X8Qs=' 'sha256-UOEtmEW2x3VFo4BK84BIDN657Ucpx7F7F3UQn37Bo7U=' 'sha256-UtfrClQZ2r4kAWcywGTAYRsyX/s2pkl4siMRQYgPck4=' 'sha256-eTLznzCaBWPUSg2LoC8yI9fKhsPgZ0TuErByKDD8Rhg=' 'sha256-f8xtKShAI6QDJbusiUA2p7OJV641YJmuPkFuaYoCTNU='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#faf7f0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1916" media="(prefers-color-scheme: dark)">
   <title>From Chunks to Graphs: An Overview of RAG Architectures - Shiqi Mei</title>
   <script>
     // Old links picked the language with ?lang=; each language now has its own address
@@ -440,7 +443,7 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 <p>For production at scale (1M+ records), the recommended stack is Redis + Milvus + Neo4j. The default JSON/nano-vectordb/NetworkX setup is only suitable for development.</p>
 <p><strong>Entity Extraction (from codebase):</strong></p>
 <p>The extraction prompt uses a structured format with delimiters:</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>entity&#x3C;|#|>entity_name&#x3C;|#|>entity_type&#x3C;|#|>description</span></span>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>entity&#x3C;|#|>entity_name&#x3C;|#|>entity_type&#x3C;|#|>description</span></span>
 <span class="line"><span>relation&#x3C;|#|>source&#x3C;|#|>target&#x3C;|#|>keywords&#x3C;|#|>description</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -458,7 +461,7 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 <li><strong>Build</strong>: Format final LLM context with references</li>
 </ol>
 <p><strong>Token Control System:</strong></p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>MAX_ENTITY_TOKENS=6000   # Entity context budget</span></span>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>MAX_ENTITY_TOKENS=6000   # Entity context budget</span></span>
 <span class="line"><span>MAX_RELATION_TOKENS=8000 # Relation context budget</span></span>
 <span class="line"><span>MAX_TOTAL_TOKENS=30000   # Total including chunks</span></span>
 <span class="line"><span>TOP_K=40                 # Entities/relations retrieved</span></span></code></pre>
@@ -470,12 +473,12 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
           <span class="copy-text">Copy</span>
         </button>
       </div><p><strong>Keyword Extraction at Query Time:</strong></p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># From operate.py - keywords drive retrieval routing</span></span>
-<span class="line"><span style="color:#24292E">hl_keywords, ll_keywords </span><span style="color:#d73948">=</span><span style="color:#d73948"> await</span><span style="color:#24292E"> get_keywords_from_query(query, </span><span style="color:#005CC5">...</span><span style="color:#24292E">)</span></span>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#8f959c"># From operate.py - keywords drive retrieval routing</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">hl_keywords, ll_keywords </span><span style="color:#d73948;--shiki-dark:#F97583">=</span><span style="color:#d73948;--shiki-dark:#F97583"> await</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> get_keywords_from_query(query, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">...</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
 <span class="line"></span>
-<span class="line"><span style="color:#6A737D"># Local mode: uses ll_keywords (specific entities)</span></span>
-<span class="line"><span style="color:#6A737D"># Global mode: uses hl_keywords (concepts/themes)</span></span>
-<span class="line"><span style="color:#6A737D"># Hybrid mode: combines both</span></span></code></pre>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#8f959c"># Local mode: uses ll_keywords (specific entities)</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#8f959c"># Global mode: uses hl_keywords (concepts/themes)</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#8f959c"># Hybrid mode: combines both</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -530,7 +533,7 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 </tr>
 </tbody></table>
 <p><strong>The Retrieval Flow:</strong></p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>1. Vector DB (primary)     → Find candidate entities by embedding</span></span>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>1. Vector DB (primary)     → Find candidate entities by embedding</span></span>
 <span class="line"><span>                              ↓</span></span>
 <span class="line"><span>2. Graph Storage           → Get entity metadata (descriptions)</span></span>
 <span class="line"><span>                           → Get node degrees (rank by connectivity)</span></span>
@@ -616,7 +619,7 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 </tr>
 </tbody></table>
 <p><strong>The Query Flow Comparison:</strong></p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>GraphRAG:  Query → [LLM × N communities] → Aggregate → Answer</span></span>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>GraphRAG:  Query → [LLM × N communities] → Aggregate → Answer</span></span>
 <span class="line"><span>LightRAG:  Query → [LLM keywords] → Vector search → [LLM generate]</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

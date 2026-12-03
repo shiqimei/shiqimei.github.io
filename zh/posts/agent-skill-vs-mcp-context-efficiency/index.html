@@ -2,9 +2,12 @@
 <html lang="zh-CN" data-lang="zh">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-wLvjmjeOOFN8A9KopUgPQFbn3uhDBeRB7T/OLIhlQsM='; style-src 'self' 'unsafe-hashes' 'sha256-6MsZSWMGaZeFBlc6XORhFbg+cjTiFd5UulY2jxOgfCk=' 'sha256-Dtjki8rxzbrZNY1+KsPSx4COr95R4tgmbbFZe4kDu1A=' 'sha256-FUiRyGeSidFdYsf8jrRFhyBcFLRDCixePvY6icZMPQE=' 'sha256-KK39LnZJF5dc20kyFLuHeQMG2kCoVt2DDtRYb8KiWoM=' 'sha256-QDM5FVeikOLJ2UyAUMcnwCQ8q06qIOUAS+gvcpsQ4Ig=' 'sha256-bH7Xh5E8sxz/pZ5o7c6Q5/7pA3fFI0J6VKXT5xONiD8=' 'sha256-hIJCnosM2HhOrw0unHFmCYptU2CDMD4RV1iELESrOQM='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-wLvjmjeOOFN8A9KopUgPQFbn3uhDBeRB7T/OLIhlQsM='; style-src 'self' 'unsafe-hashes' 'sha256-IgsHr2DHbovjwpvRl0jMgrHYrI3vMsXpilPKCg9cHAM=' 'sha256-MVxl601hTBFXVQZ46bfNe5Pw5OTvc4WTTEf53/4X8Qs=' 'sha256-O8B9EXKcG/utAoup2pPCL7q7bzgBYKm4y8gh43wLo9I=' 'sha256-UtfrClQZ2r4kAWcywGTAYRsyX/s2pkl4siMRQYgPck4=' 'sha256-Xhva48m1xRHTFKOJUmvuWlK5iY4UBEMyNgk91BDEzc4=' 'sha256-eTLznzCaBWPUSg2LoC8yI9fKhsPgZ0TuErByKDD8Rhg=' 'sha256-f8xtKShAI6QDJbusiUA2p7OJV641YJmuPkFuaYoCTNU='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#faf7f0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1916" media="(prefers-color-scheme: dark)">
   <title>为什么 Agent Skills 比 MCP 更省上下文 - Shiqi Mei</title>
   <script>
     // Old links picked the language with ?lang=; each language now has its own address
@@ -104,10 +107,10 @@
 <div class="section-heading section-h2"><h2 id="渐进式披露-按需加载">渐进式披露：按需加载</h2><a class="section-link" href="#渐进式披露-按需加载" aria-label="本节链接：渐进式披露：按需加载" title="复制本节链接" data-pair="progressive-disclosure-load-what-you-need"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Agent Skills 采用不同的方法：渐进式披露。</p>
 <p>启动时，只加载每个技能的 frontmatter——仅名称和一行描述。单个技能的 frontmatter 大约 10-20 tokens。</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">---</span></span>
-<span class="line"><span style="color:#22863A">name</span><span style="color:#24292E">: </span><span style="color:#032F62">git-commit</span></span>
-<span class="line"><span style="color:#22863A">description</span><span style="color:#24292E">: </span><span style="color:#032F62">Stage and commit changes with conventional commit messages</span></span>
-<span class="line"><span style="color:#6F42C1">---</span></span></code></pre>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">---</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">name</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">git-commit</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">description</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">Stage and commit changes with conventional commit messages</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">---</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -145,15 +148,15 @@
 <p>许多智能体操作是幂等的——每次产生相同的结果。读取配置文件。检查目录结构。安装依赖。运行构建。</p>
 <p>MCP 将每个工具调用视为上下文事件。每个输入、每个输出、每个中间步骤都记录在对话历史中。一个 20 步任务意味着 20 个工具调用污染你的上下文。</p>
 <p>Agent Skills 可以将稳定操作封装到 bash 脚本中。脚本在上下文窗口之外运行。只有最终结果返回给模型。</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># 整个脚本执行不触及上下文</span></span>
-<span class="line"><span style="color:#6A737D">#!/bin/bash</span></span>
-<span class="line"><span style="color:#6F42C1">npm</span><span style="color:#032F62"> install</span></span>
-<span class="line"><span style="color:#6F42C1">npm</span><span style="color:#032F62"> run</span><span style="color:#032F62"> lint</span></span>
-<span class="line"><span style="color:#6F42C1">npm</span><span style="color:#032F62"> run</span><span style="color:#032F62"> test</span></span>
-<span class="line"><span style="color:#6F42C1">npm</span><span style="color:#032F62"> run</span><span style="color:#032F62"> build</span></span>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#8f959c"># 整个脚本执行不触及上下文</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#8f959c">#!/bin/bash</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">npm</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> install</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">npm</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> run</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> lint</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">npm</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> run</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> test</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">npm</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> run</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> build</span></span>
 <span class="line"></span>
-<span class="line"><span style="color:#6A737D"># 只有这个摘要进入上下文</span></span>
-<span class="line"><span style="color:#005CC5">echo</span><span style="color:#032F62"> "Build completed: 0 errors, 0 warnings"</span></span></code></pre>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#8f959c"># 只有这个摘要进入上下文</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">echo</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "Build completed: 0 errors, 0 warnings"</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>

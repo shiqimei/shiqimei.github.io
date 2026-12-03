@@ -2,9 +2,12 @@
 <html lang="en" data-lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-wQgxkrJCeN99rUysjKkjp0pIDvdcoIM7gJ/4oNZrDOE='; style-src 'self' 'unsafe-hashes' 'sha256-6MsZSWMGaZeFBlc6XORhFbg+cjTiFd5UulY2jxOgfCk=' 'sha256-Dtjki8rxzbrZNY1+KsPSx4COr95R4tgmbbFZe4kDu1A=' 'sha256-FUiRyGeSidFdYsf8jrRFhyBcFLRDCixePvY6icZMPQE=' 'sha256-KK39LnZJF5dc20kyFLuHeQMG2kCoVt2DDtRYb8KiWoM=' 'sha256-QDM5FVeikOLJ2UyAUMcnwCQ8q06qIOUAS+gvcpsQ4Ig=' 'sha256-UOEtmEW2x3VFo4BK84BIDN657Ucpx7F7F3UQn37Bo7U=' 'sha256-hIJCnosM2HhOrw0unHFmCYptU2CDMD4RV1iELESrOQM=' 'sha256-yGMAqKtDR45z9ZRBMVHtL7fOxp8Clq75tYDKqFbRCcM='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-wQgxkrJCeN99rUysjKkjp0pIDvdcoIM7gJ/4oNZrDOE='; style-src 'self' 'unsafe-hashes' 'sha256-IgsHr2DHbovjwpvRl0jMgrHYrI3vMsXpilPKCg9cHAM=' 'sha256-MMls6rLm/4pFmoVH5rc0rjWoYYnDDT1NQdMJ5hRER8w=' 'sha256-O8B9EXKcG/utAoup2pPCL7q7bzgBYKm4y8gh43wLo9I=' 'sha256-UOEtmEW2x3VFo4BK84BIDN657Ucpx7F7F3UQn37Bo7U=' 'sha256-UtfrClQZ2r4kAWcywGTAYRsyX/s2pkl4siMRQYgPck4=' 'sha256-Xhva48m1xRHTFKOJUmvuWlK5iY4UBEMyNgk91BDEzc4=' 'sha256-eTLznzCaBWPUSg2LoC8yI9fKhsPgZ0TuErByKDD8Rhg=' 'sha256-f8xtKShAI6QDJbusiUA2p7OJV641YJmuPkFuaYoCTNU='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#faf7f0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1916" media="(prefers-color-scheme: dark)">
   <title>The Ralph Wiggum Loop: How a Bash While-True Became an AI Development Pattern - Shiqi Mei</title>
   <script>
     // Old links picked the language with ?lang=; each language now has its own address
@@ -102,7 +105,7 @@
 
 <div class="lang-en" lang="en">
 <p>In July 2025, developer Geoffrey Huntley published a post titled &quot;Ralph Wiggum as a software engineer&quot; that would change how people use Claude Code. The core idea was a one-liner: wrap Claude Code in a bash loop, pipe in a prompt file, and let it run. When one session finishes, another starts immediately -- reading the same codebase, the same instructions, picking up where the last left off through files on disk.</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">while</span><span style="color:#005CC5"> :</span><span style="color:#24292E">; </span><span style="color:#d73948">do</span><span style="color:#6F42C1"> cat</span><span style="color:#032F62"> PROMPT.md</span><span style="color:#d73948"> |</span><span style="color:#6F42C1"> claude-code</span><span style="color:#24292E"> ; </span><span style="color:#d73948">done</span></span></code></pre>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#d73948;--shiki-dark:#F97583">while</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> :</span><span style="color:#24292E;--shiki-dark:#E1E4E8">; </span><span style="color:#d73948;--shiki-dark:#F97583">do</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> cat</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> PROMPT.md</span><span style="color:#d73948;--shiki-dark:#F97583"> |</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> claude-code</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> ; </span><span style="color:#d73948;--shiki-dark:#F97583">done</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -116,7 +119,7 @@
 <p>A Y Combinator hackathon team put Ralph to the test and shipped 6 repositories overnight. The Register and VentureBeat covered it. Huntley taught the technique to engineers in San Francisco; one used it on their next contract and walked away with, in Huntley&#39;s words, &quot;the wildest ROI.&quot;</p>
 <div class="section-heading section-h2"><h2 id="installing-the-plugin">Installing the Plugin</h2><a class="section-link" href="#installing-the-plugin" aria-label="Link to section: Installing the Plugin" title="Copy link to this section" data-pair="安装插件"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>First, add Anthropic&#39;s plugin marketplace:</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">/plugin</span><span style="color:#032F62"> marketplace</span><span style="color:#032F62"> add</span><span style="color:#032F62"> anthropics/claude-code</span></span></code></pre>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">/plugin</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> marketplace</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> add</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> anthropics/claude-code</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -125,7 +128,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p>Then install the plugin:</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">/plugin</span><span style="color:#032F62"> install</span><span style="color:#032F62"> ralph-wiggum@claude-code-plugins</span></span></code></pre>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">/plugin</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> install</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> ralph-wiggum@claude-code-plugins</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -141,7 +144,7 @@
 <a class="figure-link" href="/images/ralph-wiggum/stop-hook-flow.svg" aria-label="View full screen: Stop hook loop lifecycle: when Claude tries to exit, the hook allows it if the promise is found or the iteration limit is reached, otherwise it blocks the exit and starts the next iteration"><img class="on-paper" src="/images/ralph-wiggum/stop-hook-flow.svg" alt="Stop hook loop lifecycle: when Claude tries to exit, the hook allows it if the promise is found or the iteration limit is reached, otherwise it blocks the exit and starts the next iteration" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="550" loading="lazy" decoding="async"></a>
 
 <p>A typical invocation:</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>/ralph-loop Build a REST API with CRUD endpoints for a user model.</span></span>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>/ralph-loop Build a REST API with CRUD endpoints for a user model.</span></span>
 <span class="line"><span>Run the test suite after each change. --max-iterations 20</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -153,7 +156,7 @@
       </div><p>The <code>&lt;promise&gt;</code> mechanism is the key design choice. Claude must explicitly declare completion by outputting a promise tag in its response. This prevents premature termination -- Claude can&#39;t just stop talking and have the session end. It must affirmatively state the work is done.</p>
 <div class="section-heading section-h2"><h2 id="plugin-file-structure">Plugin File Structure</h2><a class="section-link" href="#plugin-file-structure" aria-label="Link to section: Plugin File Structure" title="Copy link to this section" data-pair="插件文件结构"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>The plugin organizes into three directories matching Claude Code&#39;s plugin conventions:</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>.claude-plugin/</span></span>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>.claude-plugin/</span></span>
 <span class="line"><span>├── commands/</span></span>
 <span class="line"><span>│   ├── ralph-loop.md       # /ralph-loop slash command</span></span>
 <span class="line"><span>│   ├── cancel-ralph.md     # /cancel-ralph to stop the loop</span></span>
@@ -172,12 +175,12 @@
       </div><a class="figure-link" href="/images/ralph-wiggum/component-map.svg" aria-label="View full screen: How the plugin's files connect: the /ralph-loop command runs a setup script that writes the state file .claude/ralph-loop.local.md; the session transcript is piped to stop-hook.sh, which reads the state, increments the iteration and blocks the exit with code 2 so the prompt is fed back."><img class="on-paper" src="/images/ralph-wiggum/component-map.svg" alt="How the plugin's files connect: the /ralph-loop command runs a setup script that writes the state file .claude/ralph-loop.local.md; the session transcript is piped to stop-hook.sh, which reads the state, increments the iteration and blocks the exit with code 2 so the prompt is fed back." style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="400" loading="lazy" decoding="async"></a>
 
 <p>The state file at <code>.claude/ralph-loop.local.md</code> uses YAML frontmatter to track loop state:</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">---</span></span>
-<span class="line"><span style="color:#22863A">iteration</span><span style="color:#24292E">: </span><span style="color:#005CC5">3</span></span>
-<span class="line"><span style="color:#22863A">max_iterations</span><span style="color:#24292E">: </span><span style="color:#005CC5">50</span></span>
-<span class="line"><span style="color:#22863A">prompt</span><span style="color:#24292E">: </span><span style="color:#032F62">"Build a REST API with CRUD endpoints..."</span></span>
-<span class="line"><span style="color:#22863A">promise</span><span style="color:#24292E">: </span><span style="color:#005CC5">null</span></span>
-<span class="line"><span style="color:#6F42C1">---</span></span></code></pre>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">---</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">iteration</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#005CC5;--shiki-dark:#79B8FF">3</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">max_iterations</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#005CC5;--shiki-dark:#79B8FF">50</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">prompt</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"Build a REST API with CRUD endpoints..."</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">promise</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#005CC5;--shiki-dark:#79B8FF">null</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">---</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -325,7 +328,7 @@
 <a class="figure-link" href="/images/ralph-wiggum/best-practices.svg" aria-label="View full screen: When to use the Ralph loop: good for TDD, greenfield builds, large refactors, batch jobs and anything a test can verify; avoid it for judgment calls, unclear completion criteria, one-shot operations, production debugging and design decisions. If you can write a test for done, Ralph can iterate toward it."><img class="on-paper" src="/images/ralph-wiggum/best-practices.svg" alt="When to use the Ralph loop: good for TDD, greenfield builds, large refactors, batch jobs and anything a test can verify; avoid it for judgment calls, unclear completion criteria, one-shot operations, production debugging and design decisions. If you can write a test for done, Ralph can iterate toward it." style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="380" loading="lazy" decoding="async"></a>
 
 <p><strong>Bad prompt:</strong></p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Make the app better. Fix any bugs you find</span></span>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>Make the app better. Fix any bugs you find</span></span>
 <span class="line"><span>and add features that seem useful.</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -336,7 +339,7 @@
         </button>
       </div><p>No exit condition, no verification, no scope boundary. This will loop until max iterations, burning tokens on increasingly speculative changes.</p>
 <p><strong>Good prompt:</strong></p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Implement user authentication for the Express app.</span></span>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>Implement user authentication for the Express app.</span></span>
 <span class="line"><span></span></span>
 <span class="line"><span>Phase 1: Add bcrypt password hashing to the User model.</span></span>
 <span class="line"><span>Phase 2: Create /login and /register endpoints.</span></span>

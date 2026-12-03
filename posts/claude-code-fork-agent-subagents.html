@@ -2,9 +2,12 @@
 <html lang="en" data-lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-X18pEO5teAjfESBKUyD38rhrzc+ZCa+v7PHXi1uXRHI='; style-src 'self' 'unsafe-hashes' 'sha256-6MsZSWMGaZeFBlc6XORhFbg+cjTiFd5UulY2jxOgfCk=' 'sha256-Dtjki8rxzbrZNY1+KsPSx4COr95R4tgmbbFZe4kDu1A=' 'sha256-FUiRyGeSidFdYsf8jrRFhyBcFLRDCixePvY6icZMPQE=' 'sha256-KK39LnZJF5dc20kyFLuHeQMG2kCoVt2DDtRYb8KiWoM=' 'sha256-QDM5FVeikOLJ2UyAUMcnwCQ8q06qIOUAS+gvcpsQ4Ig=' 'sha256-bH7Xh5E8sxz/pZ5o7c6Q5/7pA3fFI0J6VKXT5xONiD8='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-X18pEO5teAjfESBKUyD38rhrzc+ZCa+v7PHXi1uXRHI='; style-src 'self' 'unsafe-hashes' 'sha256-IgsHr2DHbovjwpvRl0jMgrHYrI3vMsXpilPKCg9cHAM=' 'sha256-MVxl601hTBFXVQZ46bfNe5Pw5OTvc4WTTEf53/4X8Qs=' 'sha256-O8B9EXKcG/utAoup2pPCL7q7bzgBYKm4y8gh43wLo9I=' 'sha256-UtfrClQZ2r4kAWcywGTAYRsyX/s2pkl4siMRQYgPck4=' 'sha256-Xhva48m1xRHTFKOJUmvuWlK5iY4UBEMyNgk91BDEzc4=' 'sha256-f8xtKShAI6QDJbusiUA2p7OJV641YJmuPkFuaYoCTNU='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#faf7f0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1916" media="(prefers-color-scheme: dark)">
   <title>Claude Code's Fork and Agent Arguments: Running Skills in Sub-Agents - Shiqi Mei</title>
   <script>
     // Old links picked the language with ?lang=; each language now has its own address
@@ -93,11 +96,11 @@
 <p>Script execution helps for deterministic operations. But what about skills that require LLM reasoning throughout - exploring code, making decisions, adapting to what they find?</p>
 <div class="section-heading section-h2"><h2 id="the-solution-fork-the-context">The Solution: Fork the Context</h2><a class="section-link" href="#the-solution-fork-the-context" aria-label="Link to section: The Solution: Fork the Context" title="Copy link to this section" data-pair="解决方案-fork-上下文"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>The <code>context: fork</code> argument runs a skill in an isolated sub-agent:</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">---</span></span>
-<span class="line"><span style="color:#22863A">name</span><span style="color:#24292E">: </span><span style="color:#032F62">analyze-codebase</span></span>
-<span class="line"><span style="color:#22863A">description</span><span style="color:#24292E">: </span><span style="color:#032F62">Analyze codebase architecture and patterns</span></span>
-<span class="line"><span style="color:#22863A">context</span><span style="color:#24292E">: </span><span style="color:#032F62">fork</span></span>
-<span class="line"><span style="color:#6F42C1">---</span></span></code></pre>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">---</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">name</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">analyze-codebase</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">description</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">Analyze codebase architecture and patterns</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">context</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">fork</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">---</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -115,12 +118,12 @@
 <p>All intermediate tool calls, file contents, and reasoning stay in the sub-agent&#39;s context. The main conversation sees just the answer.</p>
 <div class="section-heading section-h2"><h2 id="choosing-the-right-agent-type">Choosing the Right Agent Type</h2><a class="section-link" href="#choosing-the-right-agent-type" aria-label="Link to section: Choosing the Right Agent Type" title="Copy link to this section" data-pair="选择正确的智能体类型"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>The <code>agent: &lt;type&gt;</code> argument specifies which specialized agent runs the skill:</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">---</span></span>
-<span class="line"><span style="color:#22863A">name</span><span style="color:#24292E">: </span><span style="color:#032F62">explore-architecture</span></span>
-<span class="line"><span style="color:#22863A">description</span><span style="color:#24292E">: </span><span style="color:#032F62">Map out the codebase structure and dependencies</span></span>
-<span class="line"><span style="color:#22863A">context</span><span style="color:#24292E">: </span><span style="color:#032F62">fork</span></span>
-<span class="line"><span style="color:#22863A">agent</span><span style="color:#24292E">: </span><span style="color:#032F62">Explore</span></span>
-<span class="line"><span style="color:#6F42C1">---</span></span></code></pre>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">---</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">name</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">explore-architecture</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">description</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">Map out the codebase structure and dependencies</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">context</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">fork</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">agent</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">Explore</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">---</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -162,7 +165,7 @@
 <div class="section-heading section-h2"><h2 id="practical-example">Practical Example</h2><a class="section-link" href="#practical-example" aria-label="Link to section: Practical Example" title="Copy link to this section" data-pair="实际示例"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Consider a skill that answers architecture questions:</p>
 <p><strong>Without fork:</strong></p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>User: "How does authentication work in this codebase?"</span></span>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>User: "How does authentication work in this codebase?"</span></span>
 <span class="line"><span></span></span>
 <span class="line"><span>[Skill triggers]</span></span>
 <span class="line"><span>[Read auth/middleware.ts - 200 lines in context]</span></span>
@@ -181,7 +184,7 @@
         </button>
       </div><p>Total context consumed: ~500+ lines of code, search results, reasoning.</p>
 <p><strong>With fork:</strong></p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>User: "How does authentication work in this codebase?"</span></span>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>User: "How does authentication work in this codebase?"</span></span>
 <span class="line"><span></span></span>
 <span class="line"><span>[Skill triggers with context: fork]</span></span>
 <span class="line"><span>[Sub-agent spawns, explores independently]</span></span>
@@ -221,12 +224,12 @@
 <p>Each layer reduces context consumption. Together, they make skills dramatically more efficient than traditional tool architectures.</p>
 <div class="section-heading section-h2"><h2 id="configuration">Configuration</h2><a class="section-link" href="#configuration" aria-label="Link to section: Configuration" title="Copy link to this section" data-pair="配置"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Add these arguments to your skill&#39;s frontmatter:</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">---</span></span>
-<span class="line"><span style="color:#22863A">name</span><span style="color:#24292E">: </span><span style="color:#032F62">my-skill</span></span>
-<span class="line"><span style="color:#22863A">description</span><span style="color:#24292E">: </span><span style="color:#032F62">What this skill does</span></span>
-<span class="line"><span style="color:#22863A">context</span><span style="color:#24292E">: </span><span style="color:#032F62">fork</span><span style="color:#6A737D">          # Run in isolated sub-agent</span></span>
-<span class="line"><span style="color:#22863A">agent</span><span style="color:#24292E">: </span><span style="color:#032F62">Explore</span><span style="color:#6A737D">         # Use the Explore agent type</span></span>
-<span class="line"><span style="color:#6F42C1">---</span></span></code></pre>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">---</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">name</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">my-skill</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">description</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">What this skill does</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">context</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">fork</span><span style="color:#6A737D;--shiki-dark:#8f959c">          # Run in isolated sub-agent</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">agent</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">Explore</span><span style="color:#6A737D;--shiki-dark:#8f959c">         # Use the Explore agent type</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">---</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>

@@ -48,12 +48,19 @@ marked.setOptions({
 // browser on every page). The markup is what js/highlight.js produced at runtime:
 // Shiki's <pre class="shiki"> plus the copy button, inside div.code-block.
 // js/copy-code.js wires up the button.
-const SHIKI_THEME = 'github-light';
-// github-light colours that fall under WCAG AA (4.5:1) on the code background #fffdf8,
-// darkened just enough with the same hue (BLO-13).
+// Two colour sets in one block (BLO-57): github-light is the colour, github-dark rides along as --shiki-dark and
+// css/style.css switches to it under prefers-color-scheme: dark. No script, no second request.
+const SHIKI_THEMES = { light: 'github-light', dark: 'github-dark' };
+// Colours that fall under WCAG AA (4.5:1) on the code background, changed just enough with the same hue.
+// Light, on #fffdf8 (BLO-13); dark, on the dark card #23201c (BLO-57).
 const SHIKI_COLOR_REPLACEMENTS = {
-  '#d73a49': '#d73948', // keywords, red: 4.49 -> 4.52
-  '#e36209': '#c25408', // parameters/variables, orange: 3.43 -> 4.52
+  'github-light': {
+    '#d73a49': '#d73948', // keywords, red: 4.49 -> 4.52
+    '#e36209': '#c25408', // parameters/variables, orange: 3.43 -> 4.52
+  },
+  'github-dark': {
+    '#6a737d': '#8f959c', // comments, grey: 3.37 -> 5.4
+  },
 };
 const PLAIN_LANGS = new Set(['text', 'txt', 'plain', 'plaintext']);
 function fenceLanguages() {
@@ -69,7 +76,7 @@ function fenceLanguages() {
   }
   return [...langs].filter(l => l in bundledLanguages);
 }
-const highlighter = await createHighlighter({ themes: [SHIKI_THEME], langs: fenceLanguages() });
+const highlighter = await createHighlighter({ themes: Object.values(SHIKI_THEMES), langs: fenceLanguages() });
 
 // Copy button: written in English here; Chinese pages get the Chinese wording from localizeCopyButtons (BLO-47).
 const COPY_BUTTON = `
@@ -109,7 +116,7 @@ const renderer = {
       // tokenizeTimeLimit 0: no time limit per line. Shiki's default (500 ms) gives up on a line when the machine is
       // busy and colours it coarsely, so a loaded laptop or runner wrote different HTML (BLO-56) and failed the
       // rebuild-has-no-diff check; on an idle machine the output is the same as with the limit
-      const html = highlighter.codeToHtml(text, { lang: language, theme: SHIKI_THEME, colorReplacements: SHIKI_COLOR_REPLACEMENTS, tokenizeTimeLimit: 0 });
+      const html = highlighter.codeToHtml(text, { lang: language, themes: SHIKI_THEMES, colorReplacements: SHIKI_COLOR_REPLACEMENTS, tokenizeTimeLimit: 0 });
       return `<div class="code-block">${html}${COPY_BUTTON}</div>`;
     }
     // Unknown language: plain block, with the same copy button
@@ -823,7 +830,7 @@ function generateIndex(posts) {
     const zh = lang === 'zh' && isBilingual(post);
     // The Chinese page shows the Chinese title and summary of posts that have them
     return `      <a class="post-card${i === 0 ? ' featured' : ''}" href="${zh ? `/zh/posts/${post.slug}` : `posts/${post.slug}`}" data-topics="${post.topics.join(' ')}">
-        <div class="post-card-thumb" style="background:${tint.bg}" aria-hidden="true">
+        <div class="post-card-thumb" style="--tint:${tint.bg}" aria-hidden="true">
           <svg class="sketch" viewBox="0 0 160 100">${doodle}</svg>
         </div>
         <div class="post-card-body">

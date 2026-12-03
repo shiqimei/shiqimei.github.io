@@ -2,9 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-hashes' 'sha256-6MsZSWMGaZeFBlc6XORhFbg+cjTiFd5UulY2jxOgfCk=' 'sha256-FUiRyGeSidFdYsf8jrRFhyBcFLRDCixePvY6icZMPQE=' 'sha256-KK39LnZJF5dc20kyFLuHeQMG2kCoVt2DDtRYb8KiWoM=' 'sha256-QDM5FVeikOLJ2UyAUMcnwCQ8q06qIOUAS+gvcpsQ4Ig=' 'sha256-hIJCnosM2HhOrw0unHFmCYptU2CDMD4RV1iELESrOQM=' 'sha256-yGMAqKtDR45z9ZRBMVHtL7fOxp8Clq75tYDKqFbRCcM='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-hashes' 'sha256-IgsHr2DHbovjwpvRl0jMgrHYrI3vMsXpilPKCg9cHAM=' 'sha256-MMls6rLm/4pFmoVH5rc0rjWoYYnDDT1NQdMJ5hRER8w=' 'sha256-UtfrClQZ2r4kAWcywGTAYRsyX/s2pkl4siMRQYgPck4=' 'sha256-Xhva48m1xRHTFKOJUmvuWlK5iY4UBEMyNgk91BDEzc4=' 'sha256-eTLznzCaBWPUSg2LoC8yI9fKhsPgZ0TuErByKDD8Rhg=' 'sha256-f8xtKShAI6QDJbusiUA2p7OJV641YJmuPkFuaYoCTNU='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#faf7f0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1916" media="(prefers-color-scheme: dark)">
   <title>Gists - Shiqi Mei</title>
   <link rel="canonical" href="https://shiqimei.github.io/gists.html">
   <link rel="alternate" hreflang="en" href="https://shiqimei.github.io/gists.html">
@@ -66,7 +69,7 @@
         </header>
         <div class="gist-content">
           <p>Disable the slow input source popup on macOS Sonoma+:</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">defaults</span><span style="color:#032F62"> write</span><span style="color:#032F62"> kCFPreferencesAnyApplication</span><span style="color:#032F62"> TSMLanguageIndicatorEnabled</span><span style="color:#005CC5"> 0</span></span></code></pre>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">defaults</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> write</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> kCFPreferencesAnyApplication</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> TSMLanguageIndicatorEnabled</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -86,9 +89,9 @@
         </header>
         <div class="gist-content">
           <p>Stop tmux from showing hostname as pane title:</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">set-hook</span><span style="color:#005CC5"> -g</span><span style="color:#032F62"> session-created</span><span style="color:#032F62"> 'select-pane -T "tmux"'</span></span>
-<span class="line"><span style="color:#6F42C1">set-hook</span><span style="color:#005CC5"> -g</span><span style="color:#032F62"> after-new-window</span><span style="color:#032F62"> 'select-pane -T "tmux"'</span></span>
-<span class="line"><span style="color:#6F42C1">set-hook</span><span style="color:#005CC5"> -g</span><span style="color:#032F62"> after-split-window</span><span style="color:#032F62"> 'select-pane -T "tmux"'</span></span></code></pre>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">set-hook</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -g</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> session-created</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> 'select-pane -T "tmux"'</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">set-hook</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -g</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> after-new-window</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> 'select-pane -T "tmux"'</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">set-hook</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -g</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> after-split-window</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> 'select-pane -T "tmux"'</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -107,7 +110,7 @@
         </header>
         <div class="gist-content">
           <p>Keep your Mac awake (display, disk, system):</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">caffeinate</span><span style="color:#005CC5"> -dimsu</span><span style="color:#24292E"> &#x26;</span></span></code></pre>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">caffeinate</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -dimsu</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> &#x26;</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -126,7 +129,7 @@
         </header>
         <div class="gist-content">
           <p>When using an iPhone as a hotspot, get the gateway IP:</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">route</span><span style="color:#005CC5"> -n</span><span style="color:#032F62"> get</span><span style="color:#032F62"> default</span><span style="color:#d73948"> |</span><span style="color:#6F42C1"> grep</span><span style="color:#032F62"> gateway</span></span></code></pre>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">route</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -n</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> get</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> default</span><span style="color:#d73948;--shiki-dark:#F97583"> |</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> grep</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> gateway</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -135,7 +138,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p>Output:</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>    gateway: 192.168.3.37</span></span></code></pre>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>    gateway: 192.168.3.37</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>

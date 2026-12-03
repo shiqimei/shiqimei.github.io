@@ -45,11 +45,29 @@ export function readLanguageLinks(html) {
   return { canonical, hreflang };
 }
 
+// Night reading (BLO-57): the page says it has a dark look (so the browser paints a dark canvas before the CSS,
+// no white flash) and gives the phone's address bar a light and a dark colour, each matching the page background.
+export const THEME_COLORS = { light: '#faf7f0', dark: '#1b1916' };
+export function themeErrors(html) {
+  const head = (html.match(/<head>([\s\S]*?)<\/head>/) || [, ''])[1];
+  const errors = [];
+  const scheme = [...head.matchAll(/<meta name="color-scheme" content="([^"]*)">/g)].map(m => m[1]);
+  if (scheme.length !== 1 || scheme[0] !== 'light dark') errors.push(`needs one <meta name="color-scheme" content="light dark"> (found ${scheme.length ? scheme.join(', ') : 'none'})`);
+  const colors = [...head.matchAll(/<meta name="theme-color"[^>]*>/g)].map(([tag]) => ({
+    content: (tag.match(/\bcontent="([^"]*)"/) || [])[1], media: (tag.match(/\bmedia="([^"]*)"/) || [])[1] }));
+  for (const [mode, want] of Object.entries(THEME_COLORS)) {
+    const hit = colors.filter(c => c.media === `(prefers-color-scheme: ${mode})`);
+    if (hit.length !== 1 || hit[0].content !== want) errors.push(`needs one <meta name="theme-color" content="${want}" media="(prefers-color-scheme: ${mode})">`);
+  }
+  if (colors.length !== 2) errors.push(`has ${colors.length} theme-color metas, expected 2`);
+  return errors;
+}
+
 function check(file, expectedUrl, { article, lang = 'en', pair, title, image }) {
   const html = fs.readFileSync(path.join(ROOT, file), 'utf-8');
   const meta = readMeta(html);
   const get = k => meta.filter(([key]) => key === k).map(([, v]) => v);
-  const errors = [];
+  const errors = [...themeErrors(html)];
   const required = article ? [...COMMON, 'article:published_time'] : COMMON;
   for (const k of required) {
     const v = get(k);
@@ -149,6 +167,9 @@ function main() {
       }));
     }
   }
+
+  // The 404 page has no share tags, but readers land on it too
+  results.push({ file: '404.html', meta: [], errors: themeErrors(fs.readFileSync(path.join(ROOT, '404.html'), 'utf-8')) });
 
   const show = process.argv.includes('--show') ? process.argv.slice(process.argv.indexOf('--show') + 1) : [];
   for (const r of results) {

@@ -2,9 +2,12 @@
 <html lang="en" data-lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-v8LT6cAjalJW1sKJyNiuMCB6sI+MY71j12dTYb7f/90='; style-src 'self' 'unsafe-hashes' 'sha256-6MsZSWMGaZeFBlc6XORhFbg+cjTiFd5UulY2jxOgfCk=' 'sha256-FUiRyGeSidFdYsf8jrRFhyBcFLRDCixePvY6icZMPQE=' 'sha256-KK39LnZJF5dc20kyFLuHeQMG2kCoVt2DDtRYb8KiWoM=' 'sha256-QDM5FVeikOLJ2UyAUMcnwCQ8q06qIOUAS+gvcpsQ4Ig=' 'sha256-bH7Xh5E8sxz/pZ5o7c6Q5/7pA3fFI0J6VKXT5xONiD8=' 'sha256-hIJCnosM2HhOrw0unHFmCYptU2CDMD4RV1iELESrOQM=' 'sha256-yGMAqKtDR45z9ZRBMVHtL7fOxp8Clq75tYDKqFbRCcM='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-v8LT6cAjalJW1sKJyNiuMCB6sI+MY71j12dTYb7f/90='; style-src 'self' 'unsafe-hashes' 'sha256-IgsHr2DHbovjwpvRl0jMgrHYrI3vMsXpilPKCg9cHAM=' 'sha256-MMls6rLm/4pFmoVH5rc0rjWoYYnDDT1NQdMJ5hRER8w=' 'sha256-MVxl601hTBFXVQZ46bfNe5Pw5OTvc4WTTEf53/4X8Qs=' 'sha256-UtfrClQZ2r4kAWcywGTAYRsyX/s2pkl4siMRQYgPck4=' 'sha256-Xhva48m1xRHTFKOJUmvuWlK5iY4UBEMyNgk91BDEzc4=' 'sha256-eTLznzCaBWPUSg2LoC8yI9fKhsPgZ0TuErByKDD8Rhg=' 'sha256-f8xtKShAI6QDJbusiUA2p7OJV641YJmuPkFuaYoCTNU='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#faf7f0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1916" media="(prefers-color-scheme: dark)">
   <title>Fixing Claude Code &quot;0 Tokens&quot; Hang: macOS Proxy and SSE Streaming - Shiqi Mei</title>
   <script>
     // Old links picked the language with ?lang=; each language now has its own address
@@ -85,10 +88,10 @@
 <p>The issue stemmed from macOS network proxy settings combined with Clash proxy injection.</p>
 <div class="section-heading section-h3"><h3 id="the-problem-chain">The Problem Chain</h3><a class="section-link" href="#the-problem-chain" aria-label="Link to section: The Problem Chain" title="Copy link to this section" data-pair="问题链"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p><strong>1. macOS had proxy settings configured but disabled:</strong></p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">networksetup</span><span style="color:#005CC5"> -getwebproxy</span><span style="color:#032F62"> Wi-Fi</span></span>
-<span class="line"><span style="color:#6F42C1">Enabled:</span><span style="color:#032F62"> No</span><span style="color:#6A737D">          # Proxy is "disabled"</span></span>
-<span class="line"><span style="color:#6F42C1">Server:</span><span style="color:#005CC5"> 127.0.0.1</span><span style="color:#6A737D">    # But server address still configured</span></span>
-<span class="line"><span style="color:#6F42C1">Port:</span><span style="color:#005CC5"> 7897</span></span></code></pre>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">networksetup</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -getwebproxy</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> Wi-Fi</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">Enabled:</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> No</span><span style="color:#6A737D;--shiki-dark:#8f959c">          # Proxy is "disabled"</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">Server:</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 127.0.0.1</span><span style="color:#6A737D;--shiki-dark:#8f959c">    # But server address still configured</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">Port:</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 7897</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -97,8 +100,8 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p><strong>2. Clash was reading this config</strong> and injecting proxy environment variables into terminal sessions:</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">HTTP_PROXY</span><span style="color:#d73948">=</span><span style="color:#032F62">http://127.0.0.1:7897</span></span>
-<span class="line"><span style="color:#24292E">HTTPS_PROXY</span><span style="color:#d73948">=</span><span style="color:#032F62">http://127.0.0.1:7897</span></span></code></pre>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">HTTP_PROXY</span><span style="color:#d73948;--shiki-dark:#F97583">=</span><span style="color:#032F62;--shiki-dark:#9ECBFF">http://127.0.0.1:7897</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">HTTPS_PROXY</span><span style="color:#d73948;--shiki-dark:#F97583">=</span><span style="color:#032F62;--shiki-dark:#9ECBFF">http://127.0.0.1:7897</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -116,8 +119,8 @@
 <div class="section-heading section-h2"><h2 id="solutions">Solutions</h2><a class="section-link" href="#solutions" aria-label="Link to section: Solutions" title="Copy link to this section" data-pair="解决方案"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <div class="section-heading section-h3"><h3 id="solution-1-clear-macos-proxy-config-entirely">Solution 1: Clear macOS Proxy Config Entirely</h3><a class="section-link" href="#solution-1-clear-macos-proxy-config-entirely" aria-label="Link to section: Solution 1: Clear macOS Proxy Config Entirely" title="Copy link to this section" data-pair="方案-1-完全清除-macos-代理配置"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Remove the proxy server settings completely, not just disable them:</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">networksetup</span><span style="color:#005CC5"> -setwebproxy</span><span style="color:#032F62"> Wi-Fi</span><span style="color:#032F62"> ""</span><span style="color:#032F62"> ""</span><span style="color:#032F62"> off</span></span>
-<span class="line"><span style="color:#6F42C1">networksetup</span><span style="color:#005CC5"> -setsecurewebproxy</span><span style="color:#032F62"> Wi-Fi</span><span style="color:#032F62"> ""</span><span style="color:#032F62"> ""</span><span style="color:#032F62"> off</span></span></code></pre>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">networksetup</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -setwebproxy</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> Wi-Fi</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> ""</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> ""</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> off</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">networksetup</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -setsecurewebproxy</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> Wi-Fi</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> ""</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> ""</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> off</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -127,8 +130,8 @@
         </button>
       </div><div class="section-heading section-h3"><h3 id="solution-2-bypass-proxy-for-anthropic-domains">Solution 2: Bypass Proxy for Anthropic Domains</h3><a class="section-link" href="#solution-2-bypass-proxy-for-anthropic-domains" aria-label="Link to section: Solution 2: Bypass Proxy for Anthropic Domains" title="Copy link to this section" data-pair="方案-2-为-anthropic-域名绕过代理"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Add to <code>~/.zshrc</code> or <code>~/.zshenv</code>:</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">export</span><span style="color:#24292E"> NO_PROXY</span><span style="color:#d73948">=</span><span style="color:#032F62">"api.anthropic.com,claude.ai,statsig.anthropic.com,sentry.io,localhost,127.0.0.1"</span></span>
-<span class="line"><span style="color:#d73948">export</span><span style="color:#24292E"> no_proxy</span><span style="color:#d73948">=</span><span style="color:#032F62">"</span><span style="color:#24292E">$NO_PROXY</span><span style="color:#032F62">"</span></span></code></pre>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#d73948;--shiki-dark:#F97583">export</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> NO_PROXY</span><span style="color:#d73948;--shiki-dark:#F97583">=</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"api.anthropic.com,claude.ai,statsig.anthropic.com,sentry.io,localhost,127.0.0.1"</span></span>
+<span class="line"><span style="color:#d73948;--shiki-dark:#F97583">export</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> no_proxy</span><span style="color:#d73948;--shiki-dark:#F97583">=</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">$NO_PROXY</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -137,7 +140,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p>Then reload:</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#005CC5">source</span><span style="color:#032F62"> ~/.zshrc</span></span></code></pre>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">source</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> ~/.zshrc</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -146,22 +149,22 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><div class="section-heading section-h2"><h2 id="diagnostic-commands">Diagnostic Commands</h2><a class="section-link" href="#diagnostic-commands" aria-label="Link to section: Diagnostic Commands" title="Copy link to this section" data-pair="诊断命令"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># Check proxy env vars</span></span>
-<span class="line"><span style="color:#005CC5">echo</span><span style="color:#24292E"> $HTTP_PROXY $HTTPS_PROXY</span></span>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#8f959c"># Check proxy env vars</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">echo</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> $HTTP_PROXY $HTTPS_PROXY</span></span>
 <span class="line"></span>
-<span class="line"><span style="color:#6A737D"># Check macOS network proxy config</span></span>
-<span class="line"><span style="color:#6F42C1">networksetup</span><span style="color:#005CC5"> -getwebproxy</span><span style="color:#032F62"> Wi-Fi</span></span>
-<span class="line"><span style="color:#6F42C1">networksetup</span><span style="color:#005CC5"> -getsecurewebproxy</span><span style="color:#032F62"> Wi-Fi</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#8f959c"># Check macOS network proxy config</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">networksetup</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -getwebproxy</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> Wi-Fi</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">networksetup</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -getsecurewebproxy</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> Wi-Fi</span></span>
 <span class="line"></span>
-<span class="line"><span style="color:#6A737D"># Test direct connection to Anthropic</span></span>
-<span class="line"><span style="color:#6F42C1">curl</span><span style="color:#005CC5"> -4</span><span style="color:#005CC5"> -v</span><span style="color:#005CC5"> --connect-timeout</span><span style="color:#005CC5"> 5</span><span style="color:#032F62"> https://api.anthropic.com</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#8f959c"># Test direct connection to Anthropic</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">curl</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -4</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -v</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> --connect-timeout</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 5</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> https://api.anthropic.com</span></span>
 <span class="line"></span>
-<span class="line"><span style="color:#6A737D"># Test connection bypassing proxy</span></span>
-<span class="line"><span style="color:#005CC5">unset</span><span style="color:#032F62"> HTTP_PROXY</span><span style="color:#032F62"> HTTPS_PROXY</span></span>
-<span class="line"><span style="color:#6F42C1">curl</span><span style="color:#005CC5"> -v</span><span style="color:#005CC5"> --connect-timeout</span><span style="color:#005CC5"> 5</span><span style="color:#032F62"> https://api.anthropic.com</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#8f959c"># Test connection bypassing proxy</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">unset</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> HTTP_PROXY</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> HTTPS_PROXY</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">curl</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -v</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> --connect-timeout</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 5</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> https://api.anthropic.com</span></span>
 <span class="line"></span>
-<span class="line"><span style="color:#6A737D"># Run Claude with debug</span></span>
-<span class="line"><span style="color:#6F42C1">claude</span><span style="color:#005CC5"> --debug</span></span></code></pre>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#8f959c"># Run Claude with debug</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">claude</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> --debug</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>

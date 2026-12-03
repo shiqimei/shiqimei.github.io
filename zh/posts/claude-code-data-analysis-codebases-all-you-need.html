@@ -2,9 +2,12 @@
 <html lang="zh-CN" data-lang="zh">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-yxTmguANPNuthuq5+1S9M2JVLw6fUfpoyu0JhO9woP8='; style-src 'self' 'unsafe-hashes' 'sha256-8tz/HPB5udY8IG6XgmKYChZs2WaFd5p9f3ZxT/MhQDs=' 'sha256-Dtjki8rxzbrZNY1+KsPSx4COr95R4tgmbbFZe4kDu1A=' 'sha256-FUiRyGeSidFdYsf8jrRFhyBcFLRDCixePvY6icZMPQE=' 'sha256-VuOXsUpcUIFLpup2S7E3Ex9Vbcdii+glImnwgnc6pSQ='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-yxTmguANPNuthuq5+1S9M2JVLw6fUfpoyu0JhO9woP8='; style-src 'self' 'unsafe-hashes' 'sha256-3IxMD8dqMJDDG89zCUnjFTb4+qzWfC818RqNTWjefvc=' 'sha256-8tz/HPB5udY8IG6XgmKYChZs2WaFd5p9f3ZxT/MhQDs=' 'sha256-O8B9EXKcG/utAoup2pPCL7q7bzgBYKm4y8gh43wLo9I=' 'sha256-UtfrClQZ2r4kAWcywGTAYRsyX/s2pkl4siMRQYgPck4='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#faf7f0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1916" media="(prefers-color-scheme: dark)">
   <title>用 Claude Code 做数据分析：把大数据集当代码库就够了 - Shiqi Mei</title>
   <script>
     // Old links picked the language with ?lang=; each language now has its own address
@@ -139,7 +142,7 @@
 <li>使用小模型生成簇摘要</li>
 </ol>
 
-</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Raw JSON Data (25K articles)</span></span>
+</div><div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>Raw JSON Data (25K articles)</span></span>
 <span class="line"><span>    ↓ [Qwen3-Embedding-0.6B, 1024 dims]</span></span>
 <span class="line"><span>Embedding Vectors</span></span>
 <span class="line"><span>    ↓ [HDBSCAN, conservative params]</span></span>
@@ -198,7 +201,7 @@
 </ul>
 <p>重新定义问题：将数据集问题转换为代码库问题。</p>
 
-</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Excel/JSON Data</span></span>
+</div><div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>Excel/JSON Data</span></span>
 <span class="line"><span>    ↓ [Preprocessing scripts]</span></span>
 <span class="line"><span>CSV Files (row-based, compact format)</span></span>
 <span class="line"><span>    ↓ [Split into chunks]</span></span>
@@ -223,8 +226,8 @@
 <p>一个20万条记录的数据集变成约1000个 CSV 文件。这是正常的代码库规模。Claude Code 自然地处理这些。</p>
 <div class="section-heading section-h3"><h3 id="示例-大规模标注">示例：大规模标注</h3><a class="section-link" href="#示例-大规模标注" aria-label="本节链接：示例：大规模标注" title="复制本节链接" data-pair="example-labeling-at-scale"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 
-</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#B31D28">- Column A|Column B|...</span></span>
-<span class="line"><span style="color:#22863A">+ Tag1,Tag2,Tag3|Column A|Column B|...</span></span></code></pre>
+</div><div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#B31D28;--shiki-dark:#FDAEB7">- Column A|Column B|...</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">+ Tag1,Tag2,Tag3|Column A|Column B|...</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -237,7 +240,7 @@
 <div class="section-heading section-h2"><h2 id="并行-task-智能体">并行 Task 智能体</h2><a class="section-link" href="#并行-task-智能体" aria-label="本节链接：并行 Task 智能体" title="复制本节链接" data-pair="parallel-task-agents"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Claude Code 可以同时运行最多10个 Task 智能体。对于标注任务，为每个 CSV 块分配一个智能体：</p>
 
-</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Running 10 Task agents... (ctrl+o to expand)</span></span>
+</div><div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>Running 10 Task agents... (ctrl+o to expand)</span></span>
 <span class="line"><span>   ├─ Tag batch 1 summaries · 12 tool uses</span></span>
 <span class="line"><span>   │  ⎿  Processing summary_01.csv...</span></span>
 <span class="line"><span>   ├─ Tag batch 2 summaries · 8 tool uses</span></span>
@@ -270,7 +273,7 @@
 <div class="section-heading section-h2"><h2 id="ir-工作流模式">IR 工作流模式</h2><a class="section-link" href="#ir-工作流模式" aria-label="本节链接：IR 工作流模式" title="复制本节链接" data-pair="the-ir-workflow-pattern"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>IR = 中间表示。这是可靠报告生成的关键架构模式。</p>
 
-</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Raw CSV Data</span></span>
+</div><div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>Raw CSV Data</span></span>
 <span class="line"><span>    ↓ [Labeling, merging, re-ranking, scoring]</span></span>
 <span class="line"><span>PostgreSQL Database (with tags)</span></span>
 <span class="line"><span>    ↓ [Query and filter]</span></span>
@@ -311,7 +314,7 @@
 <div class="section-heading section-h2"><h2 id="报告验证-防止幻觉">报告验证：防止幻觉</h2><a class="section-link" href="#报告验证-防止幻觉" aria-label="本节链接：报告验证：防止幻觉" title="复制本节链接" data-pair="report-validation-preventing-hallucinations"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>关键创新：<strong>验证报告中的每个事实都有来源引用。</strong></p>
 
-</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Report Markdown</span></span>
+</div><div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>Report Markdown</span></span>
 <span class="line"><span>    ↓ [Extract facts script]</span></span>
 <span class="line"><span>.validation.json (dates, numbers, claims)</span></span>
 <span class="line"><span>    ↓ [Parallel Task agents search sources]</span></span>
@@ -350,7 +353,7 @@
 <div class="section-heading section-h2"><h2 id="agent-skills-封装专业知识">Agent Skills：封装专业知识</h2><a class="section-link" href="#agent-skills-封装专业知识" aria-label="本节链接：Agent Skills：封装专业知识" title="复制本节链接" data-pair="agent-skills-encapsulating-expertise"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Claude Code Skills 是封装领域专业知识的可复用指令集。</p>
 
-</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>.claude/skills/</span></span>
+</div><div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>.claude/skills/</span></span>
 <span class="line"><span>├── generate-report/     # Two-phase IR → Report workflow</span></span>
 <span class="line"><span>├── tag-summaries/       # Multi-tag classification</span></span>
 <span class="line"><span>├── report-validator/    # Fact verification</span></span>

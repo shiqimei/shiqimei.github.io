@@ -2,9 +2,12 @@
 <html lang="zh-CN" data-lang="zh">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-xSy19YfA1XOJ5i3zeJZn5ZN51/2A/D94NQ4R8RhxExI='; style-src 'self' 'unsafe-hashes' 'sha256-6MsZSWMGaZeFBlc6XORhFbg+cjTiFd5UulY2jxOgfCk=' 'sha256-FUiRyGeSidFdYsf8jrRFhyBcFLRDCixePvY6icZMPQE=' 'sha256-KK39LnZJF5dc20kyFLuHeQMG2kCoVt2DDtRYb8KiWoM=' 'sha256-QDM5FVeikOLJ2UyAUMcnwCQ8q06qIOUAS+gvcpsQ4Ig=' 'sha256-bH7Xh5E8sxz/pZ5o7c6Q5/7pA3fFI0J6VKXT5xONiD8=' 'sha256-hIJCnosM2HhOrw0unHFmCYptU2CDMD4RV1iELESrOQM=' 'sha256-yGMAqKtDR45z9ZRBMVHtL7fOxp8Clq75tYDKqFbRCcM='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-xSy19YfA1XOJ5i3zeJZn5ZN51/2A/D94NQ4R8RhxExI='; style-src 'self' 'unsafe-hashes' 'sha256-IgsHr2DHbovjwpvRl0jMgrHYrI3vMsXpilPKCg9cHAM=' 'sha256-MMls6rLm/4pFmoVH5rc0rjWoYYnDDT1NQdMJ5hRER8w=' 'sha256-MVxl601hTBFXVQZ46bfNe5Pw5OTvc4WTTEf53/4X8Qs=' 'sha256-UtfrClQZ2r4kAWcywGTAYRsyX/s2pkl4siMRQYgPck4=' 'sha256-Xhva48m1xRHTFKOJUmvuWlK5iY4UBEMyNgk91BDEzc4=' 'sha256-eTLznzCaBWPUSg2LoC8yI9fKhsPgZ0TuErByKDD8Rhg=' 'sha256-f8xtKShAI6QDJbusiUA2p7OJV641YJmuPkFuaYoCTNU='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#faf7f0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1916" media="(prefers-color-scheme: dark)">
   <title>修复 xterm.js 的 Unicode 渲染：问题不在前端 - Shiqi Mei</title>
   <script>
     // Old links picked the language with ?lang=; each language now has its own address
@@ -91,12 +94,12 @@
 <div class="section-heading section-h2"><h2 id="错误的方向-前端调试">错误的方向：前端调试</h2><a class="section-link" href="#错误的方向-前端调试" aria-label="本节链接：错误的方向：前端调试" title="复制本节链接" data-pair="the-wrong-direction-frontend-debugging"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>我花了数小时试图在前端修复这个问题：</p>
 <p><strong>1. 字体加载尝试：</strong></p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// 尝试加载多种字体</span></span>
-<span class="line"><span style="color:#6F42C1">fontFamily</span><span style="color:#24292E">: </span><span style="color:#032F62">'"JetBrains Mono", "Noto Sans Mono", "PingFang SC", monospace'</span></span>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#8f959c">// 尝试加载多种字体</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">fontFamily</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'"JetBrains Mono", "Noto Sans Mono", "PingFang SC", monospace'</span></span>
 <span class="line"></span>
-<span class="line"><span style="color:#6A737D">// 等待字体加载</span></span>
-<span class="line"><span style="color:#d73948">await</span><span style="color:#24292E"> document.fonts.</span><span style="color:#6F42C1">load</span><span style="color:#24292E">(</span><span style="color:#032F62">'13px "JetBrains Mono"'</span><span style="color:#24292E">);</span></span>
-<span class="line"><span style="color:#d73948">await</span><span style="color:#24292E"> document.fonts.ready;</span></span></code></pre>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#8f959c">// 等待字体加载</span></span>
+<span class="line"><span style="color:#d73948;--shiki-dark:#F97583">await</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> document.fonts.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">load</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'13px "JetBrains Mono"'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#d73948;--shiki-dark:#F97583">await</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> document.fonts.ready;</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -105,9 +108,9 @@
           <span class="copy-text">复制</span>
         </button>
       </div><p><strong>2. 怀疑 WebGL 渲染器：</strong></p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// 禁用 WebGL，以为是它的问题</span></span>
-<span class="line"><span style="color:#6A737D">// const webglAddon = new WebglAddon();</span></span>
-<span class="line"><span style="color:#6A737D">// terminal.loadAddon(webglAddon);</span></span></code></pre>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#8f959c">// 禁用 WebGL，以为是它的问题</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#8f959c">// const webglAddon = new WebglAddon();</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#8f959c">// terminal.loadAddon(webglAddon);</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -116,11 +119,11 @@
           <span class="copy-text">复制</span>
         </button>
       </div><p><strong>3. 使用 unicode-range 的 CSS @font-face：</strong></p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">@font-face</span><span style="color:#24292E"> {</span></span>
-<span class="line"><span style="color:#005CC5">  font-family</span><span style="color:#24292E">: </span><span style="color:#032F62">'TerminalFont'</span><span style="color:#24292E">;</span></span>
-<span class="line"><span style="color:#005CC5">  src</span><span style="color:#24292E">: </span><span style="color:#005CC5">local</span><span style="color:#24292E">(</span><span style="color:#032F62">'PingFang SC'</span><span style="color:#24292E">), </span><span style="color:#005CC5">local</span><span style="color:#24292E">(</span><span style="color:#032F62">'Microsoft YaHei'</span><span style="color:#24292E">);</span></span>
-<span class="line"><span style="color:#005CC5">  unicode-range</span><span style="color:#24292E">: </span><span style="color:#005CC5">U+4E00-9FFF</span><span style="color:#24292E">; </span><span style="color:#6A737D">/* CJK 字符 */</span></span>
-<span class="line"><span style="color:#24292E">}</span></span></code></pre>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#d73948;--shiki-dark:#F97583">@font-face</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">  font-family</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'TerminalFont'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">  src</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#005CC5;--shiki-dark:#79B8FF">local</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'PingFang SC'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">), </span><span style="color:#005CC5;--shiki-dark:#79B8FF">local</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'Microsoft YaHei'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">  unicode-range</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#005CC5;--shiki-dark:#79B8FF">U+4E00-9FFF</span><span style="color:#24292E;--shiki-dark:#E1E4E8">; </span><span style="color:#6A737D;--shiki-dark:#8f959c">/* CJK 字符 */</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -129,9 +132,9 @@
           <span class="copy-text">复制</span>
         </button>
       </div><p><strong>4. Unicode11 插件：</strong></p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> unicode11Addon</span><span style="color:#d73948"> =</span><span style="color:#d73948"> new</span><span style="color:#6F42C1"> Unicode11Addon</span><span style="color:#24292E">();</span></span>
-<span class="line"><span style="color:#24292E">terminal.</span><span style="color:#6F42C1">loadAddon</span><span style="color:#24292E">(unicode11Addon);</span></span>
-<span class="line"><span style="color:#24292E">terminal.unicode.activeVersion </span><span style="color:#d73948">=</span><span style="color:#032F62"> '11'</span><span style="color:#24292E">;</span></span></code></pre>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#d73948;--shiki-dark:#F97583">const</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> unicode11Addon</span><span style="color:#d73948;--shiki-dark:#F97583"> =</span><span style="color:#d73948;--shiki-dark:#F97583"> new</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> Unicode11Addon</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">terminal.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">loadAddon</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(unicode11Addon);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">terminal.unicode.activeVersion </span><span style="color:#d73948;--shiki-dark:#F97583">=</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> '11'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -142,8 +145,8 @@
       </div><p>这些都没有用。</p>
 <div class="section-heading section-h2"><h2 id="突破口-独立测试">突破口：独立测试</h2><a class="section-link" href="#突破口-独立测试" aria-label="本节链接：突破口：独立测试" title="复制本节链接" data-pair="the-breakthrough-a-self-contained-test"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>我创建了一个独立的 xterm.js 演示，直接向终端写入 Unicode：</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">terminal.</span><span style="color:#6F42C1">writeln</span><span style="color:#24292E">(</span><span style="color:#032F62">'Chinese: 你好世界 中文测试'</span><span style="color:#24292E">);</span></span>
-<span class="line"><span style="color:#24292E">terminal.</span><span style="color:#6F42C1">writeln</span><span style="color:#24292E">(</span><span style="color:#032F62">'Unicode: » « → ← ↑ ↓'</span><span style="color:#24292E">);</span></span></code></pre>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">terminal.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">writeln</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'Chinese: 你好世界 中文测试'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">terminal.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">writeln</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'Unicode: » « → ← ↑ ↓'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -155,12 +158,12 @@
 <p>这证明了 xterm.js 和 WebGL 不是问题所在。问题在于从 Docker 容器到浏览器的数据传输管道中的某个环节。</p>
 <div class="section-heading section-h2"><h2 id="找到真正的原因">找到真正的原因</h2><a class="section-link" href="#找到真正的原因" aria-label="本节链接：找到真正的原因" title="复制本节链接" data-pair="finding-the-real-cause"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>我直接测试了 Docker 容器：</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">docker</span><span style="color:#032F62"> run</span><span style="color:#005CC5"> --rm</span><span style="color:#005CC5"> --entrypoint</span><span style="color:#032F62"> /bin/sh</span><span style="color:#032F62"> worker:latest</span><span style="color:#005CC5"> -c</span><span style="color:#032F62"> '</span></span>
-<span class="line"><span style="color:#032F62">  echo "Direct: » 你好"</span></span>
-<span class="line"><span style="color:#032F62">  tmux new-session -d -s test</span></span>
-<span class="line"><span style="color:#032F62">  tmux send-keys "echo » 你好" Enter</span></span>
-<span class="line"><span style="color:#032F62">  tmux capture-pane -p</span></span>
-<span class="line"><span style="color:#032F62">'</span></span></code></pre>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">docker</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> run</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> --rm</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> --entrypoint</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> /bin/sh</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> worker:latest</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -c</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> '</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">  echo "Direct: » 你好"</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">  tmux new-session -d -s test</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">  tmux send-keys "echo » 你好" Enter</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">  tmux capture-pane -p</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">'</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -169,7 +172,7 @@
           <span class="copy-text">复制</span>
         </button>
       </div><p>输出正确显示了 Unicode。容器的 locale 设置如下：</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>LANG=C.UTF-8</span></span>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>LANG=C.UTF-8</span></span>
 <span class="line"><span>LC_ALL=C.UTF-8</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -179,14 +182,14 @@
           <span class="copy-text">复制</span>
         </button>
       </div><p>然后我检查了 shell 是如何启动的。<code>docker exec</code> 命令是：</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> dockerCmd</span><span style="color:#d73948"> =</span><span style="color:#24292E"> [</span></span>
-<span class="line"><span style="color:#032F62">  "/usr/bin/docker"</span><span style="color:#24292E">,</span></span>
-<span class="line"><span style="color:#032F62">  "exec"</span><span style="color:#24292E">,</span></span>
-<span class="line"><span style="color:#032F62">  "-it"</span><span style="color:#24292E">,</span></span>
-<span class="line"><span style="color:#032F62">  "-e"</span><span style="color:#24292E">, </span><span style="color:#032F62">"TERM=xterm-256color"</span><span style="color:#24292E">,</span></span>
-<span class="line"><span style="color:#24292E">  containerName,</span></span>
-<span class="line"><span style="color:#032F62">  "/bin/sh"</span><span style="color:#24292E">, </span><span style="color:#032F62">"-c"</span><span style="color:#24292E">, tmuxCmd,</span></span>
-<span class="line"><span style="color:#24292E">];</span></span></code></pre>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#d73948;--shiki-dark:#F97583">const</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> dockerCmd</span><span style="color:#d73948;--shiki-dark:#F97583"> =</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> [</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">  "/usr/bin/docker"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">  "exec"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">  "-it"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">  "-e"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"TERM=xterm-256color"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  containerName,</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">  "/bin/sh"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"-c"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, tmuxCmd,</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">];</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -197,16 +200,16 @@
       </div><p><strong>问题所在：</strong> 设置了 <code>TERM</code>，但没有传递 <code>LANG</code> 和 <code>LC_ALL</code> 到 exec 环境。尽管容器在 Dockerfile 中设置了这些变量，<code>docker exec</code> 会创建一个新环境，不会继承所有容器环境变量。</p>
 <div class="section-heading section-h2"><h2 id="修复方法">修复方法</h2><a class="section-link" href="#修复方法" aria-label="本节链接：修复方法" title="复制本节链接" data-pair="the-fix"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>在 docker exec 命令中添加 <code>LANG</code> 和 <code>LC_ALL</code>：</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> dockerCmd</span><span style="color:#d73948"> =</span><span style="color:#24292E"> [</span></span>
-<span class="line"><span style="color:#032F62">  "/usr/bin/docker"</span><span style="color:#24292E">,</span></span>
-<span class="line"><span style="color:#032F62">  "exec"</span><span style="color:#24292E">,</span></span>
-<span class="line"><span style="color:#032F62">  "-it"</span><span style="color:#24292E">,</span></span>
-<span class="line"><span style="color:#032F62">  "-e"</span><span style="color:#24292E">, </span><span style="color:#032F62">"TERM=xterm-256color"</span><span style="color:#24292E">,</span></span>
-<span class="line"><span style="color:#032F62">  "-e"</span><span style="color:#24292E">, </span><span style="color:#032F62">"LANG=C.UTF-8"</span><span style="color:#24292E">,</span></span>
-<span class="line"><span style="color:#032F62">  "-e"</span><span style="color:#24292E">, </span><span style="color:#032F62">"LC_ALL=C.UTF-8"</span><span style="color:#24292E">,</span></span>
-<span class="line"><span style="color:#24292E">  containerName,</span></span>
-<span class="line"><span style="color:#032F62">  "/bin/sh"</span><span style="color:#24292E">, </span><span style="color:#032F62">"-c"</span><span style="color:#24292E">, tmuxCmd,</span></span>
-<span class="line"><span style="color:#24292E">];</span></span></code></pre>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#d73948;--shiki-dark:#F97583">const</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> dockerCmd</span><span style="color:#d73948;--shiki-dark:#F97583"> =</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> [</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">  "/usr/bin/docker"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">  "exec"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">  "-it"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">  "-e"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"TERM=xterm-256color"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">  "-e"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"LANG=C.UTF-8"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">  "-e"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"LC_ALL=C.UTF-8"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  containerName,</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">  "/bin/sh"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"-c"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, tmuxCmd,</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">];</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>

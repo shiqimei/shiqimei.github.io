@@ -1,5 +1,7 @@
 // Accessibility check: runs axe-core in headless Chrome on every built page, English and Chinese
 // (/zh/...). It also opens the old ?lang= addresses and checks that they land on the right page.
+// Then every page again in dark mode on a phone (BLO-57): text contrast, the copy button and section link note
+// once used, the search palette, and post figures kept on light paper with no filter.
 //
 //   node scripts/check-a11y.js            fail on the rules in BLOCKING (build + CI)
 //   node scripts/check-a11y.js --all      report every axe violation, fail on BLOCKING only
@@ -39,6 +41,7 @@ export const BLOCKING = [
   // text colour contrast, WCAG AA (BLO-13)
   'color-contrast',
   // checked by this script, not axe
+  'dark-mode-applies', 'dark-widget-contrast', 'figure-on-paper',
   'page-lang-follows-address', 'image-alt-follows-language', 'old-lang-url-redirects', 'page-script-error',
 ];
 
@@ -158,6 +161,8 @@ async function main() {
     }
     results.push({ page: `old ?lang= addresses (${oldAddresses().length})`, lang: '', violations: moved.length
       ? [{ id: 'old-lang-url-redirects', impact: 'serious', help: 'Old ?lang= links must land on that language\'s page', nodes: moved }] : [] });
+    await page.close();
+    results.push(...await darkPass(browser, base));
   } finally {
     await browser.close();
     server.close();
@@ -182,6 +187,75 @@ async function main() {
   }
   console.log(`check-a11y: ${results.length} pages, ${blocking} blocking violation(s)`);
   if (blocking) process.exit(1);
+}
+
+// Night reading (BLO-57): every page in dark mode on a phone (touch, so copy buttons, section links and the
+// search palette's Cancel button show as they do there). Reduced motion keeps the section link note still.
+const DARK_PAPER = '#faf7f0';
+const DARK_BG = 'rgb(27, 25, 22)'; // --cream in dark mode
+async function darkPass(browser, base) {
+  const out = [];
+  const page = await browser.newPage();
+  await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+  await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'dark' }, { name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await page.setRequestInterception(true);
+  page.on('request', req => (req.url().startsWith(base) || req.url().startsWith('data:') ? req.continue() : req.abort()));
+  for (const { url, label } of pages()) {
+    await page.goto(base + url, { waitUntil: 'load' });
+    // Use the controls whose look changes after a tap: the first copy button and the first section link
+    await page.evaluate(async () => {
+      document.querySelector('.copy-btn')?.click();
+      document.querySelector('a.section-link')?.click();
+      await new Promise(resolve => setTimeout(resolve, 150));
+    });
+    out.push({ page: `${label} (dark)`, lang: '', violations: await darkCheck(page, 'html') });
+    if (url === '/index.html' || url === '/zh/index.html') {
+      await page.evaluate(() => document.getElementById('searchBtn').click());
+      await page.type('#searchInput', 'agent');
+      await new Promise(resolve => setTimeout(resolve, 400));
+      out.push({ page: `${label} (dark, search open)`, lang: '', violations: await darkCheck(page, '#searchModal') });
+    }
+  }
+  await page.close();
+  return out;
+}
+
+async function darkCheck(page, scope) {
+  await page.evaluate(AXE_SOURCE);
+  return page.evaluate(async (scope, PAPER, DARK_BG) => {
+    const found = [];
+    const add = (id, help, nodes) => nodes.length && found.push({ id, impact: 'serious', help, nodes });
+    const bodyBg = getComputedStyle(document.body).backgroundColor;
+    add('dark-mode-applies', 'The page must follow prefers-color-scheme: dark',
+      bodyBg === DARK_BG ? [] : [{ target: 'body', summary: `background ${bodyBg}`, html: '' }]);
+    const axe = await window.axe.run(scope, { runOnly: { type: 'rule', values: ['color-contrast'] }, resultTypes: ['violations'] });
+    for (const v of axe.violations) found.push({ id: v.id, impact: v.impact, help: `${v.help} (dark mode)`,
+      nodes: v.nodes.map(n => ({ target: n.target.join(' '), summary: n.failureSummary, html: n.html.slice(0, 200) })) });
+
+    // Small notes axe leaves out (aria-hidden, or shown only after a tap): text against the first solid background behind it
+    const rgb = c => (c.match(/[\d.]+/g) || []).map(Number);
+    const lum = ([r, g, b]) => [r, g, b].map(v => v / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+      .reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const solidBg = el => { for (; el; el = el.parentElement) { const c = rgb(getComputedStyle(el).backgroundColor); if (c.length === 3 || c[3] === 1) return c; } return rgb(getComputedStyle(document.body).backgroundColor); };
+    const low = [];
+    for (const el of document.querySelectorAll('.section-link-tip, .copy-btn, .search-close-text, .search-result-item mark, .search-kbd, .post-meta > span')) {
+      const style = getComputedStyle(el);
+      if (style.display === 'none' || style.visibility === 'hidden' || !el.getClientRects().length) continue;
+      const a = lum(rgb(style.color)), b = lum(solidBg(el));
+      const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      if (ratio < 4.5) low.push({ target: el.className || el.tagName, summary: `${ratio.toFixed(2)}:1 (${style.color} on ${solidBg(el).join(',')})`, html: el.outerHTML.slice(0, 120) });
+    }
+    add('dark-widget-contrast', 'Copy button, section link note and search text need 4.5:1 in dark mode', low);
+
+    // Figures are never recoloured: no CSS filter, and SVG figures sit on light paper (BLO-57)
+    const toHex = c => '#' + rgb(c).slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join('');
+    const bad = [...document.querySelectorAll('.post-content img')].filter(img => {
+      const s = getComputedStyle(img);
+      return s.filter !== 'none' || s.mixBlendMode !== 'normal' || (/\.svg$/.test(img.getAttribute('src')) && toHex(s.backgroundColor) !== PAPER);
+    }).map(img => ({ target: `img[src="${img.getAttribute('src')}"]`, summary: `filter ${getComputedStyle(img).filter}, background ${getComputedStyle(img).backgroundColor}`, html: '' }));
+    add('figure-on-paper', 'Post figures keep their colours in dark mode: no filter, SVGs on light paper', bad);
+    return found;
+  }, scope, DARK_PAPER, DARK_BG);
 }
 
 // check-search.js imports BLOCKING; run only when started directly

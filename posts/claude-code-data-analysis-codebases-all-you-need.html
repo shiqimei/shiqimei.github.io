@@ -2,9 +2,12 @@
 <html lang="en" data-lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+tedVuCM8oSnqvhIfIrE822W+Ydxbi0SjwKYajr6vLg='; style-src 'self' 'unsafe-hashes' 'sha256-8tz/HPB5udY8IG6XgmKYChZs2WaFd5p9f3ZxT/MhQDs=' 'sha256-Dtjki8rxzbrZNY1+KsPSx4COr95R4tgmbbFZe4kDu1A=' 'sha256-FUiRyGeSidFdYsf8jrRFhyBcFLRDCixePvY6icZMPQE=' 'sha256-VuOXsUpcUIFLpup2S7E3Ex9Vbcdii+glImnwgnc6pSQ='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+tedVuCM8oSnqvhIfIrE822W+Ydxbi0SjwKYajr6vLg='; style-src 'self' 'unsafe-hashes' 'sha256-3IxMD8dqMJDDG89zCUnjFTb4+qzWfC818RqNTWjefvc=' 'sha256-8tz/HPB5udY8IG6XgmKYChZs2WaFd5p9f3ZxT/MhQDs=' 'sha256-O8B9EXKcG/utAoup2pPCL7q7bzgBYKm4y8gh43wLo9I=' 'sha256-UtfrClQZ2r4kAWcywGTAYRsyX/s2pkl4siMRQYgPck4='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#faf7f0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1916" media="(prefers-color-scheme: dark)">
   <title>Claude Code for Data Analysis: Large Datasets as Codebases is All You Need - Shiqi Mei</title>
   <script>
     // Old links picked the language with ?lang=; each language now has its own address
@@ -139,7 +142,7 @@
 <li>Use small models for cluster summaries</li>
 </ol>
 
-</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Raw JSON Data (25K articles)</span></span>
+</div><div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>Raw JSON Data (25K articles)</span></span>
 <span class="line"><span>    ↓ [Qwen3-Embedding-0.6B, 1024 dims]</span></span>
 <span class="line"><span>Embedding Vectors</span></span>
 <span class="line"><span>    ↓ [HDBSCAN, conservative params]</span></span>
@@ -198,7 +201,7 @@
 </ul>
 <p>The reframe: convert your dataset problem into a codebase problem.</p>
 
-</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Excel/JSON Data</span></span>
+</div><div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>Excel/JSON Data</span></span>
 <span class="line"><span>    ↓ [Preprocessing scripts]</span></span>
 <span class="line"><span>CSV Files (row-based, compact format)</span></span>
 <span class="line"><span>    ↓ [Split into chunks]</span></span>
@@ -223,8 +226,8 @@
 <p>A 200K record dataset becomes ~1000 CSV files. This is normal codebase size. Claude Code handles this naturally.</p>
 <div class="section-heading section-h3"><h3 id="example-labeling-at-scale">Example: Labeling at Scale</h3><a class="section-link" href="#example-labeling-at-scale" aria-label="Link to section: Example: Labeling at Scale" title="Copy link to this section" data-pair="示例-大规模标注"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 
-</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#B31D28">- Column A|Column B|...</span></span>
-<span class="line"><span style="color:#22863A">+ Tag1,Tag2,Tag3|Column A|Column B|...</span></span></code></pre>
+</div><div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#B31D28;--shiki-dark:#FDAEB7">- Column A|Column B|...</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#85E89D">+ Tag1,Tag2,Tag3|Column A|Column B|...</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -237,7 +240,7 @@
 <div class="section-heading section-h2"><h2 id="parallel-task-agents">Parallel Task Agents</h2><a class="section-link" href="#parallel-task-agents" aria-label="Link to section: Parallel Task Agents" title="Copy link to this section" data-pair="并行-task-智能体"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Claude Code can run up to 10 Task agents simultaneously. For labeling tasks, assign one agent per CSV chunk:</p>
 
-</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Running 10 Task agents... (ctrl+o to expand)</span></span>
+</div><div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>Running 10 Task agents... (ctrl+o to expand)</span></span>
 <span class="line"><span>   ├─ Tag batch 1 summaries · 12 tool uses</span></span>
 <span class="line"><span>   │  ⎿  Processing summary_01.csv...</span></span>
 <span class="line"><span>   ├─ Tag batch 2 summaries · 8 tool uses</span></span>
@@ -270,7 +273,7 @@
 <div class="section-heading section-h2"><h2 id="the-ir-workflow-pattern">The IR Workflow Pattern</h2><a class="section-link" href="#the-ir-workflow-pattern" aria-label="Link to section: The IR Workflow Pattern" title="Copy link to this section" data-pair="ir-工作流模式"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>IR = Intermediate Representation. This is the key architectural pattern for reliable report generation.</p>
 
-</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Raw CSV Data</span></span>
+</div><div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>Raw CSV Data</span></span>
 <span class="line"><span>    ↓ [Labeling, merging, re-ranking, scoring]</span></span>
 <span class="line"><span>PostgreSQL Database (with tags)</span></span>
 <span class="line"><span>    ↓ [Query and filter]</span></span>
@@ -311,7 +314,7 @@
 <div class="section-heading section-h2"><h2 id="report-validation-preventing-hallucinations">Report Validation: Preventing Hallucinations</h2><a class="section-link" href="#report-validation-preventing-hallucinations" aria-label="Link to section: Report Validation: Preventing Hallucinations" title="Copy link to this section" data-pair="报告验证-防止幻觉"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>The critical innovation: <strong>validate every fact in the report has a source reference.</strong></p>
 
-</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Report Markdown</span></span>
+</div><div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>Report Markdown</span></span>
 <span class="line"><span>    ↓ [Extract facts script]</span></span>
 <span class="line"><span>.validation.json (dates, numbers, claims)</span></span>
 <span class="line"><span>    ↓ [Parallel Task agents search sources]</span></span>
@@ -350,7 +353,7 @@
 <div class="section-heading section-h2"><h2 id="agent-skills-encapsulating-expertise">Agent Skills: Encapsulating Expertise</h2><a class="section-link" href="#agent-skills-encapsulating-expertise" aria-label="Link to section: Agent Skills: Encapsulating Expertise" title="Copy link to this section" data-pair="agent-skills-封装专业知识"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Claude Code skills are reusable instruction sets that encapsulate domain expertise.</p>
 
-</div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>.claude/skills/</span></span>
+</div><div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>.claude/skills/</span></span>
 <span class="line"><span>├── generate-report/     # Two-phase IR → Report workflow</span></span>
 <span class="line"><span>├── tag-summaries/       # Multi-tag classification</span></span>
 <span class="line"><span>├── report-validator/    # Fact verification</span></span>

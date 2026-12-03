@@ -2,9 +2,12 @@
 <html lang="zh-CN" data-lang="zh">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-LqU/3PcGAsysie6nTYNNtDZyFe1LoZJ/c9TY3tCaOfE='; style-src 'self' 'unsafe-hashes' 'sha256-6MsZSWMGaZeFBlc6XORhFbg+cjTiFd5UulY2jxOgfCk=' 'sha256-FUiRyGeSidFdYsf8jrRFhyBcFLRDCixePvY6icZMPQE=' 'sha256-UOEtmEW2x3VFo4BK84BIDN657Ucpx7F7F3UQn37Bo7U=' 'sha256-bH7Xh5E8sxz/pZ5o7c6Q5/7pA3fFI0J6VKXT5xONiD8=' 'sha256-hIJCnosM2HhOrw0unHFmCYptU2CDMD4RV1iELESrOQM=' 'sha256-yGMAqKtDR45z9ZRBMVHtL7fOxp8Clq75tYDKqFbRCcM='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-LqU/3PcGAsysie6nTYNNtDZyFe1LoZJ/c9TY3tCaOfE='; style-src 'self' 'unsafe-hashes' 'sha256-MMls6rLm/4pFmoVH5rc0rjWoYYnDDT1NQdMJ5hRER8w=' 'sha256-MVxl601hTBFXVQZ46bfNe5Pw5OTvc4WTTEf53/4X8Qs=' 'sha256-UOEtmEW2x3VFo4BK84BIDN657Ucpx7F7F3UQn37Bo7U=' 'sha256-UtfrClQZ2r4kAWcywGTAYRsyX/s2pkl4siMRQYgPck4=' 'sha256-eTLznzCaBWPUSg2LoC8yI9fKhsPgZ0TuErByKDD8Rhg=' 'sha256-f8xtKShAI6QDJbusiUA2p7OJV641YJmuPkFuaYoCTNU='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#faf7f0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1916" media="(prefers-color-scheme: dark)">
   <title>从分块到图谱：RAG 架构概览 - Shiqi Mei</title>
   <script>
     // Old links picked the language with ?lang=; each language now has its own address
@@ -441,7 +444,7 @@ LLM为每个实体/关系生成键：</p>
 <p>对于大规模生产环境（100万+记录），推荐的技术栈是 Redis + Milvus + Neo4j。默认的 JSON/nano-vectordb/NetworkX 配置仅适用于开发环境。</p>
 <p><strong>实体提取（源自代码库）：</strong></p>
 <p>提取提示使用带分隔符的结构化格式：</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>entity&#x3C;|#|>entity_name&#x3C;|#|>entity_type&#x3C;|#|>description</span></span>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>entity&#x3C;|#|>entity_name&#x3C;|#|>entity_type&#x3C;|#|>description</span></span>
 <span class="line"><span>relation&#x3C;|#|>source&#x3C;|#|>target&#x3C;|#|>keywords&#x3C;|#|>description</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -459,7 +462,7 @@ LLM为每个实体/关系生成键：</p>
 <li><strong>构建</strong>：格式化最终LLM上下文及引用</li>
 </ol>
 <p><strong>Token控制系统：</strong></p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>MAX_ENTITY_TOKENS=6000   # 实体上下文预算</span></span>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>MAX_ENTITY_TOKENS=6000   # 实体上下文预算</span></span>
 <span class="line"><span>MAX_RELATION_TOKENS=8000 # 关系上下文预算</span></span>
 <span class="line"><span>MAX_TOTAL_TOKENS=30000   # 包含块的总预算</span></span>
 <span class="line"><span>TOP_K=40                 # 检索的实体/关系数</span></span></code></pre>
@@ -471,12 +474,12 @@ LLM为每个实体/关系生成键：</p>
           <span class="copy-text">复制</span>
         </button>
       </div><p><strong>查询时关键词提取：</strong></p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># 来自 operate.py - 关键词驱动检索路由</span></span>
-<span class="line"><span style="color:#24292E">hl_keywords, ll_keywords </span><span style="color:#d73948">=</span><span style="color:#d73948"> await</span><span style="color:#24292E"> get_keywords_from_query(query, </span><span style="color:#005CC5">...</span><span style="color:#24292E">)</span></span>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#8f959c"># 来自 operate.py - 关键词驱动检索路由</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">hl_keywords, ll_keywords </span><span style="color:#d73948;--shiki-dark:#F97583">=</span><span style="color:#d73948;--shiki-dark:#F97583"> await</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> get_keywords_from_query(query, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">...</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
 <span class="line"></span>
-<span class="line"><span style="color:#6A737D"># Local模式：使用 ll_keywords（具体实体）</span></span>
-<span class="line"><span style="color:#6A737D"># Global模式：使用 hl_keywords（概念/主题）</span></span>
-<span class="line"><span style="color:#6A737D"># Hybrid模式：两者结合</span></span></code></pre>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#8f959c"># Local模式：使用 ll_keywords（具体实体）</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#8f959c"># Global模式：使用 hl_keywords（概念/主题）</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#8f959c"># Hybrid模式：两者结合</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -531,7 +534,7 @@ LLM为每个实体/关系生成键：</p>
 </tr>
 </tbody></table>
 <p><strong>检索流程：</strong></p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>1. 向量数据库（主要）   → 通过嵌入找到候选实体</span></span>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>1. 向量数据库（主要）   → 通过嵌入找到候选实体</span></span>
 <span class="line"><span>                           ↓</span></span>
 <span class="line"><span>2. 图存储              → 获取实体元数据（描述）</span></span>
 <span class="line"><span>                       → 获取节点度数（按连接度排序）</span></span>
@@ -617,7 +620,7 @@ LLM为每个实体/关系生成键：</p>
 </tr>
 </tbody></table>
 <p><strong>查询流程对比：</strong></p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>GraphRAG:  查询 → [LLM × N个社区] → 聚合 → 答案</span></span>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>GraphRAG:  查询 → [LLM × N个社区] → 聚合 → 答案</span></span>
 <span class="line"><span>LightRAG:  查询 → [LLM提取关键词] → 向量搜索 → [LLM生成]</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

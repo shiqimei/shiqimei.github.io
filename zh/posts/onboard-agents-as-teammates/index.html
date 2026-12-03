@@ -2,9 +2,12 @@
 <html lang="zh-CN" data-lang="zh">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-o/Ta0e2hXc7vE6HWYcMpq7OOG/+a07ESPA3qDogllBE='; style-src 'self' 'unsafe-hashes' 'sha256-FUiRyGeSidFdYsf8jrRFhyBcFLRDCixePvY6icZMPQE='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-o/Ta0e2hXc7vE6HWYcMpq7OOG/+a07ESPA3qDogllBE='; style-src 'self' 'unsafe-hashes' 'sha256-UtfrClQZ2r4kAWcywGTAYRsyX/s2pkl4siMRQYgPck4='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#faf7f0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1916" media="(prefers-color-scheme: dark)">
   <title>让智能体像队友一样入职 - Shiqi Mei</title>
   <script>
     // Old links picked the language with ?lang=; each language now has its own address
@@ -121,7 +124,7 @@
 <li><strong>智能体拥有什么权限</strong>——基础设施智能体可以直接推送到预发布环境；生产环境则需要审批</li>
 </ul>
 <p>层级关系很清晰：</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Agent（持久化的队友）</span></span>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>Agent（持久化的队友）</span></span>
 <span class="line"><span>  └── Scope（负责的领域）</span></span>
 <span class="line"><span>       └── 意图生成</span></span>
 <span class="line"><span>            ├── Task（小事——直接做）</span></span>
@@ -187,7 +190,7 @@
 <p><strong>契约（Contracts）</strong> 定义接口约定。输入输出的形状。“这个 API 端点接受 <code>{ userId: string }</code> 的 JSON 请求体，返回 <code>{ status: &#39;active&#39; | &#39;suspended&#39; }</code>。”契约通过类型检查、Schema 验证和 API 一致性测试来验证。</p>
 <p><strong>约束（Constraints）</strong> 定义不变量和边界。无论发生什么变更都必须保持为真的条件。“不能有公共 API 的破坏性变更。”“p99 响应延迟低于 200ms。”“所有用户数据静态加密。”约束通过属性测试、基准断言和不变量检查来验证。</p>
 <p><strong>变换（Transformations）</strong> 定义前后状态差异。工作应该产生的实际状态变化。“当前部署耗时 12 分钟，经过这次优化后应低于 4 分钟。”变换通过集成测试、差异比对和可测量的基准来验证。</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>CCT 维度     →  确定性验证方式</span></span>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>CCT 维度     →  确定性验证方式</span></span>
 <span class="line"><span>─────────────────────────────────────────────</span></span>
 <span class="line"><span>Contracts    →  类型检查、Schema 验证、API 一致性</span></span>
 <span class="line"><span>Constraints  →  属性测试、不变量断言、边界检查</span></span>
@@ -201,7 +204,7 @@
         </button>
       </div><p>关键洞察：CCT 的每个维度都直接映射到一类确定性测试。“完成”不是人类的主观判断，而是测试套件通过。智能体在工作开始前定义“正确”的样子，根据这个定义生成测试，然后用测试结果决定是继续还是标记完成。</p>
 <p>这形成了闭环：</p>
-<div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>智能体被唤醒（事件）</span></span>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span>智能体被唤醒（事件）</span></span>
 <span class="line"><span>  → 审视 Scope + 上下文</span></span>
 <span class="line"><span>  → 生成意图（Task 或 Mission）</span></span>
 <span class="line"><span>  → 定义验收标准（CCT）</span></span>
