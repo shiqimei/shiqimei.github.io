@@ -1282,3 +1282,65 @@ article + .site-footer, .post-main + .site-footer { max-width: 700px; margin-lef
   overflow-x: auto;
   overflow-y: hidden;
 }
+
+/* Figures open full screen in the page, with pinch zoom (BLO-39, js/lightbox.js) */
+.post-content a.figure-link img { cursor: zoom-in; }
+html.lightbox-open { overflow: hidden; }
+.lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--cream);
+  overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: contain;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.lightbox::backdrop { background: var(--cream); }
+.lightbox-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  transform-origin: 50% 50%;
+  cursor: zoom-in;
+  -webkit-touch-callout: none;
+}
+.lightbox.zoomed .lightbox-img { cursor: grab; }
+.lightbox-close {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 46% 54% 50% 48% / 52% 46% 54% 48%;
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+.lightbox-close svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.lightbox-close:hover { background: var(--oat); }
+.lightbox-hint {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lightbox[open] { animation: lightbox-in 0.18s ease-out; }
+}
+@keyframes lightbox-in { from { opacity: 0; } }

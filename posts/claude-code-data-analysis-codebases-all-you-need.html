@@ -2,7 +2,7 @@
 <html lang="en" data-lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+tedVuCM8oSnqvhIfIrE822W+Ydxbi0SjwKYajr6vLg=' 'sha256-ZLvP4c7vkGn27uHyIgAmrT/eNcUEyrVEwsdJFMaO+z0='; style-src 'self' 'unsafe-hashes' 'sha256-8tz/HPB5udY8IG6XgmKYChZs2WaFd5p9f3ZxT/MhQDs=' 'sha256-Dtjki8rxzbrZNY1+KsPSx4COr95R4tgmbbFZe4kDu1A=' 'sha256-FUiRyGeSidFdYsf8jrRFhyBcFLRDCixePvY6icZMPQE=' 'sha256-VuOXsUpcUIFLpup2S7E3Ex9Vbcdii+glImnwgnc6pSQ='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+tedVuCM8oSnqvhIfIrE822W+Ydxbi0SjwKYajr6vLg='; style-src 'self' 'unsafe-hashes' 'sha256-8tz/HPB5udY8IG6XgmKYChZs2WaFd5p9f3ZxT/MhQDs=' 'sha256-Dtjki8rxzbrZNY1+KsPSx4COr95R4tgmbbFZe4kDu1A=' 'sha256-FUiRyGeSidFdYsf8jrRFhyBcFLRDCixePvY6icZMPQE=' 'sha256-VuOXsUpcUIFLpup2S7E3Ex9Vbcdii+glImnwgnc6pSQ='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Claude Code for Data Analysis: Large Datasets as Codebases is All You Need - Shiqi Mei</title>
@@ -113,7 +113,7 @@
         </ol>
       </details>
     </nav>
-    <img src="/images/claude-code-data-analysis-pipeline.svg" class="post-hero on-paper" alt="News intelligence processing pipeline: load and pre-classify data, embed and cluster, summarize clusters with small models, deduplicate and merge with Claude Code, then generate reports with agent skills" width="1400" height="1150" fetchpriority="high" decoding="async">
+    <a class="figure-link" href="/images/claude-code-data-analysis-pipeline.svg" aria-label="View full screen: News intelligence processing pipeline: load and pre-classify data, embed and cluster, summarize clusters with small models, deduplicate and merge with Claude Code, then generate reports with agent skills"><img src="/images/claude-code-data-analysis-pipeline.svg" class="post-hero on-paper" alt="News intelligence processing pipeline: load and pre-classify data, embed and cluster, summarize clusters with small models, deduplicate and merge with Claude Code, then generate reports with agent skills" width="1400" height="1150" fetchpriority="high" decoding="async"></a>
 
 <div class="lang-en" lang="en">
 <p>Working with large datasets (100K-1M records) for consulting and analysis presents unique challenges. Traditional approaches often fall short when you need to extract the top 100 themes, generate insights, and produce enterprise-quality reports.</p>
@@ -385,7 +385,7 @@
 </ul>
 <h2 id="the-complete-architecture">The Complete Architecture</h2>
 
-</div><img class="on-paper" src="/images/claude-code-data-analysis-architecture.svg" alt="Complete architecture: raw JSON datasets, preprocessing scripts, ten parallel task agents tagging articles, a PostgreSQL database, and two-phase IR generation" style="width:100%;max-width:700px;margin:1.5rem auto;display:block;" width="800" height="700" loading="lazy" decoding="async">
+</div><a class="figure-link" href="/images/claude-code-data-analysis-architecture.svg" aria-label="View full screen: Complete architecture: raw JSON datasets, preprocessing scripts, ten parallel task agents tagging articles, a PostgreSQL database, and two-phase IR generation"><img class="on-paper" src="/images/claude-code-data-analysis-architecture.svg" alt="Complete architecture: raw JSON datasets, preprocessing scripts, ten parallel task agents tagging articles, a PostgreSQL database, and two-phase IR generation" style="width:100%;max-width:700px;margin:1.5rem auto;display:block;" width="800" height="700" loading="lazy" decoding="async"></a>
 
 <div class="lang-en" lang="en">
 <h2 id="key-takeaways">Key Takeaways</h2>
@@ -435,18 +435,6 @@
   </div>
   <script src="/js/copy-code.js" defer></script>
   <script src="/js/search.js" defer></script>
-  <script>
-    // Let readers open diagrams full size (wide figures get small on phones)
-    document.querySelectorAll('.post-content img').forEach(function (img) {
-      if (img.closest('a')) return;
-      var a = document.createElement('a');
-      a.href = img.getAttribute('src');
-      a.className = 'figure-link';
-      a.target = '_blank';
-      a.rel = 'noopener';
-      img.replaceWith(a);
-      a.appendChild(img);
-    });
-  </script>
+  <script src="/js/lightbox.js" defer></script>
 </body>
 </html>

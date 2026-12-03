@@ -50,18 +50,5 @@
   </div>
   <script src="/js/copy-code.js" defer></script>
   <script src="/js/search.js" defer></script>
-  <script>
-    // Let readers open diagrams full size (wide figures get small on phones)
-    document.querySelectorAll('.post-content img').forEach(function (img) {
-      if (img.closest('a')) return;
-      var a = document.createElement('a');
-      a.href = img.getAttribute('src');
-      a.className = 'figure-link';
-      a.target = '_blank';
-      a.rel = 'noopener';
-      img.replaceWith(a);
-      a.appendChild(img);
-    });
-  </script>
-</body>
+{{LIGHTBOX}}</body>
 </html>

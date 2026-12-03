@@ -2,7 +2,7 @@
 <html lang="en" data-lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-BPiLZiZlIyTUtTM6Ea5u3NqPUTtGwZfQctlyeZNDVAg=' 'sha256-ZLvP4c7vkGn27uHyIgAmrT/eNcUEyrVEwsdJFMaO+z0='; style-src 'self' 'unsafe-hashes' 'sha256-6MsZSWMGaZeFBlc6XORhFbg+cjTiFd5UulY2jxOgfCk=' 'sha256-FUiRyGeSidFdYsf8jrRFhyBcFLRDCixePvY6icZMPQE=' 'sha256-UOEtmEW2x3VFo4BK84BIDN657Ucpx7F7F3UQn37Bo7U=' 'sha256-bH7Xh5E8sxz/pZ5o7c6Q5/7pA3fFI0J6VKXT5xONiD8=' 'sha256-hIJCnosM2HhOrw0unHFmCYptU2CDMD4RV1iELESrOQM=' 'sha256-yGMAqKtDR45z9ZRBMVHtL7fOxp8Clq75tYDKqFbRCcM='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-BPiLZiZlIyTUtTM6Ea5u3NqPUTtGwZfQctlyeZNDVAg='; style-src 'self' 'unsafe-hashes' 'sha256-6MsZSWMGaZeFBlc6XORhFbg+cjTiFd5UulY2jxOgfCk=' 'sha256-FUiRyGeSidFdYsf8jrRFhyBcFLRDCixePvY6icZMPQE=' 'sha256-UOEtmEW2x3VFo4BK84BIDN657Ucpx7F7F3UQn37Bo7U=' 'sha256-bH7Xh5E8sxz/pZ5o7c6Q5/7pA3fFI0J6VKXT5xONiD8=' 'sha256-hIJCnosM2HhOrw0unHFmCYptU2CDMD4RV1iELESrOQM=' 'sha256-yGMAqKtDR45z9ZRBMVHtL7fOxp8Clq75tYDKqFbRCcM='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>From Chunks to Graphs: An Overview of RAG Architectures - Shiqi Mei</title>
@@ -152,7 +152,7 @@
         </ol>
       </details>
     </nav>
-    <img src="/images/rag-architectures-overview.svg" class="post-hero on-paper" alt="RAG architectures overview: traditional RAG (chunks to vectors, about 1K tokens per query), GraphRAG (communities and map-reduce, about 610K) and LightRAG (key-value index and vector search, about 100)" width="1200" height="630" fetchpriority="high" decoding="async">
+    <a class="figure-link" href="/images/rag-architectures-overview.svg" aria-label="View full screen: RAG architectures overview: traditional RAG (chunks to vectors, about 1K tokens per query), GraphRAG (communities and map-reduce, about 610K) and LightRAG (key-value index and vector search, about 100)"><img src="/images/rag-architectures-overview.svg" class="post-hero on-paper" alt="RAG architectures overview: traditional RAG (chunks to vectors, about 1K tokens per query), GraphRAG (communities and map-reduce, about 610K) and LightRAG (key-value index and vector search, about 100)" width="1200" height="630" fetchpriority="high" decoding="async"></a>
 
 <div class="lang-en" lang="en">
 <p>Retrieval-Augmented Generation has become the default architecture for grounding LLM responses in external knowledge. According to Forrester&#39;s 2025 analysis, RAG is now the standard for enterprise knowledge assistants. But RAG is not monolithic - it has evolved significantly.</p>
@@ -178,7 +178,7 @@
 <p>Different RAG architectures make different trade-offs across these dimensions.</p>
 <h2 id="2-traditional-rag">2. Traditional RAG</h2>
 <p>The original RAG architecture follows a linear pipeline.</p>
-<img class="on-paper" src="/images/rag-figures/traditional-rag-pipeline.svg" alt="Traditional RAG Pipeline" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="200" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/rag-figures/traditional-rag-pipeline.svg" aria-label="View full screen: Traditional RAG Pipeline"><img class="on-paper" src="/images/rag-figures/traditional-rag-pipeline.svg" alt="Traditional RAG Pipeline" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="200" loading="lazy" decoding="async"></a>
 
 <h3 id="processing-pipeline">Processing Pipeline</h3>
 <ol>
@@ -246,7 +246,7 @@
 <p>Ask &quot;What are the main themes in this dataset?&quot; and traditional RAG has no good answer - it can only return the most similar chunks, not synthesize across all of them.</p>
 <h2 id="3-solution-1-graphrag">3. Solution 1: GraphRAG</h2>
 <p>Microsoft Research released GraphRAG in 2024 to address these limitations. The core insight: knowledge graphs preserve relational structure that chunking destroys.</p>
-<img class="on-paper" src="/images/rag-figures/graphrag-pipeline.svg" alt="GraphRAG Pipeline" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="320" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/rag-figures/graphrag-pipeline.svg" aria-label="View full screen: GraphRAG Pipeline"><img class="on-paper" src="/images/rag-figures/graphrag-pipeline.svg" alt="GraphRAG Pipeline" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="320" loading="lazy" decoding="async"></a>
 
 <h3 id="processing-pipeline-2">Processing Pipeline</h3>
 <p><strong>Stage 1: Chunking</strong>
@@ -260,7 +260,7 @@ LLM generates summary reports for each community at multiple levels, from fine-g
 <p><strong>Stage 5: Query Processing</strong>
 Two distinct modes based on query type.</p>
 <h3 id="query-modes">Query Modes</h3>
-<img class="on-paper" src="/images/rag-figures/graphrag-query-modes.svg" alt="GraphRAG Query Modes" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="400" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/rag-figures/graphrag-query-modes.svg" aria-label="View full screen: GraphRAG Query Modes"><img class="on-paper" src="/images/rag-figures/graphrag-query-modes.svg" alt="GraphRAG Query Modes" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="400" loading="lazy" decoding="async"></a>
 
 <p><strong>Global Search</strong> handles holistic questions about the entire dataset:</p>
 <ol>
@@ -314,7 +314,7 @@ GraphRAG can operate in hybrid mode, combining graph traversal with vector simil
 Communities are summarized at multiple levels (e.g., 3-5 levels). Higher levels capture broader themes, lower levels preserve detail. Query routing determines which level to access based on question scope.</p>
 <h2 id="4-solution-2-lightrag">4. Solution 2: LightRAG</h2>
 <p>In October 2024, researchers from Hong Kong University released LightRAG specifically to address GraphRAG&#39;s cost and update limitations.</p>
-<img class="on-paper" src="/images/rag-figures/lightrag-pipeline.svg" alt="LightRAG Pipeline" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="420" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/rag-figures/lightrag-pipeline.svg" aria-label="View full screen: LightRAG Pipeline"><img class="on-paper" src="/images/rag-figures/lightrag-pipeline.svg" alt="LightRAG Pipeline" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="420" loading="lazy" decoding="async"></a>
 
 <h3 id="core-approach">Core Approach</h3>
 <p>LightRAG combines knowledge graphs with vector retrieval using dual-level key-value pairs. This enables fast, cost-effective retrieval without expensive community clustering.</p>
@@ -339,7 +339,7 @@ Entity and relationship descriptions are embedded and stored in a lightweight ve
 <p><strong>Stage 4: Query Processing</strong>
 Vector search retrieves relevant entities/relationships. <strong>No LLM needed for retrieval.</strong> Single LLM call for final answer generation.</p>
 <h3 id="dual-level-retrieval">Dual-Level Retrieval</h3>
-<img class="on-paper" src="/images/rag-figures/lightrag-dual-level.svg" alt="LightRAG Dual-Level Retrieval" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="420" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/rag-figures/lightrag-dual-level.svg" aria-label="View full screen: LightRAG Dual-Level Retrieval"><img class="on-paper" src="/images/rag-figures/lightrag-dual-level.svg" alt="LightRAG Dual-Level Retrieval" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="420" loading="lazy" decoding="async"></a>
 
 <p><strong>Low-Level Retrieval (Precision)</strong></p>
 <table>
@@ -631,10 +631,10 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 </ul>
 <p>The trade-off: LightRAG cannot answer &quot;what patterns exist across this entire corpus?&quot; as effectively, but handles 99% of queries at 0.01% of the cost.</p>
 <h2 id="6-comparative-analysis">6. Comparative Analysis</h2>
-<img class="on-paper" src="/images/rag-figures/architecture-comparison.svg" alt="RAG Architecture Comparison" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="420" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/rag-figures/architecture-comparison.svg" aria-label="View full screen: RAG Architecture Comparison"><img class="on-paper" src="/images/rag-figures/architecture-comparison.svg" alt="RAG Architecture Comparison" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="420" loading="lazy" decoding="async"></a>
 
 <h3 id="llm-usage-comparison">LLM Usage Comparison</h3>
-<img class="on-paper" src="/images/rag-figures/llm-usage-comparison.svg" alt="LLM Usage Comparison" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="380" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/rag-figures/llm-usage-comparison.svg" aria-label="View full screen: LLM Usage Comparison"><img class="on-paper" src="/images/rag-figures/llm-usage-comparison.svg" alt="LLM Usage Comparison" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="380" loading="lazy" decoding="async"></a>
 
 <table>
 <thead>
@@ -667,7 +667,7 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 </tbody></table>
 <p>At 1000 queries/day, that&#39;s $600 vs $0.10 in token costs.</p>
 <h3 id="performance-metrics">Performance Metrics</h3>
-<img class="on-paper" src="/images/rag-figures/performance-comparison.svg" alt="Performance Comparison" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="500" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/rag-figures/performance-comparison.svg" aria-label="View full screen: Performance Comparison"><img class="on-paper" src="/images/rag-figures/performance-comparison.svg" alt="Performance Comparison" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="500" loading="lazy" decoding="async"></a>
 
 <table>
 <thead>
@@ -763,7 +763,7 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 </tr>
 </tbody></table>
 <h2 id="7-decision-framework">7. Decision Framework</h2>
-<img class="on-paper" src="/images/rag-figures/decision-flowchart.svg" alt="RAG Selection Flowchart" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="520" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/rag-figures/decision-flowchart.svg" aria-label="View full screen: RAG Selection Flowchart"><img class="on-paper" src="/images/rag-figures/decision-flowchart.svg" alt="RAG Selection Flowchart" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="520" loading="lazy" decoding="async"></a>
 
 <h3 id="when-to-choose-graphrag">When to Choose GraphRAG</h3>
 <p><strong>Choose when:</strong></p>
@@ -957,18 +957,6 @@ RAG as a tool within an agent framework. Agent decides when to retrieve, which R
   </div>
   <script src="/js/copy-code.js" defer></script>
   <script src="/js/search.js" defer></script>
-  <script>
-    // Let readers open diagrams full size (wide figures get small on phones)
-    document.querySelectorAll('.post-content img').forEach(function (img) {
-      if (img.closest('a')) return;
-      var a = document.createElement('a');
-      a.href = img.getAttribute('src');
-      a.className = 'figure-link';
-      a.target = '_blank';
-      a.rel = 'noopener';
-      img.replaceWith(a);
-      a.appendChild(img);
-    });
-  </script>
+  <script src="/js/lightbox.js" defer></script>
 </body>
 </html>

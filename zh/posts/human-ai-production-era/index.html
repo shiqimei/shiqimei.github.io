@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-lang="zh">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-JyeXE8LyQX5LTvN9OH3pB+R7h9T1WUYdDNaTWNy3RdQ=' 'sha256-ZLvP4c7vkGn27uHyIgAmrT/eNcUEyrVEwsdJFMaO+z0='; style-src 'self' 'unsafe-hashes' 'sha256-UOEtmEW2x3VFo4BK84BIDN657Ucpx7F7F3UQn37Bo7U='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-JyeXE8LyQX5LTvN9OH3pB+R7h9T1WUYdDNaTWNy3RdQ='; style-src 'self' 'unsafe-hashes' 'sha256-UOEtmEW2x3VFo4BK84BIDN657Ucpx7F7F3UQn37Bo7U='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>人与 AI 共同生产的时代：我的预测 - Shiqi Mei</title>
@@ -76,7 +76,7 @@
       </header>
 
       <div class="post-content">
-        <img src="/images/human-ai-production-era.jpg" srcset="/images/human-ai-production-era-800.jpg 800w, /images/human-ai-production-era-1408.jpg 1408w, /images/human-ai-production-era.jpg 3840w" sizes="(min-width: 740px) 700px, calc(100vw - 40px)" class="post-hero" alt="深蓝背景前一群光亮的白色人形机器人" width="3840" height="2160" fetchpriority="high" decoding="async">
+        <a class="figure-link" href="/images/human-ai-production-era.jpg" aria-label="全屏查看：深蓝背景前一群光亮的白色人形机器人"><img src="/images/human-ai-production-era.jpg" srcset="/images/human-ai-production-era-800.jpg 800w, /images/human-ai-production-era-1408.jpg 1408w, /images/human-ai-production-era.jpg 3840w" sizes="(min-width: 740px) 700px, calc(100vw - 40px)" class="post-hero" alt="深蓝背景前一群光亮的白色人形机器人" width="3840" height="2160" fetchpriority="high" decoding="async"></a>
 
 <div class="lang-zh" lang="zh-CN">
 <p>关于未来的一些思考。人类与AI智能体在生产领域的关系正在经历根本性转变。以下是我的预测。</p>
@@ -87,11 +87,11 @@
 <p>当你的主要用户不需要视觉反馈，不会被复杂界面困扰，能够同时处理数千个参数时——设计逻辑将完全改变。</p>
 <h2 id="工作演进">工作演进</h2>
 <p>AI将逐步吞噬工作岗位。模式如下：</p>
-<img class="on-paper" src="/images/job-progression.svg" alt="工作演进阶段" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="450" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/job-progression.svg" aria-label="全屏查看：工作演进阶段"><img class="on-paper" src="/images/job-progression.svg" alt="工作演进阶段" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="450" loading="lazy" decoding="async"></a>
 
 <p>关键洞察：容错率高、可逆性强的领域，AI自主性增长最快。编程率先被颠覆，因为有 <code>git revert</code>。手术则来得晚，因为切口无法撤销。</p>
 <p>随着AI消化更多工作类别，社会整体自主率上升：</p>
-<img class="on-paper" src="/images/autonomy-chart.svg" alt="自主率与工作自动化图表" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="380" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/autonomy-chart.svg" aria-label="全屏查看：自主率与工作自动化图表"><img class="on-paper" src="/images/autonomy-chart.svg" alt="自主率与工作自动化图表" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="380" loading="lazy" decoding="async"></a>
 
 <p>在不久的将来，90%甚至95%的工作将不需要人类参与。人们不需要从事低层次的任务。</p>
 <h2 id="加速循环">加速循环</h2>
@@ -176,18 +176,6 @@
   </div>
   <script src="/js/copy-code.js" defer></script>
   <script src="/js/search.js" defer></script>
-  <script>
-    // Let readers open diagrams full size (wide figures get small on phones)
-    document.querySelectorAll('.post-content img').forEach(function (img) {
-      if (img.closest('a')) return;
-      var a = document.createElement('a');
-      a.href = img.getAttribute('src');
-      a.className = 'figure-link';
-      a.target = '_blank';
-      a.rel = 'noopener';
-      img.replaceWith(a);
-      a.appendChild(img);
-    });
-  </script>
+  <script src="/js/lightbox.js" defer></script>
 </body>
 </html>

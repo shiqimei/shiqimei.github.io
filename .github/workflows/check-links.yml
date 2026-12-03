@@ -56,6 +56,10 @@ jobs:
       # referrer metas, up to date with the page; scripts/styles from other origins carry SRI; new-tab links have rel=noopener.
       # Then in Chrome: home, posts, 404, search and the topic filter in both languages raise no CSP violation or console error
       - run: npm run check-csp
+      # Post figures open full screen (BLO-39): every article image is a figure link in both languages; in Chrome at 390px each one
+      # opens in the viewer and closes by Esc / button / background tap / Back without leaving the post; pinch, + and double tap zoom
+      # with the SVG redrawn at its zoomed size (no leftover transform scale)
+      - run: npm run check-lightbox
       # Phones: no page sticks out sideways at 390/360/320px, English and /zh/ pages opened at their own addresses (BLO-5, BLO-24)
       - run: npm run check-overflow
       # The committed HTML must match the Markdown sources

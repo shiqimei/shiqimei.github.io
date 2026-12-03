@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-lang="zh">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ZLvP4c7vkGn27uHyIgAmrT/eNcUEyrVEwsdJFMaO+z0=' 'sha256-lFvcZEkxmn9TnucL7ta5EN61dbOTGCEg0kX5l1GfABQ='; style-src 'self' 'unsafe-hashes' 'sha256-UOEtmEW2x3VFo4BK84BIDN657Ucpx7F7F3UQn37Bo7U='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-lFvcZEkxmn9TnucL7ta5EN61dbOTGCEg0kX5l1GfABQ='; style-src 'self' 'unsafe-hashes' 'sha256-UOEtmEW2x3VFo4BK84BIDN657Ucpx7F7F3UQn37Bo7U='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>新引擎：自举螺旋 - Shiqi Mei</title>
@@ -106,7 +106,7 @@
         </ol>
       </details>
     </nav>
-    <img src="/images/the-bootstrap-spiral/bootstrap-ladder.svg" class="post-hero on-paper" alt="造工具的阶梯：人为人造工具，人为 agent 造工具（我们在这里），agent 为 agent 造工具，agent 造 agent" width="700" height="420" fetchpriority="high" decoding="async">
+    <a class="figure-link" href="/images/the-bootstrap-spiral/bootstrap-ladder.svg" aria-label="全屏查看：造工具的阶梯：人为人造工具，人为 agent 造工具（我们在这里），agent 为 agent 造工具，agent 造 agent"><img src="/images/the-bootstrap-spiral/bootstrap-ladder.svg" class="post-hero on-paper" alt="造工具的阶梯：人为人造工具，人为 agent 造工具（我们在这里），agent 为 agent 造工具，agent 造 agent" width="700" height="420" fetchpriority="high" decoding="async"></a>
 
 <div class="lang-zh" lang="zh-CN">
 <p class="series-nav"><em><a href="/zh/posts/end-of-human-bandwidth">&larr; 第一篇：范式翻转</a> | <a href="/zh/posts/the-context-protocol">第二篇：上下文协议</a> | <a href="/zh/posts/the-living-kernel">第四篇：活内核 &rarr;</a></em></p>
@@ -131,7 +131,7 @@
 <p>但——这是关键——螺旋只在每一步都有支撑时才行得通。上下文协议就是支撑。没有积累的记忆，第 N 次迭代的智能体不知道第 N-1 次迭代学到了什么。没有上下文基底，就是土拨鼠之日 (Groundhog Day)。同样的错误、同样的缺口、同样的平循环。有了记忆，就是进化。</p>
 <h2 id="三种协作模型">三种协作模型</h2>
 <p>当智能体开始协作，它们不必模仿人类组织。事实上，最有趣的协作模型恰恰是人类无法使用的，因为它们依赖人类不具备的能力：共享状态 (Shared State)、即时上下文传输 (Instant Context Transfer)、可消耗的身份 (Expendable Identity)。</p>
-<img class="on-paper" src="/images/the-bootstrap-spiral/three-models.svg" alt="三种协作模型" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="380" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/the-bootstrap-spiral/three-models.svg" aria-label="全屏查看：三种协作模型"><img class="on-paper" src="/images/the-bootstrap-spiral/three-models.svg" alt="三种协作模型" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="380" loading="lazy" decoding="async"></a>
 
 <h3 id="编排式-orchestrated">编排式 (Orchestrated)</h3>
 <p>主导智能体分解任务，将子任务分派给工作智能体，收集结果，进行综合。这是大多数多智能体框架今天的工作方式——Claude Code 团队、AutoGen、CrewAI。这是人类组织结构翻译成智能体拓扑。主导智能体是经理。工作者是直属下级。消息在层级中上下流动。</p>
@@ -148,7 +148,7 @@
 <p><strong>这个递进讲述了一个故事。</strong> 编排式：人设计协调者。痕迹式：人设计基底。进化式：人设计测试套件。每个阶段从系统中移除一层人类设计。最终，人类唯一的贡献是“正确”的定义。</p>
 <h2 id="活系统">活系统</h2>
 <p>稳态智能体系统长什么样？不是原型。不是演示。是大规模持续运行、主路径上没有人类干预的东西。</p>
-<img class="on-paper" src="/images/the-bootstrap-spiral/live-system.svg" alt="活系统" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="400" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/the-bootstrap-spiral/live-system.svg" aria-label="全屏查看：活系统"><img class="on-paper" src="/images/the-bootstrap-spiral/live-system.svg" alt="活系统" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="400" loading="lazy" decoding="async"></a>
 
 <h3 id="常驻而非会话制">常驻而非会话制</h3>
 <p>今天的智能体启动、执行任务、死亡。每次会话都是冷启动。即使有了上下文协议，智能体也必须查询基底、重构状态、自我定位。这就像每天晚上关闭工厂、每天早上重建一样。</p>
@@ -217,18 +217,6 @@
   </div>
   <script src="/js/copy-code.js" defer></script>
   <script src="/js/search.js" defer></script>
-  <script>
-    // Let readers open diagrams full size (wide figures get small on phones)
-    document.querySelectorAll('.post-content img').forEach(function (img) {
-      if (img.closest('a')) return;
-      var a = document.createElement('a');
-      a.href = img.getAttribute('src');
-      a.className = 'figure-link';
-      a.target = '_blank';
-      a.rel = 'noopener';
-      img.replaceWith(a);
-      a.appendChild(img);
-    });
-  </script>
+  <script src="/js/lightbox.js" defer></script>
 </body>
 </html>

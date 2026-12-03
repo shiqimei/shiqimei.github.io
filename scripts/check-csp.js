@@ -12,7 +12,7 @@
 // In Chrome (skip with --static), on English and Chinese home, a post, gists/about/projects, the topic filter,
 // old ?lang= and redirect addresses and the 404 page, with search opened and a post-text query typed:
 //   - no CSP violation and no console error (the 404 page's own 404 status excepted)
-//   - the inline scripts did run (topic filter, language redirect, 404 language switch, figure links)
+//   - the inline scripts did run (topic filter, language redirect, 404 language switch) and the figure viewer opens
 //   - every link that opens a new tab, including ones scripts add, has rel noopener
 //
 //   node scripts/check-csp.js [--root <dir>] [--static]
@@ -109,7 +109,11 @@ async function browserChecks() {
     ['/zh/', '/zh/', null],
     ['/?topic=data', '/', async p => { if (await p.$eval('html', h => h.getAttribute('data-topic')) !== 'data') return 'topic filter did not apply'; }],
     ['/posts/rag-architectures-overview', '/posts/rag-architectures-overview', async p => {
-      if (!await p.$$eval('a.figure-link', a => a.length)) return 'figure links were not added (inline script blocked?)';
+      // the figure viewer (js/lightbox.js) sizes and moves the image through el.style, which the CSP allows
+      await p.$eval('.post-content a.figure-link', a => a.click());
+      await p.waitForFunction(() => document.querySelector('dialog.lightbox[open]'), { timeout: 3000 }).catch(() => {});
+      if (!await p.$eval('html', () => !!document.querySelector('dialog.lightbox[open] .lightbox-img[style*="width"]'))) return 'the figure viewer did not open';
+      await p.keyboard.press('Escape');
     }],
     ['/zh/posts/the-living-kernel', '/zh/posts/the-living-kernel', null],
     ['/posts/the-living-kernel?lang=zh', '/zh/posts/the-living-kernel', null],

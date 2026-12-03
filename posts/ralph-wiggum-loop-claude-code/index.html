@@ -2,7 +2,7 @@
 <html lang="en" data-lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ZLvP4c7vkGn27uHyIgAmrT/eNcUEyrVEwsdJFMaO+z0=' 'sha256-wQgxkrJCeN99rUysjKkjp0pIDvdcoIM7gJ/4oNZrDOE='; style-src 'self' 'unsafe-hashes' 'sha256-6MsZSWMGaZeFBlc6XORhFbg+cjTiFd5UulY2jxOgfCk=' 'sha256-Dtjki8rxzbrZNY1+KsPSx4COr95R4tgmbbFZe4kDu1A=' 'sha256-FUiRyGeSidFdYsf8jrRFhyBcFLRDCixePvY6icZMPQE=' 'sha256-KK39LnZJF5dc20kyFLuHeQMG2kCoVt2DDtRYb8KiWoM=' 'sha256-QDM5FVeikOLJ2UyAUMcnwCQ8q06qIOUAS+gvcpsQ4Ig=' 'sha256-UOEtmEW2x3VFo4BK84BIDN657Ucpx7F7F3UQn37Bo7U=' 'sha256-hIJCnosM2HhOrw0unHFmCYptU2CDMD4RV1iELESrOQM=' 'sha256-yGMAqKtDR45z9ZRBMVHtL7fOxp8Clq75tYDKqFbRCcM='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-wQgxkrJCeN99rUysjKkjp0pIDvdcoIM7gJ/4oNZrDOE='; style-src 'self' 'unsafe-hashes' 'sha256-6MsZSWMGaZeFBlc6XORhFbg+cjTiFd5UulY2jxOgfCk=' 'sha256-Dtjki8rxzbrZNY1+KsPSx4COr95R4tgmbbFZe4kDu1A=' 'sha256-FUiRyGeSidFdYsf8jrRFhyBcFLRDCixePvY6icZMPQE=' 'sha256-KK39LnZJF5dc20kyFLuHeQMG2kCoVt2DDtRYb8KiWoM=' 'sha256-QDM5FVeikOLJ2UyAUMcnwCQ8q06qIOUAS+gvcpsQ4Ig=' 'sha256-UOEtmEW2x3VFo4BK84BIDN657Ucpx7F7F3UQn37Bo7U=' 'sha256-hIJCnosM2HhOrw0unHFmCYptU2CDMD4RV1iELESrOQM=' 'sha256-yGMAqKtDR45z9ZRBMVHtL7fOxp8Clq75tYDKqFbRCcM='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>The Ralph Wiggum Loop: How a Bash While-True Became an AI Development Pattern - Shiqi Mei</title>
@@ -96,7 +96,7 @@
         </ol>
       </details>
     </nav>
-    <img src="/images/ralph-wiggum/stop-hook-flow.svg" class="post-hero on-paper" alt="Stop hook loop lifecycle: when Claude tries to exit, the hook allows it if the promise is found or the iteration limit is reached, otherwise it blocks the exit and starts the next iteration" width="700" height="550" fetchpriority="high" decoding="async">
+    <a class="figure-link" href="/images/ralph-wiggum/stop-hook-flow.svg" aria-label="View full screen: Stop hook loop lifecycle: when Claude tries to exit, the hook allows it if the promise is found or the iteration limit is reached, otherwise it blocks the exit and starts the next iteration"><img src="/images/ralph-wiggum/stop-hook-flow.svg" class="post-hero on-paper" alt="Stop hook loop lifecycle: when Claude tries to exit, the hook allows it if the promise is found or the iteration limit is reached, otherwise it blocks the exit and starts the next iteration" width="700" height="550" fetchpriority="high" decoding="async"></a>
 
 <div class="lang-en" lang="en">
 <p>In July 2025, developer Geoffrey Huntley published a post titled &quot;Ralph Wiggum as a software engineer&quot; that would change how people use Claude Code. The core idea was a one-liner: wrap Claude Code in a bash loop, pipe in a prompt file, and let it run. When one session finishes, another starts immediately -- reading the same codebase, the same instructions, picking up where the last left off through files on disk.</p>
@@ -136,7 +136,7 @@
 <p>Anthropic engineers Daisy Hollman and Boris Cherny formalized the pattern into a Claude Code plugin. Instead of an external bash loop restarting the process, the plugin uses Claude Code&#39;s stop hook mechanism to prevent the session from ending.</p>
 <p>The flow works like this: a user invokes <code>/ralph-loop</code> with a task description and an optional <code>--max-iterations</code> flag. The command runs a setup script that creates a state file at <code>.claude/ralph-loop.local.md</code> containing the prompt, iteration count, and maximum iterations in YAML frontmatter. Claude then begins working on the task.</p>
 <p>When Claude finishes what it thinks is a complete unit of work and attempts to exit, the stop hook intercepts the exit. The hook reads Claude&#39;s transcript from stdin and checks for a <code>&lt;promise&gt;</code> tag -- a signal that Claude believes all work is genuinely done. If no promise is found and the iteration limit hasn&#39;t been reached, the hook returns exit code 2, which blocks the exit and re-feeds the prompt. Claude wakes up, re-reads the state file, and continues.</p>
-<img class="on-paper" src="/images/ralph-wiggum/stop-hook-flow.svg" alt="Stop Hook Loop Lifecycle" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="550" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/ralph-wiggum/stop-hook-flow.svg" aria-label="View full screen: Stop Hook Loop Lifecycle"><img class="on-paper" src="/images/ralph-wiggum/stop-hook-flow.svg" alt="Stop Hook Loop Lifecycle" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="550" loading="lazy" decoding="async"></a>
 
 <p>A typical invocation:</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>/ralph-loop Build a REST API with CRUD endpoints for a user model.</span></span>
@@ -167,7 +167,7 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><img class="on-paper" src="/images/ralph-wiggum/component-map.svg" alt="Plugin File Structure" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="400" loading="lazy" decoding="async">
+      </div><a class="figure-link" href="/images/ralph-wiggum/component-map.svg" aria-label="View full screen: Plugin File Structure"><img class="on-paper" src="/images/ralph-wiggum/component-map.svg" alt="Plugin File Structure" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="400" loading="lazy" decoding="async"></a>
 
 <p>The state file at <code>.claude/ralph-loop.local.md</code> uses YAML frontmatter to track loop state:</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">---</span></span>
@@ -186,7 +186,7 @@
       </div><p>Three slash commands control the loop: <code>/ralph-loop</code> starts it, <code>/cancel-ralph</code> removes the state file to let the next exit succeed, and <code>/help</code> shows usage documentation.</p>
 <h2 id="the-stop-hook-decision-logic">The Stop Hook Decision Logic</h2>
 <p>The stop hook script (<code>stop-hook.sh</code>) receives Claude&#39;s transcript on stdin every time Claude attempts to exit. Its decision tree is straightforward:</p>
-<img class="on-paper" src="/images/ralph-wiggum/decision-flowchart.svg" alt="Stop Hook Decision Flowchart" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="520" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/ralph-wiggum/decision-flowchart.svg" aria-label="View full screen: Stop Hook Decision Flowchart"><img class="on-paper" src="/images/ralph-wiggum/decision-flowchart.svg" alt="Stop Hook Decision Flowchart" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="520" loading="lazy" decoding="async"></a>
 
 <ol>
 <li><p><strong>State file exists?</strong> If no <code>.claude/ralph-loop.local.md</code> file is found, the loop isn&#39;t active. Allow exit normally (code 0).</p>
@@ -201,7 +201,7 @@
 <p>The elegance is in the exit codes. Claude Code&#39;s hook system uses a simple convention: 0 means proceed, 2 means block. No IPC, no sockets, no daemon process. Just a shell script reading stdin and returning an integer.</p>
 <h2 id="the-context-window-debate">The Context Window Debate</h2>
 <p>Here&#39;s where the original bash loop and the official plugin diverge architecturally, and where the community disagrees.</p>
-<img class="on-paper" src="/images/ralph-wiggum/original-vs-plugin.svg" alt="Bash Loop vs Stop Hook Plugin" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="420" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/ralph-wiggum/original-vs-plugin.svg" aria-label="View full screen: Bash Loop vs Stop Hook Plugin"><img class="on-paper" src="/images/ralph-wiggum/original-vs-plugin.svg" alt="Bash Loop vs Stop Hook Plugin" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="420" loading="lazy" decoding="async"></a>
 
 <p>The original <code>while :;</code> loop starts a <strong>new process</strong> each iteration. Each Claude Code invocation gets a fresh context window. It sees the codebase, the git history, and the prompt file -- nothing else. No memory of what it tried before, no accumulated conversation. If the previous iteration wrote buggy code, this iteration discovers it the same way a new developer would: by reading the files and running the tests.</p>
 <p>The plugin keeps a <strong>single session</strong> alive. Conversation history accumulates across iterations. Claude remembers what it tried, what failed, what it decided. The context window fills up over time.</p>
@@ -320,7 +320,7 @@
 <p>The project&#39;s stated success criterion: ending up in the Stack Overflow developer survey as either the most loved or most hated language. The next goal is bootstrapping -- rewriting the CURSED compiler in CURSED itself.</p>
 <h2 id="writing-effective-ralph-prompts">Writing Effective Ralph Prompts</h2>
 <p>The loop is only as good as the prompt driving it. The best prompts share common traits: they define measurable completion criteria, break work into phases, and include verification commands.</p>
-<img class="on-paper" src="/images/ralph-wiggum/best-practices.svg" alt="Use Case Matrix" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="380" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/ralph-wiggum/best-practices.svg" aria-label="View full screen: Use Case Matrix"><img class="on-paper" src="/images/ralph-wiggum/best-practices.svg" alt="Use Case Matrix" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="380" loading="lazy" decoding="async"></a>
 
 <p><strong>Bad prompt:</strong></p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Make the app better. Fix any bugs you find</span></span>
@@ -392,18 +392,6 @@
   </div>
   <script src="/js/copy-code.js" defer></script>
   <script src="/js/search.js" defer></script>
-  <script>
-    // Let readers open diagrams full size (wide figures get small on phones)
-    document.querySelectorAll('.post-content img').forEach(function (img) {
-      if (img.closest('a')) return;
-      var a = document.createElement('a');
-      a.href = img.getAttribute('src');
-      a.className = 'figure-link';
-      a.target = '_blank';
-      a.rel = 'noopener';
-      img.replaceWith(a);
-      a.appendChild(img);
-    });
-  </script>
+  <script src="/js/lightbox.js" defer></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 <html lang="en" data-lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ZLvP4c7vkGn27uHyIgAmrT/eNcUEyrVEwsdJFMaO+z0=' 'sha256-pnpfIVjcySa3rVoH2uUbIb2CvwrZit4hQ4c7vG0ju2I='; style-src 'self' 'unsafe-hashes' 'sha256-UOEtmEW2x3VFo4BK84BIDN657Ucpx7F7F3UQn37Bo7U='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-pnpfIVjcySa3rVoH2uUbIb2CvwrZit4hQ4c7vG0ju2I='; style-src 'self' 'unsafe-hashes' 'sha256-UOEtmEW2x3VFo4BK84BIDN657Ucpx7F7F3UQn37Bo7U='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>The New Engine: The Living Kernel - Shiqi Mei</title>
@@ -95,7 +95,7 @@
         </ol>
       </details>
     </nav>
-    <img src="/images/the-living-kernel/kernel-architecture.svg" class="post-hero on-paper" alt="The living kernel: agents propose changes, the context kernel's governance validates them and commits to an append-only commit DAG" width="700" height="420" fetchpriority="high" decoding="async">
+    <a class="figure-link" href="/images/the-living-kernel/kernel-architecture.svg" aria-label="View full screen: The living kernel: agents propose changes, the context kernel's governance validates them and commits to an append-only commit DAG"><img src="/images/the-living-kernel/kernel-architecture.svg" class="post-hero on-paper" alt="The living kernel: agents propose changes, the context kernel's governance validates them and commits to an append-only commit DAG" width="700" height="420" fetchpriority="high" decoding="async"></a>
 
 <div class="lang-en" lang="en">
 <p class="series-nav"><em><a href="/posts/end-of-human-bandwidth">&larr; Part I: The Paradigm Flip</a> | <a href="/posts/the-context-protocol">Part II: The Context Protocol</a> | <a href="/posts/the-bootstrap-spiral">Part III: The Bootstrap Spiral</a></em></p>
@@ -123,7 +123,7 @@
 <li>If valid: kernel commits to DAG</li>
 <li>If conflict: kernel creates a resolution node — a first-class record that a conflict occurred and how it was resolved</li>
 </ol>
-<img class="on-paper" src="/images/the-living-kernel/governance-gate.svg" alt="The Governance Gate" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="340" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/the-living-kernel/governance-gate.svg" aria-label="View full screen: The Governance Gate"><img class="on-paper" src="/images/the-living-kernel/governance-gate.svg" alt="The Governance Gate" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="340" loading="lazy" decoding="async"></a>
 
 <p>The gate enforces a minimum set of invariants. These are not suggestions. They are load-bearing walls. Remove any one and the system collapses from &quot;autonomous&quot; to &quot;hallucinating&quot;:</p>
 <p><strong>No direct write.</strong> Agents can only propose. The kernel commits. This is separation of concerns applied to mutation: the entity that generates changes is not the entity that accepts them. Every commit has an audit trail.</p>
@@ -170,7 +170,7 @@
 <p>Each goal decomposes into sub-goals. Each sub-goal is assigned to builder agents. Each builder agent proposes patches — new tables, new invariants, new API endpoints, new skill definitions — through the governance gate. The governance gate validates them. The kernel commits them. The version DAG records the system&#39;s own evolution.</p>
 <p>This is self-hosting. GCC compiles GCC. Git tracks Git&#39;s repository. ContextOS governs its own development through its own governance engine. The system&#39;s backlog is its own context graph. The system&#39;s CI is its own governance gate. The system&#39;s commit history is its own version DAG.</p>
 <p>But self-hosting requires a bootstrap sequence. You can&#39;t compile GCC with GCC before GCC exists. The bootstrap has three phases:</p>
-<img class="on-paper" src="/images/the-living-kernel/bootstrap-phases.svg" alt="The Self-Bootstrap" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="360" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/the-living-kernel/bootstrap-phases.svg" aria-label="View full screen: The Self-Bootstrap"><img class="on-paper" src="/images/the-living-kernel/bootstrap-phases.svg" alt="The Self-Bootstrap" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="360" loading="lazy" decoding="async"></a>
 
 <p><strong>Phase 1: The Skeleton.</strong> Build G0 (kernel) + G1 (runtime) + minimal G2 (injection). This is enough to run one loop: spawn an agent, inject a view, collect a patch, commit. No governance yet — the skeleton trusts its builders. This is the embryonic stage. Fragile, but alive.</p>
 <p><strong>Phase 2: The Immune System.</strong> Add G4 (governance) + G5 (experience extraction). Now the system can reject bad patches and learn from its runs. Governance prevents pollution. Experience extraction closes the feedback loop. Every run makes the next run better. This is where the skeleton becomes an organism.</p>
@@ -239,18 +239,6 @@
   </div>
   <script src="/js/copy-code.js" defer></script>
   <script src="/js/search.js" defer></script>
-  <script>
-    // Let readers open diagrams full size (wide figures get small on phones)
-    document.querySelectorAll('.post-content img').forEach(function (img) {
-      if (img.closest('a')) return;
-      var a = document.createElement('a');
-      a.href = img.getAttribute('src');
-      a.className = 'figure-link';
-      a.target = '_blank';
-      a.rel = 'noopener';
-      img.replaceWith(a);
-      a.appendChild(img);
-    });
-  </script>
+  <script src="/js/lightbox.js" defer></script>
 </body>
 </html>

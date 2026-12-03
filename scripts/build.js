@@ -160,6 +160,21 @@ function optimizeImages(html) {
   });
 }
 
+// Each article image becomes a link to its full file; js/lightbox.js opens it full screen in the page
+// with pinch zoom (BLO-39), and without JS the link still opens the file. Images already inside a link,
+// in an HTML comment, or decorative (alt="" or aria-hidden) are left alone.
+const FIGURE_LINK_LABEL = { en: 'View full screen: ', zh: '全屏查看：' };
+function figureLinks(html, lang) {
+  return html.replace(new RegExp(`${COMMENT.source}|<a\\b[^>]*>[\\s\\S]*?<\\/a>|<img\\b[^>]*>`, 'g'), tag => {
+    if (!tag.startsWith('<img')) return tag;
+    const src = (tag.match(/\ssrc="([^"]+)"/) || [])[1];
+    const alt = (tag.match(/\salt="([^"]*)"/) || [])[1];
+    if (!src || !alt || /\saria-hidden="true"/.test(tag)) return tag;
+    return `<a class="figure-link" href="${src}" aria-label="${FIGURE_LINK_LABEL[lang]}${alt}">${tag}</a>`;
+  });
+}
+const LIGHTBOX_SCRIPT = '  <script src="/js/lightbox.js" defer></script>\n';
+
 // Date formatting: "Mon D, YYYY"
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 function formatDate(date) {
@@ -617,6 +632,7 @@ function generatePosts(posts) {
       let content = resolveSharedAlts(withIds, lang);
       if (lang === 'zh') content = localizePostLinks(content, zhSlugs);
       const toc = hasToc && headings.length ? tocBlock(headings, lang) : '';
+      const figures = figureLinks(optimizeImages(content), lang);
       const html = localizeHeader(template, lang)
         .replace('{{HTML_LANG}}', LANG_INFO[lang].htmlLang)
         .replace('{{DATA_LANG}}', lang)
@@ -627,7 +643,8 @@ function generatePosts(posts) {
         .replace('{{LANG_TOGGLE}}', () => (bilingual ? langToggle(post, lang) : ''))
         // before CONTENT, so a post that mentions the placeholder is left alone
         .replace('{{READ_NEXT}}', () => readNextBlock(reading[lang].get(post.slug), lang))
-        .replace(/\{\{CONTENT\}\}/g, () => toc + optimizeImages(content));
+        .replace('{{LIGHTBOX}}', () => (figures.includes('class="figure-link"') ? LIGHTBOX_SCRIPT : ''))
+        .replace(/\{\{CONTENT\}\}/g, () => toc + figures);
 
       const postsDir = path.join(ROOT, LANG_INFO[lang].prefix.slice(1), 'posts');
       // /posts/slug.html (traditional) and /posts/slug/index.html (extensionless URL support)

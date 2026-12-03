@@ -2,7 +2,7 @@
 <html lang="en" data-lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-TrqVBO8zCtDdc61k6Ie3uOcofcQptMS+eIp7kg1bOHY=' 'sha256-ZLvP4c7vkGn27uHyIgAmrT/eNcUEyrVEwsdJFMaO+z0='; style-src 'self' 'unsafe-hashes' 'sha256-UOEtmEW2x3VFo4BK84BIDN657Ucpx7F7F3UQn37Bo7U='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-TrqVBO8zCtDdc61k6Ie3uOcofcQptMS+eIp7kg1bOHY='; style-src 'self' 'unsafe-hashes' 'sha256-UOEtmEW2x3VFo4BK84BIDN657Ucpx7F7F3UQn37Bo7U='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>The New Engine: The Bootstrap Spiral - Shiqi Mei</title>
@@ -106,7 +106,7 @@
         </ol>
       </details>
     </nav>
-    <img src="/images/the-bootstrap-spiral/bootstrap-ladder.svg" class="post-hero on-paper" alt="The tool-building ladder: humans build for humans, humans build for agents (we are here), agents build for agents, and agents build agents" width="700" height="420" fetchpriority="high" decoding="async">
+    <a class="figure-link" href="/images/the-bootstrap-spiral/bootstrap-ladder.svg" aria-label="View full screen: The tool-building ladder: humans build for humans, humans build for agents (we are here), agents build for agents, and agents build agents"><img src="/images/the-bootstrap-spiral/bootstrap-ladder.svg" class="post-hero on-paper" alt="The tool-building ladder: humans build for humans, humans build for agents (we are here), agents build for agents, and agents build agents" width="700" height="420" fetchpriority="high" decoding="async"></a>
 
 <div class="lang-en" lang="en">
 <p class="series-nav"><em><a href="/posts/end-of-human-bandwidth">&larr; Part I: The Paradigm Flip</a> | <a href="/posts/the-context-protocol">Part II: The Context Protocol</a> | <a href="/posts/the-living-kernel">Part IV: The Living Kernel &rarr;</a></em></p>
@@ -131,7 +131,7 @@
 <p>But -- and this is the key -- the spiral only works if each step is grounded. The context protocol is what grounds it. Without accumulated memory, the agent at iteration N doesn&#39;t know what it learned at iteration N-1. Without the context substrate, it&#39;s Groundhog Day. The same mistakes, the same gaps, the same flat loop. With memory, it&#39;s evolution.</p>
 <h2 id="three-collaboration-models">Three Collaboration Models</h2>
 <p>When agents begin collaborating, they don&#39;t have to mimic human organizations. In fact, the most interesting collaboration models are the ones humans can&#39;t use, because they depend on capabilities humans don&#39;t have: shared state, instant context transfer, and expendable identity.</p>
-<img class="on-paper" src="/images/the-bootstrap-spiral/three-models.svg" alt="Three Collaboration Models" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="380" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/the-bootstrap-spiral/three-models.svg" aria-label="View full screen: Three Collaboration Models"><img class="on-paper" src="/images/the-bootstrap-spiral/three-models.svg" alt="Three Collaboration Models" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="380" loading="lazy" decoding="async"></a>
 
 <h3 id="orchestrated">Orchestrated</h3>
 <p>A lead agent decomposes a task, dispatches subtasks to worker agents, collects results, and synthesizes. This is how most multi-agent frameworks work today -- Claude Code teams, AutoGen, CrewAI. It&#39;s human org structure translated into agent topology. The lead agent is a manager. The workers are direct reports. Messages flow up and down the hierarchy.</p>
@@ -148,7 +148,7 @@
 <p><strong>The progression tells a story.</strong> Orchestrated: a human designs the coordinator. Stigmergic: a human designs the substrate. Evolutionary: a human designs the test suite. Each stage removes a layer of human design from the system. At the end, the only human contribution is the definition of &quot;correct.&quot;</p>
 <h2 id="the-live-system">The Live System</h2>
 <p>What does the steady-state agent system look like? Not the prototype. Not the demo. The thing running at scale, continuously, without human intervention on the main path.</p>
-<img class="on-paper" src="/images/the-bootstrap-spiral/live-system.svg" alt="The Live System" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="400" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/the-bootstrap-spiral/live-system.svg" aria-label="View full screen: The Live System"><img class="on-paper" src="/images/the-bootstrap-spiral/live-system.svg" alt="The Live System" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="400" loading="lazy" decoding="async"></a>
 
 <h3 id="always-on-not-session-based">Always-on, not session-based</h3>
 <p>Today&#39;s agents boot, execute a task, and die. Every session is a cold start. Even with the context protocol, the agent must query the substrate, reconstruct its state, orient itself. This is like shutting down a factory every evening and rebuilding it every morning.</p>
@@ -217,18 +217,6 @@
   </div>
   <script src="/js/copy-code.js" defer></script>
   <script src="/js/search.js" defer></script>
-  <script>
-    // Let readers open diagrams full size (wide figures get small on phones)
-    document.querySelectorAll('.post-content img').forEach(function (img) {
-      if (img.closest('a')) return;
-      var a = document.createElement('a');
-      a.href = img.getAttribute('src');
-      a.className = 'figure-link';
-      a.target = '_blank';
-      a.rel = 'noopener';
-      img.replaceWith(a);
-      a.appendChild(img);
-    });
-  </script>
+  <script src="/js/lightbox.js" defer></script>
 </body>
 </html>

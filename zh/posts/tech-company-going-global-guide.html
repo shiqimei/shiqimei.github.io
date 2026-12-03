@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-lang="zh">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-740RAeJR6mVSylfJL1oXOaF0E+3eSAvNq+Lpsy9S8dc=' 'sha256-ZLvP4c7vkGn27uHyIgAmrT/eNcUEyrVEwsdJFMaO+z0='; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-740RAeJR6mVSylfJL1oXOaF0E+3eSAvNq+Lpsy9S8dc='; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>科技创业公司出海完全指南 - Shiqi Mei</title>
@@ -113,7 +113,7 @@
         </ol>
       </details>
     </nav>
-    <img src="/images/tech-company-going-global.jpg" srcset="/images/tech-company-going-global-802.jpg 802w, /images/tech-company-going-global.jpg 1200w" sizes="(min-width: 740px) 700px, calc(100vw - 40px)" alt="一艘集装箱船，象征出海" class="post-hero" width="1200" height="799" fetchpriority="high" decoding="async">
+    <a class="figure-link" href="/images/tech-company-going-global.jpg" aria-label="全屏查看：一艘集装箱船，象征出海"><img src="/images/tech-company-going-global.jpg" srcset="/images/tech-company-going-global-802.jpg 802w, /images/tech-company-going-global.jpg 1200w" sizes="(min-width: 740px) 700px, calc(100vw - 40px)" alt="一艘集装箱船，象征出海" class="post-hero" width="1200" height="799" fetchpriority="high" decoding="async"></a>
 
 <div class="lang-zh" lang="zh-CN">
 <p>本指南适用于希望进入北美市场的科技创始人、独立开发者和创业团队。核心策略：将工程资源以软件服务的形式输出到北美，复制跨境电商的成功模式，但用于数字产品。</p>
@@ -268,18 +268,6 @@
   </div>
   <script src="/js/copy-code.js" defer></script>
   <script src="/js/search.js" defer></script>
-  <script>
-    // Let readers open diagrams full size (wide figures get small on phones)
-    document.querySelectorAll('.post-content img').forEach(function (img) {
-      if (img.closest('a')) return;
-      var a = document.createElement('a');
-      a.href = img.getAttribute('src');
-      a.className = 'figure-link';
-      a.target = '_blank';
-      a.rel = 'noopener';
-      img.replaceWith(a);
-      a.appendChild(img);
-    });
-  </script>
+  <script src="/js/lightbox.js" defer></script>
 </body>
 </html>

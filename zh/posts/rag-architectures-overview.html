@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-lang="zh">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-LqU/3PcGAsysie6nTYNNtDZyFe1LoZJ/c9TY3tCaOfE=' 'sha256-ZLvP4c7vkGn27uHyIgAmrT/eNcUEyrVEwsdJFMaO+z0='; style-src 'self' 'unsafe-hashes' 'sha256-6MsZSWMGaZeFBlc6XORhFbg+cjTiFd5UulY2jxOgfCk=' 'sha256-FUiRyGeSidFdYsf8jrRFhyBcFLRDCixePvY6icZMPQE=' 'sha256-UOEtmEW2x3VFo4BK84BIDN657Ucpx7F7F3UQn37Bo7U=' 'sha256-bH7Xh5E8sxz/pZ5o7c6Q5/7pA3fFI0J6VKXT5xONiD8=' 'sha256-hIJCnosM2HhOrw0unHFmCYptU2CDMD4RV1iELESrOQM=' 'sha256-yGMAqKtDR45z9ZRBMVHtL7fOxp8Clq75tYDKqFbRCcM='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-LqU/3PcGAsysie6nTYNNtDZyFe1LoZJ/c9TY3tCaOfE='; style-src 'self' 'unsafe-hashes' 'sha256-6MsZSWMGaZeFBlc6XORhFbg+cjTiFd5UulY2jxOgfCk=' 'sha256-FUiRyGeSidFdYsf8jrRFhyBcFLRDCixePvY6icZMPQE=' 'sha256-UOEtmEW2x3VFo4BK84BIDN657Ucpx7F7F3UQn37Bo7U=' 'sha256-bH7Xh5E8sxz/pZ5o7c6Q5/7pA3fFI0J6VKXT5xONiD8=' 'sha256-hIJCnosM2HhOrw0unHFmCYptU2CDMD4RV1iELESrOQM=' 'sha256-yGMAqKtDR45z9ZRBMVHtL7fOxp8Clq75tYDKqFbRCcM='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>从分块到图谱：RAG 架构概览 - Shiqi Mei</title>
@@ -148,7 +148,7 @@
         </ol>
       </details>
     </nav>
-    <img src="/images/rag-architectures-overview.svg" class="post-hero on-paper" alt="RAG 架构总览：传统 RAG（分块转向量，每次查询约 1K token）、GraphRAG（社区加 map-reduce，约 610K）、LightRAG（键值索引加向量检索，约 100）" width="1200" height="630" fetchpriority="high" decoding="async">
+    <a class="figure-link" href="/images/rag-architectures-overview.svg" aria-label="全屏查看：RAG 架构总览：传统 RAG（分块转向量，每次查询约 1K token）、GraphRAG（社区加 map-reduce，约 610K）、LightRAG（键值索引加向量检索，约 100）"><img src="/images/rag-architectures-overview.svg" class="post-hero on-paper" alt="RAG 架构总览：传统 RAG（分块转向量，每次查询约 1K token）、GraphRAG（社区加 map-reduce，约 610K）、LightRAG（键值索引加向量检索，约 100）" width="1200" height="630" fetchpriority="high" decoding="async"></a>
 
 <div class="lang-zh" lang="zh-CN">
 <p>检索增强生成（RAG）已成为将LLM响应锚定于外部知识的默认架构。根据Forrester 2025年的分析，RAG现已成为企业知识助手的标准方案。但RAG并非铁板一块——它已经历了显著的演进。</p>
@@ -174,7 +174,7 @@
 <p>不同的RAG架构在这些维度上做出不同的权衡。</p>
 <h2 id="2-传统rag">2. 传统RAG</h2>
 <p>原始RAG架构遵循线性流水线。</p>
-<img class="on-paper" src="/images/rag-figures/traditional-rag-pipeline.svg" alt="传统RAG流水线" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="200" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/rag-figures/traditional-rag-pipeline.svg" aria-label="全屏查看：传统RAG流水线"><img class="on-paper" src="/images/rag-figures/traditional-rag-pipeline.svg" alt="传统RAG流水线" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="200" loading="lazy" decoding="async"></a>
 
 <h3 id="处理流程">处理流程</h3>
 <ol>
@@ -242,7 +242,7 @@
 <p>问“这个数据集的主要主题是什么？”传统RAG无法给出好的答案——它只能返回最相似的块，而不能跨所有块进行综合。</p>
 <h2 id="3-方案一-graphrag">3. 方案一：GraphRAG</h2>
 <p>微软研究院于2024年发布GraphRAG来解决这些局限。核心洞察：知识图谱保留了分块所破坏的关系结构。</p>
-<img class="on-paper" src="/images/rag-figures/graphrag-pipeline.svg" alt="GraphRAG流水线" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="320" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/rag-figures/graphrag-pipeline.svg" aria-label="全屏查看：GraphRAG流水线"><img class="on-paper" src="/images/rag-figures/graphrag-pipeline.svg" alt="GraphRAG流水线" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="320" loading="lazy" decoding="async"></a>
 
 <h3 id="处理流程-2">处理流程</h3>
 <p><strong>阶段1：分块</strong>
@@ -256,7 +256,7 @@ LLM为每个社区生成多层次的摘要报告，从细粒度到高层主题�
 <p><strong>阶段5：查询处理</strong>
 根据查询类型有两种不同模式。</p>
 <h3 id="查询模式">查询模式</h3>
-<img class="on-paper" src="/images/rag-figures/graphrag-query-modes.svg" alt="GraphRAG查询模式" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="400" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/rag-figures/graphrag-query-modes.svg" aria-label="全屏查看：GraphRAG查询模式"><img class="on-paper" src="/images/rag-figures/graphrag-query-modes.svg" alt="GraphRAG查询模式" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="400" loading="lazy" decoding="async"></a>
 
 <p><strong>全局搜索</strong>处理关于整个数据集的整体性问题：</p>
 <ol>
@@ -294,7 +294,7 @@ LLM为每个社区生成多层次的摘要报告，从细粒度到高层主题�
 </ul>
 <h2 id="4-方案二-lightrag">4. 方案二：LightRAG</h2>
 <p>2024年10月，香港大学的研究人员发布了LightRAG，专门解决GraphRAG的成本和更新局限。</p>
-<img class="on-paper" src="/images/rag-figures/lightrag-pipeline.svg" alt="LightRAG流水线" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="420" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/rag-figures/lightrag-pipeline.svg" aria-label="全屏查看：LightRAG流水线"><img class="on-paper" src="/images/rag-figures/lightrag-pipeline.svg" alt="LightRAG流水线" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="420" loading="lazy" decoding="async"></a>
 
 <h3 id="核心方法">核心方法</h3>
 <p>LightRAG使用双层键值对将知识图谱与向量检索相结合。这实现了快速、低成本的检索，无需昂贵的社区聚类。</p>
@@ -319,7 +319,7 @@ LLM为每个实体/关系生成键：</p>
 <p><strong>阶段4：查询处理</strong>
 向量搜索检索相关实体/关系。检索阶段不需要LLM，最终答案生成仅需一次LLM调用。</p>
 <h3 id="双层检索">双层检索</h3>
-<img class="on-paper" src="/images/rag-figures/lightrag-dual-level.svg" alt="LightRAG双层检索" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="420" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/rag-figures/lightrag-dual-level.svg" aria-label="全屏查看：LightRAG双层检索"><img class="on-paper" src="/images/rag-figures/lightrag-dual-level.svg" alt="LightRAG双层检索" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="420" loading="lazy" decoding="async"></a>
 
 <p><strong>低层检索（精确）</strong></p>
 <table>
@@ -595,10 +595,10 @@ LLM为每个实体/关系生成键：</p>
 </ul>
 <p>权衡：LightRAG无法像GraphRAG那样有效回答“整个语料库中存在什么模式？”，但以0.01%的成本处理99%的查询。</p>
 <h2 id="6-对比分析">6. 对比分析</h2>
-<img class="on-paper" src="/images/rag-figures/architecture-comparison.svg" alt="RAG架构对比" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="420" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/rag-figures/architecture-comparison.svg" aria-label="全屏查看：RAG架构对比"><img class="on-paper" src="/images/rag-figures/architecture-comparison.svg" alt="RAG架构对比" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="420" loading="lazy" decoding="async"></a>
 
 <h3 id="llm使用对比">LLM使用对比</h3>
-<img class="on-paper" src="/images/rag-figures/llm-usage-comparison.svg" alt="LLM使用对比" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="380" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/rag-figures/llm-usage-comparison.svg" aria-label="全屏查看：LLM使用对比"><img class="on-paper" src="/images/rag-figures/llm-usage-comparison.svg" alt="LLM使用对比" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="380" loading="lazy" decoding="async"></a>
 
 <table>
 <thead>
@@ -631,7 +631,7 @@ LLM为每个实体/关系生成键：</p>
 </tbody></table>
 <p>每天1000次查询，token成本是$600 vs $0.10。</p>
 <h3 id="性能指标">性能指标</h3>
-<img class="on-paper" src="/images/rag-figures/performance-comparison.svg" alt="性能对比" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="500" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/rag-figures/performance-comparison.svg" aria-label="全屏查看：性能对比"><img class="on-paper" src="/images/rag-figures/performance-comparison.svg" alt="性能对比" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="500" loading="lazy" decoding="async"></a>
 
 <table>
 <thead>
@@ -727,7 +727,7 @@ LLM为每个实体/关系生成键：</p>
 </tr>
 </tbody></table>
 <h2 id="7-决策框架">7. 决策框架</h2>
-<img class="on-paper" src="/images/rag-figures/decision-flowchart.svg" alt="RAG选择流程图" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="520" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/rag-figures/decision-flowchart.svg" aria-label="全屏查看：RAG选择流程图"><img class="on-paper" src="/images/rag-figures/decision-flowchart.svg" alt="RAG选择流程图" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="520" loading="lazy" decoding="async"></a>
 
 <h3 id="何时选择graphrag">何时选择GraphRAG</h3>
 <ul>
@@ -883,18 +883,6 @@ LLM为每个实体/关系生成键：</p>
   </div>
   <script src="/js/copy-code.js" defer></script>
   <script src="/js/search.js" defer></script>
-  <script>
-    // Let readers open diagrams full size (wide figures get small on phones)
-    document.querySelectorAll('.post-content img').forEach(function (img) {
-      if (img.closest('a')) return;
-      var a = document.createElement('a');
-      a.href = img.getAttribute('src');
-      a.className = 'figure-link';
-      a.target = '_blank';
-      a.rel = 'noopener';
-      img.replaceWith(a);
-      a.appendChild(img);
-    });
-  </script>
+  <script src="/js/lightbox.js" defer></script>
 </body>
 </html>

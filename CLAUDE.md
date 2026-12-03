@@ -124,7 +124,7 @@ This generates:
 - Source Serif 4 for headings and post body, Inter for UI; code in SF Mono / JetBrains Mono
 - Hand-drawn line art: inline SVG with class `sketch`, with the wobble baked into the path coordinates (no SVG filters: they blur on mobile WebKit). Bake new doodles with `~/.local/share/blog-tools/bake-inline-sketch.js`. Rounded cards and pill buttons, no emojis
 - Home page cards get a tint and doodle automatically (`CARD_TINTS` / `CARD_DOODLES` in `scripts/build.js`)
-- Mobile first: check every change at 390px wide as well as desktop. Nav scrolls sideways on phones, long code scrolls inside its block, tables scroll sideways, and post images open full size on tap
+- Mobile first: check every change at 390px wide as well as desktop. Nav scrolls sideways on phones, long code scrolls inside its block, tables scroll sideways, and post images open full screen with pinch zoom on tap (see "Figure viewer")
 
 ### Date Format
 - Frontmatter: `YYYY-MM-DD` (e.g., `2026-01-05`)
@@ -189,6 +189,13 @@ This generates:
 - Browser checks that inject their own `<style>`/`<script>` (check-overflow's `addStyleTag`) must call `page.setBypassCSP(true)`; `page.evaluate` is not affected
 - Workflows: top-level `permissions` is read-only (`contents: read`) or `{}` with per-job grants (Deploy Pages: build `contents: read` + `pages: read`, deploy `pages: write` + `id-token: write`). Actions are pinned to commit SHAs; `.github/dependabot.yml` opens weekly PRs for npm and github-actions (it updates the SHA and the comment)
 - Not possible with a meta CSP on Pages: `frame-ancestors` (clickjacking), `report-uri`/`report-to`, `sandbox`; and no HSTS/`X-Content-Type-Options` headers
+
+### Figure viewer (BLO-39)
+- The build (`figureLinks` in `scripts/build.js`) wraps every article image that has alt text in `<a class="figure-link" href="<the image file>" aria-label="View full screen: <alt>|全屏查看：<alt>">`. Images with `alt=""`, `aria-hidden="true"`, in an HTML comment or already inside a link are left alone. Without JS the link opens the file
+- Posts with figures load `js/lightbox.js` (`defer`, 9 KB, 3.4 KB gzipped; nothing at page load except `aria-haspopup` on the links); posts without figures do not load it. It opens a native `<dialog>` on the cream paper: the same image fitted to the screen (a phone `srcset` copy first, then the full file), a Close button that has focus, and a hidden hint read by screen readers
+- Zoom: pinch, double tap / double click, wheel or trackpad pinch, `+` `-` `0`; pan by drag or arrow keys; up to 6×. During a gesture the image is scaled with a transform, and at its end the zoom is committed to the image's real width and height, so SVGs are redrawn as vectors (never a stretched bitmap). Close: Esc, the button, a tap on the background, or Back: opening pushes a history entry, so Back closes the viewer instead of leaving the post. The fade-in only runs with `prefers-reduced-motion: no-preference`
+- The script only sets `el.style` properties (allowed by the CSP) and builds its markup with `createElement`; keep it that way
+- `scripts/check-lightbox.js` (`npm run check-lightbox`, end of `npm run build`, and CI): every article image is a figure link to its own file with the label in the page's language, the script is loaded exactly where there are figures; then in Chrome at 390px every figure in both languages opens and closes (Esc, button, background tap, Back) with the address, scroll and focus kept; pinch, `+` and double tap zoom on an SVG and a photo, with no transform scale left over. `--only <slug>`, `--static`
 
 ### Slug Conventions
 - Lowercase, hyphenated: `macos-square-corners.md`

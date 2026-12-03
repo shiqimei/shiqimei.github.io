@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-lang="zh">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ZLvP4c7vkGn27uHyIgAmrT/eNcUEyrVEwsdJFMaO+z0=' 'sha256-yxTmguANPNuthuq5+1S9M2JVLw6fUfpoyu0JhO9woP8='; style-src 'self' 'unsafe-hashes' 'sha256-8tz/HPB5udY8IG6XgmKYChZs2WaFd5p9f3ZxT/MhQDs=' 'sha256-Dtjki8rxzbrZNY1+KsPSx4COr95R4tgmbbFZe4kDu1A=' 'sha256-FUiRyGeSidFdYsf8jrRFhyBcFLRDCixePvY6icZMPQE=' 'sha256-VuOXsUpcUIFLpup2S7E3Ex9Vbcdii+glImnwgnc6pSQ='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-yxTmguANPNuthuq5+1S9M2JVLw6fUfpoyu0JhO9woP8='; style-src 'self' 'unsafe-hashes' 'sha256-8tz/HPB5udY8IG6XgmKYChZs2WaFd5p9f3ZxT/MhQDs=' 'sha256-Dtjki8rxzbrZNY1+KsPSx4COr95R4tgmbbFZe4kDu1A=' 'sha256-FUiRyGeSidFdYsf8jrRFhyBcFLRDCixePvY6icZMPQE=' 'sha256-VuOXsUpcUIFLpup2S7E3Ex9Vbcdii+glImnwgnc6pSQ='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>用 Claude Code 做数据分析：把大数据集当代码库就够了 - Shiqi Mei</title>
@@ -113,7 +113,7 @@
         </ol>
       </details>
     </nav>
-    <img src="/images/claude-code-data-analysis-pipeline.svg" class="post-hero on-paper" alt="新闻情报处理流水线：加载并预分类数据，向量化并聚类，小模型摘要各簇，Claude Code 去重合并，再用 agent skills 生成报告" width="1400" height="1150" fetchpriority="high" decoding="async">
+    <a class="figure-link" href="/images/claude-code-data-analysis-pipeline.svg" aria-label="全屏查看：新闻情报处理流水线：加载并预分类数据，向量化并聚类，小模型摘要各簇，Claude Code 去重合并，再用 agent skills 生成报告"><img src="/images/claude-code-data-analysis-pipeline.svg" class="post-hero on-paper" alt="新闻情报处理流水线：加载并预分类数据，向量化并聚类，小模型摘要各簇，Claude Code 去重合并，再用 agent skills 生成报告" width="1400" height="1150" fetchpriority="high" decoding="async"></a>
 
 <div class="lang-zh" lang="zh-CN">
 <p>处理大规模数据集（10万-100万条记录）进行咨询和分析面临独特挑战。当你需要提取前100个主题、生成洞察并产出企业级报告时，传统方法往往力不从心。</p>
@@ -385,7 +385,7 @@
 </ul>
 <h2 id="完整架构">完整架构</h2>
 
-</div><img class="on-paper" src="/images/claude-code-data-analysis-architecture.svg" alt="完整架构：原始 JSON 数据集、预处理脚本、十个并行打标签的 task agent、PostgreSQL 数据库和两阶段 IR 生成" style="width:100%;max-width:700px;margin:1.5rem auto;display:block;" width="800" height="700" loading="lazy" decoding="async">
+</div><a class="figure-link" href="/images/claude-code-data-analysis-architecture.svg" aria-label="全屏查看：完整架构：原始 JSON 数据集、预处理脚本、十个并行打标签的 task agent、PostgreSQL 数据库和两阶段 IR 生成"><img class="on-paper" src="/images/claude-code-data-analysis-architecture.svg" alt="完整架构：原始 JSON 数据集、预处理脚本、十个并行打标签的 task agent、PostgreSQL 数据库和两阶段 IR 生成" style="width:100%;max-width:700px;margin:1.5rem auto;display:block;" width="800" height="700" loading="lazy" decoding="async"></a>
 
 <div class="lang-zh" lang="zh-CN">
 <h2 id="关键要点">关键要点</h2>
@@ -435,18 +435,6 @@
   </div>
   <script src="/js/copy-code.js" defer></script>
   <script src="/js/search.js" defer></script>
-  <script>
-    // Let readers open diagrams full size (wide figures get small on phones)
-    document.querySelectorAll('.post-content img').forEach(function (img) {
-      if (img.closest('a')) return;
-      var a = document.createElement('a');
-      a.href = img.getAttribute('src');
-      a.className = 'figure-link';
-      a.target = '_blank';
-      a.rel = 'noopener';
-      img.replaceWith(a);
-      a.appendChild(img);
-    });
-  </script>
+  <script src="/js/lightbox.js" defer></script>
 </body>
 </html>

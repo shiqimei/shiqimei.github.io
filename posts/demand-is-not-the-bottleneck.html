@@ -2,7 +2,7 @@
 <html lang="en" data-lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-4Q6RRKJ8fkfralOZ6c3kcLRKhUyXoAepFzk7CGxpuv8=' 'sha256-ZLvP4c7vkGn27uHyIgAmrT/eNcUEyrVEwsdJFMaO+z0='; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-4Q6RRKJ8fkfralOZ6c3kcLRKhUyXoAepFzk7CGxpuv8='; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Demand Isn't Scarce. Saying It Is. - Shiqi Mei</title>
@@ -85,7 +85,7 @@
 <p>Today&#39;s agent is a donkey at a millstone. One lash, one lap. Another lash, another lap.</p>
 <p>The moment the human stops, the agent stops actually pushing the work forward. You sleep, it stops. You&#39;re in a meeting, it stops. You run out of ideas for what to ask next, it stops too.</p>
 <p>So it looks like the bottleneck is this: human demand is limited, and so is human output.</p>
-<img class="illustration" src="/images/demand-is-not-the-bottleneck/donkey-millstone.svg" alt="Left: a person lashes a donkey and it walks one lap around the millstone. Right: the person falls asleep and the donkey stands still." width="760" height="330" fetchpriority="high" decoding="async">
+<a class="figure-link" href="/images/demand-is-not-the-bottleneck/donkey-millstone.svg" aria-label="View full screen: Left: a person lashes a donkey and it walks one lap around the millstone. Right: the person falls asleep and the donkey stands still."><img class="illustration" src="/images/demand-is-not-the-bottleneck/donkey-millstone.svg" alt="Left: a person lashes a donkey and it walks one lap around the millstone. Right: the person falls asleep and the donkey stands still." width="760" height="330" fetchpriority="high" decoding="async"></a>
 
 <h2 id="is-demand-really-limited">Is demand really limited?</h2>
 <p>I thought so at first. Look closer, though, and demand is everywhere:</p>
@@ -100,7 +100,7 @@
 </ul>
 <p>All of that is real demand. The problem is that before any of it becomes a task for an agent, it has to go through one person: they have to <strong>see it, think it through and write it down</strong>.</p>
 <p>So what&#39;s limited isn&#39;t demand. It&#39;s <strong>the human bandwidth to say demand out loud</strong>. Every task has to squeeze through that one narrow pipe.</p>
-<img class="illustration" src="/images/demand-is-not-the-bottleneck/narrow-pipe.svg" alt="Feedback, crashes, falling metrics, failed CI and outdated packages all pour into a funnel whose neck is one person. Only a trickle reaches the agents, and they sit idle." width="760" height="330" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/demand-is-not-the-bottleneck/narrow-pipe.svg" aria-label="View full screen: Feedback, crashes, falling metrics, failed CI and outdated packages all pour into a funnel whose neck is one person. Only a trickle reaches the agents, and they sit idle."><img class="illustration" src="/images/demand-is-not-the-bottleneck/narrow-pipe.svg" alt="Feedback, crashes, falling metrics, failed CI and outdated packages all pour into a funnel whose neck is one person. Only a trickle reaches the agents, and they sit idle." width="760" height="330" loading="lazy" decoding="async"></a>
 
 <h2 id="what-about-ralph-loops-and-goals">What about Ralph loops and goals?</h2>
 <p>Someone will ask: don&#39;t we already have Ralph loops and goals, ways to keep an agent running for hours?</p>
@@ -115,7 +115,7 @@
 <p>Second, the work doesn&#39;t stop when you do. While you sleep, proposals queue up. When you wake up, five minutes of picking keeps the agents busy all day.</p>
 <p>Third, every rejection comes with one line of why, and those lines add up to taste. Over time the proposals fit better and you reject fewer.</p>
 <p>In the end the human keeps two things: direction and veto.</p>
-<img class="illustration" src="/images/demand-is-not-the-bottleneck/human-picks.svg" alt="An owner agent holding a charter reads the signals and hands proposal cards to a person holding a phone. Approved cards go to worker agents. Rejected cards and their reasons go into a notebook of taste." width="760" height="360" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/demand-is-not-the-bottleneck/human-picks.svg" aria-label="View full screen: An owner agent holding a charter reads the signals and hands proposal cards to a person holding a phone. Approved cards go to worker agents. Rejected cards and their reasons go into a notebook of taste."><img class="illustration" src="/images/demand-is-not-the-bottleneck/human-picks.svg" alt="An owner agent holding a charter reads the signals and hands proposal cards to a person holding a phone. Approved cards go to worker agents. Rejected cards and their reasons go into a notebook of taste." width="760" height="360" loading="lazy" decoding="async"></a>
 
 <h2 id="how-to-keep-it-from-drifting">How to keep it from drifting</h2>
 <p>Both goal problems get the same fix:</p>
@@ -154,18 +154,6 @@
   </div>
   <script src="/js/copy-code.js" defer></script>
   <script src="/js/search.js" defer></script>
-  <script>
-    // Let readers open diagrams full size (wide figures get small on phones)
-    document.querySelectorAll('.post-content img').forEach(function (img) {
-      if (img.closest('a')) return;
-      var a = document.createElement('a');
-      a.href = img.getAttribute('src');
-      a.className = 'figure-link';
-      a.target = '_blank';
-      a.rel = 'noopener';
-      img.replaceWith(a);
-      a.appendChild(img);
-    });
-  </script>
+  <script src="/js/lightbox.js" defer></script>
 </body>
 </html>

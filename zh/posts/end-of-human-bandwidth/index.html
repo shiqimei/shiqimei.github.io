@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-lang="zh">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-04Yl22iPEj+BkWx7vNzQGQcFxfNbQorbyrBeagOK458=' 'sha256-ZLvP4c7vkGn27uHyIgAmrT/eNcUEyrVEwsdJFMaO+z0='; style-src 'self' 'unsafe-hashes' 'sha256-UOEtmEW2x3VFo4BK84BIDN657Ucpx7F7F3UQn37Bo7U='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-04Yl22iPEj+BkWx7vNzQGQcFxfNbQorbyrBeagOK458='; style-src 'self' 'unsafe-hashes' 'sha256-UOEtmEW2x3VFo4BK84BIDN657Ucpx7F7F3UQn37Bo7U='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>新引擎：范式翻转 - Shiqi Mei</title>
@@ -94,7 +94,7 @@
         </ol>
       </details>
     </nav>
-    <img src="/images/end-of-human-bandwidth/paradigm-flip.svg" class="post-hero on-paper" alt="范式翻转：以人为中心要经过四个节点、每一步都要翻译；以 agent 为中心只有两个节点，不需要翻译" width="700" height="400" fetchpriority="high" decoding="async">
+    <a class="figure-link" href="/images/end-of-human-bandwidth/paradigm-flip.svg" aria-label="全屏查看：范式翻转：以人为中心要经过四个节点、每一步都要翻译；以 agent 为中心只有两个节点，不需要翻译"><img src="/images/end-of-human-bandwidth/paradigm-flip.svg" class="post-hero on-paper" alt="范式翻转：以人为中心要经过四个节点、每一步都要翻译；以 agent 为中心只有两个节点，不需要翻译" width="700" height="400" fetchpriority="high" decoding="async"></a>
 
 <div class="lang-zh" lang="zh-CN">
 <p class="series-nav"><em>本文是「新引擎」系列第一篇。<a href="/zh/posts/the-context-protocol">第二篇：上下文协议 &rarr;</a> | <a href="/zh/posts/the-bootstrap-spiral">第三篇：自举螺旋 &rarr;</a> | <a href="/zh/posts/the-living-kernel">第四篇：活内核 &rarr;</a></em></p>
@@ -109,7 +109,7 @@
 <p>稳定不等于必然。必然不等于永恒。</p>
 <p>这也解释了为什么大多数 AI 产品看起来先进，骨子里却保守。它们把改变压缩成旧流程旁的一个智能按钮——侧边栏的摘要、工作台上的聊天助手。看起来熟悉，用起来舒服。但熟悉意味着同一条约束仍在：人依旧在主链路里读、理解、补上下文、逐步判断。</p>
 <p>更强的引擎接在旧传动轴上，得到的往往只是更顺滑的旧动作。</p>
-<img class="on-paper" src="/images/end-of-human-bandwidth/compensatory-structures.svg" alt="会消失的东西：agent 直接对接 agent 后，界面设计、写规格、代码评审、对齐会、文档和用户测试都不再需要，只剩目标和测试集" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="340" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/end-of-human-bandwidth/compensatory-structures.svg" aria-label="全屏查看：会消失的东西：agent 直接对接 agent 后，界面设计、写规格、代码评审、对齐会、文档和用户测试都不再需要，只剩目标和测试集"><img class="on-paper" src="/images/end-of-human-bandwidth/compensatory-structures.svg" alt="会消失的东西：agent 直接对接 agent 后，界面设计、写规格、代码评审、对齐会、文档和用户测试都不再需要，只剩目标和测试集" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="340" loading="lazy" decoding="async"></a>
 
 <h2 id="更快的马车与红旗">更快的马车与红旗</h2>
 <p>马车的比喻人人都知道。人以为想要的是更快的马车，直到汽车出现。</p>
@@ -186,18 +186,6 @@
   </div>
   <script src="/js/copy-code.js" defer></script>
   <script src="/js/search.js" defer></script>
-  <script>
-    // Let readers open diagrams full size (wide figures get small on phones)
-    document.querySelectorAll('.post-content img').forEach(function (img) {
-      if (img.closest('a')) return;
-      var a = document.createElement('a');
-      a.href = img.getAttribute('src');
-      a.className = 'figure-link';
-      a.target = '_blank';
-      a.rel = 'noopener';
-      img.replaceWith(a);
-      a.appendChild(img);
-    });
-  </script>
+  <script src="/js/lightbox.js" defer></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 <html lang="en" data-lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-SpnZzIZYYqEv0jZFQbK/SxXdbQutgK8z7DkFr5zQN1s=' 'sha256-ZLvP4c7vkGn27uHyIgAmrT/eNcUEyrVEwsdJFMaO+z0='; style-src 'self' 'unsafe-hashes' 'sha256-UOEtmEW2x3VFo4BK84BIDN657Ucpx7F7F3UQn37Bo7U='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-SpnZzIZYYqEv0jZFQbK/SxXdbQutgK8z7DkFr5zQN1s='; style-src 'self' 'unsafe-hashes' 'sha256-UOEtmEW2x3VFo4BK84BIDN657Ucpx7F7F3UQn37Bo7U='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>The New Engine: The Context Protocol - Shiqi Mei</title>
@@ -96,7 +96,7 @@
         </ol>
       </details>
     </nav>
-    <img src="/images/the-context-protocol/context-stack.svg" class="post-hero on-paper" alt="The context stack: agents on top, the context protocol as the missing middle layer, retrieval modes below it, and storage engines such as Postgres at the bottom" width="700" height="420" fetchpriority="high" decoding="async">
+    <a class="figure-link" href="/images/the-context-protocol/context-stack.svg" aria-label="View full screen: The context stack: agents on top, the context protocol as the missing middle layer, retrieval modes below it, and storage engines such as Postgres at the bottom"><img src="/images/the-context-protocol/context-stack.svg" class="post-hero on-paper" alt="The context stack: agents on top, the context protocol as the missing middle layer, retrieval modes below it, and storage engines such as Postgres at the bottom" width="700" height="420" fetchpriority="high" decoding="async"></a>
 
 <div class="lang-en" lang="en">
 <p class="series-nav"><em><a href="/posts/end-of-human-bandwidth">&larr; Part I: The Paradigm Flip</a> | <a href="/posts/the-bootstrap-spiral">Part III: The Bootstrap Spiral &rarr;</a> | <a href="/posts/the-living-kernel">Part IV: The Living Kernel &rarr;</a></em></p>
@@ -107,7 +107,7 @@
 <p>Remove the plumbing designed for human-speed flow, and you need new plumbing designed for agent-speed flow. That&#39;s the context protocol.</p>
 <h2 id="the-three-layers">The Three Layers</h2>
 <p>Today&#39;s agent systems have three layers, in varying states of existence.</p>
-<img class="on-paper" src="/images/the-context-protocol/three-layers.svg" alt="Skills vs Context vs Memory" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="380" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/the-context-protocol/three-layers.svg" aria-label="View full screen: Skills vs Context vs Memory"><img class="on-paper" src="/images/the-context-protocol/three-layers.svg" alt="Skills vs Context vs Memory" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="380" loading="lazy" decoding="async"></a>
 
 <p><strong>Skills</strong> are procedures. &quot;Here&#39;s how to create a blog post: write markdown, add frontmatter, run the build.&quot; A skill encodes the steps. It&#39;s static, written by humans, triggered on demand. Most agent frameworks have this layer -- Claude Code has <code>.claude/skills/</code>, Cursor has rules, Copilot has instructions.</p>
 <p><strong>Context</strong> is facts. &quot;This project uses monospace fonts, no emojis, the date format is YYYY-MM-DD.&quot; Context encodes what is true about the environment. It&#39;s partially implemented today -- <code>CLAUDE.md</code> files, <code>.cursorrules</code>, system prompts. But these are static, manually maintained, loaded at session start and never updated.</p>
@@ -145,7 +145,7 @@
 <h2 id="proactive-context-the-missing-loop">Proactive Context: The Missing Loop</h2>
 <p>The hardest problem isn&#39;t storage or retrieval. It&#39;s this: the agent doesn&#39;t know what it doesn&#39;t know.</p>
 <p>A database waits for queries. A skill waits for triggers. But an agent about to make a mistake doesn&#39;t know to ask &quot;have I made this mistake before?&quot; The context protocol&#39;s real job isn&#39;t data management. It&#39;s closing the gap between what the agent is about to do and what it should know before doing it.</p>
-<img class="on-paper" src="/images/the-context-protocol/context-loop.svg" alt="The Context Loop" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="400" loading="lazy" decoding="async">
+<a class="figure-link" href="/images/the-context-protocol/context-loop.svg" aria-label="View full screen: The Context Loop"><img class="on-paper" src="/images/the-context-protocol/context-loop.svg" alt="The Context Loop" style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="400" loading="lazy" decoding="async"></a>
 
 <p>Two loops, not one. <strong>Injection</strong> before action and <strong>extraction</strong> after action. Both must be automatic. If either requires the agent to explicitly decide to do it, it won&#39;t happen consistently -- for the same reason developers don&#39;t update documentation.</p>
 <p><strong>Injection</strong> works by intercepting intent. Before the agent edits <code>package.json</code>, the system asks: &quot;given what this agent is about to do, what context should it know?&quot; It encodes the intent as an embedding, retrieves semantically similar past experiences, checks standing subscriptions, evaluates confidence and staleness, and injects the relevant context. The agent now knows that the last marked upgrade broke heading IDs -- not because someone told it, but because the protocol surfaced a relevant experience.</p>
@@ -221,18 +221,6 @@
   </div>
   <script src="/js/copy-code.js" defer></script>
   <script src="/js/search.js" defer></script>
-  <script>
-    // Let readers open diagrams full size (wide figures get small on phones)
-    document.querySelectorAll('.post-content img').forEach(function (img) {
-      if (img.closest('a')) return;
-      var a = document.createElement('a');
-      a.href = img.getAttribute('src');
-      a.className = 'figure-link';
-      a.target = '_blank';
-      a.rel = 'noopener';
-      img.replaceWith(a);
-      a.appendChild(img);
-    });
-  </script>
+  <script src="/js/lightbox.js" defer></script>
 </body>
 </html>
