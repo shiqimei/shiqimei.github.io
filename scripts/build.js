@@ -10,7 +10,7 @@ import { COMMENT } from './html-comments.js';
 import { TOPICS, TOPIC_UI, topicName } from './topics.js';
 import { fitSentences } from './share-text.js';
 import { secureSite } from './security.js';
-import { addHeadingIds, countWords, needsToc, tocBlock } from './toc.js';
+import { addHeadingIds, addSectionLinks, countWords, needsToc, tocBlock } from './toc.js';
 import { readingMinutes, readingLabel, updatedLabel } from './reading-time.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -71,7 +71,6 @@ function fenceLanguages() {
 }
 const highlighter = await createHighlighter({ themes: [SHIKI_THEME], langs: fenceLanguages() });
 
-// Copy button: written in English here; Chinese pages get the Chinese wording from localizeCopyButtons (BLO-47).
 const COPY_BUTTON = `
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -81,26 +80,6 @@ const COPY_BUTTON = `
           <span class="copy-text">Copy</span>
         </button>
       `;
-// The button's words follow the page language, also where the code sits in an English block on a Chinese page
-// (the gists). js/copy-code.js has the matching "Copied" / "已复制" feedback; scripts/check-code-blocks.js checks both.
-const COPY_LABELS = {
-  en: { label: 'Copy code', text: 'Copy' },
-  zh: { label: '复制代码', text: '复制', lang: 'zh-CN' },
-};
-function localizeCopyButtons(html, lang) {
-  if (lang !== 'zh') return html;
-  const zh = COPY_LABELS.zh;
-  return html
-    .replaceAll(`<button type="button" class="copy-btn" aria-label="${COPY_LABELS.en.label}">`,
-      `<button type="button" class="copy-btn" aria-label="${zh.label}" lang="${zh.lang}">`)
-    .replaceAll(`<span class="copy-text">${COPY_LABELS.en.text}</span>`, `<span class="copy-text">${zh.text}</span>`);
-}
-
-// English titles: a command-line flag such as "--rsyncable" stays on one line, instead of breaking after its
-// dashes ("gzip --" / "rsyncable") on a narrow phone (BLO-47). Takes escaped HTML text; English pages only.
-function keepFlagsWhole(text) {
-  return text.replace(/(^|\s)(--[A-Za-z][\w-]*[:,.;]?)/g, (m, sp, flag) => `${sp}<span class="keep-whole">${flag}</span>`);
-}
 
 const renderer = {
   code({ text, lang }) {
@@ -109,14 +88,14 @@ const renderer = {
       const html = highlighter.codeToHtml(text, { lang: language, theme: SHIKI_THEME, colorReplacements: SHIKI_COLOR_REPLACEMENTS });
       return `<div class="code-block">${html}${COPY_BUTTON}</div>`;
     }
-    // Unknown language: plain block, with the same copy button
+    // Unknown language: plain block, as before
     const escaped = text
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#039;');
-    return `<div class="code-block"><pre tabindex="0"><code class="language-${language}">${escaped}</code></pre>${COPY_BUTTON}</div>`;
+    return `<pre tabindex="0"><code class="language-${language}">${escaped}</code></pre>`;
   }
 };
 marked.use({ renderer });
@@ -197,6 +176,8 @@ function figureLinks(html, lang) {
   });
 }
 const LIGHTBOX_SCRIPT = '  <script src="/js/lightbox.js" defer></script>\n';
+// Section links beside headings (BLO-49, scripts/toc.js addSectionLinks): only pages that have one load it
+const SECTION_LINK_SCRIPT = '  <script src="/js/section-link.js" defer></script>\n';
 
 // Date formatting: "Mon D, YYYY"
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -609,7 +590,7 @@ const FEED_MARK = '<svg class="read-next-feed-mark" viewBox="0 0 20 20" aria-hid
 // The block after the article: previous / next, then related posts
 function readNextBlock({ prev, next, related }, lang) {
   const t = READ_NEXT_COPY[lang];
-  const title = p => (lang === 'en' ? keepFlagsWhole : String)(escapeAttribute(postTitle(p, lang)));
+  const title = p => escapeAttribute(postTitle(p, lang));
   const pager = (p, dir) => (p ? `        <a class="read-next-link ${dir}" href="${postPath(p.slug, lang)}" rel="${dir}">
           <span class="read-next-label">${dir === 'prev' ? `<span aria-hidden="true">&larr; </span>${t.prev}` : `${t.next}<span aria-hidden="true"> &rarr;</span>`}</span>
           <span class="read-next-title">${title(p)}</span>
@@ -683,12 +664,12 @@ function generatePosts(posts) {
         image: postOgImage(post, lang),
       }) + postJsonLd(post, url, lang);
       const { html: withIds, headings } = lang === 'en' ? enContent : addHeadingIds(post.htmlByLang[lang], reservedIds);
-      let content = resolveSharedAlts(withIds, lang);
+      let content = resolveSharedAlts(addSectionLinks(withIds, lang), lang);
       if (lang === 'zh') content = localizePostLinks(content, zhSlugs);
       (post.feedHtml ||= {})[lang] = content; // the feeds' full text starts from here (feedContent)
       const toc = hasToc && headings.length ? tocBlock(headings, lang) : '';
       const figures = figureLinks(optimizeImages(content), lang);
-      let html = localizeHeader(template, lang)
+      const html = localizeHeader(template, lang)
         .replace('{{HTML_LANG}}', LANG_INFO[lang].htmlLang)
         .replace('{{DATA_LANG}}', lang)
         .replace('{{LANG_REDIRECT}}', () => (bilingual ? langRedirectScript(post, lang) : ''))
@@ -699,9 +680,8 @@ function generatePosts(posts) {
         // before CONTENT, so a post that mentions the placeholder is left alone
         .replace('{{READ_NEXT}}', () => readNextBlock(reading[lang].get(post.slug), lang))
         .replace('{{LIGHTBOX}}', () => (figures.includes('class="figure-link"') ? LIGHTBOX_SCRIPT : ''))
-        .replace(/\{\{CONTENT\}\}/g, () => toc + figures)
-        .replace(/(<h1 class="post-title">)([^<]*)(<\/h1>)/, (m, a, t, b) => a + (lang === 'en' ? keepFlagsWhole(t) : t) + b);
-      html = localizeCopyButtons(html, lang);
+        .replace('{{SECTION_LINK}}', () => (figures.includes('class="section-link"') ? SECTION_LINK_SCRIPT : ''))
+        .replace(/\{\{CONTENT\}\}/g, () => toc + figures);
 
       const postsDir = path.join(ROOT, LANG_INFO[lang].prefix.slice(1), 'posts');
       // /posts/slug.html (traditional) and /posts/slug/index.html (extensionless URL support)
@@ -731,7 +711,7 @@ function writeZhPage(enHtml, { file, title, description, main, image = SITE_OG_I
     .replace(/(<title>[^<]*<\/title>\n)/, (m) => m + head)
     .replace(/<main>[\s\S]*<\/main>/, () => main)
     .replace(/\s(href|src)="(?!\/|#|[a-z]+:)([^"]+)"/g, (m, attr, v) => ` ${attr}="/${v}"`);
-  html = localizeCopyButtons(localizeHeader(html, 'zh'), 'zh');
+  html = localizeHeader(html, 'zh');
   const out = path.join(ROOT, 'zh', file);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, html);
@@ -811,7 +791,7 @@ function generateIndex(posts) {
         </div>
         <div class="post-card-body">
           <time class="post-card-date">${formatDateIn(post.date, lang)}</time>
-          <h2 class="post-card-title"${lang === 'zh' && !(zh && post.titleZh) ? ' lang="en"' : ''}>${zh ? escapeAttribute(postTitle(post, 'zh')) : lang === 'en' ? keepFlagsWhole(post.title) : post.title}</h2>
+          <h2 class="post-card-title"${lang === 'zh' && !(zh && post.titleZh) ? ' lang="en"' : ''}>${zh ? escapeAttribute(postTitle(post, 'zh')) : post.title}</h2>
           <p class="post-card-excerpt"${lang === 'zh' && !zh ? ' lang="en"' : ''}>${zh ? escapeAttribute(chineseExcerpt(post) || post.excerpt) : post.excerpt}</p>
         </div>
       </a>`;
@@ -1098,6 +1078,8 @@ function feedContent(html, pageUrl) {
     // Shiki and plain code blocks: text only (Shiki's markup is one <span> per line and token)
     .replace(/<pre\b[^>]*>\s*<code\b[^>]*>([\s\S]*?)<\/code>\s*<\/pre>/g, (m, code) => `<pre><code>${code.replace(/<[^>]+>/g, '')}</code></pre>`)
     .replace(/<button\b[\s\S]*?<\/button>/g, '')
+    // section links beside headings (BLO-49): page-only, an icon with no text
+    .replace(/<a class="section-link"[\s\S]*?<\/a>/g, '')
     .replace(/<script\b[\s\S]*?<\/script>/g, '')
     .replace(/<\/?div\b[^>]*>/g, '')
     .replace(/<(\w+)((?:\s[^>]*)?)>/g, (tag, name, attrs) => {

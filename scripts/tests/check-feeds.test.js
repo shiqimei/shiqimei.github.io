@@ -89,6 +89,14 @@ test('page-only markup fails: buttons, scripts, contents list, classes, styles, 
     /<script> does not belong/, /<button> does not belong/, /empty <a>/);
 });
 
+test('a section link left in a feed item fails (BLO-49)', () => {
+  const root = site();
+  // what the page has after a heading; feedContent drops it, so a feed that still has it is a build bug
+  edit(root, 'feed.xml', inItem(`https://shiqimei.github.io/posts/${SLUG}`, s => s.replace(/(<h2>[^<]*<\/h2>)/,
+    '$1<a class="section-link" href="#x" aria-label="Link to section: x"><svg class="section-link-mark" aria-hidden="true"><path d="M0 0"/></svg></a>')));
+  fails(root, /<a class> is page-only markup|<a aria-label> is page-only markup/, /<svg> does not belong/);
+});
+
 test('an item whose text is not the article of its own language fails', () => {
   const root = site();
   const en = fs.readFileSync(path.join(REPO, 'feed.xml'), 'utf-8').match(/<link>https:\/\/shiqimei.github.io\/posts\/demand-is-not-the-bottleneck<\/link>[\s\S]*?<content:encoded>([\s\S]*?)<\/content:encoded>/)[1];

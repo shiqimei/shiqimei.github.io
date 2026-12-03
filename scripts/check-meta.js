@@ -69,8 +69,7 @@ function check(file, expectedUrl, { article, lang = 'en', pair, title, image }) 
     const unescape = s => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
     const shown = {
       '<title>': (html.match(/<title>([^<]*?) - Shiqi Mei<\/title>/) || [])[1],
-      // English titles may wrap a --flag in <span class="keep-whole"> (BLO-47): compare the text
-      '<h1>': ((html.match(/<h1 class="post-title">([\s\S]*?)<\/h1>/) || [])[1] || undefined)?.replace(/<[^>]+>/g, ''),
+      '<h1>': (html.match(/<h1 class="post-title">([^<]*)<\/h1>/) || [])[1],
       'og:title': get('og:title')[0],
       'twitter:title': get('twitter:title')[0],
     };

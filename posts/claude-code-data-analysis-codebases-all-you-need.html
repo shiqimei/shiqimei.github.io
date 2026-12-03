@@ -120,7 +120,7 @@
 <div class="lang-en" lang="en">
 <p>Working with large datasets (100K-1M records) for consulting and analysis presents unique challenges. Traditional approaches often fall short when you need to extract the top 100 themes, generate insights, and produce enterprise-quality reports.</p>
 <p>This post documents our approach using Claude Code for a real enterprise project: generating biweekly media monitoring reports from 25,000+ news articles across global markets.</p>
-<h2 id="the-problem-large-scale-data-analysis">The Problem: Large-Scale Data Analysis</h2>
+<div class="section-heading section-h2"><h2 id="the-problem-large-scale-data-analysis">The Problem: Large-Scale Data Analysis</h2><a class="section-link" href="#the-problem-large-scale-data-analysis" aria-label="Link to section: The Problem: Large-Scale Data Analysis" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>The core challenge: given a massive dataset, how do you:</p>
 <ol>
 <li>Identify the top themes and topics</li>
@@ -130,7 +130,7 @@
 <li>Produce formatted reports (Excel, PDF)</li>
 </ol>
 <p>Three approaches exist. Two don&#39;t work well. One does.</p>
-<h2 id="approach-1-embeddings-clustering">Approach 1: Embeddings + Clustering</h2>
+<div class="section-heading section-h2"><h2 id="approach-1-embeddings-clustering">Approach 1: Embeddings + Clustering</h2><a class="section-link" href="#approach-1-embeddings-clustering" aria-label="Link to section: Approach 1: Embeddings + Clustering" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>The traditional machine learning approach:</p>
 <ol>
 <li>Generate semantic embeddings (e.g., Qwen3-Embedding-0.6B)</li>
@@ -164,7 +164,7 @@
 <li>Even optimized, 30%+ unclustered records persist</li>
 </ul>
 <p>When data is sparse, clustering doesn&#39;t work.</p>
-<h2 id="approach-2-large-context-llms">Approach 2: Large Context LLMs</h2>
+<div class="section-heading section-h2"><h2 id="approach-2-large-context-llms">Approach 2: Large Context LLMs</h2><a class="section-link" href="#approach-2-large-context-llms" aria-label="Link to section: Approach 2: Large Context LLMs" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Modern LLMs have massive context windows:</p>
 <ul>
 <li>Claude Opus 4.5: 200K tokens</li>
@@ -186,7 +186,7 @@
 <li>Fabricated details appear</li>
 </ul>
 <p>Large context is necessary but insufficient. You need verification mechanisms.</p>
-<h2 id="approach-3-treat-it-as-codebase-file-editing">Approach 3: Treat It as Codebase File Editing</h2>
+<div class="section-heading section-h2"><h2 id="approach-3-treat-it-as-codebase-file-editing">Approach 3: Treat It as Codebase File Editing</h2><a class="section-link" href="#approach-3-treat-it-as-codebase-file-editing" aria-label="Link to section: Approach 3: Treat It as Codebase File Editing" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>This is the key insight: <strong>coding agents like Claude Code are optimized for file operations.</strong></p>
 <p>Claude Code has:</p>
 <ul>
@@ -213,7 +213,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><div class="lang-en" lang="en">
-<h3 id="the-conversion">The Conversion</h3>
+<div class="section-heading section-h3"><h3 id="the-conversion">The Conversion</h3><a class="section-link" href="#the-conversion" aria-label="Link to section: The Conversion" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <ol>
 <li><strong>Dump data to CSV</strong>: Export from Excel/JSON to row-based CSV</li>
 <li><strong>Preprocess</strong>: Remove whitespace, normalize to compact format</li>
@@ -221,7 +221,7 @@
 <li><strong>Treat as code</strong>: Now working with CSV files is like working with source code</li>
 </ol>
 <p>A 200K record dataset becomes ~1000 CSV files. This is normal codebase size. Claude Code handles this naturally.</p>
-<h3 id="example-labeling-at-scale">Example: Labeling at Scale</h3>
+<div class="section-heading section-h3"><h3 id="example-labeling-at-scale">Example: Labeling at Scale</h3><a class="section-link" href="#example-labeling-at-scale" aria-label="Link to section: Example: Labeling at Scale" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#B31D28">- Column A|Column B|...</span></span>
 <span class="line"><span style="color:#22863A">+ Tag1,Tag2,Tag3|Column A|Column B|...</span></span></code></pre>
@@ -234,7 +234,7 @@
         </button>
       </div><div class="lang-en" lang="en">
 <p>Claude Code edits each CSV file, adding classification tags to each row. The operation is familiar - it&#39;s just file editing.</p>
-<h2 id="parallel-task-agents">Parallel Task Agents</h2>
+<div class="section-heading section-h2"><h2 id="parallel-task-agents">Parallel Task Agents</h2><a class="section-link" href="#parallel-task-agents" aria-label="Link to section: Parallel Task Agents" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Claude Code can run up to 10 Task agents simultaneously. For labeling tasks, assign one agent per CSV chunk:</p>
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Running 10 Task agents... (ctrl+o to expand)</span></span>
@@ -267,7 +267,7 @@
         </button>
       </div><div class="lang-en" lang="en">
 <p>This is 10x parallelism for data processing tasks. The Task tool is one of Claude Code&#39;s most powerful features for consulting work.</p>
-<h2 id="the-ir-workflow-pattern">The IR Workflow Pattern</h2>
+<div class="section-heading section-h2"><h2 id="the-ir-workflow-pattern">The IR Workflow Pattern</h2><a class="section-link" href="#the-ir-workflow-pattern" aria-label="Link to section: The IR Workflow Pattern" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>IR = Intermediate Representation. This is the key architectural pattern for reliable report generation.</p>
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Raw CSV Data</span></span>
@@ -287,14 +287,14 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><div class="lang-en" lang="en">
-<h3 id="why-ir-matters">Why IR Matters</h3>
+<div class="section-heading section-h3"><h3 id="why-ir-matters">Why IR Matters</h3><a class="section-link" href="#why-ir-matters" aria-label="Link to section: Why IR Matters" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>IR provides a checkpoint between data processing and report generation:</p>
 <ol>
 <li><strong>Auditable</strong>: IR files can be inspected before final output</li>
 <li><strong>Iterative</strong>: Regenerate reports without reprocessing data</li>
 <li><strong>Verifiable</strong>: Facts in reports can be traced back to IR</li>
 </ol>
-<h3 id="two-phase-ir-generation">Two-Phase IR Generation</h3>
+<div class="section-heading section-h3"><h3 id="two-phase-ir-generation">Two-Phase IR Generation</h3><a class="section-link" href="#two-phase-ir-generation" aria-label="Link to section: Two-Phase IR Generation" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p><strong>Phase 1: Raw IR</strong></p>
 <ul>
 <li>Query database with tag and source filters</li>
@@ -308,7 +308,7 @@
 <li>Validate and enrich metadata</li>
 </ul>
 <p>This separation prevents errors from propagating into final reports.</p>
-<h2 id="report-validation-preventing-hallucinations">Report Validation: Preventing Hallucinations</h2>
+<div class="section-heading section-h2"><h2 id="report-validation-preventing-hallucinations">Report Validation: Preventing Hallucinations</h2><a class="section-link" href="#report-validation-preventing-hallucinations" aria-label="Link to section: Report Validation: Preventing Hallucinations" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>The critical innovation: <strong>validate every fact in the report has a source reference.</strong></p>
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Report Markdown</span></span>
@@ -326,28 +326,28 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><div class="lang-en" lang="en">
-<h3 id="the-report-validator-skill">The report-validator Skill</h3>
+<div class="section-heading section-h3"><h3 id="the-report-validator-skill">The report-validator Skill</h3><a class="section-link" href="#the-report-validator-skill" aria-label="Link to section: The report-validator Skill" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>A 3-step workflow:</p>
 <ol>
 <li><strong>Extract Facts</strong>: Script parses markdown, extracts dates/numbers into <code>.validation.json</code></li>
 <li><strong>Fill Sources</strong>: Task agents search IR and dataset files in parallel</li>
 <li><strong>Check Results</strong>: Script verifies no facts marked <code>&quot;NOT_FOUND&quot;</code></li>
 </ol>
-<h3 id="smart-matching">Smart Matching</h3>
+<div class="section-heading section-h3"><h3 id="smart-matching">Smart Matching</h3><a class="section-link" href="#smart-matching" aria-label="Link to section: Smart Matching" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>The validator handles format variations:</p>
 <ul>
 <li><strong>Dates</strong>: &quot;2026-01-07&quot;, &quot;2026/01/07&quot;, &quot;January 7&quot;, &quot;1月7日&quot;</li>
 <li><strong>Numbers</strong>: &quot;1.8B&quot; = &quot;18亿&quot; = &quot;1.8 billion&quot;</li>
 </ul>
 <p>Core numeric values must exist in source, even in different formats.</p>
-<h3 id="zero-tolerance">Zero Tolerance</h3>
+<div class="section-heading section-h3"><h3 id="zero-tolerance">Zero Tolerance</h3><a class="section-link" href="#zero-tolerance" aria-label="Link to section: Zero Tolerance" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>If ANY fact lacks a source reference, the report fails validation. This forces:</p>
 <ul>
 <li>Accurate transcription from sources</li>
 <li>No invented details</li>
 <li>Traceable claims</li>
 </ul>
-<h2 id="agent-skills-encapsulating-expertise">Agent Skills: Encapsulating Expertise</h2>
+<div class="section-heading section-h2"><h2 id="agent-skills-encapsulating-expertise">Agent Skills: Encapsulating Expertise</h2><a class="section-link" href="#agent-skills-encapsulating-expertise" aria-label="Link to section: Agent Skills: Encapsulating Expertise" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Claude Code skills are reusable instruction sets that encapsulate domain expertise.</p>
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>.claude/skills/</span></span>
@@ -364,7 +364,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><div class="lang-en" lang="en">
-<h3 id="key-skills-for-data-analysis">Key Skills for Data Analysis</h3>
+<div class="section-heading section-h3"><h3 id="key-skills-for-data-analysis">Key Skills for Data Analysis</h3><a class="section-link" href="#key-skills-for-data-analysis" aria-label="Link to section: Key Skills for Data Analysis" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p><strong>generate-report</strong>: Orchestrates the full pipeline</p>
 <ul>
 <li>Phase 0: Database deduplication</li>
@@ -385,12 +385,12 @@
 <li>Error checking (zero #REF!, #DIV/0!, etc.)</li>
 <li>Professional styling (column widths, alignment, wrapping)</li>
 </ul>
-<h2 id="the-complete-architecture">The Complete Architecture</h2>
+<div class="section-heading section-h2"><h2 id="the-complete-architecture">The Complete Architecture</h2><a class="section-link" href="#the-complete-architecture" aria-label="Link to section: The Complete Architecture" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 
 </div><a class="figure-link" href="/images/claude-code-data-analysis-architecture.svg" aria-label="View full screen: Complete architecture: 25K+ raw JSON articles are preprocessed into CSV chunks, tagged by ten parallel task agents and stored in PostgreSQL; a two-phase IR is generated from them, turned into Excel reports by the generate-report skill, and every fact is checked against its source by the report-validator skill."><img class="on-paper" src="/images/claude-code-data-analysis-architecture.svg" alt="Complete architecture: 25K+ raw JSON articles are preprocessed into CSV chunks, tagged by ten parallel task agents and stored in PostgreSQL; a two-phase IR is generated from them, turned into Excel reports by the generate-report skill, and every fact is checked against its source by the report-validator skill." style="width:100%;max-width:700px;margin:1.5rem auto;display:block;" width="800" height="700" loading="lazy" decoding="async"></a>
 
 <div class="lang-en" lang="en">
-<h2 id="key-takeaways">Key Takeaways</h2>
+<div class="section-heading section-h2"><h2 id="key-takeaways">Key Takeaways</h2><a class="section-link" href="#key-takeaways" aria-label="Link to section: Key Takeaways" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <ol>
 <li><p><strong>Reframe the problem</strong>: Data analysis becomes codebase file editing. Claude Code is optimized for this.</p>
 </li>
@@ -439,5 +439,6 @@
   <script src="/js/copy-code.js" defer></script>
   <script src="/js/search.js" defer></script>
   <script src="/js/lightbox.js" defer></script>
+  <script src="/js/section-link.js" defer></script>
 </body>
 </html>

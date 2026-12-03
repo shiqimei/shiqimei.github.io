@@ -79,7 +79,7 @@
       <div class="post-content">
         <div class="lang-zh" lang="zh-CN">
 <p>我一直在使用 <a href="https://karabiner-elements.pqrs.org/">Karabiner Elements</a> 作为 Mac 的按键映射工具。我个人偏好是交换左 Command 和左 Control，这在大多数应用中效果很好。然而，有些应用我不希望进行这种交换。这就是 Karabiner Elements 高级规则发挥作用的地方。</p>
-<h2 id="问题">问题</h2>
+<div class="section-heading section-h2"><h2 id="问题">问题</h2><a class="section-link" href="#问题" aria-label="本节链接：问题" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>简单的按键映射在所有应用中全局生效。但如果你需要：</p>
 <ul>
 <li>针对特定应用使用不同的映射</li>
@@ -87,7 +87,7 @@
 <li>复杂的条件按键行为</li>
 </ul>
 <p>Karabiner Elements 通过复杂修改（Complex Modifications）解决了这个问题——这是定义带条件的高级映射规则的 JSON 配置文件。</p>
-<h2 id="创建复杂修改">创建复杂修改</h2>
+<div class="section-heading section-h2"><h2 id="创建复杂修改">创建复杂修改</h2><a class="section-link" href="#创建复杂修改" aria-label="本节链接：创建复杂修改" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>你可以使用在线编辑器 <a href="https://genesy.github.io/karabiner-complex-rules-generator/">Karabiner Complex Modification Generator</a> 来创建复杂配置。这是一个交换左 Command 和左 Control 但排除特定应用的示例：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">{</span></span>
 <span class="line"><span style="color:#005CC5">  "title"</span><span style="color:#24292E">: </span><span style="color:#032F62">"basic key-remapping"</span><span style="color:#24292E">,</span></span>
@@ -141,14 +141,14 @@
 <span class="line"><span style="color:#24292E">    }</span></span>
 <span class="line"><span style="color:#24292E">  ]</span></span>
 <span class="line"><span style="color:#24292E">}</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
+        <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">复制</span>
+          <span class="copy-text">Copy</span>
         </button>
-      </div><h2 id="理解配置">理解配置</h2>
+      </div><div class="section-heading section-h2"><h2 id="理解配置">理解配置</h2><a class="section-link" href="#理解配置" aria-label="本节链接：理解配置" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>此配置的关键元素：</p>
 <ul>
 <li><code>from.key_code</code>：要重映射的按键（<code>left_gui</code> 是 Command，<code>left_control</code> 是 Control）</li>
@@ -157,16 +157,16 @@
 <li><code>bundle_identifiers</code>：匹配应用 Bundle ID 的正则表达式</li>
 <li><code>to.key_code</code>：映射到的按键</li>
 </ul>
-<h2 id="查找应用的-bundle-identifier">查找应用的 Bundle Identifier</h2>
+<div class="section-heading section-h2"><h2 id="查找应用的-bundle-identifier">查找应用的 Bundle Identifier</h2><a class="section-link" href="#查找应用的-bundle-identifier" aria-label="本节链接：查找应用的 Bundle Identifier" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>要获取任何应用的 bundle identifier，使用此脚本：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">osascript</span><span style="color:#005CC5"> -e</span><span style="color:#032F62"> 'id of app "After Effects"'</span></span>
 <span class="line"><span style="color:#6A737D"># 输出: com.adobe.AfterEffects</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
+        <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">复制</span>
+          <span class="copy-text">Copy</span>
         </button>
       </div><p>一些常见的 bundle identifier：</p>
 <table>
@@ -193,7 +193,7 @@
 <td><code>com.microsoft.VSCode</code></td>
 </tr>
 </tbody></table>
-<h2 id="安装配置">安装配置</h2>
+<div class="section-heading section-h2"><h2 id="安装配置">安装配置</h2><a class="section-link" href="#安装配置" aria-label="本节链接：安装配置" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <ol>
 <li>将你的 JSON 文件保存为 <code>.json</code> 扩展名</li>
 <li>放置到 <code>~/.config/karabiner/assets/complex_modifications/</code></li>
@@ -202,7 +202,7 @@
 <li>点击“Add rule”并启用你的新规则</li>
 </ol>
 <p>或者，你可以直接从在线编辑器导入配置，或将 JSON 粘贴到 Karabiner Elements 偏好设置中。</p>
-<h2 id="其他有用的条件类型">其他有用的条件类型</h2>
+<div class="section-heading section-h2"><h2 id="其他有用的条件类型">其他有用的条件类型</h2><a class="section-link" href="#其他有用的条件类型" aria-label="本节链接：其他有用的条件类型" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <ul>
 <li><code>frontmost_application_if</code>：仅对特定应用生效</li>
 <li><code>device_if</code>：仅对特定键盘生效</li>
@@ -240,5 +240,6 @@
   </div>
   <script src="/js/copy-code.js" defer></script>
   <script src="/js/search.js" defer></script>
+  <script src="/js/section-link.js" defer></script>
 </body>
 </html>

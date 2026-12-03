@@ -120,7 +120,7 @@
 <div class="lang-zh" lang="zh-CN">
 <p>处理大规模数据集（10万-100万条记录）进行咨询和分析面临独特挑战。当你需要提取前100个主题、生成洞察并产出企业级报告时，传统方法往往力不从心。</p>
 <p>本文记录了我们使用 Claude Code 完成一个真实企业项目的方法：从全球市场的2.5万多篇新闻文章中生成双周舆情监测报告。</p>
-<h2 id="问题-大规模数据分析">问题：大规模数据分析</h2>
+<div class="section-heading section-h2"><h2 id="问题-大规模数据分析">问题：大规模数据分析</h2><a class="section-link" href="#问题-大规模数据分析" aria-label="本节链接：问题：大规模数据分析" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>核心挑战：给定一个海量数据集，如何：</p>
 <ol>
 <li>识别顶级主题和话题</li>
@@ -130,7 +130,7 @@
 <li>产出格式化报告（Excel、PDF）</li>
 </ol>
 <p>存在三种方法。两种效果不佳。一种有效。</p>
-<h2 id="方法一-嵌入向量-聚类">方法一：嵌入向量 + 聚类</h2>
+<div class="section-heading section-h2"><h2 id="方法一-嵌入向量-聚类">方法一：嵌入向量 + 聚类</h2><a class="section-link" href="#方法一-嵌入向量-聚类" aria-label="本节链接：方法一：嵌入向量 + 聚类" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>传统的机器学习方法：</p>
 <ol>
 <li>生成语义嵌入向量（如 Qwen3-Embedding-0.6B）</li>
@@ -148,12 +148,12 @@
 <span class="line"><span>L2/L3 Sub-clusters</span></span>
 <span class="line"><span>    ↓ [Qwen3-30B summaries]</span></span>
 <span class="line"><span>Cluster Summaries</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
+        <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">复制</span>
+          <span class="copy-text">Copy</span>
         </button>
       </div><div class="lang-zh" lang="zh-CN">
 <p><strong>失败原因：</strong> 新闻数据是稀疏的，而非稠密的。HDBSCAN 在数据自然形成簇时效果好。但新闻文章涵盖多样主题，语义关联较弱。</p>
@@ -164,7 +164,7 @@
 <li>即使优化后，仍有30%以上的记录无法归类</li>
 </ul>
 <p>当数据稀疏时，聚类不起作用。</p>
-<h2 id="方法二-大上下文-llm">方法二：大上下文 LLM</h2>
+<div class="section-heading section-h2"><h2 id="方法二-大上下文-llm">方法二：大上下文 LLM</h2><a class="section-link" href="#方法二-大上下文-llm" aria-label="本节链接：方法二：大上下文 LLM" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>现代 LLM 拥有巨大的上下文窗口：</p>
 <ul>
 <li>Claude Opus 4.5：20万 token</li>
@@ -186,7 +186,7 @@
 <li>虚构细节出现</li>
 </ul>
 <p>大上下文是必要的，但不充分。你需要验证机制。</p>
-<h2 id="方法三-当作代码库文件编辑问题处理">方法三：当作代码库文件编辑问题处理</h2>
+<div class="section-heading section-h2"><h2 id="方法三-当作代码库文件编辑问题处理">方法三：当作代码库文件编辑问题处理</h2><a class="section-link" href="#方法三-当作代码库文件编辑问题处理" aria-label="本节链接：方法三：当作代码库文件编辑问题处理" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>这是关键洞察：<strong>像 Claude Code 这样的编程智能体针对文件操作做了优化。</strong></p>
 <p>Claude Code 拥有：</p>
 <ul>
@@ -205,15 +205,15 @@
 <span class="line"><span>200 lines per file × N files</span></span>
 <span class="line"><span>    ↓ [Claude Code operates on files]</span></span>
 <span class="line"><span>Tagged/Labeled/Merged CSV Files</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
+        <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">复制</span>
+          <span class="copy-text">Copy</span>
         </button>
       </div><div class="lang-zh" lang="zh-CN">
-<h3 id="转换方法">转换方法</h3>
+<div class="section-heading section-h3"><h3 id="转换方法">转换方法</h3><a class="section-link" href="#转换方法" aria-label="本节链接：转换方法" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <ol>
 <li><strong>导出为 CSV</strong>：从 Excel/JSON 导出为行式 CSV</li>
 <li><strong>预处理</strong>：移除空白，规范化为紧凑格式</li>
@@ -221,20 +221,20 @@
 <li><strong>当作代码</strong>：现在操作 CSV 文件就像操作源代码</li>
 </ol>
 <p>一个20万条记录的数据集变成约1000个 CSV 文件。这是正常的代码库规模。Claude Code 自然地处理这些。</p>
-<h3 id="示例-大规模标注">示例：大规模标注</h3>
+<div class="section-heading section-h3"><h3 id="示例-大规模标注">示例：大规模标注</h3><a class="section-link" href="#示例-大规模标注" aria-label="本节链接：示例：大规模标注" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#B31D28">- Column A|Column B|...</span></span>
 <span class="line"><span style="color:#22863A">+ Tag1,Tag2,Tag3|Column A|Column B|...</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
+        <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">复制</span>
+          <span class="copy-text">Copy</span>
         </button>
       </div><div class="lang-zh" lang="zh-CN">
 <p>Claude Code 编辑每个 CSV 文件，为每行添加分类标签。这个操作很熟悉——只是文件编辑而已。</p>
-<h2 id="并行-task-智能体">并行 Task 智能体</h2>
+<div class="section-heading section-h2"><h2 id="并行-task-智能体">并行 Task 智能体</h2><a class="section-link" href="#并行-task-智能体" aria-label="本节链接：并行 Task 智能体" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Claude Code 可以同时运行最多10个 Task 智能体。对于标注任务，为每个 CSV 块分配一个智能体：</p>
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Running 10 Task agents... (ctrl+o to expand)</span></span>
@@ -258,16 +258,16 @@
 <span class="line"><span>   │  ⎿  Processing summary_09.csv...</span></span>
 <span class="line"><span>   └─ Tag batch 10 summaries · 6 tool uses</span></span>
 <span class="line"><span>      ⎿  Processing summary_10.csv...</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
+        <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">复制</span>
+          <span class="copy-text">Copy</span>
         </button>
       </div><div class="lang-zh" lang="zh-CN">
 <p>这是数据处理任务的10倍并行度。Task 工具是 Claude Code 在咨询工作中最强大的功能之一。</p>
-<h2 id="ir-工作流模式">IR 工作流模式</h2>
+<div class="section-heading section-h2"><h2 id="ir-工作流模式">IR 工作流模式</h2><a class="section-link" href="#ir-工作流模式" aria-label="本节链接：IR 工作流模式" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>IR = 中间表示。这是可靠报告生成的关键架构模式。</p>
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Raw CSV Data</span></span>
@@ -279,22 +279,22 @@
 <span class="line"><span>Normalized IR (deduplicated, translated)</span></span>
 <span class="line"><span>    ↓ [Report generation scripts]</span></span>
 <span class="line"><span>Final Reports (Markdown → XLSX/PPT/PDF)</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
+        <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">复制</span>
+          <span class="copy-text">Copy</span>
         </button>
       </div><div class="lang-zh" lang="zh-CN">
-<h3 id="为什么-ir-重要">为什么 IR 重要</h3>
+<div class="section-heading section-h3"><h3 id="为什么-ir-重要">为什么 IR 重要</h3><a class="section-link" href="#为什么-ir-重要" aria-label="本节链接：为什么 IR 重要" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>IR 在数据处理和报告生成之间提供了一个检查点：</p>
 <ol>
 <li><strong>可审计</strong>：IR 文件可以在最终输出前检查</li>
 <li><strong>可迭代</strong>：无需重新处理数据即可重新生成报告</li>
 <li><strong>可验证</strong>：报告中的事实可以追溯到 IR</li>
 </ol>
-<h3 id="两阶段-ir-生成">两阶段 IR 生成</h3>
+<div class="section-heading section-h3"><h3 id="两阶段-ir-生成">两阶段 IR 生成</h3><a class="section-link" href="#两阶段-ir-生成" aria-label="本节链接：两阶段 IR 生成" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p><strong>第一阶段：原始 IR</strong></p>
 <ul>
 <li>使用标签和来源过滤器查询数据库</li>
@@ -308,7 +308,7 @@
 <li>验证和丰富元数据</li>
 </ul>
 <p>这种分离防止错误传播到最终报告。</p>
-<h2 id="报告验证-防止幻觉">报告验证：防止幻觉</h2>
+<div class="section-heading section-h2"><h2 id="报告验证-防止幻觉">报告验证：防止幻觉</h2><a class="section-link" href="#报告验证-防止幻觉" aria-label="本节链接：报告验证：防止幻觉" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>关键创新：<strong>验证报告中的每个事实都有来源引用。</strong></p>
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Report Markdown</span></span>
@@ -318,36 +318,36 @@
 <span class="line"><span>Source references added</span></span>
 <span class="line"><span>    ↓ [Verification script]</span></span>
 <span class="line"><span>Check for NOT_FOUND entries</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
+        <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">复制</span>
+          <span class="copy-text">Copy</span>
         </button>
       </div><div class="lang-zh" lang="zh-CN">
-<h3 id="report-validator-skill">report-validator Skill</h3>
+<div class="section-heading section-h3"><h3 id="report-validator-skill">report-validator Skill</h3><a class="section-link" href="#report-validator-skill" aria-label="本节链接：report-validator Skill" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>3步工作流：</p>
 <ol>
 <li><strong>提取事实</strong>：脚本解析 markdown，将日期/数字提取到 <code>.validation.json</code></li>
 <li><strong>填充来源</strong>：Task 智能体并行搜索 IR 和数据集文件</li>
 <li><strong>检查结果</strong>：脚本验证没有标记为 <code>&quot;NOT_FOUND&quot;</code> 的事实</li>
 </ol>
-<h3 id="智能匹配">智能匹配</h3>
+<div class="section-heading section-h3"><h3 id="智能匹配">智能匹配</h3><a class="section-link" href="#智能匹配" aria-label="本节链接：智能匹配" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>验证器处理格式变体：</p>
 <ul>
 <li><strong>日期</strong>：&quot;2026-01-07&quot;、&quot;2026/01/07&quot;、&quot;January 7&quot;、&quot;1月7日&quot;</li>
 <li><strong>数字</strong>：&quot;1.8B&quot; = &quot;18亿&quot; = &quot;1.8 billion&quot;</li>
 </ul>
 <p>核心数值必须存在于来源中，即使格式不同。</p>
-<h3 id="零容忍">零容忍</h3>
+<div class="section-heading section-h3"><h3 id="零容忍">零容忍</h3><a class="section-link" href="#零容忍" aria-label="本节链接：零容忍" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>如果任何事实缺少来源引用，报告验证失败。这强制：</p>
 <ul>
 <li>从来源准确转录</li>
 <li>不添加虚构细节</li>
 <li>声明可追溯</li>
 </ul>
-<h2 id="agent-skills-封装专业知识">Agent Skills：封装专业知识</h2>
+<div class="section-heading section-h2"><h2 id="agent-skills-封装专业知识">Agent Skills：封装专业知识</h2><a class="section-link" href="#agent-skills-封装专业知识" aria-label="本节链接：Agent Skills：封装专业知识" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Claude Code Skills 是封装领域专业知识的可复用指令集。</p>
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>.claude/skills/</span></span>
@@ -356,15 +356,15 @@
 <span class="line"><span>├── report-validator/    # Fact verification</span></span>
 <span class="line"><span>├── xlsx/                # Excel generation with formulas</span></span>
 <span class="line"><span>└── analyze-cluster/     # Cluster metadata extraction</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
+        <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">复制</span>
+          <span class="copy-text">Copy</span>
         </button>
       </div><div class="lang-zh" lang="zh-CN">
-<h3 id="数据分析的关键-skills">数据分析的关键 Skills</h3>
+<div class="section-heading section-h3"><h3 id="数据分析的关键-skills">数据分析的关键 Skills</h3><a class="section-link" href="#数据分析的关键-skills" aria-label="本节链接：数据分析的关键 Skills" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p><strong>generate-report</strong>：编排完整流程</p>
 <ul>
 <li>第0阶段：数据库去重</li>
@@ -385,12 +385,12 @@
 <li>错误检查（零 #REF!、#DIV/0! 等）</li>
 <li>专业样式（列宽、对齐、自动换行）</li>
 </ul>
-<h2 id="完整架构">完整架构</h2>
+<div class="section-heading section-h2"><h2 id="完整架构">完整架构</h2><a class="section-link" href="#完整架构" aria-label="本节链接：完整架构" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 
 </div><a class="figure-link" href="/images/claude-code-data-analysis-architecture.svg" aria-label="全屏查看：完整架构：2.5 万多篇原始 JSON 文章经预处理切成 CSV 块，由十个并行 task agent 打标签后存进 PostgreSQL；再分两阶段生成 IR，用 generate-report skill 生成 Excel 报告，最后由 report-validator skill 逐条对照来源核实。"><img class="on-paper" src="/images/claude-code-data-analysis-architecture.svg" alt="完整架构：2.5 万多篇原始 JSON 文章经预处理切成 CSV 块，由十个并行 task agent 打标签后存进 PostgreSQL；再分两阶段生成 IR，用 generate-report skill 生成 Excel 报告，最后由 report-validator skill 逐条对照来源核实。" style="width:100%;max-width:700px;margin:1.5rem auto;display:block;" width="800" height="700" loading="lazy" decoding="async"></a>
 
 <div class="lang-zh" lang="zh-CN">
-<h2 id="关键要点">关键要点</h2>
+<div class="section-heading section-h2"><h2 id="关键要点">关键要点</h2><a class="section-link" href="#关键要点" aria-label="本节链接：关键要点" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <ol>
 <li><p><strong>重新定义问题</strong>：数据分析 → 代码库文件编辑。Claude Code 针对此做了优化。</p>
 </li>
@@ -439,5 +439,6 @@
   <script src="/js/copy-code.js" defer></script>
   <script src="/js/search.js" defer></script>
   <script src="/js/lightbox.js" defer></script>
+  <script src="/js/section-link.js" defer></script>
 </body>
 </html>

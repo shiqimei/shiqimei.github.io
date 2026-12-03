@@ -79,10 +79,10 @@
       <div class="post-content">
         <div class="lang-en" lang="en">
 <p>I was recently dual-booting Windows 10 and Linux. When I decided to remove Linux, I simply formatted the Linux partition from Windows PE. Bad idea. After reboot, I was greeted with <code>grub rescue&gt;</code>. Time to learn how boot systems actually work.</p>
-<h2 id="the-problem">The Problem</h2>
+<div class="section-heading section-h2"><h2 id="the-problem">The Problem</h2><a class="section-link" href="#the-problem" aria-label="Link to section: The Problem" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>When you install Linux alongside Windows, GRUB (the Linux bootloader) takes over the MBR. GRUB stores part of itself in the MBR and its configuration files in the Linux partition at <code>/boot/grub/</code>. When you delete the Linux partition, you&#39;re deleting GRUB&#39;s configuration files, but GRUB is still in the MBR trying to load them.</p>
-<h2 id="understanding-the-boot-process">Understanding the Boot Process</h2>
-<h3 id="key-concepts">Key Concepts</h3>
+<div class="section-heading section-h2"><h2 id="understanding-the-boot-process">Understanding the Boot Process</h2><a class="section-link" href="#understanding-the-boot-process" aria-label="Link to section: Understanding the Boot Process" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="key-concepts">Key Concepts</h3><a class="section-link" href="#key-concepts" aria-label="Link to section: Key Concepts" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p><strong>MBR (Master Boot Record)</strong></p>
 <p>The first 512 bytes of a hard disk, containing:</p>
 <ul>
@@ -94,7 +94,7 @@
 <p>Located at the start of each bootable partition. Contains code to load the OS bootloader (like <code>bootmgr</code> for Windows).</p>
 <p><strong>BCD (Boot Configuration Data)</strong></p>
 <p>Windows boot configuration file, replacing the old <code>boot.ini</code>. Located at <code>\boot\bcd</code> on the system partition.</p>
-<h3 id="windows-boot-sequence">Windows Boot Sequence</h3>
+<div class="section-heading section-h3"><h3 id="windows-boot-sequence">Windows Boot Sequence</h3><a class="section-link" href="#windows-boot-sequence" aria-label="Link to section: Windows Boot Sequence" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>BIOS → MBR → PBR → bootmgr → BCD → winload.exe → Windows Kernel</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -103,7 +103,7 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><h3 id="linux-boot-sequence">Linux Boot Sequence</h3>
+      </div><div class="section-heading section-h3"><h3 id="linux-boot-sequence">Linux Boot Sequence</h3><a class="section-link" href="#linux-boot-sequence" aria-label="Link to section: Linux Boot Sequence" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>BIOS → MBR (GRUB Stage 1) → PBR → GRUB Stage 2 → grub.cfg → Linux Kernel</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -112,7 +112,7 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><h3 id="how-grub-boots-windows">How GRUB Boots Windows</h3>
+      </div><div class="section-heading section-h3"><h3 id="how-grub-boots-windows">How GRUB Boots Windows</h3><a class="section-link" href="#how-grub-boots-windows" aria-label="Link to section: How GRUB Boots Windows" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>When dual-booting, GRUB chainloads Windows by handing control to <code>bootmgr</code>:</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>BIOS → MBR (GRUB) → PBR → bootmgr → BCD → Windows</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
@@ -122,7 +122,7 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><h2 id="attempting-recovery-from-grub-rescue">Attempting Recovery from grub rescue</h2>
+      </div><div class="section-heading section-h2"><h2 id="attempting-recovery-from-grub-rescue">Attempting Recovery from grub rescue</h2><a class="section-link" href="#attempting-recovery-from-grub-rescue" aria-label="Link to section: Attempting Recovery from grub rescue" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>First, I tried recovering from the <code>grub rescue&gt;</code> prompt:</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># List all partitions</span></span>
 <span class="line"><span style="color:#6F42C1">ls</span></span>
@@ -146,7 +146,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p>This didn&#39;t work for me - all partitions returned <code>error:unknown filesystem</code> because the Linux partition was gone.</p>
-<h2 id="the-solution-rebuild-the-boot-chain">The Solution: Rebuild the Boot Chain</h2>
+<div class="section-heading section-h2"><h2 id="the-solution-rebuild-the-boot-chain">The Solution: Rebuild the Boot Chain</h2><a class="section-link" href="#the-solution-rebuild-the-boot-chain" aria-label="Link to section: The Solution: Rebuild the Boot Chain" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>I booted into Windows PE and used these tools (commonly included in PE environments):</p>
 <ul>
 <li><strong>DiskGenius</strong>: Rebuild MBR</li>
@@ -154,13 +154,13 @@
 <li><strong>Bootice</strong>: Rebuild MBR, PBR, edit BCD</li>
 <li><strong>NTBoot</strong>: Automatic boot repair</li>
 </ul>
-<h3 id="step-1-rewrite-mbr-with-bootice">Step 1: Rewrite MBR with Bootice</h3>
+<div class="section-heading section-h3"><h3 id="step-1-rewrite-mbr-with-bootice">Step 1: Rewrite MBR with Bootice</h3><a class="section-link" href="#step-1-rewrite-mbr-with-bootice" aria-label="Link to section: Step 1: Rewrite MBR with Bootice" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Open Bootice, select your disk, click &quot;Process MBR&quot;, and choose &quot;Windows NT 5.x/6.x MBR&quot;. This replaces GRUB with the Windows MBR.</p>
-<h3 id="step-2-rewrite-pbr-with-bootice">Step 2: Rewrite PBR with Bootice</h3>
+<div class="section-heading section-h3"><h3 id="step-2-rewrite-pbr-with-bootice">Step 2: Rewrite PBR with Bootice</h3><a class="section-link" href="#step-2-rewrite-pbr-with-bootice" aria-label="Link to section: Step 2: Rewrite PBR with Bootice" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>In Bootice, select your Windows partition, click &quot;Process PBR&quot;, and choose &quot;BOOTMGR boot record&quot;. This ensures the PBR points to <code>bootmgr</code>.</p>
-<h3 id="step-3-repair-bcd-with-bcdrepair">Step 3: Repair BCD with BCDrepair</h3>
+<div class="section-heading section-h3"><h3 id="step-3-repair-bcd-with-bcdrepair">Step 3: Repair BCD with BCDrepair</h3><a class="section-link" href="#step-3-repair-bcd-with-bcdrepair" aria-label="Link to section: Step 3: Repair BCD with BCDrepair" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Run BCDrepair and let it automatically fix the BCD file. This ensures Windows knows where to find <code>winload.exe</code>.</p>
-<h2 id="summary">Summary</h2>
+<div class="section-heading section-h2"><h2 id="summary">Summary</h2><a class="section-link" href="#summary" aria-label="Link to section: Summary" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>The Windows boot chain has three critical components:</p>
 <table>
 <thead>
@@ -218,5 +218,6 @@
   </div>
   <script src="/js/copy-code.js" defer></script>
   <script src="/js/search.js" defer></script>
+  <script src="/js/section-link.js" defer></script>
 </body>
 </html>

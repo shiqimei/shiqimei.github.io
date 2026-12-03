@@ -81,9 +81,9 @@
         <div class="lang-en" lang="en">
 <p>Claude Code v2.0.70 (with Opus 4.5 on Claude Max) would hang indefinitely on the first message of each session. The status would show &quot;Simmering...&quot;, &quot;Pontificating...&quot;, etc., while the token counter stayed at 0 tokens. The timer kept running for 15+ minutes with no error messages. However, after interrupting with ESC and retrying, Claude Code would respond normally.</p>
 <p>This post documents the root cause and solutions.</p>
-<h2 id="root-cause">Root Cause</h2>
+<div class="section-heading section-h2"><h2 id="root-cause">Root Cause</h2><a class="section-link" href="#root-cause" aria-label="Link to section: Root Cause" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>The issue stemmed from macOS network proxy settings combined with Clash proxy injection.</p>
-<h3 id="the-problem-chain">The Problem Chain</h3>
+<div class="section-heading section-h3"><h3 id="the-problem-chain">The Problem Chain</h3><a class="section-link" href="#the-problem-chain" aria-label="Link to section: The Problem Chain" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p><strong>1. macOS had proxy settings configured but disabled:</strong></p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">networksetup</span><span style="color:#005CC5"> -getwebproxy</span><span style="color:#032F62"> Wi-Fi</span></span>
 <span class="line"><span style="color:#6F42C1">Enabled:</span><span style="color:#032F62"> No</span><span style="color:#6A737D">          # Proxy is "disabled"</span></span>
@@ -113,8 +113,8 @@
 <li>Clash buffers streaming responses before forwarding</li>
 <li>Claude Code waits for tokens that never arrive (stuck at &quot;0 tokens&quot;)</li>
 </ul>
-<h2 id="solutions">Solutions</h2>
-<h3 id="solution-1-clear-macos-proxy-config-entirely">Solution 1: Clear macOS Proxy Config Entirely</h3>
+<div class="section-heading section-h2"><h2 id="solutions">Solutions</h2><a class="section-link" href="#solutions" aria-label="Link to section: Solutions" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="solution-1-clear-macos-proxy-config-entirely">Solution 1: Clear macOS Proxy Config Entirely</h3><a class="section-link" href="#solution-1-clear-macos-proxy-config-entirely" aria-label="Link to section: Solution 1: Clear macOS Proxy Config Entirely" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Remove the proxy server settings completely, not just disable them:</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">networksetup</span><span style="color:#005CC5"> -setwebproxy</span><span style="color:#032F62"> Wi-Fi</span><span style="color:#032F62"> ""</span><span style="color:#032F62"> ""</span><span style="color:#032F62"> off</span></span>
 <span class="line"><span style="color:#6F42C1">networksetup</span><span style="color:#005CC5"> -setsecurewebproxy</span><span style="color:#032F62"> Wi-Fi</span><span style="color:#032F62"> ""</span><span style="color:#032F62"> ""</span><span style="color:#032F62"> off</span></span></code></pre>
@@ -125,7 +125,7 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><h3 id="solution-2-bypass-proxy-for-anthropic-domains">Solution 2: Bypass Proxy for Anthropic Domains</h3>
+      </div><div class="section-heading section-h3"><h3 id="solution-2-bypass-proxy-for-anthropic-domains">Solution 2: Bypass Proxy for Anthropic Domains</h3><a class="section-link" href="#solution-2-bypass-proxy-for-anthropic-domains" aria-label="Link to section: Solution 2: Bypass Proxy for Anthropic Domains" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Add to <code>~/.zshrc</code> or <code>~/.zshenv</code>:</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">export</span><span style="color:#24292E"> NO_PROXY</span><span style="color:#d73948">=</span><span style="color:#032F62">"api.anthropic.com,claude.ai,statsig.anthropic.com,sentry.io,localhost,127.0.0.1"</span></span>
 <span class="line"><span style="color:#d73948">export</span><span style="color:#24292E"> no_proxy</span><span style="color:#d73948">=</span><span style="color:#032F62">"</span><span style="color:#24292E">$NO_PROXY</span><span style="color:#032F62">"</span></span></code></pre>
@@ -145,7 +145,7 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><h2 id="diagnostic-commands">Diagnostic Commands</h2>
+      </div><div class="section-heading section-h2"><h2 id="diagnostic-commands">Diagnostic Commands</h2><a class="section-link" href="#diagnostic-commands" aria-label="Link to section: Diagnostic Commands" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># Check proxy env vars</span></span>
 <span class="line"><span style="color:#005CC5">echo</span><span style="color:#24292E"> $HTTP_PROXY $HTTPS_PROXY</span></span>
 <span class="line"></span>
@@ -169,7 +169,7 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><h2 id="key-takeaway">Key Takeaway</h2>
+      </div><div class="section-heading section-h2"><h2 id="key-takeaway">Key Takeaway</h2><a class="section-link" href="#key-takeaway" aria-label="Link to section: Key Takeaway" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>The proxy was &quot;disabled&quot; in macOS UI but the server address remained configured. Clash read this config and injected proxy env vars into terminal sessions. Claude Code tried to route through a proxy that wasn&#39;t handling streaming connections properly, causing the &quot;0 tokens&quot; hang.</p>
 <p>When debugging similar issues, check both the macOS system proxy settings and any proxy environment variables in your shell. A &quot;disabled&quot; proxy with residual configuration can still affect CLI tools.</p>
 
@@ -203,5 +203,6 @@
   </div>
   <script src="/js/copy-code.js" defer></script>
   <script src="/js/search.js" defer></script>
+  <script src="/js/section-link.js" defer></script>
 </body>
 </html>

@@ -7,7 +7,7 @@ import os from 'os';
 import path from 'path';
 import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
-import { addHeadingIds, countWords, needsToc, slugify, tocBlock, TOC_MIN_WORDS } from '../toc.js';
+import { addHeadingIds, addSectionLinks, countWords, needsToc, slugify, tocBlock, TOC_MIN_WORDS } from '../toc.js';
 
 const CHECKER = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'check-links.js');
 const temps = [];
@@ -67,7 +67,9 @@ function check(body) {
 }
 const LONG = '<h2>One</h2><h3>One a</h3><h2>Two</h2><h2>Three</h2>';
 const text = `<p>${'word '.repeat(TOC_MIN_WORDS)}</p>`;
-const page = (html, toc = addHeadingIds(html).headings) => tocBlock(toc, 'en') + addHeadingIds(html).html + text;
+// as the build writes it: ids, then a section link beside each heading (BLO-49)
+const article = html => addSectionLinks(addHeadingIds(html).html, 'en');
+const page = (html, toc = addHeadingIds(html).headings) => tocBlock(toc, 'en') + article(html) + text;
 
 test('check-links passes a long post whose list matches its headings', () => {
   assert.deepEqual(check(page(LONG)), []);
@@ -79,9 +81,9 @@ test('check-links fails on a broken list anchor, a stale entry, a missing list, 
   assert.ok(broken.some(l => /missing anchor #one-typo/.test(l)), broken.join('\n'));
   const stale = check(page(LONG, headings.map((h, i) => (i === 2 ? { ...h, text: 'Old name' } : h))));
   assert.ok(stale.some(l => /contents list entry 3/.test(l)), stale.join('\n'));
-  const missing = check(addHeadingIds(LONG).html + text);
+  const missing = check(article(LONG) + text);
   assert.ok(missing.some(l => /long post .* has no contents list/.test(l)), missing.join('\n'));
-  const short = check(tocBlock(headings, 'en') + addHeadingIds(LONG).html + '<p>short</p>');
+  const short = check(tocBlock(headings, 'en') + article(LONG) + '<p>short</p>');
   assert.ok(short.some(l => /contents list on a post under the threshold/.test(l)), short.join('\n'));
   const noId = check('<h2>No id</h2>');
   assert.ok(noId.some(l => /heading "No id" has no id/.test(l)), noId.join('\n'));

@@ -21,7 +21,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { execFile } from 'child_process';
 import { blankComments } from './html-comments.js';
-import { countWords, headingText, needsToc, TOC_COPY, TOC_MIN_SECTIONS, TOC_MIN_WORDS } from './toc.js';
+import { countWords, headingText, needsToc, SECTION_LINK_COPY, TOC_COPY, TOC_MIN_SECTIONS, TOC_MIN_WORDS } from './toc.js';
 
 const rootArg = process.argv.indexOf('--root');
 const ROOT = rootArg > 0 ? path.resolve(process.argv[rootArg + 1]) : path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -327,15 +327,15 @@ for (const lang of ['en', 'zh']) {
     if (html.indexOf(block[0]) < html.indexOf('</article>') || html.indexOf(block[0]) > html.indexOf('<footer')) errors.push(`${where}: not between the article and the footer`);
     if (block[1] !== t.label) errors.push(`${where}: labelled "${block[1]}", expected "${t.label}"`);
     const pager = {};
-    for (const m of block[2].matchAll(/<a class="read-next-link (prev|next)" href="([^"]*)" rel="(\w+)">\s*<span class="read-next-label">([\s\S]*?)<\/span>\s*<span class="read-next-title">([\s\S]*?)<\/span>\s*<\/a>/g)) {
+    for (const m of block[2].matchAll(/<a class="read-next-link (prev|next)" href="([^"]*)" rel="(\w+)">\s*<span class="read-next-label">([\s\S]*?)<\/span>\s*<span class="read-next-title">([\s\S]*?)<\/span>/g)) {
       if (m[3] !== m[1]) errors.push(`${where}: ${m[1]} link has rel="${m[3]}"`);
       if (stripTags(m[4]) !== t[m[1]]) errors.push(`${where}: ${m[1]} label "${stripTags(m[4])}", expected "${t[m[1]]}"`);
-      pager[m[1]] = { href: m[2], title: stripTags(m[5]).trim() }; // English titles may hold <span class="keep-whole"> (BLO-47)
+      pager[m[1]] = { href: m[2], title: m[5].trim() };
     }
     const heading = (block[2].match(/<h2 class="read-next-heading">([^<]*)<\/h2>/) || [])[1];
     if (heading !== t.related) errors.push(`${where}: related heading "${heading}", expected "${t.related}"`);
     const related = [...block[2].matchAll(/<li><a href="([^"]*)">([\s\S]*?)<\/a> <time class="read-next-date" datetime="([^"]*)">([^<]*)<\/time><\/li>/g)]
-      .map(m => ({ href: m[1], title: stripTags(m[2]), datetime: m[3], shown: m[4] }));
+      .map(m => ({ href: m[1], title: m[2], datetime: m[3], shown: m[4] }));
     const liCount = (block[2].match(/<li>/g) || []).length;
     if (liCount !== related.length) errors.push(`${where}: ${liCount - related.length} related item(s) not in the expected form`);
     checkSubscribe(html, block[2], lang, where);
@@ -399,6 +399,7 @@ for (const file of htmlFiles.filter(f => /^(zh\/)?posts\/[^/]+\.html$/.test(f)).
   const ids = [...html.matchAll(/<[a-zA-Z][^>]*?\sid="([^"]+)"/g)].map(m => decode(m[1]));
   for (const id of new Set(ids.filter((id, i) => ids.indexOf(id) !== i))) errors.push(`${file}: id="${id}" is used more than once`);
   const own = !file.startsWith('zh/');
+  checkSectionLinks(file, where, html, article, headings, own ? 'en' : 'zh');
   if (own) tocDecision.set(slug, needsToc(headings, countWords(article)));
   const wanted = tocDecision.get(slug);
   if (wanted === undefined) continue;
@@ -419,6 +420,31 @@ for (const file of htmlFiles.filter(f => /^(zh\/)?posts\/[^/]+\.html$/.test(f)).
     const at = i < 0 ? Math.min(entries.length, headings.length) : i;
     errors.push(`${where}: contents list entry ${at + 1} is ${JSON.stringify(entries[at] || null)}, the article's heading ${at + 1} is ${JSON.stringify(headings[at] || null)}`);
   }
+}
+
+// Section links (BLO-49, scripts/toc.js addSectionLinks): every h2 / h3 of a post sits in a div.section-heading
+// followed by exactly one a.section-link to its own id, named in the page's language; no section link points
+// anywhere else (a missing anchor, another heading); a page with them loads js/section-link.js.
+function checkSectionLinks(file, where, html, article, headings, lang) {
+  const t = SECTION_LINK_COPY[lang];
+  const wrapped = [...article.matchAll(/<div class="section-heading section-h([23])"><h\1(\s[^>]*)?>([\s\S]*?)<\/h\1><a class="section-link" href="#([^"]*)"([^>]*)>/g)]
+    .map(m => ({ id: decode((m[2] || '').match(/\sid="([^"]*)"/)?.[1] || ''), text: headingText(m[3]), href: decode(m[4]), attrs: m[5] }));
+  const byId = new Map(wrapped.map(w => [w.id, w]));
+  const headingIds = new Set(headings.map(h => h.id));
+  for (const h of headings) {
+    if (h.id && !byId.has(h.id)) errors.push(`${where}: heading "${h.text}" has no section link (div.section-heading + a.section-link right after it)`);
+  }
+  for (const w of wrapped) {
+    if (w.href !== w.id) {
+      errors.push(`${where}: section link of heading "${w.text}" points to #${w.href}${headingIds.has(w.href) ? ' (another heading)' : ' (no such heading)'}, not its own id #${w.id}`);
+    }
+    const label = (w.attrs.match(/\saria-label="([^"]*)"/) || [])[1];
+    if (decode(label || '') !== t.label(w.text)) errors.push(`${where}: section link of heading "${w.text}" is named ${JSON.stringify(label ? decode(label) : null)}, expected ${JSON.stringify(t.label(w.text))}`);
+  }
+  const links = [...article.matchAll(/<a class="section-link" href="#([^"]*)"/g)].map(m => decode(m[1]));
+  if (links.length !== wrapped.length) errors.push(`${where}: ${links.length - wrapped.length} section link(s) outside a div.section-heading right after their heading`);
+  for (const id of links) if (!headingIds.has(id)) errors.push(`${where}: section link points to #${id}, which is not a heading on this page`);
+  if (links.length && !html.includes('<script src="/js/section-link.js" defer></script>')) errors.push(`${file}: has section links but does not load /js/section-link.js`);
 }
 
 function report() {

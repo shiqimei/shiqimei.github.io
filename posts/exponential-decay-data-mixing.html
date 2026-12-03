@@ -101,7 +101,7 @@
 <li><strong>Random shuffle</strong>: Unpredictable. Sometimes quality clusters, sometimes it doesn&#39;t.</li>
 </ul>
 <p>Exponential decay offers a better solution.</p>
-<h2 id="the-problem">The Problem</h2>
+<div class="section-heading section-h2"><h2 id="the-problem">The Problem</h2><a class="section-link" href="#the-problem" aria-label="Link to section: The Problem" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Given:</p>
 <ul>
 <li>1,000 high-quality records (curated, verified, important)</li>
@@ -114,7 +114,7 @@
 <li>Quality should never completely disappear</li>
 <li>Distribution should feel natural, not abrupt</li>
 </ul>
-<h2 id="the-math">The Math</h2>
+<div class="section-heading section-h2"><h2 id="the-math">The Math</h2><a class="section-link" href="#the-math" aria-label="Link to section: The Math" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Exponential decay follows the formula:</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>count(bucket_i) = initial_count × decay_factor^i</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
@@ -140,7 +140,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p>This gives us <code>k ≈ 0.72</code>.</p>
-<h2 id="the-distribution">The Distribution</h2>
+<div class="section-heading section-h2"><h2 id="the-distribution">The Distribution</h2><a class="section-link" href="#the-distribution" aria-label="Link to section: The Distribution" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>With initial count = 300 and decay factor = 0.72:</p>
 <table>
 <thead>
@@ -225,7 +225,7 @@
 <li>Even the last bucket has 16 quality records (not zero)</li>
 <li>Ratio from first to last: 30% → 1.6% (roughly 20:1)</li>
 </ul>
-<h2 id="implementation">Implementation</h2>
+<div class="section-heading section-h2"><h2 id="implementation">Implementation</h2><a class="section-link" href="#implementation" aria-label="Link to section: Implementation" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>The algorithm has three steps:</p>
 <p><strong>Step 1: Calculate bucket targets</strong></p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">function</span><span style="color:#6F42C1"> calculateBucketTargets</span><span style="color:#24292E">(</span></span>
@@ -318,7 +318,7 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><h2 id="tuning-the-parameters">Tuning the Parameters</h2>
+      </div><div class="section-heading section-h2"><h2 id="tuning-the-parameters">Tuning the Parameters</h2><a class="section-link" href="#tuning-the-parameters" aria-label="Link to section: Tuning the Parameters" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p><strong>Decay factor controls the curve steepness:</strong></p>
 <table>
 <thead>
@@ -365,7 +365,7 @@
 <li>Larger buckets (1000): Smoother distribution, less computation</li>
 <li>Smaller buckets (100): Finer control, more natural decay</li>
 </ul>
-<h2 id="when-to-use-this">When to Use This</h2>
+<div class="section-heading section-h2"><h2 id="when-to-use-this">When to Use This</h2><a class="section-link" href="#when-to-use-this" aria-label="Link to section: When to Use This" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p><strong>Good fit:</strong></p>
 <ul>
 <li>Search results where relevance decreases with position</li>
@@ -379,11 +379,11 @@
 <li>When uniform quality distribution is actually desired</li>
 <li>When quality records exceed 50% of total (just sort by quality instead)</li>
 </ul>
-<h2 id="variations">Variations</h2>
+<div class="section-heading section-h2"><h2 id="variations">Variations</h2><a class="section-link" href="#variations" aria-label="Link to section: Variations" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p><strong>Multi-tier quality</strong>: Instead of binary quality/noise, you might have tiers (excellent, good, fair, poor). Apply exponential decay to each tier with different parameters.</p>
 <p><strong>Adaptive decay</strong>: If you have engagement data, adjust the decay factor based on actual user behavior. If users go deeper than expected, flatten the curve.</p>
 <p><strong>Bucketed randomization</strong>: Instead of pure random assignment within buckets, you can further stratify by secondary attributes (date, source, topic) to ensure diversity.</p>
-<h2 id="the-key-insight">The Key Insight</h2>
+<div class="section-heading section-h2"><h2 id="the-key-insight">The Key Insight</h2><a class="section-link" href="#the-key-insight" aria-label="Link to section: The Key Insight" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Exponential decay matches human attention patterns. Users are most likely to engage with early items, less likely with later ones. By front-loading quality with gradual decay, you:</p>
 <ol>
 <li>Maximize early engagement (quality when attention is highest)</li>
@@ -422,5 +422,6 @@
   </div>
   <script src="/js/copy-code.js" defer></script>
   <script src="/js/search.js" defer></script>
+  <script src="/js/section-link.js" defer></script>
 </body>
 </html>

@@ -80,7 +80,7 @@
         <div class="lang-en" lang="en">
 <p>Building a web-based terminal using xterm.js, I encountered a frustrating issue: Unicode characters like <code>»</code> and CJK characters (你好) rendered as underscores or blank boxes. After hours of debugging font loading, WebGL renderers, and CSS font-face declarations, the fix was a single line change in the backend.</p>
 <p>This post documents the debugging journey and the actual solution.</p>
-<h2 id="the-symptom">The Symptom</h2>
+<div class="section-heading section-h2"><h2 id="the-symptom">The Symptom</h2><a class="section-link" href="#the-symptom" aria-label="Link to section: The Symptom" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>In a web terminal powered by xterm.js connecting to Docker containers via WebSocket:</p>
 <ul>
 <li>ASCII characters rendered fine</li>
@@ -88,7 +88,7 @@
 <li>CJK characters (Chinese, Japanese, Korean) showed as blank boxes</li>
 <li>The PS1 prompt <code>%F{63}» %f</code> displayed as <code>_</code> instead of <code>»</code></li>
 </ul>
-<h2 id="the-wrong-direction-frontend-debugging">The Wrong Direction: Frontend Debugging</h2>
+<div class="section-heading section-h2"><h2 id="the-wrong-direction-frontend-debugging">The Wrong Direction: Frontend Debugging</h2><a class="section-link" href="#the-wrong-direction-frontend-debugging" aria-label="Link to section: The Wrong Direction: Frontend Debugging" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>I spent hours trying to fix this on the frontend:</p>
 <p><strong>1. Font loading attempts:</strong></p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// Tried loading multiple fonts</span></span>
@@ -140,7 +140,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p>None of these worked.</p>
-<h2 id="the-breakthrough-a-self-contained-test">The Breakthrough: A Self-Contained Test</h2>
+<div class="section-heading section-h2"><h2 id="the-breakthrough-a-self-contained-test">The Breakthrough: A Self-Contained Test</h2><a class="section-link" href="#the-breakthrough-a-self-contained-test" aria-label="Link to section: The Breakthrough: A Self-Contained Test" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>I created a standalone xterm.js demo that wrote Unicode directly to the terminal:</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">terminal.</span><span style="color:#6F42C1">writeln</span><span style="color:#24292E">(</span><span style="color:#032F62">'Chinese: 你好世界 中文测试'</span><span style="color:#24292E">);</span></span>
 <span class="line"><span style="color:#24292E">terminal.</span><span style="color:#6F42C1">writeln</span><span style="color:#24292E">(</span><span style="color:#032F62">'Unicode: » « → ← ↑ ↓'</span><span style="color:#24292E">);</span></span></code></pre>
@@ -153,7 +153,7 @@
         </button>
       </div><p><strong>Result: Everything rendered perfectly.</strong></p>
 <p>This proved xterm.js and WebGL were not the problem. The issue was somewhere in the data pipeline from the Docker container to the browser.</p>
-<h2 id="finding-the-real-cause">Finding the Real Cause</h2>
+<div class="section-heading section-h2"><h2 id="finding-the-real-cause">Finding the Real Cause</h2><a class="section-link" href="#finding-the-real-cause" aria-label="Link to section: Finding the Real Cause" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>I tested the Docker container directly:</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">docker</span><span style="color:#032F62"> run</span><span style="color:#005CC5"> --rm</span><span style="color:#005CC5"> --entrypoint</span><span style="color:#032F62"> /bin/sh</span><span style="color:#032F62"> worker:latest</span><span style="color:#005CC5"> -c</span><span style="color:#032F62"> '</span></span>
 <span class="line"><span style="color:#032F62">  echo "Direct: » 你好"</span></span>
@@ -195,7 +195,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p><strong>The problem:</strong> <code>TERM</code> was set, but <code>LANG</code> and <code>LC_ALL</code> were not passed to the exec environment. Even though the container had these set in the Dockerfile, <code>docker exec</code> creates a new environment that doesn&#39;t inherit all container environment variables.</p>
-<h2 id="the-fix">The Fix</h2>
+<div class="section-heading section-h2"><h2 id="the-fix">The Fix</h2><a class="section-link" href="#the-fix" aria-label="Link to section: The Fix" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Add <code>LANG</code> and <code>LC_ALL</code> to the docker exec command:</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> dockerCmd</span><span style="color:#d73948"> =</span><span style="color:#24292E"> [</span></span>
 <span class="line"><span style="color:#032F62">  "/usr/bin/docker"</span><span style="color:#24292E">,</span></span>
@@ -215,7 +215,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p><strong>That&#39;s it.</strong> Unicode rendering worked immediately.</p>
-<h2 id="why-this-happens">Why This Happens</h2>
+<div class="section-heading section-h2"><h2 id="why-this-happens">Why This Happens</h2><a class="section-link" href="#why-this-happens" aria-label="Link to section: Why This Happens" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <ol>
 <li><p><strong>Container environment ≠ exec environment</strong>: Setting <code>ENV LANG=C.UTF-8</code> in Dockerfile sets the variable for processes started by the container&#39;s entrypoint. But <code>docker exec</code> creates a new process with a minimal environment.</p>
 </li>
@@ -224,7 +224,7 @@
 <li><p><strong>The browser receives corrupted data</strong>: By the time the data reaches xterm.js via WebSocket, the Unicode characters are already mangled at the source.</p>
 </li>
 </ol>
-<h2 id="diagnostic-checklist">Diagnostic Checklist</h2>
+<div class="section-heading section-h2"><h2 id="diagnostic-checklist">Diagnostic Checklist</h2><a class="section-link" href="#diagnostic-checklist" aria-label="Link to section: Diagnostic Checklist" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>When debugging Unicode issues in web terminals:</p>
 <ol>
 <li><p><strong>Test xterm.js in isolation</strong> - Write Unicode directly to terminal. If it renders, the frontend is fine.</p>
@@ -236,7 +236,7 @@
 <li><p><strong>Verify the data pipeline</strong> - Log the raw bytes at each stage (container → API → WebSocket → browser).</p>
 </li>
 </ol>
-<h2 id="key-takeaway">Key Takeaway</h2>
+<div class="section-heading section-h2"><h2 id="key-takeaway">Key Takeaway</h2><a class="section-link" href="#key-takeaway" aria-label="Link to section: Key Takeaway" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>When Unicode doesn&#39;t render in a web terminal:</p>
 <ul>
 <li>It&#39;s probably <strong>not</strong> xterm.js</li>
@@ -275,5 +275,6 @@
   </div>
   <script src="/js/copy-code.js" defer></script>
   <script src="/js/search.js" defer></script>
+  <script src="/js/section-link.js" defer></script>
 </body>
 </html>

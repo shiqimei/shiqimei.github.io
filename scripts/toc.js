@@ -95,3 +95,35 @@ export function tocBlock(headings, lang) {
     </nav>
     `;
 }
+
+// Section links (BLO-49). Every h2 / h3 that has an id gets a quiet link to itself, so a reader can share one
+// section: <div class="section-heading"><h2 id="x">…</h2><a class="section-link" href="#x" …>mark</a></div>.
+// The link sits beside the heading, not inside it, so the heading's own name stays its text for screen readers.
+// Without JS it is a plain #anchor link; js/section-link.js copies the full address and says so.
+// The feeds drop it (feedContent in scripts/build.js); scripts/check-links.js checks every heading has exactly one,
+// pointing at its own id.
+export const SECTION_LINK_COPY = {
+  en: { label: text => `Link to section: ${text}`, title: 'Copy link to this section' },
+  zh: { label: text => `本节链接：${text}`, title: '复制本节链接' },
+};
+// A small hand-drawn chain link: two loose loops, drawn like the site's other sketch marks
+export const SECTION_LINK_MARK = '<svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true">'
+  + '<path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/>'
+  + '<path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg>';
+
+export function addSectionLinks(html, lang) {
+  const t = SECTION_LINK_COPY[lang];
+  const parts = [];
+  let last = 0;
+  for (const c of [...html.matchAll(COMMENT), { index: html.length, 0: '' }]) {
+    parts.push(html.slice(last, c.index).replace(/<h([23])(\s[^>]*)?>([\s\S]*?)<\/h\1>/g, (m, level, attrs = '', inner) => {
+      const id = attrs.match(/\sid="([^"]*)"/)?.[1];
+      if (!id) return m;
+      return `<div class="section-heading section-h${level}">${m}<a class="section-link" href="#${id}" `
+        + `aria-label="${escapeHtml(t.label(headingText(inner)))}" title="${t.title}">${SECTION_LINK_MARK}</a></div>`;
+    }));
+    parts.push(c[0]);
+    last = c.index + c[0].length;
+  }
+  return parts.join('');
+}

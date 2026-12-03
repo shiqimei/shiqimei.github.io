@@ -105,7 +105,7 @@
     <div class="lang-en" lang="en">
 <p>Our ACP demo server connects to a backend via WebSocket. The connection should take under 500ms — our Playwright pressure test confirmed this. But when opening the browser, it consistently took 20-30 seconds. The UI showed a blank &quot;connecting...&quot; state for an eternity.</p>
 <p>This post documents the debugging strategy that found three stacked root causes, and the fix.</p>
-<h2 id="symptoms">Symptoms</h2>
+<div class="section-heading section-h2"><h2 id="symptoms">Symptoms</h2><a class="section-link" href="#symptoms" aria-label="Link to section: Symptoms" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Opening <code>localhost:5688</code> after a fresh browser launch:</p>
 <ul>
 <li>First WebSocket attempt hangs for exactly 10 seconds, then errors</li>
@@ -113,9 +113,9 @@
 <li>Third attempt connects in ~300ms</li>
 <li>Total: <strong>~23 seconds</strong> of dead time</li>
 </ul>
-<h2 id="debugging-strategy-logs-on-both-sides">Debugging Strategy: Logs on Both Sides</h2>
+<div class="section-heading section-h2"><h2 id="debugging-strategy-logs-on-both-sides">Debugging Strategy: Logs on Both Sides</h2><a class="section-link" href="#debugging-strategy-logs-on-both-sides" aria-label="Link to section: Debugging Strategy: Logs on Both Sides" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>The trap with WebSocket latency is that the problem can live on either side. We started by adding logs to the server — and saw nothing wrong. Connections appeared instantly from the server&#39;s perspective. That was the clue: the bottleneck was entirely client-side.</p>
-<h3 id="step-1-structured-backend-logging">Step 1: Structured Backend Logging</h3>
+<div class="section-heading section-h3"><h3 id="step-1-structured-backend-logging">Step 1: Structured Backend Logging</h3><a class="section-link" href="#step-1-structured-backend-logging" aria-label="Link to section: Step 1: Structured Backend Logging" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>We replaced all hand-rolled <code>console.log</code> calls with <a href="https://github.com/pinojs/pino">pino</a> structured logging. Every WebSocket lifecycle event got a structured log with timing fields:</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// Before: string interpolation scattered through business logic</span></span>
 <span class="line"><span style="color:#24292E">console.</span><span style="color:#6F42C1">log</span><span style="color:#24292E">(</span><span style="color:#032F62">`[ws] open client=${</span><span style="color:#24292E">clientId</span><span style="color:#032F62">} path=${</span><span style="color:#24292E">path</span><span style="color:#032F62">} ${</span><span style="color:#24292E">Date</span><span style="color:#032F62">.</span><span style="color:#6F42C1">now</span><span style="color:#032F62">()</span><span style="color:#032F62">}ms`</span><span style="color:#24292E">);</span></span>
@@ -130,7 +130,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p>This gave us clean, filterable server logs with <code>boot</code> (ms since server start), <code>durationMs</code> on every operation, and <code>session</code> IDs for correlation. We could immediately see that the server-side connection handling took &lt;1ms. The problem wasn&#39;t here.</p>
-<h3 id="step-2-client-side-profiling-timestamps">Step 2: Client-Side Profiling Timestamps</h3>
+<div class="section-heading section-h3"><h3 id="step-2-client-side-profiling-timestamps">Step 2: Client-Side Profiling Timestamps</h3><a class="section-link" href="#step-2-client-side-profiling-timestamps" aria-label="Link to section: Step 2: Client-Side Profiling Timestamps" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>We added <code>performance.now()</code> timestamps at every WebSocket lifecycle point in the React component, measured relative to page navigation start:</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">function</span><span style="color:#6F42C1"> pageMs</span><span style="color:#24292E">()</span><span style="color:#d73948">:</span><span style="color:#005CC5"> string</span><span style="color:#24292E"> {</span></span>
 <span class="line"><span style="color:#d73948">  return</span><span style="color:#24292E"> performance.</span><span style="color:#6F42C1">now</span><span style="color:#24292E">().</span><span style="color:#6F42C1">toFixed</span><span style="color:#24292E">(</span><span style="color:#005CC5">0</span><span style="color:#24292E">) </span><span style="color:#d73948">+</span><span style="color:#032F62"> "ms"</span><span style="color:#24292E">;</span></span>
@@ -158,7 +158,7 @@
 <li><strong><code>onmessage</code> (first)</strong> — when the first server message arrives</li>
 <li><strong>Connection timeout</strong> — when we give up and retry</li>
 </ul>
-<h3 id="step-3-read-the-timeline">Step 3: Read the Timeline</h3>
+<div class="section-heading section-h3"><h3 id="step-3-read-the-timeline">Step 3: Read the Timeline</h3><a class="section-link" href="#step-3-read-the-timeline" aria-label="Link to section: Step 3: Read the Timeline" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>With both sides instrumented, we could read the full story:</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>[970ms]  useEffect mount → new WebSocket(ws://localhost:5689/ws)</span></span>
 <span class="line"><span>[971ms]  useEffect cleanup → close(readyState=CONNECTING)</span></span>
@@ -182,7 +182,7 @@
 <li><strong>316ms handshake</strong> on the successful attempt — way too slow for localhost</li>
 </ol>
 <p>Each pattern pointed to a distinct root cause.</p>
-<h2 id="root-cause-1-react-strictmode-creates-zombie-websockets">Root Cause 1: React StrictMode Creates Zombie WebSockets</h2>
+<div class="section-heading section-h2"><h2 id="root-cause-1-react-strictmode-creates-zombie-websockets">Root Cause 1: React StrictMode Creates Zombie WebSockets</h2><a class="section-link" href="#root-cause-1-react-strictmode-creates-zombie-websockets" aria-label="Link to section: Root Cause 1: React StrictMode Creates Zombie WebSockets" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>In development, React StrictMode double-mounts every component: mount → unmount → mount. Our WebSocket <code>useEffect</code>:</p>
 <ol>
 <li><strong>Mount 1</strong> (970ms): Creates WebSocket #1, starts TCP handshake</li>
@@ -191,7 +191,7 @@
 </ol>
 <p>WebSocket #1 is now a zombie — its JavaScript handlers are nulled, but the browser is still completing the TCP close handshake with the server. Chrome&#39;s connection pool sees an active connection to <code>localhost:5689</code> and <strong>queues WebSocket #2 behind it</strong>.</p>
 <p>The result: WebSocket #2 can&#39;t connect until WebSocket #1&#39;s TCP close fully completes, which is gated by our 10-second connection timeout.</p>
-<h2 id="root-cause-2-10-second-connection-timeout">Root Cause 2: 10-Second Connection Timeout</h2>
+<div class="section-heading section-h2"><h2 id="root-cause-2-10-second-connection-timeout">Root Cause 2: 10-Second Connection Timeout</h2><a class="section-link" href="#root-cause-2-10-second-connection-timeout" aria-label="Link to section: Root Cause 2: 10-Second Connection Timeout" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>We had a &quot;safety&quot; timeout that killed WebSocket connections after 10 seconds:</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">connectTimeout </span><span style="color:#d73948">=</span><span style="color:#6F42C1"> setTimeout</span><span style="color:#24292E">(() </span><span style="color:#d73948">=></span><span style="color:#24292E"> {</span></span>
 <span class="line"><span style="color:#d73948">  if</span><span style="color:#24292E"> (ws.readyState </span><span style="color:#d73948">===</span><span style="color:#24292E"> WebSocket.</span><span style="color:#005CC5">CONNECTING</span><span style="color:#24292E">) {</span></span>
@@ -207,7 +207,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p>For a localhost connection that should complete in &lt;100ms, 10 seconds is absurd. Each failed attempt burned the full 10 seconds before retrying.</p>
-<h2 id="root-cause-3-localhost-triggers-ipv6-fallback">Root Cause 3: <code>localhost</code> Triggers IPv6 Fallback</h2>
+<div class="section-heading section-h2"><h2 id="root-cause-3-localhost-triggers-ipv6-fallback">Root Cause 3: <code>localhost</code> Triggers IPv6 Fallback</h2><a class="section-link" href="#root-cause-3-localhost-triggers-ipv6-fallback" aria-label="Link to section: Root Cause 3: localhost Triggers IPv6 Fallback" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>The WebSocket URL used <code>localhost</code>:</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> wsUrl</span><span style="color:#d73948"> =</span><span style="color:#032F62"> `ws://localhost:5689/ws`</span><span style="color:#24292E">;</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
@@ -218,7 +218,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p>Chrome resolves <code>localhost</code> and tries IPv6 (<code>::1</code>) first. Our Bun server listens on <code>0.0.0.0</code> (IPv4 only). Chrome&#39;s IPv6 attempt fails, then it falls back to IPv4 <code>127.0.0.1</code>. This added hundreds of milliseconds to every successful connection — the &quot;316ms handshake&quot; for what should be a &lt;10ms localhost connection.</p>
-<h2 id="the-fix">The Fix</h2>
+<div class="section-heading section-h2"><h2 id="the-fix">The Fix</h2><a class="section-link" href="#the-fix" aria-label="Link to section: The Fix" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p><strong>1. Remove StrictMode.</strong> This is a dev tool, not a production app. No zombie WebSockets, no queued connections.</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// Before</span></span>
 <span class="line"><span style="color:#6F42C1">createRoot</span><span style="color:#24292E">(root).</span><span style="color:#6F42C1">render</span><span style="color:#24292E">(&#x3C;</span><span style="color:#005CC5">StrictMode</span><span style="color:#24292E">>&#x3C;</span><span style="color:#005CC5">App</span><span style="color:#24292E"> />&#x3C;/</span><span style="color:#005CC5">StrictMode</span><span style="color:#24292E">>);</span></span>
@@ -257,9 +257,9 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><h2 id="result">Result</h2>
+      </div><div class="section-heading section-h2"><h2 id="result">Result</h2><a class="section-link" href="#result" aria-label="Link to section: Result" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Before: 23 seconds. After: under 500ms. Matching what our Playwright pressure test always showed.</p>
-<h3 id="validating-with-a-pressure-test">Validating with a Pressure Test</h3>
+<div class="section-heading section-h3"><h3 id="validating-with-a-pressure-test">Validating with a Pressure Test</h3><a class="section-link" href="#validating-with-a-pressure-test" aria-label="Link to section: Validating with a Pressure Test" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>We wrote a Playwright-based pressure test that measures real cold-start latency — spawning the server and connecting immediately without waiting for warmup, just like a real user:</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// Phase 1: Cold start — connect immediately, retry until server is ready</span></span>
 <span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> coldResult</span><span style="color:#d73948"> =</span><span style="color:#d73948"> await</span><span style="color:#6F42C1"> measureTab</span><span style="color:#24292E">(context, </span><span style="color:#032F62">"cold-1"</span><span style="color:#24292E">, </span><span style="color:#032F62">"cold"</span><span style="color:#24292E">,</span></span>
@@ -278,7 +278,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p>Results after the fix: cold start p99 &lt; 200ms, warm p99 &lt; 500ms for 20 simultaneous tabs.</p>
-<h2 id="key-takeaway">Key Takeaway</h2>
+<div class="section-heading section-h2"><h2 id="key-takeaway">Key Takeaway</h2><a class="section-link" href="#key-takeaway" aria-label="Link to section: Key Takeaway" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>The connection was fast. The infrastructure around it — React StrictMode, aggressive timeouts, DNS resolution — made it slow. None of these would show up in a server-side profiling session.</p>
 <p>The debugging strategy that worked:</p>
 <ol>
@@ -319,5 +319,6 @@
   </div>
   <script src="/js/copy-code.js" defer></script>
   <script src="/js/search.js" defer></script>
+  <script src="/js/section-link.js" defer></script>
 </body>
 </html>

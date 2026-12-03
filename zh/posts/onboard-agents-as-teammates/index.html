@@ -93,13 +93,13 @@
       </details>
     </nav>
     <div class="lang-zh" lang="zh-CN">
-<h2 id="实习生模型">实习生模型</h2>
+<div class="section-heading section-h2"><h2 id="实习生模型">实习生模型</h2><a class="section-link" href="#实习生模型" aria-label="本节链接：实习生模型" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>当下所有的智能体框架都是同一套逻辑：你描述任务，智能体执行，返回结果，然后消失。</p>
 <p>这就是实习生模型。实习生有用——你说什么他们做什么。但你不会说实习生是你的队友。队友不会等着被分配任务。他们拥有自己负责的领域。他们比你更早发现问题。他们创造工作，而不只是消费工作。</p>
 <p>整个行业都在打造越来越厉害的实习生。更好的工具调用、更长的上下文、多步推理、思维链规划。所有这些都服务于同一个模式：人类分配，智能体执行。</p>
 <p>这是必要的，但还不够。实习生模型的天花板是一个非常快、非常强的任务执行器——但依然需要你来当大脑。每一个意图都源自你。每一个“接下来该做什么？”都是你的问题。</p>
 <p>这没法规模化。</p>
-<h2 id="真正的队友是什么样的">真正的队友是什么样的</h2>
+<div class="section-heading section-h2"><h2 id="真正的队友是什么样的">真正的队友是什么样的</h2><a class="section-link" href="#真正的队友是什么样的" aria-label="本节链接：真正的队友是什么样的" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>想想你招一个基础设施工程师的过程。你不会在第一天就递给他一张任务清单。你会说：“部署、预发布环境和 CI/CD 流水线归你管。”</p>
 <p>从那之后，他会：</p>
 <ul>
@@ -111,7 +111,7 @@
 <p>工作从他负责的领域中自然涌现。他不需要你来产生每一个意图。他的职责范围本身就在生成意图。</p>
 <p>再对比一下我们今天使用智能体的方式。我们创建一个任务：“优化 CI/CD 流水线。”智能体接手，做一些工作，汇报结果。也许做得不错。但明天，当另一个流水线问题冒出来时，没有人会注意到——直到某个人类再创建一个任务。</p>
 <p>智能体没有职责范围，它只有一个任务。</p>
-<h2 id="缺失的原语-scope">缺失的原语：Scope</h2>
+<div class="section-heading section-h2"><h2 id="缺失的原语-scope">缺失的原语：Scope</h2><a class="section-link" href="#缺失的原语-scope" aria-label="本节链接：缺失的原语：Scope" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Scope 不是角色。多智能体框架里的“角色”只是提示词装饰——“你是一名资深后端工程师”拼在系统消息前面。智能体并不真正拥有后端。它只是在一次对话的持续时间里扮演拥有后端。</p>
 <p>Scope 是结构性的。它是一个持久化的定义，描述智能体拥有什么、监控什么、对什么采取行动。它决定了：</p>
 <ul>
@@ -126,16 +126,16 @@
 <span class="line"><span>       └── 意图生成</span></span>
 <span class="line"><span>            ├── Task（小事——直接做）</span></span>
 <span class="line"><span>            └── Mission（大事——规划、拆解、执行）</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
+        <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">复制</span>
+          <span class="copy-text">Copy</span>
         </button>
       </div><p>Scope 是生成源。Task 和 Mission 只是从中流出的不同规模的意图。智能体自己决定某件事是快速修复（Task）还是需要规划（Mission）。</p>
 <p>这颠倒了现有的架构。不再是任务创建智能体，而是智能体从自己的 Scope 中创建任务。</p>
-<h2 id="智能体循环">智能体循环</h2>
+<div class="section-heading section-h2"><h2 id="智能体循环">智能体循环</h2><a class="section-link" href="#智能体循环" aria-label="本节链接：智能体循环" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>队友不会轮询任务队列。他们对自己领域内发生的事情做出响应。智能体的循环是事件驱动的：</p>
 <table>
 <thead>
@@ -180,7 +180,7 @@
 <li><strong><code>Schedule</code></strong>——创建周期性任务（“每周一运行安全审计”）</li>
 </ul>
 <p>这些是智能体的手。Scope 是它的眼睛。事件循环是它的心跳。</p>
-<h2 id="验收标准-契约-约束-变换">验收标准：契约、约束、变换</h2>
+<div class="section-heading section-h2"><h2 id="验收标准-契约-约束-变换">验收标准：契约、约束、变换</h2><a class="section-link" href="#验收标准-契约-约束-变换" aria-label="本节链接：验收标准：契约、约束、变换" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>核心难题来了：你怎么知道工作做对了？</p>
 <p>在实习生模型里，人类负责审查。这恰恰是我们要消除的瓶颈。如果智能体自己产生工作，它也需要以确定性的方式定义“正确”是什么样子。</p>
 <p>每个 Task 和 Mission 都携带基于 CCT 框架的<strong>验收标准</strong>：</p>
@@ -192,12 +192,12 @@
 <span class="line"><span>Contracts    →  类型检查、Schema 验证、API 一致性</span></span>
 <span class="line"><span>Constraints  →  属性测试、不变量断言、边界检查</span></span>
 <span class="line"><span>Transformations →  输入→输出测试、集成测试、前后差异对比</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
+        <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">复制</span>
+          <span class="copy-text">Copy</span>
         </button>
       </div><p>关键洞察：CCT 的每个维度都直接映射到一类确定性测试。“完成”不是人类的主观判断，而是测试套件通过。智能体在工作开始前定义“正确”的样子，根据这个定义生成测试，然后用测试结果决定是继续还是标记完成。</p>
 <p>这形成了闭环：</p>
@@ -210,22 +210,22 @@
 <span class="line"><span>  → 运行测试</span></span>
 <span class="line"><span>  → 通过？ → TaskComplete 事件 → 智能体被唤醒</span></span>
 <span class="line"><span>  → 失败？ → TaskFailed 事件 → 智能体被唤醒，调整方案</span></span></code></pre>
-        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
+        <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span class="copy-text">复制</span>
+          <span class="copy-text">Copy</span>
         </button>
       </div><p>验证环节中没有人类。验收标准本身就是治理机制。</p>
-<h2 id="什么会改变">什么会改变</h2>
+<div class="section-heading section-h2"><h2 id="什么会改变">什么会改变</h2><a class="section-link" href="#什么会改变" aria-label="本节链接：什么会改变" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>这不是给现有智能体框架加一个功能。这是对智能体本质的结构性转变。</p>
 <p><strong>从短暂到持久。</strong> 智能体不再为一个任务启动然后消失。只要 Scope 存在，它们就存在。它们积累经验，构建技能，培养针对特定领域的判断力。</p>
 <p><strong>从分配驱动到 Scope 驱动。</strong> 人类不再需要是意图的唯一来源。智能体观察自己的领域，主动产生工作。人类成为同级——可以把工作分配到智能体的 Scope 中，但不是唯一的工作来源。</p>
 <p><strong>从感觉判断到确定性验证。</strong> “看起来不错”被 CCT 验收标准取代，验收标准编译为可运行的测试。审查变成验证。验证是自动化的。</p>
 <p><strong>从孤立到事件驱动。</strong> 智能体不在真空中工作。一个智能体完成任务会触发事件唤醒其他智能体。基础设施智能体部署了新版本；QA 智能体的心跳捕捉到变更并运行回归测试。工作在系统中流动，就像信号在神经系统中传导。</p>
 <p><strong>从无技能到技能积累。</strong> 在 Scope 内完成的每个任务都在增加智能体的经验。部署过 200 次的基础设施智能体对你们特定基础设施的了解，是任何新智能体都不可能具备的。这些经验是智能体的竞争优势——也是你们组织的制度化知识。</p>
-<h2 id="入职心智模型">入职心智模型</h2>
+<div class="section-heading section-h2"><h2 id="入职心智模型">入职心智模型</h2><a class="section-link" href="#入职心智模型" aria-label="本节链接：入职心智模型" title="复制本节链接"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>不要再想“配置智能体”，开始想“入职队友”。</p>
 <p>当你入职一个新队友时，你会：</p>
 <ol>
@@ -268,5 +268,6 @@
   </div>
   <script src="/js/copy-code.js" defer></script>
   <script src="/js/search.js" defer></script>
+  <script src="/js/section-link.js" defer></script>
 </body>
 </html>

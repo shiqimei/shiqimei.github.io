@@ -79,7 +79,7 @@
       <div class="post-content">
         <div class="lang-en" lang="en">
 <p>I&#39;ve been using <a href="https://karabiner-elements.pqrs.org/">Karabiner Elements</a> as my Mac&#39;s key remapping tool. My personal preference is to swap left-command and left-control, which works well for most applications. However, there are some applications where I don&#39;t want this swap to happen. This is where Karabiner Elements&#39; advanced rules come in.</p>
-<h2 id="the-problem">The Problem</h2>
+<div class="section-heading section-h2"><h2 id="the-problem">The Problem</h2><a class="section-link" href="#the-problem" aria-label="Link to section: The Problem" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Simple key remapping works globally across all applications. But what if you need:</p>
 <ul>
 <li>Different mappings for specific applications</li>
@@ -87,7 +87,7 @@
 <li>Complex conditional key behaviors</li>
 </ul>
 <p>Karabiner Elements solves this with Complex Modifications - JSON configuration files that define advanced remapping rules with conditions.</p>
-<h2 id="creating-complex-modifications">Creating Complex Modifications</h2>
+<div class="section-heading section-h2"><h2 id="creating-complex-modifications">Creating Complex Modifications</h2><a class="section-link" href="#creating-complex-modifications" aria-label="Link to section: Creating Complex Modifications" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>You can use the online editor <a href="https://genesy.github.io/karabiner-complex-rules-generator/">Karabiner Complex Modification Generator</a> to create complex configurations. Here&#39;s an example that swaps left-command and left-control, but excludes specific applications:</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">{</span></span>
 <span class="line"><span style="color:#005CC5">  "title"</span><span style="color:#24292E">: </span><span style="color:#032F62">"basic key-remapping"</span><span style="color:#24292E">,</span></span>
@@ -148,7 +148,7 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><h2 id="understanding-the-configuration">Understanding the Configuration</h2>
+      </div><div class="section-heading section-h2"><h2 id="understanding-the-configuration">Understanding the Configuration</h2><a class="section-link" href="#understanding-the-configuration" aria-label="Link to section: Understanding the Configuration" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Key elements of this configuration:</p>
 <ul>
 <li><code>from.key_code</code>: The key to remap (<code>left_gui</code> is Command, <code>left_control</code> is Control)</li>
@@ -157,7 +157,7 @@
 <li><code>bundle_identifiers</code>: Regex patterns matching app bundle IDs</li>
 <li><code>to.key_code</code>: The key to map to</li>
 </ul>
-<h2 id="finding-an-apps-bundle-identifier">Finding an App&#39;s Bundle Identifier</h2>
+<div class="section-heading section-h2"><h2 id="finding-an-apps-bundle-identifier">Finding an App&#39;s Bundle Identifier</h2><a class="section-link" href="#finding-an-apps-bundle-identifier" aria-label="Link to section: Finding an App's Bundle Identifier" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>To get any application&#39;s bundle identifier, use this script:</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">osascript</span><span style="color:#005CC5"> -e</span><span style="color:#032F62"> 'id of app "After Effects"'</span></span>
 <span class="line"><span style="color:#6A737D"># Output: com.adobe.AfterEffects</span></span></code></pre>
@@ -193,7 +193,7 @@
 <td><code>com.microsoft.VSCode</code></td>
 </tr>
 </tbody></table>
-<h2 id="installing-the-configuration">Installing the Configuration</h2>
+<div class="section-heading section-h2"><h2 id="installing-the-configuration">Installing the Configuration</h2><a class="section-link" href="#installing-the-configuration" aria-label="Link to section: Installing the Configuration" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <ol>
 <li>Save your JSON file with a <code>.json</code> extension</li>
 <li>Place it in <code>~/.config/karabiner/assets/complex_modifications/</code></li>
@@ -202,7 +202,7 @@
 <li>Click &quot;Add rule&quot; and enable your new rule</li>
 </ol>
 <p>Alternatively, you can import configurations directly from the online editor or paste your JSON into the Karabiner Elements preferences.</p>
-<h2 id="other-useful-condition-types">Other Useful Condition Types</h2>
+<div class="section-heading section-h2"><h2 id="other-useful-condition-types">Other Useful Condition Types</h2><a class="section-link" href="#other-useful-condition-types" aria-label="Link to section: Other Useful Condition Types" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <ul>
 <li><code>frontmost_application_if</code>: Only apply to specific apps</li>
 <li><code>device_if</code>: Only apply to specific keyboards</li>
@@ -240,5 +240,6 @@
   </div>
   <script src="/js/copy-code.js" defer></script>
   <script src="/js/search.js" defer></script>
+  <script src="/js/section-link.js" defer></script>
 </body>
 </html>

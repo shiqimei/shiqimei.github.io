@@ -159,9 +159,9 @@
 <div class="lang-en" lang="en">
 <p>Retrieval-Augmented Generation has become the default architecture for grounding LLM responses in external knowledge. According to Forrester&#39;s 2025 analysis, RAG is now the standard for enterprise knowledge assistants. But RAG is not monolithic - it has evolved significantly.</p>
 <p>In this post, I&#39;ll walk through three distinct approaches: Traditional RAG, GraphRAG, and LightRAG. We&#39;ll look at how each works, when to use them, and the real trade-offs you&#39;ll face in production.</p>
-<h2 id="1-the-problem-space">1. The Problem Space</h2>
+<div class="section-heading section-h2"><h2 id="1-the-problem-space">1. The Problem Space</h2><a class="section-link" href="#1-the-problem-space" aria-label="Link to section: 1. The Problem Space" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Large language models have fundamental limitations: hallucinations, knowledge cutoffs, and finite context windows. RAG addresses these by retrieving relevant information at query time and injecting it into the prompt.</p>
-<h3 id="the-evolution">The Evolution</h3>
+<div class="section-heading section-h3"><h3 id="the-evolution">The Evolution</h3><a class="section-link" href="#the-evolution" aria-label="Link to section: The Evolution" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>RAG has gone through several generations:</p>
 <ol>
 <li><strong>Naive RAG</strong> (2020-2022): Simple chunk-and-retrieve</li>
@@ -169,7 +169,7 @@
 <li><strong>Modular RAG</strong> (2023-2024): Composable pipelines, routing</li>
 <li><strong>Graph-based RAG</strong> (2024-present): Knowledge graphs meet retrieval</li>
 </ol>
-<h3 id="the-challenge">The Challenge</h3>
+<div class="section-heading section-h3"><h3 id="the-challenge">The Challenge</h3><a class="section-link" href="#the-challenge" aria-label="Link to section: The Challenge" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Balancing four competing concerns:</p>
 <ul>
 <li><strong>Accuracy</strong>: Does the system retrieve the right information?</li>
@@ -178,11 +178,11 @@
 <li><strong>Maintainability</strong>: How easily can the knowledge base be updated?</li>
 </ul>
 <p>Different RAG architectures make different trade-offs across these dimensions.</p>
-<h2 id="2-traditional-rag">2. Traditional RAG</h2>
+<div class="section-heading section-h2"><h2 id="2-traditional-rag">2. Traditional RAG</h2><a class="section-link" href="#2-traditional-rag" aria-label="Link to section: 2. Traditional RAG" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>The original RAG architecture follows a linear pipeline.</p>
 <a class="figure-link" href="/images/rag-figures/traditional-rag-pipeline.svg" aria-label="View full screen: Traditional RAG is a straight line: documents are split into chunks, embedded as vectors and stored, and a query pulls the top-k most similar chunks for the LLM to answer from. It sees no relationships between chunks and only one hop."><img class="on-paper" src="/images/rag-figures/traditional-rag-pipeline.svg" alt="Traditional RAG is a straight line: documents are split into chunks, embedded as vectors and stored, and a query pulls the top-k most similar chunks for the LLM to answer from. It sees no relationships between chunks and only one hop." style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="200" loading="lazy" decoding="async"></a>
 
-<h3 id="processing-pipeline">Processing Pipeline</h3>
+<div class="section-heading section-h3"><h3 id="processing-pipeline">Processing Pipeline</h3><a class="section-link" href="#processing-pipeline" aria-label="Link to section: Processing Pipeline" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <ol>
 <li><strong>Document Loading</strong>: Ingest raw documents (PDF, HTML, TXT)</li>
 <li><strong>Chunking</strong>: Split into segments (100-500 tokens)<ul>
@@ -198,14 +198,14 @@
 <li><strong>Augmentation</strong>: Inject retrieved context into prompt</li>
 <li><strong>Generation</strong>: LLM produces response from retrieved context</li>
 </ol>
-<h3 id="strengths">Strengths</h3>
+<div class="section-heading section-h3"><h3 id="strengths">Strengths</h3><a class="section-link" href="#strengths" aria-label="Link to section: Strengths" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <ul>
 <li>Simple to implement and debug</li>
 <li>Low latency (~120ms)</li>
 <li>Mature ecosystem with extensive tooling</li>
 <li>Cost-effective for simple queries</li>
 </ul>
-<h3 id="weaknesses">Weaknesses</h3>
+<div class="section-heading section-h3"><h3 id="weaknesses">Weaknesses</h3><a class="section-link" href="#weaknesses" aria-label="Link to section: Weaknesses" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <table>
 <thead>
 <tr>
@@ -238,7 +238,7 @@
 <td>Same information duplicated across overlapping chunks</td>
 </tr>
 </tbody></table>
-<h3 id="when-traditional-rag-fails">When Traditional RAG Fails</h3>
+<div class="section-heading section-h3"><h3 id="when-traditional-rag-fails">When Traditional RAG Fails</h3><a class="section-link" href="#when-traditional-rag-fails" aria-label="Link to section: When Traditional RAG Fails" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Traditional RAG breaks down on three types of queries:</p>
 <ul>
 <li><strong>Multi-hop reasoning</strong>: &quot;How does X relate to Y through Z?&quot;</li>
@@ -246,11 +246,11 @@
 <li><strong>Cross-document synthesis</strong>: &quot;Compare perspectives across all sources&quot;</li>
 </ul>
 <p>Ask &quot;What are the main themes in this dataset?&quot; and traditional RAG has no good answer - it can only return the most similar chunks, not synthesize across all of them.</p>
-<h2 id="3-solution-1-graphrag">3. Solution 1: GraphRAG</h2>
+<div class="section-heading section-h2"><h2 id="3-solution-1-graphrag">3. Solution 1: GraphRAG</h2><a class="section-link" href="#3-solution-1-graphrag" aria-label="Link to section: 3. Solution 1: GraphRAG" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Microsoft Research released GraphRAG in 2024 to address these limitations. The core insight: knowledge graphs preserve relational structure that chunking destroys.</p>
 <a class="figure-link" href="/images/rag-figures/graphrag-pipeline.svg" aria-label="View full screen: GraphRAG's pipeline: chunk, extract entities and relations, cluster them into hierarchical communities with the Leiden algorithm, summarize each community as a report, then answer global or local queries. The communities are what let it see themes across the whole dataset."><img class="on-paper" src="/images/rag-figures/graphrag-pipeline.svg" alt="GraphRAG's pipeline: chunk, extract entities and relations, cluster them into hierarchical communities with the Leiden algorithm, summarize each community as a report, then answer global or local queries. The communities are what let it see themes across the whole dataset." style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="320" loading="lazy" decoding="async"></a>
 
-<h3 id="processing-pipeline-2">Processing Pipeline</h3>
+<div class="section-heading section-h3"><h3 id="processing-pipeline-2">Processing Pipeline</h3><a class="section-link" href="#processing-pipeline-2" aria-label="Link to section: Processing Pipeline" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p><strong>Stage 1: Chunking</strong>
 Document segmentation, similar to traditional RAG but with smaller chunks to improve entity extraction accuracy.</p>
 <p><strong>Stage 2: Entity &amp; Relationship Extraction</strong>
@@ -261,7 +261,7 @@ This is the key differentiator. The Leiden algorithm clusters related entities i
 LLM generates summary reports for each community at multiple levels, from fine-grained to high-level themes.</p>
 <p><strong>Stage 5: Query Processing</strong>
 Two distinct modes based on query type.</p>
-<h3 id="query-modes">Query Modes</h3>
+<div class="section-heading section-h3"><h3 id="query-modes">Query Modes</h3><a class="section-link" href="#query-modes" aria-label="Link to section: Query Modes" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <a class="figure-link" href="/images/rag-figures/graphrag-query-modes.svg" aria-label="View full screen: GraphRAG's two query modes: global search map-reduces over every community summary to answer questions about the whole dataset (about 610K tokens, hundreds of API calls); local search finds the relevant entities and fans out to their neighbors for multi-hop questions, cheaper but still costly."><img class="on-paper" src="/images/rag-figures/graphrag-query-modes.svg" alt="GraphRAG's two query modes: global search map-reduces over every community summary to answer questions about the whole dataset (about 610K tokens, hundreds of API calls); local search finds the relevant entities and fans out to their neighbors for multi-hop questions, cheaper but still costly." style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="400" loading="lazy" decoding="async"></a>
 
 <p><strong>Global Search</strong> handles holistic questions about the entire dataset:</p>
@@ -281,7 +281,7 @@ Two distinct modes based on query type.</p>
 </ol>
 <p>Example: &quot;What are Scrooge&#39;s main relationships?&quot;</p>
 <p>Cost: Lower than global, but still significant</p>
-<h3 id="trade-offs">Trade-offs</h3>
+<div class="section-heading section-h3"><h3 id="trade-offs">Trade-offs</h3><a class="section-link" href="#trade-offs" aria-label="Link to section: Trade-offs" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p><strong>Strengths:</strong></p>
 <ul>
 <li>Deep relational understanding</li>
@@ -298,7 +298,7 @@ Two distinct modes based on query type.</p>
 <li>Full rebuild required for updates</li>
 <li>Complex infrastructure</li>
 </ul>
-<h3 id="technical-deep-dive">Technical Deep Dive</h3>
+<div class="section-heading section-h3"><h3 id="technical-deep-dive">Technical Deep Dive</h3><a class="section-link" href="#technical-deep-dive" aria-label="Link to section: Technical Deep Dive" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p><strong>Graph Database Options:</strong></p>
 <ul>
 <li><strong>Neo4j</strong>: Production-grade, ACID compliant, Cypher query language</li>
@@ -314,20 +314,20 @@ Two distinct modes based on query type.</p>
 GraphRAG can operate in hybrid mode, combining graph traversal with vector similarity for entity matching. This improves recall when entity names vary across documents.</p>
 <p><strong>Hierarchical Summary Strategy:</strong>
 Communities are summarized at multiple levels (e.g., 3-5 levels). Higher levels capture broader themes, lower levels preserve detail. Query routing determines which level to access based on question scope.</p>
-<h2 id="4-solution-2-lightrag">4. Solution 2: LightRAG</h2>
+<div class="section-heading section-h2"><h2 id="4-solution-2-lightrag">4. Solution 2: LightRAG</h2><a class="section-link" href="#4-solution-2-lightrag" aria-label="Link to section: 4. Solution 2: LightRAG" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>In October 2024, researchers from Hong Kong University released LightRAG specifically to address GraphRAG&#39;s cost and update limitations.</p>
 <a class="figure-link" href="/images/rag-figures/lightrag-pipeline.svg" aria-label="View full screen: LightRAG's pipeline: at index time an LLM extracts entities and relations from each chunk and stores them in key-value, vector and graph backends; at query time retrieval uses only vector and graph lookups plus one LLM call, about 100 tokens against GraphRAG's 610,000."><img class="on-paper" src="/images/rag-figures/lightrag-pipeline.svg" alt="LightRAG's pipeline: at index time an LLM extracts entities and relations from each chunk and stores them in key-value, vector and graph backends; at query time retrieval uses only vector and graph lookups plus one LLM call, about 100 tokens against GraphRAG's 610,000." style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="420" loading="lazy" decoding="async"></a>
 
-<h3 id="core-approach">Core Approach</h3>
+<div class="section-heading section-h3"><h3 id="core-approach">Core Approach</h3><a class="section-link" href="#core-approach" aria-label="Link to section: Core Approach" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>LightRAG combines knowledge graphs with vector retrieval using dual-level key-value pairs. This enables fast, cost-effective retrieval without expensive community clustering.</p>
-<h3 id="key-features">Key Features</h3>
+<div class="section-heading section-h3"><h3 id="key-features">Key Features</h3><a class="section-link" href="#key-features" aria-label="Link to section: Key Features" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <ol>
 <li>Dual-level retrieval (Low + High)</li>
 <li>Vector-based search at query time</li>
 <li>Incremental updates (append-only)</li>
 <li><strong>6000x fewer tokens per query</strong></li>
 </ol>
-<h3 id="processing-pipeline-3">Processing Pipeline</h3>
+<div class="section-heading section-h3"><h3 id="processing-pipeline-3">Processing Pipeline</h3><a class="section-link" href="#processing-pipeline-3" aria-label="Link to section: Processing Pipeline" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p><strong>Stage 1: Entity &amp; Relationship Extraction</strong>
 LLM call per chunk, similar to GraphRAG. Extracts entities and relationships.</p>
 <p><strong>Stage 2: Dual-Level Key-Value Indexing</strong>
@@ -340,7 +340,7 @@ LLM generates keys for each entity/relationship:</p>
 Entity and relationship descriptions are embedded and stored in a lightweight vector database.</p>
 <p><strong>Stage 4: Query Processing</strong>
 Vector search retrieves relevant entities/relationships. <strong>No LLM needed for retrieval.</strong> Single LLM call for final answer generation.</p>
-<h3 id="dual-level-retrieval">Dual-Level Retrieval</h3>
+<div class="section-heading section-h3"><h3 id="dual-level-retrieval">Dual-Level Retrieval</h3><a class="section-link" href="#dual-level-retrieval" aria-label="Link to section: Dual-Level Retrieval" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <a class="figure-link" href="/images/rag-figures/lightrag-dual-level.svg" aria-label="View full screen: LightRAG's two retrieval levels: low-level retrieval matches keywords against direct one-hop connections for precise facts (who is the CEO of Tesla?); high-level retrieval expands two or three hops by meaning for broad context (how does the EV industry affect climate?). Both use vector search only."><img class="on-paper" src="/images/rag-figures/lightrag-dual-level.svg" alt="LightRAG's two retrieval levels: low-level retrieval matches keywords against direct one-hop connections for precise facts (who is the CEO of Tesla?); high-level retrieval expands two or three hops by meaning for broad context (how does the EV industry affect climate?). Both use vector search only." style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="420" loading="lazy" decoding="async"></a>
 
 <p><strong>Low-Level Retrieval (Precision)</strong></p>
@@ -394,7 +394,7 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 </tr>
 </tbody></table>
 <p><strong>Hybrid Mode</strong> combines both for balanced precision and context.</p>
-<h3 id="trade-offs-2">Trade-offs</h3>
+<div class="section-heading section-h3"><h3 id="trade-offs-2">Trade-offs</h3><a class="section-link" href="#trade-offs-2" aria-label="Link to section: Trade-offs" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p><strong>Strengths:</strong></p>
 <ul>
 <li>90%+ cost reduction at query time</li>
@@ -410,7 +410,7 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 <li>No automatic community detection</li>
 <li>May miss complex multi-hop relationships that require global context</li>
 </ul>
-<h3 id="technical-deep-dive-2">Technical Deep Dive</h3>
+<div class="section-heading section-h3"><h3 id="technical-deep-dive-2">Technical Deep Dive</h3><a class="section-link" href="#technical-deep-dive-2" aria-label="Link to section: Technical Deep Dive" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p><strong>Three Storage Backends:</strong></p>
 <p>LightRAG uses a pluggable storage architecture with three distinct backends:</p>
 <table>
@@ -497,7 +497,7 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 <li>Source IDs tracked per entity (FIFO limit: 300 chunks)</li>
 <li>No graph rebuild required</li>
 </ul>
-<h3 id="why-lightrag-still-has-graph-storage">Why LightRAG Still Has Graph Storage</h3>
+<div class="section-heading section-h3"><h3 id="why-lightrag-still-has-graph-storage">Why LightRAG Still Has Graph Storage</h3><a class="section-link" href="#why-lightrag-still-has-graph-storage" aria-label="Link to section: Why LightRAG Still Has Graph Storage" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>If LightRAG doesn&#39;t use community detection, why does it need a graph at all?</p>
 <p><strong>Different Purpose: Local Traversal vs Global Analysis</strong></p>
 <table>
@@ -557,11 +557,11 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 <li>Local 1-hop expansion captures enough context for most queries</li>
 <li>Avoids the O(n) rebuild cost of maintaining community structure</li>
 </ul>
-<h3 id="important-clarification">Important Clarification</h3>
+<div class="section-heading section-h3"><h3 id="important-clarification">Important Clarification</h3><a class="section-link" href="#important-clarification" aria-label="Link to section: Important Clarification" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Indexing still requires LLM calls, similar to GraphRAG. The 6000x savings is entirely in the <strong>query phase</strong>, not indexing. This distinction matters because query costs compound with every user interaction.</p>
-<h2 id="5-why-graphrag-is-expensive-and-how-lightrag-fixes-it">5. Why GraphRAG is Expensive (And How LightRAG Fixes It)</h2>
+<div class="section-heading section-h2"><h2 id="5-why-graphrag-is-expensive-and-how-lightrag-fixes-it">5. Why GraphRAG is Expensive (And How LightRAG Fixes It)</h2><a class="section-link" href="#5-why-graphrag-is-expensive-and-how-lightrag-fixes-it" aria-label="Link to section: 5. Why GraphRAG is Expensive (And How LightRAG Fixes It)" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>Understanding the architectural difference is key to choosing the right approach.</p>
-<h3 id="graphrags-two-problems">GraphRAG&#39;s Two Problems</h3>
+<div class="section-heading section-h3"><h3 id="graphrags-two-problems">GraphRAG&#39;s Two Problems</h3><a class="section-link" href="#graphrags-two-problems" aria-label="Link to section: GraphRAG's Two Problems" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p><strong>Problem 1: Full Reconstruction on Updates</strong></p>
 <p>GraphRAG uses the Leiden algorithm to cluster entities into hierarchical communities. Each community gets an LLM-generated summary. When new documents arrive:</p>
 <ol>
@@ -580,7 +580,7 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 <li>Hundreds of communities = hundreds of API calls</li>
 </ol>
 <p>This is why global search costs ~610K tokens per query.</p>
-<h3 id="lightrags-key-optimizations">LightRAG&#39;s Key Optimizations</h3>
+<div class="section-heading section-h3"><h3 id="lightrags-key-optimizations">LightRAG&#39;s Key Optimizations</h3><a class="section-link" href="#lightrags-key-optimizations" aria-label="Link to section: LightRAG's Key Optimizations" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <table>
 <thead>
 <tr>
@@ -632,10 +632,10 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 <li><strong>~100 tokens</strong> retrieval cost instead of ~610K</li>
 </ul>
 <p>The trade-off: LightRAG cannot answer &quot;what patterns exist across this entire corpus?&quot; as effectively, but handles 99% of queries at 0.01% of the cost.</p>
-<h2 id="6-comparative-analysis">6. Comparative Analysis</h2>
+<div class="section-heading section-h2"><h2 id="6-comparative-analysis">6. Comparative Analysis</h2><a class="section-link" href="#6-comparative-analysis" aria-label="Link to section: 6. Comparative Analysis" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <a class="figure-link" href="/images/rag-figures/architecture-comparison.svg" aria-label="View full screen: The three architectures side by side: traditional RAG goes from flat chunks through a vector database to one LLM call; GraphRAG builds entities, relations and hierarchical communities and answers by map-reduce over many LLM calls (about 610K tokens per query); LightRAG keeps entities and relations in a key-value index, searches it at two levels and calls the LLM once (about 100 tokens)."><img class="on-paper" src="/images/rag-figures/architecture-comparison.svg" alt="The three architectures side by side: traditional RAG goes from flat chunks through a vector database to one LLM call; GraphRAG builds entities, relations and hierarchical communities and answers by map-reduce over many LLM calls (about 610K tokens per query); LightRAG keeps entities and relations in a key-value index, searches it at two levels and calls the LLM once (about 100 tokens)." style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="420" loading="lazy" decoding="async"></a>
 
-<h3 id="llm-usage-comparison">LLM Usage Comparison</h3>
+<div class="section-heading section-h3"><h3 id="llm-usage-comparison">LLM Usage Comparison</h3><a class="section-link" href="#llm-usage-comparison" aria-label="Link to section: LLM Usage Comparison" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <a class="figure-link" href="/images/rag-figures/llm-usage-comparison.svg" aria-label="View full screen: Where GraphRAG and LightRAG spend LLM calls: extraction and index generation cost about the same in both; the whole difference is in the query phase, where GraphRAG uses about 610,000 tokens and hundreds of calls and LightRAG about 100 tokens and one call."><img class="on-paper" src="/images/rag-figures/llm-usage-comparison.svg" alt="Where GraphRAG and LightRAG spend LLM calls: extraction and index generation cost about the same in both; the whole difference is in the query phase, where GraphRAG uses about 610,000 tokens and hundreds of calls and LightRAG about 100 tokens and one call." style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="380" loading="lazy" decoding="async"></a>
 
 <table>
@@ -668,7 +668,7 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 </tr>
 </tbody></table>
 <p>At 1000 queries/day, that&#39;s $600 vs $0.10 in token costs.</p>
-<h3 id="performance-metrics">Performance Metrics</h3>
+<div class="section-heading section-h3"><h3 id="performance-metrics">Performance Metrics</h3><a class="section-link" href="#performance-metrics" aria-label="Link to section: Performance Metrics" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <a class="figure-link" href="/images/rag-figures/performance-comparison.svg" aria-label="View full screen: GraphRAG against LightRAG per query: about 610K tokens against about 100, hundreds of API calls against one, LightRAG answers about 30% faster and appends new data instead of rebuilding. GraphRAG is still better for global questions about communities."><img class="on-paper" src="/images/rag-figures/performance-comparison.svg" alt="GraphRAG against LightRAG per query: about 610K tokens against about 100, hundreds of API calls against one, LightRAG answers about 30% faster and appends new data instead of rebuilding. GraphRAG is still better for global questions about communities." style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="500" loading="lazy" decoding="async"></a>
 
 <table>
@@ -711,7 +711,7 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 <td>Moderate</td>
 </tr>
 </tbody></table>
-<h3 id="capability-matrix">Capability Matrix</h3>
+<div class="section-heading section-h3"><h3 id="capability-matrix">Capability Matrix</h3><a class="section-link" href="#capability-matrix" aria-label="Link to section: Capability Matrix" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <table>
 <thead>
 <tr>
@@ -764,10 +764,10 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 <td>Excellent</td>
 </tr>
 </tbody></table>
-<h2 id="7-decision-framework">7. Decision Framework</h2>
+<div class="section-heading section-h2"><h2 id="7-decision-framework">7. Decision Framework</h2><a class="section-link" href="#7-decision-framework" aria-label="Link to section: 7. Decision Framework" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <a class="figure-link" href="/images/rag-figures/decision-flowchart.svg" aria-label="View full screen: Choosing a RAG architecture: without relational or multi-hop reasoning, use traditional RAG; with it, use LightRAG when cost per query is critical; otherwise use GraphRAG if you need community detection, and LightRAG as the balanced choice if not."><img class="on-paper" src="/images/rag-figures/decision-flowchart.svg" alt="Choosing a RAG architecture: without relational or multi-hop reasoning, use traditional RAG; with it, use LightRAG when cost per query is critical; otherwise use GraphRAG if you need community detection, and LightRAG as the balanced choice if not." style="width:100%;max-width:700px;margin:1.5rem 0;" width="700" height="520" loading="lazy" decoding="async"></a>
 
-<h3 id="when-to-choose-graphrag">When to Choose GraphRAG</h3>
+<div class="section-heading section-h3"><h3 id="when-to-choose-graphrag">When to Choose GraphRAG</h3><a class="section-link" href="#when-to-choose-graphrag" aria-label="Link to section: When to Choose GraphRAG" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p><strong>Choose when:</strong></p>
 <ul>
 <li>Budget flexibility allows higher per-query costs</li>
@@ -784,7 +784,7 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 <li>Low latency (&lt;100ms) is required</li>
 <li>Infrastructure simplicity is preferred</li>
 </ul>
-<h3 id="when-to-choose-lightrag">When to Choose LightRAG</h3>
+<div class="section-heading section-h3"><h3 id="when-to-choose-lightrag">When to Choose LightRAG</h3><a class="section-link" href="#when-to-choose-lightrag" aria-label="Link to section: When to Choose LightRAG" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p><strong>Choose when:</strong></p>
 <ul>
 <li>Cost sensitivity at scale</li>
@@ -801,7 +801,7 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 <li>Need extensive enterprise support</li>
 <li>Very complex multi-hop reasoning across entire corpus</li>
 </ul>
-<h3 id="when-to-choose-traditional-rag">When to Choose Traditional RAG</h3>
+<div class="section-heading section-h3"><h3 id="when-to-choose-traditional-rag">When to Choose Traditional RAG</h3><a class="section-link" href="#when-to-choose-traditional-rag" aria-label="Link to section: When to Choose Traditional RAG" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p><strong>Choose when:</strong></p>
 <ul>
 <li>Simple fact lookup queries dominate</li>
@@ -816,8 +816,8 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 <li>Information spans multiple documents</li>
 <li>Thematic or summary queries are common</li>
 </ul>
-<h2 id="8-implementation-considerations">8. Implementation Considerations</h2>
-<h3 id="infrastructure-requirements">Infrastructure Requirements</h3>
+<div class="section-heading section-h2"><h2 id="8-implementation-considerations">8. Implementation Considerations</h2><a class="section-link" href="#8-implementation-considerations" aria-label="Link to section: 8. Implementation Considerations" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="infrastructure-requirements">Infrastructure Requirements</h3><a class="section-link" href="#infrastructure-requirements" aria-label="Link to section: Infrastructure Requirements" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <table>
 <thead>
 <tr>
@@ -852,14 +852,14 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 <td>Moderate</td>
 </tr>
 </tbody></table>
-<h3 id="integration-patterns">Integration Patterns</h3>
+<div class="section-heading section-h3"><h3 id="integration-patterns">Integration Patterns</h3><a class="section-link" href="#integration-patterns" aria-label="Link to section: Integration Patterns" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p><strong>Standalone Deployment:</strong>
 Single RAG system handles all queries. Simplest to implement and maintain.</p>
 <p><strong>Hybrid Approach (Traditional + Graph):</strong>
 Route simple queries to traditional RAG, complex queries to graph-based. Use query classification to determine routing. Balances cost and capability.</p>
 <p><strong>Agentic Orchestration:</strong>
 RAG as a tool within an agent framework. Agent decides when to retrieve, which RAG to use, and how to combine results. Most flexible but highest complexity.</p>
-<h3 id="evaluation-metrics">Evaluation Metrics</h3>
+<div class="section-heading section-h3"><h3 id="evaluation-metrics">Evaluation Metrics</h3><a class="section-link" href="#evaluation-metrics" aria-label="Link to section: Evaluation Metrics" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>When benchmarking RAG systems, measure:</p>
 <ul>
 <li><strong>Faithfulness</strong>: Does the answer accurately reflect retrieved context?</li>
@@ -868,22 +868,22 @@ RAG as a tool within an agent framework. Agent decides when to retrieve, which R
 <li><strong>Latency</strong>: Time to first token and total response time</li>
 <li><strong>Cost</strong>: Tokens consumed per query</li>
 </ul>
-<h2 id="9-future-directions">9. Future Directions</h2>
-<h3 id="emerging-approaches-2025">Emerging Approaches (2025)</h3>
+<div class="section-heading section-h2"><h2 id="9-future-directions">9. Future Directions</h2><a class="section-link" href="#9-future-directions" aria-label="Link to section: 9. Future Directions" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="emerging-approaches-2025">Emerging Approaches (2025)</h3><a class="section-link" href="#emerging-approaches-2025" aria-label="Link to section: Emerging Approaches (2025)" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <ul>
 <li><strong>GFM-RAG</strong>: Graph Foundation Model integration</li>
 <li><strong>KET-RAG</strong>: Knowledge-Enhanced Traversal</li>
 <li><strong>NodeRAG</strong>: Node-centric retrieval optimization</li>
 <li><strong>Agentic RAG</strong>: Multi-agent orchestration with RAG</li>
 </ul>
-<h3 id="open-research-questions">Open Research Questions</h3>
+<div class="section-heading section-h3"><h3 id="open-research-questions">Open Research Questions</h3><a class="section-link" href="#open-research-questions" aria-label="Link to section: Open Research Questions" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <ul>
 <li>Optimal graph construction strategies</li>
 <li>Balancing indexing vs query costs</li>
 <li>Hybrid retrieval mechanisms</li>
 <li>Automated architecture selection based on query patterns</li>
 </ul>
-<h3 id="industry-trends">Industry Trends</h3>
+<div class="section-heading section-h3"><h3 id="industry-trends">Industry Trends</h3><a class="section-link" href="#industry-trends" aria-label="Link to section: Industry Trends" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>What I&#39;m seeing in production deployments:</p>
 <ul>
 <li><strong>RAG as default</strong>: Most enterprise AI projects now start with RAG, not fine-tuning</li>
@@ -891,7 +891,7 @@ RAG as a tool within an agent framework. Agent decides when to retrieve, which R
 <li><strong>Cost optimization driving adoption</strong>: LightRAG&#39;s approach resonates because query costs matter at scale</li>
 <li><strong>Hybrid architectures emerging</strong>: Companies running multiple RAG types with intelligent routing</li>
 </ul>
-<h2 id="10-conclusion">10. Conclusion</h2>
+<div class="section-heading section-h2"><h2 id="10-conclusion">10. Conclusion</h2><a class="section-link" href="#10-conclusion" aria-label="Link to section: 10. Conclusion" title="Copy link to this section"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>RAG is not one thing. Traditional RAG offers simplicity and speed. GraphRAG provides deep relational understanding at high cost. LightRAG balances graph-based reasoning with practical economics.</p>
 <p>The right choice depends on your constraints:</p>
 <table>
@@ -961,5 +961,6 @@ RAG as a tool within an agent framework. Agent decides when to retrieve, which R
   <script src="/js/copy-code.js" defer></script>
   <script src="/js/search.js" defer></script>
   <script src="/js/lightbox.js" defer></script>
+  <script src="/js/section-link.js" defer></script>
 </body>
 </html>
