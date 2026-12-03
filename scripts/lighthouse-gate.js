@@ -5,9 +5,13 @@
 //
 // lhci collects with the settings in lighthouserc.json (same server, URLs, Chrome flags, runs);
 // this script decides instead of `lhci assert`, so that it can retest a page:
-//   1. Warm-up: one run of the first page that is thrown away. The first Lighthouse run on a fresh
+//   1. Warm-up: one run of every page that is thrown away. The first Lighthouse run on a fresh
 //      runner is often slow (cold Chrome and disk), and a stalled main thread shows up as Total
 //      Blocking Time multiplied by the 4x CPU slowdown: the home page dropped from 100 to 78.
+//      Warming up the first page alone is not enough (BLO-66): the first run of a long Chinese post
+//      in the job still stalled (zh rag 81-97 in 6 of 10 jobs after an English home warm-up, TBT up
+//      to 740 ms, f859850 failed at 88) and scored like its later runs (97-99) once that page had
+//      been loaded once. Reading the CJK font files beforehand did not help; a run of the page did.
 //   2. numberOfRuns runs of every page.
 //   3. A page whose median is below minScore gets RETEST_RUNS more runs and is judged on the median
 //      of all its runs. One stalled run cannot fail a page any more, but a real slowdown scores low
@@ -61,8 +65,8 @@ function failing() {
 
 const fmt = (scores) => scores.map((s) => Math.round(s * 100)).join(' / ');
 
-console.log(`Warm-up (not scored): ${urls[0]}`);
-collect([`--url=${urls[0]}`, '--numberOfRuns=1']);
+console.log(`Warm-up (not scored): one run of each of ${urls.length} pages`);
+collect(['--numberOfRuns=1']);
 collect([]); // without --additive this replaces the warm-up results
 
 const retest = failing();
