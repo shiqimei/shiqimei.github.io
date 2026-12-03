@@ -169,6 +169,8 @@ export function homeCss(root) {
 
 export function writeHomeCss(root) {
   const out = homeCss(root);
-  fs.writeFileSync(path.join(root, HOME_CSS), out);
+  const file = path.join(root, HOME_CSS);
+  // Only when it changed: the dev server watches css/, and rewriting the same bytes would start another build, forever
+  if (!fs.existsSync(file) || fs.readFileSync(file, 'utf-8') !== out) fs.writeFileSync(file, out);
   return out;
 }
