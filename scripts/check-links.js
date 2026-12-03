@@ -297,6 +297,8 @@ const READ_NEXT = {
     feed: '/zh/feed.xml', subscribe: '用 RSS 订阅' },
 };
 const FEED_HREFLANG = { en: 'en', zh: 'zh' };
+// The <head> links carry the full address (BLO-72): Lighthouse's hreflang audit rejects a relative href
+const headFeed = lang => SITE_ORIGIN + READ_NEXT[lang].feed;
 function checkSubscribe(html, block, lang, where) {
   const t = READ_NEXT[lang];
   const subs = [...block.matchAll(/<p class="read-next-subscribe">([\s\S]*?)<\/p>/g)];
@@ -310,11 +312,21 @@ function checkSubscribe(html, block, lang, where) {
   if (stripTags(links[0][2]) !== t.subscribe) errors.push(`${where}: subscribe link text "${stripTags(links[0][2])}", expected "${t.subscribe}"`);
   const feeds = [...(html.match(/<head>[\s\S]*?<\/head>/) || [''])[0].matchAll(/<link rel="alternate" type="application\/rss\+xml"([^>]*)>/g)]
     .map(m => ({ href: (m[1].match(/\bhref="([^"]*)"/) || [])[1], hreflang: (m[1].match(/\bhreflang="([^"]*)"/) || [])[1] }));
-  const own = feeds.find(f => f.href === t.feed);
-  if (!own) errors.push(`${where}: <head> has no RSS autodiscovery link to ${t.feed}`);
+  const own = feeds.find(f => f.href === headFeed(lang));
+  if (!own) errors.push(`${where}: <head> has no RSS autodiscovery link to ${headFeed(lang)}`);
   else {
-    if (own.hreflang !== FEED_HREFLANG[lang]) errors.push(`${where}: <head> feed ${t.feed} has hreflang="${own.hreflang}", expected "${FEED_HREFLANG[lang]}"`);
-    if (feeds[0] !== own) errors.push(`${where}: <head> lists ${feeds[0].href} before ${t.feed}; feed readers offer the first, so the page's own language goes first`);
+    if (own.hreflang !== FEED_HREFLANG[lang]) errors.push(`${where}: <head> feed ${headFeed(lang)} has hreflang="${own.hreflang}", expected "${FEED_HREFLANG[lang]}"`);
+    if (feeds[0] !== own) errors.push(`${where}: <head> lists ${feeds[0].href} before ${headFeed(lang)}; feed readers offer the first, so the page's own language goes first`);
+  }
+}
+// hreflang alternates in <head> (BLO-72): every <link hreflang> of every page (language versions and RSS feeds) gives a
+// full https:// address. Lighthouse's SEO audit "Document has a valid hreflang" fails a relative href such as /feed.xml
+// (all posts scored 92 for it), and search engines read these links the same way.
+for (const file of htmlFiles) {
+  const head = (readPage(file).match(/<head\b[^>]*>([\s\S]*?)<\/head>/i) || [])[1] || '';
+  for (const m of head.matchAll(/<link\b[^>]*\bhreflang=[^>]*>/gi)) {
+    const href = (m[0].match(/\bhref="([^"]*)"/i) || [])[1];
+    if (!/^https:\/\/[^/]/.test(href || '')) errors.push(`${file}: <head> ${m[0]} has a relative or missing href; hreflang links need the full address (${SITE_ORIGIN}/...)`);
   }
 }
 const stripTags = s => s.replace(/<[^>]+>/g, '').replace(/&larr;|&rarr;|←|→/g, '').trim();

@@ -1,8 +1,9 @@
 name: Lighthouse
 
-# Mobile Lighthouse (performance only) on the committed site, served locally: English and Chinese
+# Mobile Lighthouse (performance and SEO) on the committed site, served locally: English and Chinese
 # home, three posts with SVG figures (incl. the one with the most) and the heaviest photo hero,
-# 3 runs each, the median score must be at least 95. scripts/lighthouse-gate.js first runs one
+# 3 runs each, the median performance and SEO scores must be at least 95 (SEO since BLO-72; not
+# judged for 404.html, which says noindex on purpose). scripts/lighthouse-gate.js first runs one
 # unscored warm-up run of every page (the first run on a fresh runner is slow) and retests a page that misses with
 # 6 more runs, judged on the median of all 9 (BLO-45).
 on:

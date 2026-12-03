@@ -6,14 +6,15 @@
 //   node scripts/lighthouse-posts.js report <dir> [--json <file>] [--summary <file>]
 //
 // rc: lighthouserc.json with the live post addresses of this shard instead of the local server,
-// and all four categories (the gate only runs performance). Same Chrome flags, runs and threshold;
+// and all four categories (the push gate runs performance and SEO). Same Chrome flags, runs and threshold;
 // it is run by scripts/lighthouse-gate.js (LIGHTHOUSE_RC=<file>), so the warm-up run of every page
 // (BLO-66) and the retest of a page below the threshold (BLO-45) are the gate's own.
 //
 // report: reads every lhr-*.json under <dir> (all shards), groups runs by address and judges each
 // page on its median run (the run with the median performance score), as the gate does:
-// performance below the threshold or a layout shift (CLS above 0) fails. Accessibility, best
-// practices and SEO are reported with the audits that cost points but do not fail. Writes a Markdown
+// performance below the threshold, SEO (median of the runs) below its threshold (BLO-72) or a layout
+// shift (CLS above 0) fails. Both thresholds come from lighthouserc.json's assertions. Accessibility and
+// best practices are reported with the audits that cost points but do not fail. Writes a Markdown
 // table (--summary, e.g. $GITHUB_STEP_SUMMARY) and every number as JSON (--json); exit 1 on a failure.
 import fs from 'fs';
 import path from 'path';
@@ -96,7 +97,14 @@ const median = (xs) => {
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 };
 
-export function judge(lhrs, minScore) {
+// Thresholds from an lhci config's assertions: { performance: 0.95, seo: 0.95 }
+export function minScores(rc) {
+  const a = rc.ci.assert.assertions;
+  return { performance: a['categories:performance'][1].minScore, seo: a['categories:seo']?.[1].minScore };
+}
+
+// minSeo: SEO median below it fails (BLO-72); left out, SEO is only reported
+export function judge(lhrs, minScore, minSeo) {
   const byUrl = new Map();
   for (const r of lhrs) {
     const u = new URL(r.requestedUrl);
@@ -109,6 +117,7 @@ export function judge(lhrs, minScore) {
     const sorted = [...runs].sort((a, b) => a.categories.performance.score - b.categories.performance.score);
     const mid = sorted[Math.floor((sorted.length - 1) / 2)]; // the median run (lower middle for an even count)
     const perfScores = runs.map((r) => r.categories.performance.score);
+    const seoScores = runs.map((r) => r.categories.seo?.score).filter((x) => x != null);
     const cls = mid.audits['cumulative-layout-shift'].numericValue;
     const clsAll = runs.map((r) => r.audits['cumulative-layout-shift'].numericValue);
     const page = {
@@ -119,7 +128,7 @@ export function judge(lhrs, minScore) {
       performanceRuns: perfScores.map(pct).sort((a, b) => a - b),
       accessibility: pct(mid.categories.accessibility?.score),
       bestPractices: pct(mid.categories['best-practices']?.score),
-      seo: pct(mid.categories.seo?.score),
+      seo: seoScores.length ? pct(median(seoScores)) : null,
       cls: Math.round(cls * 1000) / 1000,
       clsMax: Math.round(Math.max(...clsAll) * 1000) / 1000,
       lcpMs: Math.round(mid.audits['largest-contentful-paint'].numericValue),
@@ -134,6 +143,7 @@ export function judge(lhrs, minScore) {
       problems: [],
     };
     if (median(perfScores) < minScore) page.problems.push(`performance ${page.performance} < ${Math.round(minScore * 100)}`);
+    if (minSeo != null && (!seoScores.length || median(seoScores) < minSeo)) page.problems.push(`SEO ${page.seo} < ${Math.round(minSeo * 100)}`);
     if (cls > 0) page.problems.push(`CLS ${page.cls}`);
     pages.push(page);
   }
@@ -141,6 +151,7 @@ export function judge(lhrs, minScore) {
 }
 
 const short = (u) => u.replace(SITE, '');
+const seoRule = (minSeo, before, after = '') => (minSeo != null ? `${before}${Math.round(minSeo * 100)}${after}` : '');
 
 function why(p) {
   const parts = p.metricLosses.slice(0, 3).map((m) => `${m.id.replace(/-/g, ' ')} ${m.value} (-${m.points})`);
@@ -149,18 +160,23 @@ function why(p) {
   return parts.join(' · ');
 }
 
-export function markdown(pages, minScore) {
+export function markdown(pages, minScore, minSeo) {
   const failing = pages.filter((p) => p.problems.length);
   const byPerf = [...pages].sort((a, b) => a.performance - b.performance || b.lcpMs - a.lcpMs);
   const lines = [];
   lines.push(`## Mobile Lighthouse, every post (${pages.length} pages)`, '');
   lines.push(
     failing.length
-      ? `**${failing.length} page(s) failed** (performance below ${Math.round(minScore * 100)} or CLS above 0):`
-      : `All ${pages.length} pages pass: performance ${Math.round(minScore * 100)}+ and CLS 0.`,
+      ? `**${failing.length} page(s) failed** (performance below ${Math.round(minScore * 100)}${seoRule(minSeo, ', SEO below ')} or CLS above 0):`
+      : `All ${pages.length} pages pass: performance ${Math.round(minScore * 100)}+${seoRule(minSeo, ', SEO ', '+')} and CLS 0.`,
     ''
   );
-  for (const p of failing) lines.push(`- ${short(p.url)}: ${p.problems.join(', ')} — ${why(p)}`);
+  for (const p of failing) {
+    // an SEO-only failure is explained by its audits, not by the performance metrics
+    const perf = p.problems.some((x) => !x.startsWith('SEO ')) ? [why(p)] : [];
+    const seo = p.problems.some((x) => x.startsWith('SEO ')) ? [`seo: ${(p.failedAudits.seo || []).map((a) => a.id).join(', ') || '?'}`] : [];
+    lines.push(`- ${short(p.url)}: ${p.problems.join(', ')} — ${[...seo, ...perf].filter(Boolean).join(' · ')}`);
+  }
   if (failing.length) lines.push('');
   lines.push('Lowest performance: ' + byPerf.slice(0, 5).map((p) => `${short(p.url)} ${p.performance} (${why(p) || 'no metric below 100'})`).join('; '), '');
   lines.push('| Page | Perf | A11y | Best pr. | SEO | CLS | LCP | TBT | Runs |', '|---|---|---|---|---|---|---|---|---|');
@@ -171,7 +187,7 @@ export function markdown(pages, minScore) {
   }
   const audits = pages.filter((p) => Object.keys(p.failedAudits).length);
   if (audits.length) {
-    lines.push('', 'Audits that cost accessibility / best-practices / SEO points (reported, do not fail):', '');
+    lines.push('', `Audits that cost accessibility / best-practices / SEO points (${minSeo != null ? 'SEO fails below its threshold, the others are reported' : 'reported, do not fail'}):`, '');
     for (const p of audits) {
       lines.push(`- ${short(p.url)}: ` + Object.entries(p.failedAudits).map(([c, a]) => `${c}: ${a.map((x) => x.id).join(', ')}`).join(' · '));
     }
@@ -194,19 +210,19 @@ async function main() {
   } else if (cmd === 'report') {
     const dir = args[0];
     const opt = (n) => (args.indexOf(n) >= 0 ? args[args.indexOf(n) + 1] : null);
-    const minScore = baseRc.ci.assert.assertions['categories:performance'][1].minScore;
-    const pages = judge(lhrFiles(dir).map((f) => JSON.parse(fs.readFileSync(f, 'utf8'))), minScore);
+    const { performance: minScore, seo: minSeo } = minScores(baseRc);
+    const pages = judge(lhrFiles(dir).map((f) => JSON.parse(fs.readFileSync(f, 'utf8'))), minScore, minSeo);
     if (!pages.length) {
       console.error(`No Lighthouse results under ${dir}`);
       process.exit(2);
     }
-    const md = markdown(pages, minScore);
+    const md = markdown(pages, minScore, minSeo);
     console.log(md);
     if (opt('--summary')) fs.appendFileSync(opt('--summary'), md);
     if (opt('--json')) {
       fs.writeFileSync(
         opt('--json'),
-        JSON.stringify({ site: SITE, checked: new Date().toISOString(), threshold: Math.round(minScore * 100), pages }, null, 2) + '\n'
+        JSON.stringify({ site: SITE, checked: new Date().toISOString(), threshold: Math.round(minScore * 100), seoThreshold: minSeo != null ? Math.round(minSeo * 100) : null, pages }, null, 2) + '\n'
       );
     }
     if (pages.some((p) => p.problems.length)) process.exit(1);

@@ -6,8 +6,8 @@ name: Lighthouse every post
 # Each shard runs scripts/lighthouse-gate.js with an lhci config from scripts/lighthouse-posts.js:
 # same settings as lighthouserc.json plus the accessibility, best-practices and SEO categories,
 # one unscored warm-up run of every page (BLO-66), 3 scored runs, 6 more for a page below 95 (BLO-45).
-# The report job judges all pages together: performance below 95 or CLS above 0 fails the run and is
-# listed with what cost the points. Job summary + JSON artifact "lighthouse-posts".
+# The report job judges all pages together: performance below 95, SEO below 95 (BLO-72) or CLS above 0
+# fails the run and is listed with what cost the points. Job summary + JSON artifact "lighthouse-posts".
 on:
   schedule:
     - cron: '37 1 * * *' # 09:37 in Singapore (UTC+8)
@@ -37,7 +37,7 @@ jobs:
       - name: Pages of this shard
         run: node scripts/lighthouse-posts.js rc ${{ matrix.shard }} 6 > "$RUNNER_TEMP/lighthouserc-posts.json"
       - name: Lighthouse
-        # Exit 1 (a page below 95) is judged by the report job with every shard; exit 2 (lhci broke) fails here.
+        # Exit 1 (a page below 95, performance or SEO) is judged by the report job with every shard; exit 2 (lhci broke) fails here.
         run: LIGHTHOUSE_RC="$RUNNER_TEMP/lighthouserc-posts.json" node scripts/lighthouse-gate.js || [ $? -eq 1 ]
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

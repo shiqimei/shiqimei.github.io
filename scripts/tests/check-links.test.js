@@ -57,7 +57,7 @@ function subscribeErrors(file, edit) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'check-links-subscribe-'));
   temps.push(root);
   fs.cpSync(REPO, root, { recursive: true, filter: src => !/[/\\](node_modules|\.git|src|scripts|templates)$/.test(src) });
-  if (file) for (const f of [`${file}.html`, `${file}/index.html`]) {
+  if (file) for (const f of [`${file}.html`, `${file}/index.html`].filter((f, i) => i === 0 || fs.existsSync(path.join(root, f)))) {
     const p = path.join(root, f);
     const html = fs.readFileSync(p, 'utf-8');
     const changed = edit(html);
@@ -82,6 +82,17 @@ test('a missing, wrong-language or misplaced subscribe link fails', () => {
 });
 
 test('a missing or second-placed autodiscovery link fails', () => {
-  assert.ok(subscribeErrors(ZH, h => h.replace(/\s*<link rel="alternate" type="application\/rss\+xml" hreflang="zh"[^>]*>/, '')).some(l => /no RSS autodiscovery link to \/zh\/feed\.xml/.test(l)));
-  assert.ok(subscribeErrors(ZH, h => h.replace(/(  <link rel="alternate" type="application\/rss\+xml" hreflang="zh"[^>]*>\n)(  <link rel="alternate" type="application\/rss\+xml" hreflang="en"[^>]*>\n)/, '$2$1')).some(l => /lists \/feed\.xml before \/zh\/feed\.xml/.test(l)));
+  assert.ok(subscribeErrors(ZH, h => h.replace(/\s*<link rel="alternate" type="application\/rss\+xml" hreflang="zh"[^>]*>/, '')).some(l => /no RSS autodiscovery link to https:\/\/shiqimei\.github\.io\/zh\/feed\.xml/.test(l)));
+  assert.ok(subscribeErrors(ZH, h => h.replace(/(  <link rel="alternate" type="application\/rss\+xml" hreflang="zh"[^>]*>\n)(  <link rel="alternate" type="application\/rss\+xml" hreflang="en"[^>]*>\n)/, '$2$1')).some(l => /lists https:\/\/shiqimei\.github\.io\/feed\.xml before https:\/\/shiqimei\.github\.io\/zh\/feed\.xml/.test(l)));
+});
+
+// BLO-72: every <link hreflang> in a page's <head> has a full address; Lighthouse's hreflang audit fails a relative one
+test('a relative hreflang link in <head> fails', () => {
+  const relative = l => /<head> <link .*hreflang=.* has a relative or missing href/.test(l);
+  const feed = subscribeErrors(ZH, h => h.replace('hreflang="zh" title="Shiqi Mei（中文）" href="https://shiqimei.github.io/zh/feed.xml"', 'hreflang="zh" title="Shiqi Mei（中文）" href="/zh/feed.xml"'));
+  assert.ok(feed.some(l => l.startsWith(`error: ${ZH}.html: <head> `) && relative(l) && l.includes('href="/zh/feed.xml"')), feed.join('\n'));
+  const version = subscribeErrors('about', h => h.replace('<link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/about.html">', '<link rel="alternate" hreflang="zh" href="/zh/about.html">'));
+  assert.ok(version.some(l => l.startsWith('error: about.html: <head> ') && relative(l)), version.join('\n'));
+  // the language switch in the page body carries hreflang with a relative href on purpose and is not affected
+  assert.deepEqual(subscribeErrors(null).filter(relative), []);
 });

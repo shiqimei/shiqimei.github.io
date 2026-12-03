@@ -6,7 +6,7 @@
 //   LH_SCORE performance=<0-100> url=https://shiqimei.github.io/<path>
 // The score is the median of the page's runs, the value lighthouserc.json asserts on
 // (aggregationMethod "median"). The local test address is printed as the live address
-// (/index.html -> /, /zh/index.html -> /zh/). Then one line per run with LCP, TBT and CLS.
+// (/index.html -> /, /zh/index.html -> /zh/). Then one line per run with SEO (BLO-72), LCP, TBT and CLS.
 import fs from 'fs';
 import path from 'path';
 
@@ -39,7 +39,7 @@ for (const page of pages) {
   for (const r of runs) {
     const a = r.audits;
     runLines.push(
-      `${page} ${Math.round(r.categories.performance.score * 100)} LCP ${Math.round(a['largest-contentful-paint'].numericValue)}` +
+      `${page} ${Math.round(r.categories.performance.score * 100)}${r.categories.seo ? ` SEO ${Math.round(r.categories.seo.score * 100)}` : ''} LCP ${Math.round(a['largest-contentful-paint'].numericValue)}` +
         ` TBT ${Math.round(a['total-blocking-time'].numericValue)} CLS ${a['cumulative-layout-shift'].numericValue.toFixed(3)}`
     );
   }
