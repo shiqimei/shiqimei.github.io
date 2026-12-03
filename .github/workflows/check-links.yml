@@ -18,23 +18,14 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      # Post sources: both languages, required front matter (title, title_zh, date, excerpt, topics), real YYYY-MM-DD dates,
-      # images exist with no filters or black backgrounds, no TODO left from npm run new-post (BLO-25)
-      - run: npm run check-posts
+      # Pre-publish check of every post, the same command authors run locally (npm run precheck, BLO-40). It runs and sorts:
+      # check-posts (both languages, required front matter, real dates, images exist with no filters or black backgrounds,
+      # no half-width quotes/parentheses around Chinese, no TODO left from npm run new-post), og-images --check (share images match
+      # the titles; hashes only), check-links (internal links, anchors, contents lists on the committed site; external links are
+      # not checked here), check-meta, check-jsonld and check-share (share cards, JSON-LD, hreflang, sitemap and feeds, BLO-33)
+      - run: npm run precheck -- --all --no-build
       # Tests for npm run new-post, the post check and the link checker (samples are written to a temp dir, never the repo)
       - run: npm test
-      # Check the committed site as GitHub Pages serves it (external links are not checked here)
-      - run: npm run check-links
-      # Share-card meta: every post and page has og/twitter/description tags, og:url absolute
-      - run: npm run check-meta
-      # Share preview images (images/og/) match the current titles and card design; checks hashes only, renders nothing
-      - run: npm run check-og-images
-      # Structured data: every post has a BlogPosting JSON-LD that matches its front matter, the home page has WebSite + Person
-      - run: npm run check-jsonld
-      # Share cards and language links, read from the built pages alone (BLO-33): og:title/description/url/image and twitter:card on every page,
-      # og:url = canonical = the page itself, og:image a 1200x630 PNG in the build (Chinese card on /zh/ pages), JSON-LD headline/image = the page's,
-      # hreflang en/zh/x-default point to existing pages that point back, sitemap and both feeds list every post in its language
-      - run: npm run check-share
       # Page speed guard: image sizes and lazy loading, no third-party fonts/scripts, size budgets
       - run: npm run check-perf
       # Sitemap matches the sitemaps.org schema (with hreflang links); feeds are well-formed XML

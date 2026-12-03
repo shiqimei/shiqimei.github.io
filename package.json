@@ -7,6 +7,7 @@
     "build": "node scripts/check-posts.js --allow-todo && node scripts/og-images.js && node scripts/build.js && node scripts/check-links.js && node scripts/check-meta.js && node scripts/check-jsonld.js && node scripts/check-share.js && node scripts/check-perf.js && npm run check-html && npm run check-a11y && npm run check-search && npm run check-topics && npm run check-404 && npm run check-csp && npm run check-lightbox",
     "new-post": "node scripts/new-post.js",
     "check-posts": "node scripts/check-posts.js",
+    "precheck": "node scripts/precheck.js",
     "test": "node --test scripts/tests/*.test.js",
     "check-perf": "node scripts/check-perf.js",
     "check-og-images": "node scripts/og-images.js --check",

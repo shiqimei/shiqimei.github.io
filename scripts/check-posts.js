@@ -92,6 +92,60 @@ export function svgProblems(svg) {
   return problems;
 }
 
+// Half-width quotes and parentheses in Chinese text (BLO-31/32): inside lang-zh blocks, "…" next to or around Chinese
+// should be “…”, and (…) around Chinese should be （…）. Skipped: front matter, code (fenced and inline), HTML tags,
+// entities, URLs and link text/targets. `中文术语 (English Term)` glosses and O(n) have no Chinese inside, so they pass.
+const HAN_RE = /[㐀-鿿豈-﫿]/;
+const ZH_PUNCT = '，。、；：？！（）《》「」『』【】—…“”';
+const zhish = c => !!c && (HAN_RE.test(c) || ZH_PUNCT.includes(c));
+// Quoted literals kept half-width on purpose (BLO-32): example formats a reader would type
+export const KEPT_HALF_WIDTH = new Set(['"2026-01-07"', '"2026/01/07"', '"January 7"', '"1月7日"', '"1.8B"', '"18亿"', '"1.8 billion"']);
+
+export function zhPunctuationProblems(body, firstLine = 1) {
+  const problems = [];
+  const lines = body.split('\n');
+  let inZh = false, fence = false, depth = 0;
+  lines.forEach((line, k) => {
+    const lineNo = firstLine + k;
+    if (!inZh) {
+      if (/<div class="lang-zh"[^>]*>/.test(line)) { inZh = true; depth = 0; }
+      else return;
+    }
+    if (/^\s*(```|~~~)/.test(line)) { fence = !fence; return; }
+    if (fence) return;
+    // Track the lang-zh <div> nesting so the block ends at its own </div>
+    for (const t of line.matchAll(/<div\b[^>]*>|<\/div>/g)) depth += t[0] === '</div>' ? -1 : 1;
+    if (depth <= 0) inZh = false;
+    const skip = [];
+    for (const re of [/`[^`]*`/g, /\]\([^)]*\)/g, /\[[^\]]*\](?=\()/g, /<[^>]+>/g, /https?:\/\/\S+/g, /&[a-zA-Z]+;|&#\d+;/g]) {
+      for (const m of line.matchAll(re)) skip.push([m.index, m.index + m[0].length]);
+    }
+    const skipped = i => skip.some(([a, b]) => a <= i && i < b);
+    const quotes = [...line].map((c, i) => (c === '"' && !skipped(i) ? i : -1)).filter(i => i >= 0);
+    if (quotes.length % 2 === 0) {
+      for (let q = 0; q < quotes.length; q += 2) {
+        const a = quotes[q], b = quotes[q + 1];
+        const text = line.slice(a, b + 1);
+        if (KEPT_HALF_WIDTH.has(text)) continue;
+        const ctx = [line[a - 1], line[b + 1]];
+        if (line[a - 1] === ' ') ctx.push(line[a - 2]);
+        if (line[b + 1] === ' ') ctx.push(line[b + 2]);
+        if (HAN_RE.test(text) || ctx.some(zhish)) {
+          problems.push(`line ${lineNo}: half-width quotes ${text} in Chinese text; write “${text.slice(1, -1)}” (and drop a space between it and Chinese)`);
+        }
+      }
+    }
+    for (let i = 0; i < line.length; i++) {
+      if (line[i] !== '(' || skipped(i)) continue;
+      const j = line.indexOf(')', i);
+      if (j < 0 || skipped(j)) continue;
+      const inner = line.slice(i + 1, j);
+      if (HAN_RE.test(inner)) problems.push(`line ${lineNo}: half-width parentheses (${inner}) around Chinese; write （${inner}）`);
+    }
+  });
+  return problems;
+}
+
 export function postFiles(root = DEFAULT_ROOT) {
   const dir = path.join(root, 'src/posts');
   return fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.md')).sort().map(f => path.join(dir, f)) : [];
@@ -210,6 +264,8 @@ export function checkPost(file, { root = DEFAULT_ROOT } = {}) {
     if (!fs.existsSync(fileOnDisk)) { errors.push(`line ${line}: image ${src} does not exist`); continue; }
     if (fileOnDisk.endsWith('.svg')) for (const p of svgProblems(fs.readFileSync(fileOnDisk, 'utf-8'))) errors.push(`line ${line}: ${src} ${p}`);
   }
+
+  errors.push(...zhPunctuationProblems(body, bodyLine + 1));
 
   if (data.ogImage && !isTodo(data.ogImage) && !fs.existsSync(path.join(root, String(data.ogImage)))) errors.push(`ogImage ${data.ogImage} does not exist`);
 

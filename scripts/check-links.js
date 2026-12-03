@@ -15,6 +15,7 @@
 // HTML comments (<!-- ... -->) are skipped: a src or href in a comment is a note, not a link (BLO-28).
 //
 //   --root DIR   check the site in DIR instead of this repo (used by the tests)
+//   --external-posts a,b   with --external, only check external links found on these posts' pages (npm run precheck)
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -27,6 +28,8 @@ const ROOT = rootArg > 0 ? path.resolve(process.argv[rootArg + 1]) : path.join(p
 const SITE_ORIGIN = 'https://shiqimei.github.io';
 const SKIP_DIRS = new Set(['.git', 'node_modules', 'src', 'templates', 'scripts', '.claude', '.github']);
 const CHECK_EXTERNAL = process.argv.includes('--external');
+const postsArg = process.argv.indexOf('--external-posts');
+const EXTERNAL_POSTS = postsArg > 0 ? process.argv[postsArg + 1].split(',').filter(Boolean) : null;
 
 function walk(dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -423,6 +426,11 @@ async function checkOne(url) {
 }
 
 async function checkExternal() {
+  if (EXTERNAL_POSTS) {
+    // Keep only URLs linked from these posts' pages (English and Chinese, every served copy)
+    const onPost = where => EXTERNAL_POSTS.some(slug => new RegExp(`\\((zh/)?posts/${slug}(\\.html|/index\\.html):`).test(where));
+    for (const [url, wheres] of [...external]) if (!wheres.some(onPost)) external.delete(url);
+  }
   const byHost = new Map();
   for (const u of external.keys()) {
     const h = new URL(u).host;

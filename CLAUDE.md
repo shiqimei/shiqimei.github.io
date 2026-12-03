@@ -46,9 +46,20 @@ npm run new-post -- <slug> [--title "English title"] [--title-zh "中文标题"]
 - Writes `src/posts/<slug>.md` with every front matter field, an English and a Chinese block, and a note on figures; creates `images/<slug>/` for them. Anything not passed is a `TODO`. `--date` defaults to today on this computer
 - Refuses (and writes nothing) when the slug is not lowercase-hyphenated, is taken by a post, or is an old redirect address (`posts/<slug>.html`), or the date is not a real `YYYY-MM-DD`
 - `--topics` takes 1-3 of the site's topics and refuses any other; `npm run new-post -- --topics` lists them with their English / Chinese names and post counts, and the template's `topics:` comment lists them too
-- Then runs the post check on it and lists what is still to fill. Fill every TODO, `npm run check-posts -- <slug>`, then `npm run build`. The full build needs real text in both blocks (the search check wants 200+ characters each)
+- Then runs the post check on it and lists what is still to fill. Fill every TODO, `npm run precheck -- <slug>`, then `npm run build`. The full build needs real text in both blocks (the search check wants 200+ characters each)
 
-`scripts/check-posts.js` (`npm run check-posts [-- slug ...]`) checks the Markdown sources: slug format; title, title_zh, date, excerpt and 1-3 topics present, each one of the site's topics (`scripts/topics.js`; a merged old name gets a "merged into" hint), and no unknown field (`titleZh`, `tags`… get a "did you mean"); `date` / `updated` real `YYYY-MM-DD` dates; title_zh has Chinese and only characters the share-card font has; at least one `lang-en` and one `lang-zh` block, the same number of each, none empty; images use `/images/...`, exist, carry no CSS filter, and an SVG has no `<filter>`, no CSS filter and no dark background; no `TODO` left. With slugs, it also warns about a topic no other post uses.
+Before pushing a new or edited post (BLO-40):
+
+```bash
+npm run precheck [-- <slug> ...] [--external] [--no-build] [--all] [--base <ref>]
+```
+
+- `scripts/precheck.js` rebuilds (og-images.js, build.js), then runs check-posts (strict), `og-images --check`, check-links, check-meta, check-jsonld and check-share, and sorts what they report into ✓/✗ items: build; both languages (fields, blocks, both pages built, no TODO); figures; Chinese half-width punctuation; share cards; links and anchors; metadata. Problems in built pages are pointed back to the Markdown line. It holds no check logic of its own: change a rule in the check script and both precheck and CI follow
+- Without a slug: posts whose `src/posts/<slug>.md` or `images/<slug>/` changed against origin/main (committed, uncommitted, untracked). Problems elsewhere on the site are listed as "elsewhere on the site" and still fail, since CI would
+- `--external` checks this post's external links online (check-links `--external-posts`); off by default. `--no-build` checks the files as they are
+- CI runs `npm run precheck -- --all --no-build` in place of the separate check-posts / check-links / check-meta / check-og-images / check-jsonld / check-share steps. The browser checks (HTML, a11y, search, topics, 404, CSP, figure viewer) stay in `npm run build` and CI
+
+`scripts/check-posts.js` (`npm run check-posts [-- slug ...]`) checks the Markdown sources: slug format; title, title_zh, date, excerpt and 1-3 topics present, each one of the site's topics (`scripts/topics.js`; a merged old name gets a "merged into" hint), and no unknown field (`titleZh`, `tags`… get a "did you mean"); `date` / `updated` real `YYYY-MM-DD` dates; title_zh has Chinese and only characters the share-card font has; at least one `lang-en` and one `lang-zh` block, the same number of each, none empty; images use `/images/...`, exist, carry no CSS filter, and an SVG has no `<filter>`, no CSS filter and no dark background; in `lang-zh` blocks no half-width `"…"` next to or around Chinese and no `(…)` around Chinese (code, links, HTML tags, entities skipped; `中文 (English)` glosses pass; literal example formats kept on purpose are in `KEPT_HALF_WIDTH`, BLO-32); no `TODO` left. With slugs, it also warns about a topic no other post uses.
 It is the first step of `npm run build` with `--allow-todo` (TODOs listed, not fatal, so a draft builds) and runs strict in CI, with `npm test` (`scripts/tests/`, samples written to a temp dir only). Link, language-pair and output checks stay in check-links and the other checks; this one does not repeat them on the built site.
 
 Gists: create `src/gists/<slug>.md` by hand, then `npm run build`. Commit and push.
@@ -244,6 +255,7 @@ For technical/survey blog posts, follow this workflow:
 
 ### 5. Build & Publish
 ```bash
+npm run precheck -- <slug>
 npm run build
 git add . && git commit -m "Add post: <title>" && git push
 ```

@@ -133,8 +133,8 @@ export function newPost(argv, { log = console.log, root: defaultRoot = DEFAULT_R
   const result = checkPost(file, { root });
   report([{ slug: opts.slug, ...result }], { allowTodo: true, log });
   log(`Next: write both blocks and fill every TODO, then
-  npm run check-posts -- ${opts.slug}    (this post only; fails while a TODO is left)
-  npm run build    (builds /posts/${opts.slug} and /zh/posts/${opts.slug} and runs every check)`);
+  npm run precheck -- ${opts.slug}    (builds this post and says, item by item, whether it can be published)
+  npm run build    (builds the whole site and also runs the browser checks)`);
   return result.errors.length ? 1 : 0;
 }
 
