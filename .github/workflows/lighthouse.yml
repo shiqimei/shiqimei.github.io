@@ -1,7 +1,7 @@
 name: Lighthouse
 
-# Mobile Lighthouse (performance only) on the committed site, served locally: home and two
-# image-heavy posts, 3 runs each, the median score must be at least 95.
+# Mobile Lighthouse (performance only) on the committed site, served locally: English and Chinese
+# home and two image-heavy posts, 3 runs each, the median score must be at least 95.
 on:
   push:
     branches: [main]
@@ -19,8 +19,7 @@ jobs:
           node-version: 22
       - run: npx --yes @lhci/cli@0.16.1 autorun
       - name: Scores
+        # One "LH_SCORE performance=<n> url=<live address>" line per page (median of its runs,
+        # the value the threshold checks), read from the run log by outside checks (BLO-30).
         if: always()
-        run: |
-          for f in .lighthouseci/lhr-*.json; do
-            node -e "const r=require('./$f');console.log(r.finalDisplayedUrl.replace(/^https?:\/\/[^/]+/,''), Math.round(r.categories.performance.score*100), 'LCP', Math.round(r.audits['largest-contentful-paint'].numericValue), 'TBT', Math.round(r.audits['total-blocking-time'].numericValue), 'CLS', r.audits['cumulative-layout-shift'].numericValue.toFixed(3))"
-          done | sort | tee -a "$GITHUB_STEP_SUMMARY"
+        run: node scripts/lighthouse-scores.js | tee -a "$GITHUB_STEP_SUMMARY"
