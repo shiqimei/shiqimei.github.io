@@ -40,8 +40,7 @@ jobs:
       # check-photos (every photo has committed AVIF and WebP copies up to date with it and a <picture> with AVIF first, the
       # <img> keeps JPEG / PNG for older browsers, full-screen links carry the full-size copies, BLO-62)
       - run: npm run precheck -- --all --no-build
-      # Tests for npm run new-post, the post check and the link checker (samples are written to a temp dir, never the repo)
-      - run: npm test
+      # npm test runs in its own jobs below (npm-test), beside this one (BLO-70)
       # Page speed guard: image sizes and lazy loading, no third-party fonts/scripts, size budgets
       - run: npm run check-perf
       # Sitemap matches the sitemaps.org schema (with hreflang links); feeds are well-formed XML
@@ -107,6 +106,45 @@ jobs:
       - run: npm run check-transfer
       # The committed HTML must match the Markdown sources
       - run: node scripts/build.js && git diff --exit-code
+
+  # npm test (scripts/tests/*.test.js: every check above, broken on purpose, must fail; samples are written to a temp
+  # dir, never the repo), in parallel jobs beside the one above (BLO-70). One test file runs its tests one after
+  # another, so the two longest files get a job each and "rest" runs every other file, found by the same glob as
+  # npm test, so a new test file is never left out. All three must pass, like npm test.
+  npm-test:
+    name: npm test (${{ matrix.tests }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        tests: [check-transfer, check-offline, rest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci
+      # W3C Feed Validator for check-feeds (BLO-41, its tests run the validator), pinned to a commit; it is not on PyPI
+      - name: Install the W3C Feed Validator
+        run: |
+          git clone -q https://github.com/w3c/feedvalidator "$RUNNER_TEMP/feedvalidator"
+          git -C "$RUNNER_TEMP/feedvalidator" checkout -q e2700985840aedba33744317f0045dfecb7fd709
+          python3 -m venv "$RUNNER_TEMP/fv-venv"
+          "$RUNNER_TEMP/fv-venv/bin/pip" install -q html5lib==1.1 rdflib==7.6.0
+          echo "FEEDVALIDATOR=$RUNNER_TEMP/feedvalidator" >> "$GITHUB_ENV"
+          echo "FEEDVALIDATOR_PYTHON=$RUNNER_TEMP/fv-venv/bin/python" >> "$GITHUB_ENV"
+      - name: npm test, ${{ matrix.tests }}
+        env:
+          TESTS: ${{ matrix.tests }}
+        run: |
+          own="check-transfer check-offline"
+          if [ "$TESTS" = rest ]; then
+            files=$(for f in scripts/tests/*.test.js; do case " $own " in *" $(basename "$f" .test.js) "*) ;; *) echo "$f" ;; esac; done)
+          else
+            files="scripts/tests/$TESTS.test.js"
+          fi
+          echo "$files"
+          node --test $files
 
   # Layout shift while reading on a phone (BLO-61), its own job so it runs beside the one above. Every page,
   # English and /zh/ (posts, home, topic-filtered home, about, projects, gists, 404 plain and at a mistyped post

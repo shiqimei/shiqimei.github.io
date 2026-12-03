@@ -16,7 +16,7 @@
 // open, progress bar full, back-to-top button shown). Posts compared: the measured ones, then more
 // until every class and element of any post page is on one of them.
 //
-//   node scripts/check-transfer.js [--report] [--only=budget|css|css-home|css-posts] [--pages=/posts/a,/zh/posts/b]
+//   node scripts/check-transfer.js [--report] [--only=budget|css|css-home|css-posts] [--pages=/posts/a,/zh/posts/b] [--look-jobs=N]
 //   TRANSFER_FILES='{"/index.html":"/tmp/x.html"}' serves those files in place of the built ones
 //   (scripts/tests/check-transfer.test.js breaks the pages on purpose this way)
 import path from 'path';
@@ -77,6 +77,8 @@ const POSTS = [
   ['/posts/let-agents-act-humans-decide', 'English short post'], ['/zh/posts/let-agents-act-humans-decide', 'Chinese short post'],
 ];
 const PAGES = [...HOMES, ...POSTS];
+// Page settings compared at once (each opens two pages, one per stylesheet); --look-jobs=N to change
+const LOOK_JOBS = Number((process.argv.find(a => a.startsWith('--look-jobs=')) || '').slice(12)) || 2;
 const PHONE = { width: 390, height: 844, deviceScaleFactor: 3, isMobile: true, hasTouch: true };
 const KIND = { Document: 'HTML', Stylesheet: 'CSS', Script: 'JS', Font: 'fonts', Image: 'images' };
 const kb = n => `${(n / 1024).toFixed(1)} KB`;
@@ -138,10 +140,14 @@ async function budget(browser) {
   return rows;
 }
 
-// Computed style of every element (and its ::before / ::after), keyed by its place in the document
-function snapshot(page) {
-  return page.evaluate(() => {
-    const out = {};
+// Computed style of every element (and its ::before / ::after), keyed by its place in the document.
+// Every property and value is sent once and the elements as lists of their numbers (BLO-70): a long post is
+// about 4 MB that way instead of 17 MB of JSON, and the transfer, not the page, was most of the check's time
+async function snapshot(page) {
+  const { names, values, rows } = await page.evaluate(() => {
+    const names = new Map(), values = new Map();
+    const id = (map, x) => { let i = map.get(x); if (i === undefined) { i = map.size; map.set(x, i); } return i; };
+    const rows = [];
     const all = document.querySelectorAll('*');
     for (let i = 0; i < all.length; i++) {
       const el = all[i];
@@ -150,13 +156,21 @@ function snapshot(page) {
       for (const pseudo of [null, '::before', '::after']) {
         const cs = getComputedStyle(el, pseudo);
         if (pseudo && (cs.content === 'none' || cs.content === 'normal')) continue;
-        const v = {};
-        for (let j = 0; j < cs.length; j++) v[cs[j]] = cs.getPropertyValue(cs[j]);
-        out[key + (pseudo || '')] = v;
+        const v = [];
+        for (let j = 0; j < cs.length; j++) v.push(id(names, cs[j]), id(values, cs.getPropertyValue(cs[j])));
+        rows.push([key + (pseudo || ''), v.join(',')]);
       }
     }
-    return out;
+    return { names: [...names.keys()], values: [...values.keys()], rows };
   });
+  const out = {};
+  for (const [key, list] of rows) {
+    const v = {};
+    const n = list ? list.split(',') : [];
+    for (let j = 0; j < n.length; j += 2) v[names[n[j]]] = values[n[j + 1]];
+    out[key] = v;
+  }
+  return out;
 }
 
 function diff(a, b, name) {
@@ -168,9 +182,12 @@ function diff(a, b, name) {
   return out;
 }
 
-// One page in one setting, with each stylesheet: initial, print, search palette open on results
+// One page in one setting, with each stylesheet: initial, print, search palette open on results.
+// Each in its own browser context: a second tab in the same context would hide the first (document.hidden,
+// timers and animation frames held back), while pages of different contexts both stay visible (BLO-70)
 async function states(browser, base, url, { width, scheme }) {
-  const page = await browser.newPage();
+  const ctx = await browser.createBrowserContext();
+  const page = await ctx.newPage();
   await page.setViewport(width < 700 ? { ...PHONE, width } : { width, height: 900 });
   await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: scheme }, { name: 'prefers-reduced-motion', value: 'reduce' }]);
   await page.goto(base + url, { waitUntil: 'networkidle0' });
@@ -206,7 +223,7 @@ async function states(browser, base, url, { width, scheme }) {
     await sleep(300);
     shots.end = await snapshot(page);
   }
-  await page.close();
+  await ctx.close();
   return shots;
 }
 
@@ -238,23 +255,38 @@ async function sameLook(browser) {
   const [full, pruned] = servers.map(s => `http://127.0.0.1:${s.address().port}`);
   const compared = { [HOME_CSS]: 0, [POST_CSS]: 0 };
   const pages = ONLY_PAGES.length ? ONLY_PAGES : ONLY === 'css-posts' ? postsToCompare() : ONLY === 'css-home' ? [...HOMES.map(([u]) => u), '/?topic=data'] : [...HOMES.map(([u]) => u), '/?topic=data', ...postsToCompare()];
-  try {
-    for (const url of pages) {
-      const name = url.includes('/posts/') ? POST_CSS : HOME_CSS;
-      for (const setting of [{ width: 390, scheme: 'light' }, { width: 390, scheme: 'dark' }, { width: 1280, scheme: 'light' }]) {
-        if (url.includes('topic') && setting.scheme === 'dark') continue;
-        const a = await states(browser, full, url, setting);
-        const b = await states(browser, pruned, url, setting);
-        for (const state of new Set([...Object.keys(a), ...Object.keys(b)])) {
-          if (!a[state] || !b[state]) { fail(`${url} at ${setting.width}px, ${setting.scheme}: state "${state}" only reached with ${a[state] ? 'css/style.css' : name}`); continue; }
-          compared[name] += Object.keys(a[state]).length;
-          const d = diff(a[state], b[state], name);
-          if (d.length) fail(`${url} at ${setting.width}px, ${setting.scheme}, ${state}: ${name} draws it differently from css/style.css ` +
-            `(${d.length} difference(s); scripts/home-css.js dropped a rule the page uses: is a class it needs built by a script from pieces?):\n    ${d.slice(0, 8).join('\n    ')}`);
-        }
-      }
+  // Every page in every setting, as a list of jobs; the two stylesheets of a job open side by side and
+  // LOOK_JOBS jobs run at once (BLO-70: the comparison alone took over 6 minutes on CI one after another).
+  // Problems are reported in the same order as before, whatever order the jobs finish in.
+  const jobs = [];
+  for (const url of pages) {
+    for (const setting of [{ width: 390, scheme: 'light' }, { width: 390, scheme: 'dark' }, { width: 1280, scheme: 'light' }]) {
+      if (url.includes('topic') && setting.scheme === 'dark') continue;
+      jobs.push({ url, setting });
     }
+  }
+  const compare = async ({ url, setting }) => {
+    const name = url.includes('/posts/') ? POST_CSS : HOME_CSS;
+    const [a, b] = await Promise.all([states(browser, full, url, setting), states(browser, pruned, url, setting)]);
+    const problems = [];
+    let count = 0;
+    for (const state of new Set([...Object.keys(a), ...Object.keys(b)])) {
+      if (!a[state] || !b[state]) { problems.push(`${url} at ${setting.width}px, ${setting.scheme}: state "${state}" only reached with ${a[state] ? 'css/style.css' : name}`); continue; }
+      count += Object.keys(a[state]).length;
+      const d = diff(a[state], b[state], name);
+      if (d.length) problems.push(`${url} at ${setting.width}px, ${setting.scheme}, ${state}: ${name} draws it differently from css/style.css ` +
+        `(${d.length} difference(s); scripts/home-css.js dropped a rule the page uses: is a class it needs built by a script from pieces?):\n    ${d.slice(0, 8).join('\n    ')}`);
+    }
+    return { name, count, problems };
+  };
+  const results = new Array(jobs.length);
+  let next = 0;
+  try {
+    await Promise.all(Array.from({ length: Math.min(LOOK_JOBS, jobs.length) }, async () => {
+      while (next < jobs.length) { const i = next++; results[i] = await compare(jobs[i]); }
+    }));
   } finally { for (const s of servers) s.close(); }
+  for (const { name, count, problems } of results) { compared[name] += count; problems.forEach(fail); }
   return { compared, pages: pages.filter(u => u.includes('/posts/')).length };
 }
 

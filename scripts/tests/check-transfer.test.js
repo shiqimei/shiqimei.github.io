@@ -50,8 +50,10 @@ const EN = 'index.html', ZH = 'zh/index.html', CSS = 'css/home.css', POST_CSS = 
 const post = (site, from, to) => ({ [site]: broken(`${site.slice(1)}.html`, from, to) });
 const RAG = '/posts/rag-architectures-overview', ZH_RAG = '/zh/posts/rag-architectures-overview';
 const PHOTO = '/zh/posts/tech-company-going-global-guide', SHORT = '/posts/let-agents-act-humans-decide';
-// The look of posts is compared on two pages only here (the full check picks a dozen): one with every state
+// The look of posts is compared on one page only here (the full check picks eight): one with every state
 const LOOK = ['--pages=/zh/posts/rag-architectures-overview'];
+// A break in css/home.css is checked on the home pages only (css-home): no post links css/home.css, so comparing
+// the posts as well (part css) only took about 6 more minutes per case on CI and could not catch more (BLO-70)
 // [what breaks, check part, files served in place of the built ones, a message the check must print]
 const BREAKS = [
   ['the English home links the full css/style.css again', 'budget',
@@ -64,11 +66,11 @@ const BREAKS = [
     () => ({ '/zh/index.html': broken(ZH, '<main id="main">', '<main id="main"><img src="/avatar.png" width="64" height="64" alt="世祺的头像，一张圆形照片">') }), 'Chinese home (/zh/) makes 6 requests'],
   ['the favicon is the large avatar photo', 'budget',
     () => ({ '/favicon.png': { from: 'avatar.png' } }), 'English home (/) downloads'],
-  ['css/home.css lost the post card title rule', 'css',
+  ['css/home.css lost the post card title rule', 'css-home',
     () => ({ '/css/home.css': broken(CSS, '.post-card-title {\n  font-family: var(--serif);\n  font-weight: 600;', '.post-card-title {\n') }), 'draws it differently from css/style.css'],
-  ['css/home.css lost the search palette (a class only search.js names)', 'css',
+  ['css/home.css lost the search palette (a class only search.js names)', 'css-home',
     () => ({ '/css/home.css': broken(CSS, '.search-modal { display: none; position: fixed; inset: 0; z-index: 1000; }', '') }), 'search: css/home.css draws it differently'],
-  ['css/home.css lost dark mode', 'css',
+  ['css/home.css lost dark mode', 'css-home',
     () => ({ '/css/home.css': broken(CSS, '(prefers-color-scheme: dark)', '(prefers-color-scheme: no-such-scheme)') }), 'dark, page: css/home.css draws it differently'],
   // Posts (BLO-68)
   ['the long English post links the full css/style.css again', 'budget',
