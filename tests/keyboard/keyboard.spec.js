@@ -183,7 +183,8 @@ for (const L of LANGS) {
       const href = await page.evaluate(() => document.activeElement.closest('.toc') && document.activeElement.getAttribute('href'));
       expect(href, 'Tab after the open contents summary goes to its first link').toMatch(/^#/);
       await page.keyboard.press('Enter');
-      expect(decodeURIComponent(new URL(page.url()).hash)).toBe(href);
+      // the jump updates the address after the key event; a busy runner can read it a moment too early
+      await expect.poll(() => decodeURIComponent(new URL(page.url()).hash)).toBe(href);
       const top = await page.evaluate(h => document.getElementById(decodeURIComponent(h.slice(1))).getBoundingClientRect().top, href);
       expect(top).toBeLessThan(200);
       await page.keyboard.press('Shift+Tab'); // focus moved to the section: keyboard reading carries on from there
