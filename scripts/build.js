@@ -817,7 +817,9 @@ function generateSearchIndex(posts, gists) {
       type: 'project',
       title: match[2],
       excerpt: match[3],
-      date: formatDate(new Date()), // Use current date for projects
+      // No date: projects have none, and the build day here made the committed index go stale
+      // every midnight (CI rebuilds and diffs it). Search shows no date line for them.
+      date: '',
       url: `projects.html#${match[1]}`,
       zhUrl: `zh/projects.html#${match[1]}`
     });

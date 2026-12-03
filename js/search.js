@@ -225,7 +225,7 @@
       <a href="${escapeHtml(item.url)}" class="search-result-item${index === 0 ? ' active' : ''}"${entry.match ? ` data-match="${entry.match}"` : ''}>
         <div class="search-result-title">${highlight(item.title, query)}</div>
         ${below}
-        <div class="search-result-date">${escapeHtml(item.date)}</div>
+        ${item.date ? `<div class="search-result-date">${escapeHtml(item.date)}</div>` : ''}
       </a>
     `;
     }).join('');
