@@ -51,7 +51,7 @@
         <svg class="brand-mark sketch" viewBox="0 0 32 32" aria-hidden="true"><path class="clay" d="M28.3 16.1l-.5 2.5 -1 2.5 -1.3 2.1 -1.7 1.9 -2 1.5 -2.2 1.2 -2.3 .8 -2.1 .1 -2.2-.4 -2.1-1 -1.9-1.3 -1.8-1.7 -1.5-2.1 -1.1-2.3 -.6-2.6 -.2-2.4 .4-2.5 .8-2.4 1.4-2.2 1.9-2 2.2-1.4 2.4-.9 2.5-.2 2.4 .3 2.6 .8 2.2 1.3 2.1 1.6 1.7 1.9 1.2 2.1 .6 2.4z"/><path d="M9.7 18.3l.2-.5 .3-.5 .2-.5 .3-.4 .3-.5 .4-.4 .4-.4 .4-.4 .5-.3 .5-.3 .5-.3 .6-.2 .5-.1 .6-.1 .6-.1 .6 0 .5 .1 .6 .2 .6 .2 .5 .3 .5 .3 .4 .3 .5 .4 .4 .4 .3 .4 .3 .5 .3 .4 .3 .5 .2 .5 .2 .5"/></svg>
         <span>Shiqi Mei</span>
       </a>
-      <nav class="site-nav">
+      <nav class="site-nav" aria-label="网站">
         <a href="/zh/" class="nav-link active">文章</a>
         <a href="/zh/gists.html" class="nav-link">小记</a>
         <a href="/zh/projects.html" class="nav-link">项目</a>
@@ -76,12 +76,49 @@
       </header>
 
       <div class="post-content">
-        <img src="/images/claude-code-data-analysis-pipeline.svg" class="post-hero on-paper" alt="新闻情报处理流水线：加载并预分类数据，向量化并聚类，小模型摘要各簇，Claude Code 去重合并，再用 agent skills 生成报告" width="1400" height="1150" fetchpriority="high" decoding="async">
+        <nav class="toc" aria-label="目录">
+      <details>
+        <summary><span class="toc-label">目录</span> <span class="toc-count">共 10 节</span></summary>
+        <ol>
+          <li><a href="#问题-大规模数据分析">问题：大规模数据分析</a></li>
+          <li><a href="#方法一-嵌入向量-聚类">方法一：嵌入向量 + 聚类</a></li>
+          <li><a href="#方法二-大上下文-llm">方法二：大上下文 LLM</a></li>
+          <li><a href="#方法三-当作代码库文件编辑问题处理">方法三：当作代码库文件编辑问题处理</a>
+            <ol>
+              <li><a href="#转换方法">转换方法</a></li>
+              <li><a href="#示例-大规模标注">示例：大规模标注</a></li>
+            </ol>
+          </li>
+          <li><a href="#并行-task-智能体">并行 Task 智能体</a></li>
+          <li><a href="#ir-工作流模式">IR 工作流模式</a>
+            <ol>
+              <li><a href="#为什么-ir-重要">为什么 IR 重要</a></li>
+              <li><a href="#两阶段-ir-生成">两阶段 IR 生成</a></li>
+            </ol>
+          </li>
+          <li><a href="#报告验证-防止幻觉">报告验证：防止幻觉</a>
+            <ol>
+              <li><a href="#report-validator-skill">report-validator Skill</a></li>
+              <li><a href="#智能匹配">智能匹配</a></li>
+              <li><a href="#零容忍">零容忍</a></li>
+            </ol>
+          </li>
+          <li><a href="#agent-skills-封装专业知识">Agent Skills：封装专业知识</a>
+            <ol>
+              <li><a href="#数据分析的关键-skills">数据分析的关键 Skills</a></li>
+            </ol>
+          </li>
+          <li><a href="#完整架构">完整架构</a></li>
+          <li><a href="#关键要点">关键要点</a></li>
+        </ol>
+      </details>
+    </nav>
+    <img src="/images/claude-code-data-analysis-pipeline.svg" class="post-hero on-paper" alt="新闻情报处理流水线：加载并预分类数据，向量化并聚类，小模型摘要各簇，Claude Code 去重合并，再用 agent skills 生成报告" width="1400" height="1150" fetchpriority="high" decoding="async">
 
 <div class="lang-zh" lang="zh-CN">
 <p>处理大规模数据集（10万-100万条记录）进行咨询和分析面临独特挑战。当你需要提取前100个主题、生成洞察并产出企业级报告时，传统方法往往力不从心。</p>
 <p>本文记录了我们使用 Claude Code 完成一个真实企业项目的方法：从全球市场的2.5万多篇新闻文章中生成双周舆情监测报告。</p>
-<h2>问题：大规模数据分析</h2>
+<h2 id="问题-大规模数据分析">问题：大规模数据分析</h2>
 <p>核心挑战：给定一个海量数据集，如何：</p>
 <ol>
 <li>识别顶级主题和话题</li>
@@ -91,7 +128,7 @@
 <li>产出格式化报告（Excel、PDF）</li>
 </ol>
 <p>存在三种方法。两种效果不佳。一种有效。</p>
-<h2>方法一：嵌入向量 + 聚类</h2>
+<h2 id="方法一-嵌入向量-聚类">方法一：嵌入向量 + 聚类</h2>
 <p>传统的机器学习方法：</p>
 <ol>
 <li>生成语义嵌入向量（如 Qwen3-Embedding-0.6B）</li>
@@ -125,7 +162,7 @@
 <li>即使优化后，仍有30%以上的记录无法归类</li>
 </ul>
 <p>当数据稀疏时，聚类不起作用。</p>
-<h2>方法二：大上下文 LLM</h2>
+<h2 id="方法二-大上下文-llm">方法二：大上下文 LLM</h2>
 <p>现代 LLM 拥有巨大的上下文窗口：</p>
 <ul>
 <li>Claude Opus 4.5：20万 token</li>
@@ -147,7 +184,7 @@
 <li>虚构细节出现</li>
 </ul>
 <p>大上下文是必要的，但不充分。你需要验证机制。</p>
-<h2>方法三：当作代码库文件编辑问题处理</h2>
+<h2 id="方法三-当作代码库文件编辑问题处理">方法三：当作代码库文件编辑问题处理</h2>
 <p>这是关键洞察：<strong>像 Claude Code 这样的编程智能体针对文件操作做了优化。</strong></p>
 <p>Claude Code 拥有：</p>
 <ul>
@@ -174,7 +211,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><div class="lang-zh" lang="zh-CN">
-<h3>转换方法</h3>
+<h3 id="转换方法">转换方法</h3>
 <ol>
 <li><strong>导出为 CSV</strong>：从 Excel/JSON 导出为行式 CSV</li>
 <li><strong>预处理</strong>：移除空白，规范化为紧凑格式</li>
@@ -182,7 +219,7 @@
 <li><strong>当作代码</strong>：现在操作 CSV 文件就像操作源代码</li>
 </ol>
 <p>一个20万条记录的数据集变成约1000个 CSV 文件。这是正常的代码库规模。Claude Code 自然地处理这些。</p>
-<h3>示例：大规模标注</h3>
+<h3 id="示例-大规模标注">示例：大规模标注</h3>
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#B31D28">- Column A|Column B|...</span></span>
 <span class="line"><span style="color:#22863A">+ Tag1,Tag2,Tag3|Column A|Column B|...</span></span></code></pre>
@@ -195,7 +232,7 @@
         </button>
       </div><div class="lang-zh" lang="zh-CN">
 <p>Claude Code 编辑每个 CSV 文件，为每行添加分类标签。这个操作很熟悉——只是文件编辑而已。</p>
-<h2>并行 Task 智能体</h2>
+<h2 id="并行-task-智能体">并行 Task 智能体</h2>
 <p>Claude Code 可以同时运行最多10个 Task 智能体。对于标注任务，为每个 CSV 块分配一个智能体：</p>
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Running 10 Task agents... (ctrl+o to expand)</span></span>
@@ -228,7 +265,7 @@
         </button>
       </div><div class="lang-zh" lang="zh-CN">
 <p>这是数据处理任务的10倍并行度。Task 工具是 Claude Code 在咨询工作中最强大的功能之一。</p>
-<h2>IR 工作流模式</h2>
+<h2 id="ir-工作流模式">IR 工作流模式</h2>
 <p>IR = 中间表示。这是可靠报告生成的关键架构模式。</p>
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Raw CSV Data</span></span>
@@ -248,14 +285,14 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><div class="lang-zh" lang="zh-CN">
-<h3>为什么 IR 重要</h3>
+<h3 id="为什么-ir-重要">为什么 IR 重要</h3>
 <p>IR 在数据处理和报告生成之间提供了一个检查点：</p>
 <ol>
 <li><strong>可审计</strong>：IR 文件可以在最终输出前检查</li>
 <li><strong>可迭代</strong>：无需重新处理数据即可重新生成报告</li>
 <li><strong>可验证</strong>：报告中的事实可以追溯到 IR</li>
 </ol>
-<h3>两阶段 IR 生成</h3>
+<h3 id="两阶段-ir-生成">两阶段 IR 生成</h3>
 <p><strong>第一阶段：原始 IR</strong></p>
 <ul>
 <li>使用标签和来源过滤器查询数据库</li>
@@ -269,7 +306,7 @@
 <li>验证和丰富元数据</li>
 </ul>
 <p>这种分离防止错误传播到最终报告。</p>
-<h2>报告验证：防止幻觉</h2>
+<h2 id="报告验证-防止幻觉">报告验证：防止幻觉</h2>
 <p>关键创新：<strong>验证报告中的每个事实都有来源引用。</strong></p>
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Report Markdown</span></span>
@@ -287,28 +324,28 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><div class="lang-zh" lang="zh-CN">
-<h3>report-validator Skill</h3>
+<h3 id="report-validator-skill">report-validator Skill</h3>
 <p>3步工作流：</p>
 <ol>
 <li><strong>提取事实</strong>：脚本解析 markdown，将日期/数字提取到 <code>.validation.json</code></li>
 <li><strong>填充来源</strong>：Task 智能体并行搜索 IR 和数据集文件</li>
 <li><strong>检查结果</strong>：脚本验证没有标记为 <code>&quot;NOT_FOUND&quot;</code> 的事实</li>
 </ol>
-<h3>智能匹配</h3>
+<h3 id="智能匹配">智能匹配</h3>
 <p>验证器处理格式变体：</p>
 <ul>
 <li><strong>日期</strong>：&quot;2026-01-07&quot;、&quot;2026/01/07&quot;、&quot;January 7&quot;、&quot;1月7日&quot;</li>
 <li><strong>数字</strong>：&quot;1.8B&quot; = &quot;18亿&quot; = &quot;1.8 billion&quot;</li>
 </ul>
 <p>核心数值必须存在于来源中，即使格式不同。</p>
-<h3>零容忍</h3>
+<h3 id="零容忍">零容忍</h3>
 <p>如果任何事实缺少来源引用，报告验证失败。这强制：</p>
 <ul>
 <li>从来源准确转录</li>
 <li>不添加虚构细节</li>
 <li>声明可追溯</li>
 </ul>
-<h2>Agent Skills：封装专业知识</h2>
+<h2 id="agent-skills-封装专业知识">Agent Skills：封装专业知识</h2>
 <p>Claude Code Skills 是封装领域专业知识的可复用指令集。</p>
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>.claude/skills/</span></span>
@@ -325,7 +362,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><div class="lang-zh" lang="zh-CN">
-<h3>数据分析的关键 Skills</h3>
+<h3 id="数据分析的关键-skills">数据分析的关键 Skills</h3>
 <p><strong>generate-report</strong>：编排完整流程</p>
 <ul>
 <li>第0阶段：数据库去重</li>
@@ -346,12 +383,12 @@
 <li>错误检查（零 #REF!、#DIV/0! 等）</li>
 <li>专业样式（列宽、对齐、自动换行）</li>
 </ul>
-<h2>完整架构</h2>
+<h2 id="完整架构">完整架构</h2>
 
 </div><img class="on-paper" src="/images/claude-code-data-analysis-architecture.svg" alt="完整架构：原始 JSON 数据集、预处理脚本、十个并行打标签的 task agent、PostgreSQL 数据库和两阶段 IR 生成" style="width:100%;max-width:700px;margin:1.5rem auto;display:block;" width="800" height="700" loading="lazy" decoding="async">
 
 <div class="lang-zh" lang="zh-CN">
-<h2>关键要点</h2>
+<h2 id="关键要点">关键要点</h2>
 <ol>
 <li><p><strong>重新定义问题</strong>：数据分析 → 代码库文件编辑。Claude Code 针对此做了优化。</p>
 </li>

@@ -51,7 +51,7 @@
         <svg class="brand-mark sketch" viewBox="0 0 32 32" aria-hidden="true"><path class="clay" d="M28.3 16.1l-.5 2.5 -1 2.5 -1.3 2.1 -1.7 1.9 -2 1.5 -2.2 1.2 -2.3 .8 -2.1 .1 -2.2-.4 -2.1-1 -1.9-1.3 -1.8-1.7 -1.5-2.1 -1.1-2.3 -.6-2.6 -.2-2.4 .4-2.5 .8-2.4 1.4-2.2 1.9-2 2.2-1.4 2.4-.9 2.5-.2 2.4 .3 2.6 .8 2.2 1.3 2.1 1.6 1.7 1.9 1.2 2.1 .6 2.4z"/><path d="M9.7 18.3l.2-.5 .3-.5 .2-.5 .3-.4 .3-.5 .4-.4 .4-.4 .4-.4 .5-.3 .5-.3 .5-.3 .6-.2 .5-.1 .6-.1 .6-.1 .6 0 .5 .1 .6 .2 .6 .2 .5 .3 .5 .3 .4 .3 .5 .4 .4 .4 .3 .4 .3 .5 .3 .4 .3 .5 .2 .5 .2 .5"/></svg>
         <span>Shiqi Mei</span>
       </a>
-      <nav class="site-nav">
+      <nav class="site-nav" aria-label="网站">
         <a href="/zh/" class="nav-link active">文章</a>
         <a href="/zh/gists.html" class="nav-link">小记</a>
         <a href="/zh/projects.html" class="nav-link">项目</a>
@@ -76,10 +76,35 @@
       </header>
 
       <div class="post-content">
-        <div class="lang-zh" lang="zh-CN">
+        <nav class="toc" aria-label="目录">
+      <details>
+        <summary><span class="toc-label">目录</span> <span class="toc-count">共 8 节</span></summary>
+        <ol>
+          <li><a href="#现象">现象</a></li>
+          <li><a href="#排查策略-前后端同时埋点">排查策略：前后端同时埋点</a>
+            <ol>
+              <li><a href="#第一步-后端结构化日志">第一步：后端结构化日志</a></li>
+              <li><a href="#第二步-客户端精确打点">第二步：客户端精确打点</a></li>
+              <li><a href="#第三步-读懂时间线">第三步：读懂时间线</a></li>
+            </ol>
+          </li>
+          <li><a href="#根因一-react-strictmode-制造僵尸-websocket">根因一：React StrictMode 制造僵尸 WebSocket</a></li>
+          <li><a href="#根因二-10-秒连接超时">根因二：10 秒连接超时</a></li>
+          <li><a href="#根因三-localhost-触发-ipv6-回退">根因三：localhost 触发 IPv6 回退</a></li>
+          <li><a href="#修复">修复</a></li>
+          <li><a href="#效果">效果</a>
+            <ol>
+              <li><a href="#用压力测试验证">用压力测试验证</a></li>
+            </ol>
+          </li>
+          <li><a href="#核心启示">核心启示</a></li>
+        </ol>
+      </details>
+    </nav>
+    <div class="lang-zh" lang="zh-CN">
 <p>我们的 ACP 演示服务器通过 WebSocket 连接后端。连接本身应该在 500ms 以内完成——Playwright 压力测试已经证实了这一点。但每次打开浏览器，都要等 20-30 秒。界面一直显示“连接中...”，漫长得令人抓狂。</p>
 <p>本文记录了排查策略、三层叠加的根因，以及最终的修复方案。</p>
-<h2>现象</h2>
+<h2 id="现象">现象</h2>
 <p>新开浏览器访问 <code>localhost:5688</code>：</p>
 <ul>
 <li>第一次 WebSocket 连接精确挂起 10 秒后报错</li>
@@ -87,9 +112,9 @@
 <li>第三次 ~300ms 连接成功</li>
 <li>总计：<strong>约 23 秒</strong>的空等</li>
 </ul>
-<h2>排查策略：前后端同时埋点</h2>
+<h2 id="排查策略-前后端同时埋点">排查策略：前后端同时埋点</h2>
 <p>WebSocket 延迟问题的陷阱在于：瓶颈可能在任何一端。我们先在服务端加了日志——结果一切正常。连接在服务端看来几乎是瞬间完成的。这本身就是线索：瓶颈完全在客户端。</p>
-<h3>第一步：后端结构化日志</h3>
+<h3 id="第一步-后端结构化日志">第一步：后端结构化日志</h3>
 <p>我们把所有手写的 <code>console.log</code> 替换为 <a href="https://github.com/pinojs/pino">pino</a> 结构化日志。每个 WebSocket 生命周期事件都有带时间字段的结构化记录：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// 改造前：字符串拼接散落在业务逻辑中</span></span>
 <span class="line"><span style="color:#24292E">console.</span><span style="color:#6F42C1">log</span><span style="color:#24292E">(</span><span style="color:#032F62">`[ws] open client=${</span><span style="color:#24292E">clientId</span><span style="color:#032F62">} path=${</span><span style="color:#24292E">path</span><span style="color:#032F62">} ${</span><span style="color:#24292E">Date</span><span style="color:#032F62">.</span><span style="color:#6F42C1">now</span><span style="color:#032F62">()</span><span style="color:#032F62">}ms`</span><span style="color:#24292E">);</span></span>
@@ -104,7 +129,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p>这样我们得到了干净、可过滤的服务端日志，每个操作都有 <code>boot</code>（服务启动后毫秒数）、<code>durationMs</code> 和 <code>session</code> ID 用于关联。我们立刻看到服务端连接处理耗时不到 1ms。问题不在这里。</p>
-<h3>第二步：客户端精确打点</h3>
+<h3 id="第二步-客户端精确打点">第二步：客户端精确打点</h3>
 <p>我们在 React 组件的每个 WebSocket 生命周期节点添加了 <code>performance.now()</code> 时间戳，相对于页面加载起点：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">function</span><span style="color:#6F42C1"> pageMs</span><span style="color:#24292E">()</span><span style="color:#d73948">:</span><span style="color:#005CC5"> string</span><span style="color:#24292E"> {</span></span>
 <span class="line"><span style="color:#d73948">  return</span><span style="color:#24292E"> performance.</span><span style="color:#6F42C1">now</span><span style="color:#24292E">().</span><span style="color:#6F42C1">toFixed</span><span style="color:#24292E">(</span><span style="color:#005CC5">0</span><span style="color:#24292E">) </span><span style="color:#d73948">+</span><span style="color:#032F62"> "ms"</span><span style="color:#24292E">;</span></span>
@@ -132,7 +157,7 @@
 <li><strong><code>onmessage</code>（首条）</strong> — 收到第一条服务端消息</li>
 <li><strong>连接超时</strong> — 放弃并重试的时刻</li>
 </ul>
-<h3>第三步：读懂时间线</h3>
+<h3 id="第三步-读懂时间线">第三步：读懂时间线</h3>
 <p>前后端都埋好点后，完整的故事浮出水面：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>[970ms]  useEffect 挂载 → new WebSocket(ws://localhost:5689/ws)</span></span>
 <span class="line"><span>[971ms]  useEffect 清理 → close(readyState=CONNECTING)</span></span>
@@ -156,7 +181,7 @@
 <li><strong>316ms 握手</strong> — 对 localhost 来说慢得离谱</li>
 </ol>
 <p>每个规律都指向一个独立的根因。</p>
-<h2>根因一：React StrictMode 制造僵尸 WebSocket</h2>
+<h2 id="根因一-react-strictmode-制造僵尸-websocket">根因一：React StrictMode 制造僵尸 WebSocket</h2>
 <p>开发模式下，React StrictMode 会对每个组件执行双重挂载：mount → unmount → mount。我们的 WebSocket <code>useEffect</code>：</p>
 <ol>
 <li><strong>挂载 1</strong>（970ms）：创建 WebSocket #1，开始 TCP 握手</li>
@@ -165,7 +190,7 @@
 </ol>
 <p>WebSocket #1 成了僵尸——JavaScript 回调已被清空，但浏览器仍在与服务器完成 TCP 关闭握手。Chrome 的连接池看到 <code>localhost:5689</code> 上有一个活跃连接，于是<strong>把 WebSocket #2 排在它后面</strong>。</p>
 <p>结果：WebSocket #2 必须等 #1 的 TCP 关闭彻底完成才能连接，而这受制于我们 10 秒的超时设定。</p>
-<h2>根因二：10 秒连接超时</h2>
+<h2 id="根因二-10-秒连接超时">根因二：10 秒连接超时</h2>
 <p>我们设了一个“安全”超时，10 秒后强制断开连接：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">connectTimeout </span><span style="color:#d73948">=</span><span style="color:#6F42C1"> setTimeout</span><span style="color:#24292E">(() </span><span style="color:#d73948">=></span><span style="color:#24292E"> {</span></span>
 <span class="line"><span style="color:#d73948">  if</span><span style="color:#24292E"> (ws.readyState </span><span style="color:#d73948">===</span><span style="color:#24292E"> WebSocket.</span><span style="color:#005CC5">CONNECTING</span><span style="color:#24292E">) {</span></span>
@@ -181,7 +206,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p>对于本该在 100ms 内完成的 localhost 连接来说，10 秒荒谬至极。每次失败都要白白耗尽整整 10 秒才会重试。</p>
-<h2>根因三：<code>localhost</code> 触发 IPv6 回退</h2>
+<h2 id="根因三-localhost-触发-ipv6-回退">根因三：<code>localhost</code> 触发 IPv6 回退</h2>
 <p>WebSocket URL 使用了 <code>localhost</code>：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> wsUrl</span><span style="color:#d73948"> =</span><span style="color:#032F62"> `ws://localhost:5689/ws`</span><span style="color:#24292E">;</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
@@ -192,7 +217,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p>Chrome 解析 <code>localhost</code> 时优先尝试 IPv6（<code>::1</code>）。但我们的 Bun 服务器监听在 <code>0.0.0.0</code>（仅 IPv4）。Chrome 的 IPv6 尝试失败后才回退到 IPv4 的 <code>127.0.0.1</code>。这给每次成功连接多加了数百毫秒——本该 10ms 以内完成的 localhost 握手变成了 316ms。</p>
-<h2>修复</h2>
+<h2 id="修复">修复</h2>
 <p><strong>1. 移除 StrictMode。</strong> 这是开发工具，不是生产应用。没有僵尸 WebSocket，就没有排队阻塞。</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// 修改前</span></span>
 <span class="line"><span style="color:#6F42C1">createRoot</span><span style="color:#24292E">(root).</span><span style="color:#6F42C1">render</span><span style="color:#24292E">(&#x3C;</span><span style="color:#005CC5">StrictMode</span><span style="color:#24292E">>&#x3C;</span><span style="color:#005CC5">App</span><span style="color:#24292E"> />&#x3C;/</span><span style="color:#005CC5">StrictMode</span><span style="color:#24292E">>);</span></span>
@@ -231,9 +256,9 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><h2>效果</h2>
+      </div><h2 id="效果">效果</h2>
 <p>修复前：23 秒。修复后：500ms 以内。与 Playwright 压力测试的结果完全一致。</p>
-<h3>用压力测试验证</h3>
+<h3 id="用压力测试验证">用压力测试验证</h3>
 <p>我们编写了基于 Playwright 的压力测试，测量真实的冷启动延迟——启动服务器后立即连接，不等预热，和真实用户的行为完全一致：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// 阶段 1：冷启动 — 立即连接，重试直到服务器就绪</span></span>
 <span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> coldResult</span><span style="color:#d73948"> =</span><span style="color:#d73948"> await</span><span style="color:#6F42C1"> measureTab</span><span style="color:#24292E">(context, </span><span style="color:#032F62">"cold-1"</span><span style="color:#24292E">, </span><span style="color:#032F62">"cold"</span><span style="color:#24292E">,</span></span>
@@ -252,7 +277,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p>修复后的结果：冷启动 p99 &lt; 200ms，20 个同时连接的标签页热连接 p99 &lt; 500ms。</p>
-<h2>核心启示</h2>
+<h2 id="核心启示">核心启示</h2>
 <p>连接本身是快的。是外围的基础设施——React StrictMode、激进的超时策略、DNS 解析——把它拖慢了。这些问题在服务端性能分析中完全看不到。</p>
 <p>有效的排查策略：</p>
 <ol>

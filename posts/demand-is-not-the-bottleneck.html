@@ -51,7 +51,7 @@
         <svg class="brand-mark sketch" viewBox="0 0 32 32" aria-hidden="true"><path class="clay" d="M28.3 16.1l-.5 2.5 -1 2.5 -1.3 2.1 -1.7 1.9 -2 1.5 -2.2 1.2 -2.3 .8 -2.1 .1 -2.2-.4 -2.1-1 -1.9-1.3 -1.8-1.7 -1.5-2.1 -1.1-2.3 -.6-2.6 -.2-2.4 .4-2.5 .8-2.4 1.4-2.2 1.9-2 2.2-1.4 2.4-.9 2.5-.2 2.4 .3 2.6 .8 2.2 1.3 2.1 1.6 1.7 1.9 1.2 2.1 .6 2.4z"/><path d="M9.7 18.3l.2-.5 .3-.5 .2-.5 .3-.4 .3-.5 .4-.4 .4-.4 .4-.4 .5-.3 .5-.3 .5-.3 .6-.2 .5-.1 .6-.1 .6-.1 .6 0 .5 .1 .6 .2 .6 .2 .5 .3 .5 .3 .4 .3 .5 .4 .4 .4 .3 .4 .3 .5 .3 .4 .3 .5 .2 .5 .2 .5"/></svg>
         <span>Shiqi Mei</span>
       </a>
-      <nav class="site-nav">
+      <nav class="site-nav" aria-label="Site">
         <a href="/" class="nav-link active">Writing</a>
         <a href="/gists.html" class="nav-link">Gists</a>
         <a href="/projects.html" class="nav-link">Projects</a>
@@ -77,17 +77,17 @@
 
       <div class="post-content">
         <div class="lang-en" lang="en">
-<h2>The bottleneck moved</h2>
+<h2 id="the-bottleneck-moved">The bottleneck moved</h2>
 <p>Six months ago, maybe a year ago, two things made agents hard to use: saying clearly what you want, and checking that it was done right.</p>
 <p>That part is mostly solved now. ADEs like Orca, Herdr, Fennec and T3Code made dispatch async. You send a task off, go do something else, come back and look at the result. You still specify and you still review, but neither one blocks you anymore.</p>
 <p>So where are we stuck now?</p>
-<h2>A donkey at a millstone</h2>
+<h2 id="a-donkey-at-a-millstone">A donkey at a millstone</h2>
 <p>Today&#39;s agent is a donkey at a millstone. One lash, one lap. Another lash, another lap.</p>
 <p>The moment the human stops, the agent stops actually pushing the work forward. You sleep, it stops. You&#39;re in a meeting, it stops. You run out of ideas for what to ask next, it stops too.</p>
 <p>So it looks like the bottleneck is this: human demand is limited, and so is human output.</p>
 <img class="illustration" src="/images/demand-is-not-the-bottleneck/donkey-millstone.svg" alt="Left: a person lashes a donkey and it walks one lap around the millstone. Right: the person falls asleep and the donkey stands still." width="760" height="330" fetchpriority="high" decoding="async">
 
-<h2>Is demand really limited?</h2>
+<h2 id="is-demand-really-limited">Is demand really limited?</h2>
 <p>I thought so at first. Look closer, though, and demand is everywhere:</p>
 <ul>
 <li>user feedback, complaints in Discord</li>
@@ -102,12 +102,12 @@
 <p>So what&#39;s limited isn&#39;t demand. It&#39;s <strong>the human bandwidth to say demand out loud</strong>. Every task has to squeeze through that one narrow pipe.</p>
 <img class="illustration" src="/images/demand-is-not-the-bottleneck/narrow-pipe.svg" alt="Feedback, crashes, falling metrics, failed CI and outdated packages all pour into a funnel whose neck is one person. Only a trickle reaches the agents, and they sit idle." width="760" height="330" loading="lazy" decoding="async">
 
-<h2>What about Ralph loops and goals?</h2>
+<h2 id="what-about-ralph-loops-and-goals">What about Ralph loops and goals?</h2>
 <p>Someone will ask: don&#39;t we already have Ralph loops and goals, ways to keep an agent running for hours?</p>
 <p>They have two problems.</p>
 <p>First, the goal has to be defined very clearly. Where does a clear goal come from? From a human, who still has to put the need into words. Same pipe.</p>
 <p>Second, a goal drifts over a long run. Inside one long loop the agent only sees its own context and grades its own work, and the longer it runs, the further it gets from what you actually wanted.</p>
-<h2>Let agents go get the demand</h2>
+<h2 id="let-agents-go-get-the-demand">Let agents go get the demand</h2>
 <p>So the fix isn&#39;t getting humans to say more. It&#39;s going around the pipe: connect agents straight to where demand comes from.</p>
 <p>The human moves from <strong>writing</strong> demand to <strong>picking</strong> it. The agent watches the signals and keeps making proposals. The human just approves, rejects, or adds a sentence.</p>
 <p>What does that buy you?</p>
@@ -117,7 +117,7 @@
 <p>In the end the human keeps two things: direction and veto.</p>
 <img class="illustration" src="/images/demand-is-not-the-bottleneck/human-picks.svg" alt="An owner agent holding a charter reads the signals and hands proposal cards to a person holding a phone. Approved cards go to worker agents. Rejected cards and their reasons go into a notebook of taste." width="760" height="360" loading="lazy" decoding="async">
 
-<h2>How to keep it from drifting</h2>
+<h2 id="how-to-keep-it-from-drifting">How to keep it from drifting</h2>
 <p>Both goal problems get the same fix:</p>
 <ul>
 <li>Don&#39;t write one precise goal. Write a charter: who this is for, what matters, what we won&#39;t do. It doesn&#39;t need to be precise. The signals decide what happens next.</li>
@@ -125,7 +125,7 @@
 <li>Every proposal has to cite the real signal that triggered it: which piece of feedback, which crash, which metric. No signal, no proposal.</li>
 <li>Judge results by what happens outside and by how much the human accepts, not by the agent saying &quot;done&quot;.</li>
 </ul>
-<h2>Watch for the donkey walking in circles</h2>
+<h2 id="watch-for-the-donkey-walking-in-circles">Watch for the donkey walking in circles</h2>
 <p>Once agents are proactive, the biggest risk is busywork: padding the task count, polishing things nobody cares about.</p>
 <p>So only look at outcomes and acceptance rate. When acceptance drops, turn the agent&#39;s proactivity down automatically.</p>
 

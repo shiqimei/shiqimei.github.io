@@ -51,7 +51,7 @@
         <svg class="brand-mark sketch" viewBox="0 0 32 32" aria-hidden="true"><path class="clay" d="M28.3 16.1l-.5 2.5 -1 2.5 -1.3 2.1 -1.7 1.9 -2 1.5 -2.2 1.2 -2.3 .8 -2.1 .1 -2.2-.4 -2.1-1 -1.9-1.3 -1.8-1.7 -1.5-2.1 -1.1-2.3 -.6-2.6 -.2-2.4 .4-2.5 .8-2.4 1.4-2.2 1.9-2 2.2-1.4 2.4-.9 2.5-.2 2.4 .3 2.6 .8 2.2 1.3 2.1 1.6 1.7 1.9 1.2 2.1 .6 2.4z"/><path d="M9.7 18.3l.2-.5 .3-.5 .2-.5 .3-.4 .3-.5 .4-.4 .4-.4 .4-.4 .5-.3 .5-.3 .5-.3 .6-.2 .5-.1 .6-.1 .6-.1 .6 0 .5 .1 .6 .2 .6 .2 .5 .3 .5 .3 .4 .3 .5 .4 .4 .4 .3 .4 .3 .5 .3 .4 .3 .5 .2 .5 .2 .5"/></svg>
         <span>Shiqi Mei</span>
       </a>
-      <nav class="site-nav">
+      <nav class="site-nav" aria-label="Site">
         <a href="/" class="nav-link active">Writing</a>
         <a href="/gists.html" class="nav-link">Gists</a>
         <a href="/projects.html" class="nav-link">Projects</a>
@@ -76,13 +76,60 @@
       </header>
 
       <div class="post-content">
-        <div class="lang-en" lang="en">
+        <nav class="toc" aria-label="Contents">
+      <details>
+        <summary><span class="toc-label">Contents</span> <span class="toc-count">7 sections</span></summary>
+        <ol>
+          <li><a href="#1-the-proxy-problem">1. The Proxy Problem</a>
+            <ol>
+              <li><a href="#the-ip-hierarchy">The IP Hierarchy</a></li>
+              <li><a href="#the-pool-problem">The Pool Problem</a></li>
+            </ol>
+          </li>
+          <li><a href="#2-the-anti-bot-arms-race">2. The Anti-Bot Arms Race</a>
+            <ol>
+              <li><a href="#cloudflare-and-friends">Cloudflare and Friends</a></li>
+              <li><a href="#captcha-hell">CAPTCHA Hell</a></li>
+              <li><a href="#the-unblocker-concept">The Unblocker Concept</a></li>
+            </ol>
+          </li>
+          <li><a href="#3-hosted-scrapers-the-lambda-model">3. Hosted Scrapers: The Lambda Model</a>
+            <ol>
+              <li><a href="#the-traditional-approach">The Traditional Approach</a></li>
+              <li><a href="#the-hosted-alternative">The Hosted Alternative</a></li>
+            </ol>
+          </li>
+          <li><a href="#4-the-login-problem">4. The Login Problem</a>
+            <ol>
+              <li><a href="#why-login-scraping-is-hard">Why Login Scraping is Hard</a></li>
+              <li><a href="#the-dataset-approach">The Dataset Approach</a></li>
+              <li><a href="#the-edge-case-login-required-non-famous-sites">The Edge Case: Login-Required Non-Famous Sites</a></li>
+            </ol>
+          </li>
+          <li><a href="#5-compliance-the-invisible-constraint">5. Compliance: The Invisible Constraint</a>
+            <ol>
+              <li><a href="#what-you-cant-scrape">What You Can't Scrape</a></li>
+              <li><a href="#the-risk-calculus">The Risk Calculus</a></li>
+            </ol>
+          </li>
+          <li><a href="#6-build-vs-buy-the-real-calculus">6. Build vs Buy: The Real Calculus</a>
+            <ol>
+              <li><a href="#build-when">Build When:</a></li>
+              <li><a href="#buy-when">Buy When:</a></li>
+              <li><a href="#the-hybrid-approach">The Hybrid Approach</a></li>
+            </ol>
+          </li>
+          <li><a href="#7-conclusion">7. Conclusion</a></li>
+        </ol>
+      </details>
+    </nav>
+    <div class="lang-en" lang="en">
 <p>You want to scrape some data from the web. How hard can it be? A few HTTP requests, parse some HTML, done.</p>
 <p>Then reality hits. Your IP gets blocked after 100 requests. Cloudflare throws a challenge page. The site requires login. Your &quot;simple scraper&quot; needs infrastructure you didn&#39;t plan for.</p>
 <p>This post breaks down what production web scraping actually requires. Not an ad for any service - just an honest look at the problem space.</p>
-<h2>1. The Proxy Problem</h2>
+<h2 id="1-the-proxy-problem">1. The Proxy Problem</h2>
 <p>The moment you send more than a handful of requests to any serious website, you&#39;ll get blocked. Your IP address is your identity, and websites track it.</p>
-<h3>The IP Hierarchy</h3>
+<h3 id="the-ip-hierarchy">The IP Hierarchy</h3>
 <p>Not all proxies are created equal. There&#39;s a clear hierarchy:</p>
 <table>
 <thead>
@@ -122,7 +169,7 @@
 <p><strong>Residential IPs</strong> come from real home internet connections. They look like normal users. The catch: they&#39;re shared across many scrapers, rotate frequently, and quality varies wildly.</p>
 <p><strong>ISP/Static Residential</strong> are the sweet spot for many use cases. Static, legitimate residential addresses. Expensive but reliable.</p>
 <p><strong>Mobile IPs</strong> are the gold standard. Cellular carriers use CGNAT (Carrier-Grade NAT), meaning thousands of legitimate users share the same IP. Blocking a mobile IP means blocking real customers. Sites are extremely hesitant to do this.</p>
-<h3>The Pool Problem</h3>
+<h3 id="the-pool-problem">The Pool Problem</h3>
 <p>You don&#39;t just need one proxy - you need thousands. A proxy pool with:</p>
 <ul>
 <li>Geographic distribution (many sites geo-restrict)</li>
@@ -138,9 +185,9 @@
 <li>Handling authentication and bandwidth billing</li>
 </ul>
 <p>Most teams underestimate this. It&#39;s not a one-time setup - it&#39;s ongoing operations.</p>
-<h2>2. The Anti-Bot Arms Race</h2>
+<h2 id="2-the-anti-bot-arms-race">2. The Anti-Bot Arms Race</h2>
 <p>Having good proxies is just the entry ticket. Modern websites deploy sophisticated anti-bot systems.</p>
-<h3>Cloudflare and Friends</h3>
+<h3 id="cloudflare-and-friends">Cloudflare and Friends</h3>
 <p>Cloudflare, Akamai, PerimeterX, DataDome - these services protect millions of websites. They analyze:</p>
 <ul>
 <li><strong>TLS fingerprints</strong>: Your HTTP client&#39;s TLS handshake reveals what software you&#39;re using</li>
@@ -149,7 +196,7 @@
 <li><strong>Cookie/session tracking</strong>: Inconsistent sessions get flagged</li>
 <li><strong>Request patterns</strong>: Too fast? Too regular? Blocked</li>
 </ul>
-<h3>CAPTCHA Hell</h3>
+<h3 id="captcha-hell">CAPTCHA Hell</h3>
 <p>When behavioral detection fails, CAPTCHAs appear:</p>
 <ul>
 <li><strong>reCAPTCHA v2</strong>: The classic checkbox</li>
@@ -163,7 +210,7 @@
 <li>Machine learning models (unreliable, arms race)</li>
 <li>Avoiding detection in the first place (best option)</li>
 </ul>
-<h3>The Unblocker Concept</h3>
+<h3 id="the-unblocker-concept">The Unblocker Concept</h3>
 <p>This is where &quot;unblocker&quot; services come in. They handle:</p>
 <ul>
 <li>TLS fingerprint spoofing</li>
@@ -173,7 +220,7 @@
 <li>Retry logic with different configurations</li>
 </ul>
 <p>You send a URL, they return the content. Simple API, complex infrastructure behind it.</p>
-<h2>3. Hosted Scrapers: The Lambda Model</h2>
+<h2 id="3-hosted-scrapers-the-lambda-model">3. Hosted Scrapers: The Lambda Model</h2>
 <p>Even with proxies and anti-bot bypass solved, you still need:</p>
 <ul>
 <li>Servers to run your scraper code</li>
@@ -182,7 +229,7 @@
 <li>Error handling and retries</li>
 <li>Monitoring and alerting</li>
 </ul>
-<h3>The Traditional Approach</h3>
+<h3 id="the-traditional-approach">The Traditional Approach</h3>
 <p>Run EC2 instances, deploy your scraper, manage a queue (SQS, Redis), store results in PostgreSQL or S3. You&#39;re now maintaining:</p>
 <ul>
 <li>Server infrastructure</li>
@@ -191,7 +238,7 @@
 <li>Scraper code updates</li>
 <li>Scaling logic</li>
 </ul>
-<h3>The Hosted Alternative</h3>
+<h3 id="the-hosted-alternative">The Hosted Alternative</h3>
 <p>Services like Brightdata, Apify, and others offer a &quot;serverless scraper&quot; model:</p>
 <ol>
 <li>Write your scraper logic (JavaScript/Python)</li>
@@ -207,21 +254,21 @@
 <li>Automatic retries and error handling</li>
 </ul>
 <p>Trade-off: vendor lock-in and less control over execution environment.</p>
-<h2>4. The Login Problem</h2>
+<h2 id="4-the-login-problem">4. The Login Problem</h2>
 <p>Public data is one thing. But many valuable data sources require authentication:</p>
 <ul>
 <li>Social media (Facebook, X/Twitter, LinkedIn)</li>
 <li>E-commerce (order history, pricing after login)</li>
 <li>SaaS platforms (dashboards, reports)</li>
 </ul>
-<h3>Why Login Scraping is Hard</h3>
+<h3 id="why-login-scraping-is-hard">Why Login Scraping is Hard</h3>
 <ol>
 <li><strong>Session management</strong>: Maintain cookies across requests</li>
 <li><strong>2FA/MFA</strong>: Many sites require additional verification</li>
 <li><strong>Rate limiting per account</strong>: Even with valid login, aggressive scraping gets accounts banned</li>
 <li><strong>Terms of Service</strong>: Often explicitly prohibits automation</li>
 </ol>
-<h3>The Dataset Approach</h3>
+<h3 id="the-dataset-approach">The Dataset Approach</h3>
 <p>Some scraping services maintain pre-crawled datasets. For example, Brightdata claims 45M+ records for Facebook data.</p>
 <p>How does this work? A few possibilities:</p>
 <ul>
@@ -237,7 +284,7 @@
 <li>Is this compliant with the source site&#39;s ToS?</li>
 </ul>
 <p>For well-known sites, this approach often makes more sense than building custom scrapers. The data already exists - why reinvent the wheel?</p>
-<h3>The Edge Case: Login-Required Non-Famous Sites</h3>
+<h3 id="the-edge-case-login-required-non-famous-sites">The Edge Case: Login-Required Non-Famous Sites</h3>
 <p>Here&#39;s where things get complicated. If you need to scrape a niche B2B platform or internal tool that:</p>
 <ul>
 <li>Requires login</li>
@@ -252,9 +299,9 @@
 <li>Monitoring for account bans</li>
 </ul>
 <p>No SaaS solution covers every site. For truly custom needs, you still need engineering work.</p>
-<h2>5. Compliance: The Invisible Constraint</h2>
+<h2 id="5-compliance-the-invisible-constraint">5. Compliance: The Invisible Constraint</h2>
 <p>Technical capability isn&#39;t everything. Legal and ethical constraints matter.</p>
-<h3>What You Can&#39;t Scrape</h3>
+<h3 id="what-you-cant-scrape">What You Can&#39;t Scrape</h3>
 <p>Most scraping services explicitly exclude certain sites:</p>
 <ul>
 <li>Apple.com (strict legal enforcement)</li>
@@ -263,7 +310,7 @@
 <li>Personal data without consent (GDPR/CCPA)</li>
 </ul>
 <p>Brightdata, for example, maintains a blocklist. Try to scrape apple.com and you&#39;ll get rejected.</p>
-<h3>The Risk Calculus</h3>
+<h3 id="the-risk-calculus">The Risk Calculus</h3>
 <p>Even if technically possible, consider:</p>
 <ul>
 <li><strong>Legal risk</strong>: CFAA in the US, similar laws elsewhere</li>
@@ -271,9 +318,9 @@
 <li><strong>Ethical risk</strong>: Scraping personal data at scale has consequences</li>
 </ul>
 <p>The hiQ vs LinkedIn case established some legal precedent for scraping public data, but the law remains murky. When in doubt, consult legal counsel.</p>
-<h2>6. Build vs Buy: The Real Calculus</h2>
+<h2 id="6-build-vs-buy-the-real-calculus">6. Build vs Buy: The Real Calculus</h2>
 <p>So should you build scraping infrastructure or buy from a SaaS provider?</p>
-<h3>Build When:</h3>
+<h3 id="build-when">Build When:</h3>
 <ul>
 <li>You have a small, specific target (one or two sites)</li>
 <li>Sites have minimal anti-bot protection</li>
@@ -281,7 +328,7 @@
 <li>Cost sensitivity at very high scale</li>
 <li>Compliance requires owning the infrastructure</li>
 </ul>
-<h3>Buy When:</h3>
+<h3 id="buy-when">Buy When:</h3>
 <ul>
 <li>You&#39;re targeting multiple sites</li>
 <li>Sites have sophisticated anti-bot measures</li>
@@ -289,14 +336,14 @@
 <li>Infrastructure isn&#39;t your core competency</li>
 <li>Pre-existing datasets cover your needs</li>
 </ul>
-<h3>The Hybrid Approach</h3>
+<h3 id="the-hybrid-approach">The Hybrid Approach</h3>
 <p>Many teams end up with a hybrid:</p>
 <ul>
 <li>SaaS for difficult sites (Cloudflare-protected, login-required)</li>
 <li>Custom scrapers for simple targets</li>
 <li>Pre-crawled datasets for common data sources</li>
 </ul>
-<h2>7. Conclusion</h2>
+<h2 id="7-conclusion">7. Conclusion</h2>
 <p>Web scraping looks simple until you try to do it at scale. The real infrastructure includes:</p>
 <table>
 <thead>

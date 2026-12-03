@@ -9,6 +9,7 @@ import { CARD_TINTS, CARD_DOODLES } from './sketch-art.js';
 import { COMMENT } from './html-comments.js';
 import { TOPICS, TOPIC_UI } from './topics.js';
 import { secureSite } from './security.js';
+import { addHeadingIds, countWords, needsToc, tocBlock } from './toc.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -433,6 +434,7 @@ function localizePostLinks(html, zhSlugs) {
 // English pages keep the English labels. Draft copy for the author to review (BLO-21).
 const ZH_CHROME = {
   nav: { Writing: '文章', Gists: '小记', Projects: '项目', About: '关于' },
+  siteNav: '网站', // the header nav's name on post pages, where a long post's contents list is a second <nav> (BLO-38)
   search: '搜索',
   footer: '&copy; 2026 石琦',
 };
@@ -446,6 +448,7 @@ function localizeHeader(html, lang) {
     .replace(/href="\/(gists|projects|about)\.html"/g, 'href="/zh/$1.html"')
     .replace(/(class="nav-link[^"]*">)(\w+)(<\/a>)/g, (m, a, label, b) => a + (ZH_CHROME.nav[label] || label) + b)
     .replace(/aria-label="Search"/, `aria-label="${ZH_CHROME.search}"`)
+    .replace('<nav class="site-nav" aria-label="Site">', `<nav class="site-nav" aria-label="${ZH_CHROME.siteNav}">`)
     .replace(/(<span class="search-label">)Search(<\/span>)/, (m, a, b) => a + ZH_CHROME.search + b))
     .replace(/(<footer class="site-footer">\s*<p>)&copy; 2026 Shiqi Mei(<\/p>)/, (m, a, b) => a + ZH_CHROME.footer + b);
 }
@@ -580,9 +583,19 @@ function generatePosts(posts) {
   const template = readTemplate('post.html');
   const zhSlugs = new Set(posts.filter(isBilingual).map(p => p.slug));
   const reading = { en: readingLinks(posts), zh: readingLinks(posts.filter(isBilingual)) };
+  // Heading ids must not clash with the ids the page template and its scripts use (searchBtn, searchModal, ...)
+  const reservedIds = new Set();
+  for (const text of [template, ...fs.readdirSync(path.join(ROOT, 'js')).map(f => fs.readFileSync(path.join(ROOT, 'js', f), 'utf-8'))]) {
+    for (const m of text.matchAll(/\bid="([^"$]+)"/g)) reservedIds.add(m[1]);
+  }
+  const withToc = [];
 
   for (const post of posts) {
     const bilingual = isBilingual(post);
+    // Long posts get a contents list (scripts/toc.js); the English page decides for both languages
+    const enContent = addHeadingIds(bilingual ? post.htmlByLang.en : post.html, reservedIds);
+    const hasToc = needsToc(enContent.headings, countWords(enContent.html));
+    if (hasToc) withToc.push(post.slug);
     for (const lang of bilingual ? ['en', 'zh'] : ['en']) {
       const url = postUrl(post, lang);
       const title = escapeAttribute(postTitle(post, lang));
@@ -600,8 +613,10 @@ function generatePosts(posts) {
         alternateLocale: bilingual ? LANG_INFO[otherLang(lang)].ogLocale : null,
         image: postOgImage(post, lang),
       }) + postJsonLd(post, url, lang);
-      let content = resolveSharedAlts(bilingual ? post.htmlByLang[lang] : post.html, lang);
+      const { html: withIds, headings } = lang === 'en' ? enContent : addHeadingIds(post.htmlByLang[lang], reservedIds);
+      let content = resolveSharedAlts(withIds, lang);
       if (lang === 'zh') content = localizePostLinks(content, zhSlugs);
+      const toc = hasToc && headings.length ? tocBlock(headings, lang) : '';
       const html = localizeHeader(template, lang)
         .replace('{{HTML_LANG}}', LANG_INFO[lang].htmlLang)
         .replace('{{DATA_LANG}}', lang)
@@ -612,7 +627,7 @@ function generatePosts(posts) {
         .replace('{{LANG_TOGGLE}}', () => (bilingual ? langToggle(post, lang) : ''))
         // before CONTENT, so a post that mentions the placeholder is left alone
         .replace('{{READ_NEXT}}', () => readNextBlock(reading[lang].get(post.slug), lang))
-        .replace(/\{\{CONTENT\}\}/g, () => optimizeImages(content));
+        .replace(/\{\{CONTENT\}\}/g, () => toc + optimizeImages(content));
 
       const postsDir = path.join(ROOT, LANG_INFO[lang].prefix.slice(1), 'posts');
       // /posts/slug.html (traditional) and /posts/slug/index.html (extensionless URL support)
@@ -622,7 +637,7 @@ function generatePosts(posts) {
     }
   }
 
-  console.log(`Generated ${posts.length} posts (${zhSlugs.size} with a Chinese page)`);
+  console.log(`Generated ${posts.length} posts (${zhSlugs.size} with a Chinese page, ${withToc.length} long enough for a contents list)`);
 }
 
 // Chinese version of a top-level page, made from the English page: <html lang>, head metadata,
@@ -1126,6 +1141,7 @@ function generate404(posts) {
   // The site header (from the post template), nothing marked current; each link and label carries its Chinese form
   const header = post.match(/    <header class="site-header">[\s\S]*?<\/header>\n/)[0]
     .replace('class="nav-link active"', 'class="nav-link"')
+    .replace('<nav class="site-nav" aria-label="Site">', '<nav class="site-nav">') // the one nav on this page needs no name
     .replace('<a class="brand" href="/">', '<a class="brand" href="/" data-zh-href="/zh/">')
     .replace(/<a href="(\/(?:(gists|projects|about)\.html)?)" class="nav-link">(\w+)<\/a>/g,
       (m, href, page, label) => `<a href="${href}" data-zh-href="${pagePath(href, 'zh')}" data-zh="${ZH_CHROME.nav[label]}" class="nav-link">${label}</a>`)

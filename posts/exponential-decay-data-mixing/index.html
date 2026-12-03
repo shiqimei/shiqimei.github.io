@@ -51,7 +51,7 @@
         <svg class="brand-mark sketch" viewBox="0 0 32 32" aria-hidden="true"><path class="clay" d="M28.3 16.1l-.5 2.5 -1 2.5 -1.3 2.1 -1.7 1.9 -2 1.5 -2.2 1.2 -2.3 .8 -2.1 .1 -2.2-.4 -2.1-1 -1.9-1.3 -1.8-1.7 -1.5-2.1 -1.1-2.3 -.6-2.6 -.2-2.4 .4-2.5 .8-2.4 1.4-2.2 1.9-2 2.2-1.4 2.4-.9 2.5-.2 2.4 .3 2.6 .8 2.2 1.3 2.1 1.6 1.7 1.9 1.2 2.1 .6 2.4z"/><path d="M9.7 18.3l.2-.5 .3-.5 .2-.5 .3-.4 .3-.5 .4-.4 .4-.4 .4-.4 .5-.3 .5-.3 .5-.3 .6-.2 .5-.1 .6-.1 .6-.1 .6 0 .5 .1 .6 .2 .6 .2 .5 .3 .5 .3 .4 .3 .5 .4 .4 .4 .3 .4 .3 .5 .3 .4 .3 .5 .2 .5 .2 .5"/></svg>
         <span>Shiqi Mei</span>
       </a>
-      <nav class="site-nav">
+      <nav class="site-nav" aria-label="Site">
         <a href="/" class="nav-link active">Writing</a>
         <a href="/gists.html" class="nav-link">Gists</a>
         <a href="/projects.html" class="nav-link">Projects</a>
@@ -76,7 +76,22 @@
       </header>
 
       <div class="post-content">
-        <div class="lang-en" lang="en">
+        <nav class="toc" aria-label="Contents">
+      <details>
+        <summary><span class="toc-label">Contents</span> <span class="toc-count">8 sections</span></summary>
+        <ol>
+          <li><a href="#the-problem">The Problem</a></li>
+          <li><a href="#the-math">The Math</a></li>
+          <li><a href="#the-distribution">The Distribution</a></li>
+          <li><a href="#implementation">Implementation</a></li>
+          <li><a href="#tuning-the-parameters">Tuning the Parameters</a></li>
+          <li><a href="#when-to-use-this">When to Use This</a></li>
+          <li><a href="#variations">Variations</a></li>
+          <li><a href="#the-key-insight">The Key Insight</a></li>
+        </ol>
+      </details>
+    </nav>
+    <div class="lang-en" lang="en">
 <p>You have 1,000 high-quality records. You have 10,000 total records, most of which are noise. How do you mix them so users encounter quality early, but don&#39;t run out of it halfway through?</p>
 <p>This problem appears everywhere: search result ranking, content feeds, training data curation, annotation prioritization. The naive approaches fail:</p>
 <ul>
@@ -85,7 +100,7 @@
 <li><strong>Random shuffle</strong>: Unpredictable. Sometimes quality clusters, sometimes it doesn&#39;t.</li>
 </ul>
 <p>Exponential decay offers a better solution.</p>
-<h2>The Problem</h2>
+<h2 id="the-problem">The Problem</h2>
 <p>Given:</p>
 <ul>
 <li>1,000 high-quality records (curated, verified, important)</li>
@@ -98,7 +113,7 @@
 <li>Quality should never completely disappear</li>
 <li>Distribution should feel natural, not abrupt</li>
 </ul>
-<h2>The Math</h2>
+<h2 id="the-math">The Math</h2>
 <p>Exponential decay follows the formula:</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>count(bucket_i) = initial_count × decay_factor^i</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
@@ -124,7 +139,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p>This gives us <code>k ≈ 0.72</code>.</p>
-<h2>The Distribution</h2>
+<h2 id="the-distribution">The Distribution</h2>
 <p>With initial count = 300 and decay factor = 0.72:</p>
 <table>
 <thead>
@@ -209,7 +224,7 @@
 <li>Even the last bucket has 16 quality records (not zero)</li>
 <li>Ratio from first to last: 30% → 1.6% (roughly 20:1)</li>
 </ul>
-<h2>Implementation</h2>
+<h2 id="implementation">Implementation</h2>
 <p>The algorithm has three steps:</p>
 <p><strong>Step 1: Calculate bucket targets</strong></p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">function</span><span style="color:#6F42C1"> calculateBucketTargets</span><span style="color:#24292E">(</span></span>
@@ -302,7 +317,7 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><h2>Tuning the Parameters</h2>
+      </div><h2 id="tuning-the-parameters">Tuning the Parameters</h2>
 <p><strong>Decay factor controls the curve steepness:</strong></p>
 <table>
 <thead>
@@ -349,7 +364,7 @@
 <li>Larger buckets (1000): Smoother distribution, less computation</li>
 <li>Smaller buckets (100): Finer control, more natural decay</li>
 </ul>
-<h2>When to Use This</h2>
+<h2 id="when-to-use-this">When to Use This</h2>
 <p><strong>Good fit:</strong></p>
 <ul>
 <li>Search results where relevance decreases with position</li>
@@ -363,11 +378,11 @@
 <li>When uniform quality distribution is actually desired</li>
 <li>When quality records exceed 50% of total (just sort by quality instead)</li>
 </ul>
-<h2>Variations</h2>
+<h2 id="variations">Variations</h2>
 <p><strong>Multi-tier quality</strong>: Instead of binary quality/noise, you might have tiers (excellent, good, fair, poor). Apply exponential decay to each tier with different parameters.</p>
 <p><strong>Adaptive decay</strong>: If you have engagement data, adjust the decay factor based on actual user behavior. If users go deeper than expected, flatten the curve.</p>
 <p><strong>Bucketed randomization</strong>: Instead of pure random assignment within buckets, you can further stratify by secondary attributes (date, source, topic) to ensure diversity.</p>
-<h2>The Key Insight</h2>
+<h2 id="the-key-insight">The Key Insight</h2>
 <p>Exponential decay matches human attention patterns. Users are most likely to engage with early items, less likely with later ones. By front-loading quality with gradual decay, you:</p>
 <ol>
 <li>Maximize early engagement (quality when attention is highest)</li>

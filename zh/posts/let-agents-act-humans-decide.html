@@ -51,7 +51,7 @@
         <svg class="brand-mark sketch" viewBox="0 0 32 32" aria-hidden="true"><path class="clay" d="M28.3 16.1l-.5 2.5 -1 2.5 -1.3 2.1 -1.7 1.9 -2 1.5 -2.2 1.2 -2.3 .8 -2.1 .1 -2.2-.4 -2.1-1 -1.9-1.3 -1.8-1.7 -1.5-2.1 -1.1-2.3 -.6-2.6 -.2-2.4 .4-2.5 .8-2.4 1.4-2.2 1.9-2 2.2-1.4 2.4-.9 2.5-.2 2.4 .3 2.6 .8 2.2 1.3 2.1 1.6 1.7 1.9 1.2 2.1 .6 2.4z"/><path d="M9.7 18.3l.2-.5 .3-.5 .2-.5 .3-.4 .3-.5 .4-.4 .4-.4 .4-.4 .5-.3 .5-.3 .5-.3 .6-.2 .5-.1 .6-.1 .6-.1 .6 0 .5 .1 .6 .2 .6 .2 .5 .3 .5 .3 .4 .3 .5 .4 .4 .4 .3 .4 .3 .5 .3 .4 .3 .5 .2 .5 .2 .5"/></svg>
         <span>Shiqi Mei</span>
       </a>
-      <nav class="site-nav">
+      <nav class="site-nav" aria-label="网站">
         <a href="/zh/" class="nav-link active">文章</a>
         <a href="/zh/gists.html" class="nav-link">小记</a>
         <a href="/zh/projects.html" class="nav-link">项目</a>
@@ -77,7 +77,7 @@
 
       <div class="post-content">
         <div class="lang-zh" lang="zh-CN">
-<h2>聊天框里的 API Key</h2>
+<h2 id="聊天框里的-api-key">聊天框里的 API Key</h2>
 <p>今天的 Agent 已经能执行命令和调用工具。但注册账号、寻找设置页、复制 key，以及回到聊天框回复「好了」，仍然要靠用户完成。</p>
 <p>瓶颈已经不在 Agent 的执行能力，而在于人类原生的产品仍然让用户充当集成层。</p>
 <p>在 <a href="https://runta.com">Runta</a>，我是从一个简单前提开始的：去掉这层人工接力。Agent 应该持续执行，直到遇到一个只能由用户决定的节点。</p>
@@ -87,7 +87,7 @@
 <li>人类授权。</li>
 <li>Runta 强制执行边界。</li>
 </ul>
-<h2>Agent 原生到底是什么</h2>
+<h2 id="agent-原生到底是什么">Agent 原生到底是什么</h2>
 <p>人类原生的软件通过人来驾驶 UI。</p>
 
 </div><img class="on-paper" src="/images/let-agents-act-humans-decide/human-native-path.svg" alt="以人为本的控制路径：人通过界面把工作流交给后端执行" style="width:100%;max-width:700px;margin:1.5rem 0;" width="1072" height="250" fetchpriority="high" decoding="async">
@@ -98,13 +98,13 @@
 </div><img class="on-paper" src="/images/let-agents-act-humans-decide/agent-native-path.svg" alt="以 agent 为本的控制路径：agent 通过 CLI 或 API 执行，Runta 把关，人在界面里批准" style="width:100%;max-width:700px;margin:1.5rem 0;" width="1072" height="330" loading="lazy" decoding="async">
 
 <div class="lang-zh" lang="zh-CN">
-<h2>不复制 Credential 的身份授权</h2>
+<h2 id="不复制-credential-的身份授权">不复制 Credential 的身份授权</h2>
 <p>我先从 <code>runta login</code> 开始落地。</p>
 <p>旧流程要求用户打开 Runta Dashboard，找到设置页，创建 API key，把它复制到终端，执行 <code>export RUNTA_TOKEN=...</code>，然后才能使用 CLI。用户负责在产品与 Agent 之间搬运状态，长期 credential 也同时经过剪贴板和 Agent 上下文。这恰恰是最不 Agent-native 的流程。</p>
 <p>Agent 执行 <code>runta login</code>。CLI 创建短期请求，打开可信的 Runta 页面并持续轮询。用户批准或拒绝。批准后，Runta 完成一次性交换，CLI 以仅文件所有者可读的权限保存 credential，并且从不打印它。</p>
 
 </div><div class="lang-zh" lang="zh-CN">
-<h2>Capability，而不是 Credential</h2>
+<h2 id="capability-而不是-credential">Capability，而不是 Credential</h2>
 <p>外部 API 暴露了更难的问题。只要 Agent 拥有 shell，把 key 放进环境变量或 <code>.env</code> 文件就仍然对它可见。「不要输出 key」只是一条提示词，不是安全边界。</p>
 <p>在 Runta secret authorization 中，Agent 定义 secret 的用途，并打开只包含这些元数据的审批页。用户检查范围，直接在 Runta 中填写真实值。Credential 永远不会返回 CLI 或 Agent。</p>
 <p>Agent 等待结构化状态，并在用户完成操作后继续。人类负责决定，系统负责传递状态。Secret store 解决 key 放在哪里；capability 限制 workload 能做什么。</p>

@@ -51,7 +51,7 @@
         <svg class="brand-mark sketch" viewBox="0 0 32 32" aria-hidden="true"><path class="clay" d="M28.3 16.1l-.5 2.5 -1 2.5 -1.3 2.1 -1.7 1.9 -2 1.5 -2.2 1.2 -2.3 .8 -2.1 .1 -2.2-.4 -2.1-1 -1.9-1.3 -1.8-1.7 -1.5-2.1 -1.1-2.3 -.6-2.6 -.2-2.4 .4-2.5 .8-2.4 1.4-2.2 1.9-2 2.2-1.4 2.4-.9 2.5-.2 2.4 .3 2.6 .8 2.2 1.3 2.1 1.6 1.7 1.9 1.2 2.1 .6 2.4z"/><path d="M9.7 18.3l.2-.5 .3-.5 .2-.5 .3-.4 .3-.5 .4-.4 .4-.4 .4-.4 .5-.3 .5-.3 .5-.3 .6-.2 .5-.1 .6-.1 .6-.1 .6 0 .5 .1 .6 .2 .6 .2 .5 .3 .5 .3 .4 .3 .5 .4 .4 .4 .3 .4 .3 .5 .3 .4 .3 .5 .2 .5 .2 .5"/></svg>
         <span>Shiqi Mei</span>
       </a>
-      <nav class="site-nav">
+      <nav class="site-nav" aria-label="网站">
         <a href="/zh/" class="nav-link active">文章</a>
         <a href="/zh/gists.html" class="nav-link">小记</a>
         <a href="/zh/projects.html" class="nav-link">项目</a>
@@ -79,7 +79,7 @@
         <div class="lang-zh" lang="zh-CN">
 <p>在使用 xterm.js 构建 Web 终端时，我遇到了一个令人沮丧的问题：Unicode 字符如 <code>»</code> 和中日韩字符（你好）渲染成下划线或空白方块。在花了数小时调试字体加载、WebGL 渲染器和 CSS font-face 声明后，最终的修复只是后端的一行代码改动。</p>
 <p>本文记录了调试过程和真正的解决方案。</p>
-<h2>症状</h2>
+<h2 id="症状">症状</h2>
 <p>在一个通过 WebSocket 连接到 Docker 容器的 xterm.js Web 终端中：</p>
 <ul>
 <li>ASCII 字符正常渲染</li>
@@ -87,7 +87,7 @@
 <li>中日韩字符显示为空白方块</li>
 <li>PS1 提示符 <code>%F{63}» %f</code> 显示为 <code>_</code> 而不是 <code>»</code></li>
 </ul>
-<h2>错误的方向：前端调试</h2>
+<h2 id="错误的方向-前端调试">错误的方向：前端调试</h2>
 <p>我花了数小时试图在前端修复这个问题：</p>
 <p><strong>1. 字体加载尝试：</strong></p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D">// 尝试加载多种字体</span></span>
@@ -139,7 +139,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p>这些都没有用。</p>
-<h2>突破口：独立测试</h2>
+<h2 id="突破口-独立测试">突破口：独立测试</h2>
 <p>我创建了一个独立的 xterm.js 演示，直接向终端写入 Unicode：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">terminal.</span><span style="color:#6F42C1">writeln</span><span style="color:#24292E">(</span><span style="color:#032F62">'Chinese: 你好世界 中文测试'</span><span style="color:#24292E">);</span></span>
 <span class="line"><span style="color:#24292E">terminal.</span><span style="color:#6F42C1">writeln</span><span style="color:#24292E">(</span><span style="color:#032F62">'Unicode: » « → ← ↑ ↓'</span><span style="color:#24292E">);</span></span></code></pre>
@@ -152,7 +152,7 @@
         </button>
       </div><p><strong>结果：一切渲染完美。</strong></p>
 <p>这证明了 xterm.js 和 WebGL 不是问题所在。问题在于从 Docker 容器到浏览器的数据传输管道中的某个环节。</p>
-<h2>找到真正的原因</h2>
+<h2 id="找到真正的原因">找到真正的原因</h2>
 <p>我直接测试了 Docker 容器：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">docker</span><span style="color:#032F62"> run</span><span style="color:#005CC5"> --rm</span><span style="color:#005CC5"> --entrypoint</span><span style="color:#032F62"> /bin/sh</span><span style="color:#032F62"> worker:latest</span><span style="color:#005CC5"> -c</span><span style="color:#032F62"> '</span></span>
 <span class="line"><span style="color:#032F62">  echo "Direct: » 你好"</span></span>
@@ -194,7 +194,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p><strong>问题所在：</strong> 设置了 <code>TERM</code>，但没有传递 <code>LANG</code> 和 <code>LC_ALL</code> 到 exec 环境。尽管容器在 Dockerfile 中设置了这些变量，<code>docker exec</code> 会创建一个新环境，不会继承所有容器环境变量。</p>
-<h2>修复方法</h2>
+<h2 id="修复方法">修复方法</h2>
 <p>在 docker exec 命令中添加 <code>LANG</code> 和 <code>LC_ALL</code>：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">const</span><span style="color:#005CC5"> dockerCmd</span><span style="color:#d73948"> =</span><span style="color:#24292E"> [</span></span>
 <span class="line"><span style="color:#032F62">  "/usr/bin/docker"</span><span style="color:#24292E">,</span></span>
@@ -214,7 +214,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p><strong>就这样。</strong> Unicode 渲染立即正常了。</p>
-<h2>为什么会这样</h2>
+<h2 id="为什么会这样">为什么会这样</h2>
 <ol>
 <li><p><strong>容器环境 ≠ exec 环境</strong>：在 Dockerfile 中设置 <code>ENV LANG=C.UTF-8</code> 只对容器入口点启动的进程生效。但 <code>docker exec</code> 会创建一个带有最小环境的新进程。</p>
 </li>
@@ -223,7 +223,7 @@
 <li><p><strong>浏览器收到的是损坏的数据</strong>：当数据通过 WebSocket 到达 xterm.js 时，Unicode 字符在源头就已经被破坏了。</p>
 </li>
 </ol>
-<h2>诊断清单</h2>
+<h2 id="诊断清单">诊断清单</h2>
 <p>调试 Web 终端的 Unicode 问题时：</p>
 <ol>
 <li><p><strong>单独测试 xterm.js</strong> - 直接向终端写入 Unicode。如果能渲染，前端没问题。</p>
@@ -235,7 +235,7 @@
 <li><p><strong>验证数据管道</strong> - 在每个阶段记录原始字节（容器 → API → WebSocket → 浏览器）。</p>
 </li>
 </ol>
-<h2>关键要点</h2>
+<h2 id="关键要点">关键要点</h2>
 <p>当 Web 终端中 Unicode 无法渲染时：</p>
 <ul>
 <li><strong>可能不是</strong> xterm.js 的问题</li>

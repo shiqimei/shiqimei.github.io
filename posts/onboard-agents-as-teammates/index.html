@@ -51,7 +51,7 @@
         <svg class="brand-mark sketch" viewBox="0 0 32 32" aria-hidden="true"><path class="clay" d="M28.3 16.1l-.5 2.5 -1 2.5 -1.3 2.1 -1.7 1.9 -2 1.5 -2.2 1.2 -2.3 .8 -2.1 .1 -2.2-.4 -2.1-1 -1.9-1.3 -1.8-1.7 -1.5-2.1 -1.1-2.3 -.6-2.6 -.2-2.4 .4-2.5 .8-2.4 1.4-2.2 1.9-2 2.2-1.4 2.4-.9 2.5-.2 2.4 .3 2.6 .8 2.2 1.3 2.1 1.6 1.7 1.9 1.2 2.1 .6 2.4z"/><path d="M9.7 18.3l.2-.5 .3-.5 .2-.5 .3-.4 .3-.5 .4-.4 .4-.4 .4-.4 .5-.3 .5-.3 .5-.3 .6-.2 .5-.1 .6-.1 .6-.1 .6 0 .5 .1 .6 .2 .6 .2 .5 .3 .5 .3 .4 .3 .5 .4 .4 .4 .3 .4 .3 .5 .3 .4 .3 .5 .2 .5 .2 .5"/></svg>
         <span>Shiqi Mei</span>
       </a>
-      <nav class="site-nav">
+      <nav class="site-nav" aria-label="Site">
         <a href="/" class="nav-link active">Writing</a>
         <a href="/gists.html" class="nav-link">Gists</a>
         <a href="/projects.html" class="nav-link">Projects</a>
@@ -76,14 +76,28 @@
       </header>
 
       <div class="post-content">
-        <div class="lang-en" lang="en">
-<h2>The Intern Model</h2>
+        <nav class="toc" aria-label="Contents">
+      <details>
+        <summary><span class="toc-label">Contents</span> <span class="toc-count">7 sections</span></summary>
+        <ol>
+          <li><a href="#the-intern-model">The Intern Model</a></li>
+          <li><a href="#what-real-teammates-have">What Real Teammates Have</a></li>
+          <li><a href="#the-missing-primitive-scope">The Missing Primitive: Scope</a></li>
+          <li><a href="#the-agent-loop">The Agent Loop</a></li>
+          <li><a href="#acceptance-criteria-contracts-constraints-transformations">Acceptance Criteria: Contracts, Constraints, Transformations</a></li>
+          <li><a href="#what-changes">What Changes</a></li>
+          <li><a href="#the-onboarding-mental-model">The Onboarding Mental Model</a></li>
+        </ol>
+      </details>
+    </nav>
+    <div class="lang-en" lang="en">
+<h2 id="the-intern-model">The Intern Model</h2>
 <p>Every agent framework today works the same way. You describe a task. The agent executes it. You get a result. The agent disappears.</p>
 <p>This is the intern model. Interns are useful — they do what you tell them. But you would never say an intern is your teammate. Teammates don&#39;t wait for assignments. They own things. They notice problems before you do. They generate work, not just consume it.</p>
 <p>The entire industry is building increasingly sophisticated interns. Better tool use, longer context, multi-step reasoning, chain-of-thought planning. All of it in service of one pattern: human assigns, agent executes.</p>
 <p>This is necessary but insufficient. The ceiling of the intern model is a very fast, very capable task executor that still requires you to be the brain. Every intent originates from you. Every &quot;what should I do next?&quot; is your problem.</p>
 <p>That doesn&#39;t scale.</p>
-<h2>What Real Teammates Have</h2>
+<h2 id="what-real-teammates-have">What Real Teammates Have</h2>
 <p>Think about what happens when you hire an infrastructure engineer. You don&#39;t hand them a task list on day one. You say: &quot;You own deployments, staging, and CI/CD pipelines.&quot;</p>
 <p>From that point forward, they:</p>
 <ul>
@@ -95,7 +109,7 @@
 <p>The work flows <em>from</em> their area of ownership. They don&#39;t need you to generate every intent. Their scope generates intents for them.</p>
 <p>Now compare this to how we use agents today. We create a mission: &quot;Optimize the CI/CD pipeline.&quot; An agent picks it up, does some work, reports back. Maybe it does a good job. But tomorrow, when a different pipeline problem surfaces, nobody notices until a human creates another mission.</p>
 <p>The agent had no scope. It had a task.</p>
-<h2>The Missing Primitive: Scope</h2>
+<h2 id="the-missing-primitive-scope">The Missing Primitive: Scope</h2>
 <p>Scope is not a role. Roles in multi-agent frameworks are prompt decoration — &quot;You are a senior backend engineer&quot; prepended to a system message. The agent doesn&#39;t actually <em>own</em> backend. It just roleplays owning it for the duration of one conversation.</p>
 <p>Scope is structural. It&#39;s a persistent definition of what an agent owns, watches, and acts on. It determines:</p>
 <ul>
@@ -119,7 +133,7 @@
         </button>
       </div><p>Scope is the generative source. Tasks and missions are just intents of different sizes that flow from it. The agent itself decides whether something is a quick fix (task) or needs planning (mission).</p>
 <p>This inverts the current architecture. Instead of missions creating agents, agents create missions from their scope.</p>
-<h2>The Agent Loop</h2>
+<h2 id="the-agent-loop">The Agent Loop</h2>
 <p>A teammate doesn&#39;t poll a task queue. They respond to what happens in their domain. The agent loop is event-driven:</p>
 <table>
 <thead>
@@ -164,7 +178,7 @@
 <li><strong><code>Schedule</code></strong> — create a recurring task (&quot;run security audit every Monday&quot;)</li>
 </ul>
 <p>These are the agent&#39;s hands. Scope is its eyes. The event loop is its heartbeat.</p>
-<h2>Acceptance Criteria: Contracts, Constraints, Transformations</h2>
+<h2 id="acceptance-criteria-contracts-constraints-transformations">Acceptance Criteria: Contracts, Constraints, Transformations</h2>
 <p>Here&#39;s the hard problem: how do you know the work is correct?</p>
 <p>In the intern model, the human reviews. That&#39;s the bottleneck we&#39;re trying to eliminate. If the agent generates its own work, it also needs to define — deterministically — what &quot;correct&quot; looks like.</p>
 <p>Every task and mission carries <strong>acceptance criteria</strong> using the CCT framework:</p>
@@ -202,14 +216,14 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p>No human in the verification loop. The acceptance criteria <em>are</em> the governance.</p>
-<h2>What Changes</h2>
+<h2 id="what-changes">What Changes</h2>
 <p>This isn&#39;t a feature addition to existing agent frameworks. It&#39;s a structural shift in what an agent <em>is</em>.</p>
 <p><strong>From ephemeral to persistent.</strong> Agents don&#39;t spin up for a task and vanish. They exist as long as their scope exists. They accumulate experience, build skills, develop judgment specific to their domain.</p>
 <p><strong>From assignment-driven to scope-driven.</strong> The human doesn&#39;t need to be the sole source of intent. Agents observe their domain and generate work proactively. The human becomes a peer who can assign work <em>into</em> an agent&#39;s scope, but isn&#39;t the only source of it.</p>
 <p><strong>From vibes-based to deterministic.</strong> &quot;Looks good to me&quot; is replaced by CCT acceptance criteria that compile down to runnable tests. Review becomes verification. Verification is automated.</p>
 <p><strong>From isolated to event-driven.</strong> Agents don&#39;t work in a vacuum. Task completion by one agent fires events that wake other agents. The infra agent deploys a new version; the QA agent&#39;s heartbeat picks up the change and runs regression tests. Work flows through the system like signals through a nervous system.</p>
 <p><strong>From skill-less to skill-accumulating.</strong> Each completed task within a scope adds to the agent&#39;s experience. The infra agent that has deployed 200 times knows things about your specific infrastructure that no fresh agent could. This experience is the agent&#39;s competitive advantage — and your organization&#39;s institutional knowledge.</p>
-<h2>The Onboarding Mental Model</h2>
+<h2 id="the-onboarding-mental-model">The Onboarding Mental Model</h2>
 <p>Stop thinking about &quot;configuring agents&quot; and start thinking about &quot;onboarding teammates.&quot;</p>
 <p>When you onboard a new teammate, you:</p>
 <ol>

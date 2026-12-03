@@ -51,7 +51,7 @@
         <svg class="brand-mark sketch" viewBox="0 0 32 32" aria-hidden="true"><path class="clay" d="M28.3 16.1l-.5 2.5 -1 2.5 -1.3 2.1 -1.7 1.9 -2 1.5 -2.2 1.2 -2.3 .8 -2.1 .1 -2.2-.4 -2.1-1 -1.9-1.3 -1.8-1.7 -1.5-2.1 -1.1-2.3 -.6-2.6 -.2-2.4 .4-2.5 .8-2.4 1.4-2.2 1.9-2 2.2-1.4 2.4-.9 2.5-.2 2.4 .3 2.6 .8 2.2 1.3 2.1 1.6 1.7 1.9 1.2 2.1 .6 2.4z"/><path d="M9.7 18.3l.2-.5 .3-.5 .2-.5 .3-.4 .3-.5 .4-.4 .4-.4 .4-.4 .5-.3 .5-.3 .5-.3 .6-.2 .5-.1 .6-.1 .6-.1 .6 0 .5 .1 .6 .2 .6 .2 .5 .3 .5 .3 .4 .3 .5 .4 .4 .4 .3 .4 .3 .5 .3 .4 .3 .5 .2 .5 .2 .5"/></svg>
         <span>Shiqi Mei</span>
       </a>
-      <nav class="site-nav">
+      <nav class="site-nav" aria-label="Site">
         <a href="/" class="nav-link active">Writing</a>
         <a href="/gists.html" class="nav-link">Gists</a>
         <a href="/projects.html" class="nav-link">Projects</a>
@@ -76,12 +76,49 @@
       </header>
 
       <div class="post-content">
-        <img src="/images/claude-code-data-analysis-pipeline.svg" class="post-hero on-paper" alt="News intelligence processing pipeline: load and pre-classify data, embed and cluster, summarize clusters with small models, deduplicate and merge with Claude Code, then generate reports with agent skills" width="1400" height="1150" fetchpriority="high" decoding="async">
+        <nav class="toc" aria-label="Contents">
+      <details>
+        <summary><span class="toc-label">Contents</span> <span class="toc-count">10 sections</span></summary>
+        <ol>
+          <li><a href="#the-problem-large-scale-data-analysis">The Problem: Large-Scale Data Analysis</a></li>
+          <li><a href="#approach-1-embeddings-clustering">Approach 1: Embeddings + Clustering</a></li>
+          <li><a href="#approach-2-large-context-llms">Approach 2: Large Context LLMs</a></li>
+          <li><a href="#approach-3-treat-it-as-codebase-file-editing">Approach 3: Treat It as Codebase File Editing</a>
+            <ol>
+              <li><a href="#the-conversion">The Conversion</a></li>
+              <li><a href="#example-labeling-at-scale">Example: Labeling at Scale</a></li>
+            </ol>
+          </li>
+          <li><a href="#parallel-task-agents">Parallel Task Agents</a></li>
+          <li><a href="#the-ir-workflow-pattern">The IR Workflow Pattern</a>
+            <ol>
+              <li><a href="#why-ir-matters">Why IR Matters</a></li>
+              <li><a href="#two-phase-ir-generation">Two-Phase IR Generation</a></li>
+            </ol>
+          </li>
+          <li><a href="#report-validation-preventing-hallucinations">Report Validation: Preventing Hallucinations</a>
+            <ol>
+              <li><a href="#the-report-validator-skill">The report-validator Skill</a></li>
+              <li><a href="#smart-matching">Smart Matching</a></li>
+              <li><a href="#zero-tolerance">Zero Tolerance</a></li>
+            </ol>
+          </li>
+          <li><a href="#agent-skills-encapsulating-expertise">Agent Skills: Encapsulating Expertise</a>
+            <ol>
+              <li><a href="#key-skills-for-data-analysis">Key Skills for Data Analysis</a></li>
+            </ol>
+          </li>
+          <li><a href="#the-complete-architecture">The Complete Architecture</a></li>
+          <li><a href="#key-takeaways">Key Takeaways</a></li>
+        </ol>
+      </details>
+    </nav>
+    <img src="/images/claude-code-data-analysis-pipeline.svg" class="post-hero on-paper" alt="News intelligence processing pipeline: load and pre-classify data, embed and cluster, summarize clusters with small models, deduplicate and merge with Claude Code, then generate reports with agent skills" width="1400" height="1150" fetchpriority="high" decoding="async">
 
 <div class="lang-en" lang="en">
 <p>Working with large datasets (100K-1M records) for consulting and analysis presents unique challenges. Traditional approaches often fall short when you need to extract the top 100 themes, generate insights, and produce enterprise-quality reports.</p>
 <p>This post documents our approach using Claude Code for a real enterprise project: generating biweekly media monitoring reports from 25,000+ news articles across global markets.</p>
-<h2>The Problem: Large-Scale Data Analysis</h2>
+<h2 id="the-problem-large-scale-data-analysis">The Problem: Large-Scale Data Analysis</h2>
 <p>The core challenge: given a massive dataset, how do you:</p>
 <ol>
 <li>Identify the top themes and topics</li>
@@ -91,7 +128,7 @@
 <li>Produce formatted reports (Excel, PDF)</li>
 </ol>
 <p>Three approaches exist. Two don&#39;t work well. One does.</p>
-<h2>Approach 1: Embeddings + Clustering</h2>
+<h2 id="approach-1-embeddings-clustering">Approach 1: Embeddings + Clustering</h2>
 <p>The traditional machine learning approach:</p>
 <ol>
 <li>Generate semantic embeddings (e.g., Qwen3-Embedding-0.6B)</li>
@@ -125,7 +162,7 @@
 <li>Even optimized, 30%+ unclustered records persist</li>
 </ul>
 <p>When data is sparse, clustering doesn&#39;t work.</p>
-<h2>Approach 2: Large Context LLMs</h2>
+<h2 id="approach-2-large-context-llms">Approach 2: Large Context LLMs</h2>
 <p>Modern LLMs have massive context windows:</p>
 <ul>
 <li>Claude Opus 4.5: 200K tokens</li>
@@ -147,7 +184,7 @@
 <li>Fabricated details appear</li>
 </ul>
 <p>Large context is necessary but insufficient. You need verification mechanisms.</p>
-<h2>Approach 3: Treat It as Codebase File Editing</h2>
+<h2 id="approach-3-treat-it-as-codebase-file-editing">Approach 3: Treat It as Codebase File Editing</h2>
 <p>This is the key insight: <strong>coding agents like Claude Code are optimized for file operations.</strong></p>
 <p>Claude Code has:</p>
 <ul>
@@ -174,7 +211,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><div class="lang-en" lang="en">
-<h3>The Conversion</h3>
+<h3 id="the-conversion">The Conversion</h3>
 <ol>
 <li><strong>Dump data to CSV</strong>: Export from Excel/JSON to row-based CSV</li>
 <li><strong>Preprocess</strong>: Remove whitespace, normalize to compact format</li>
@@ -182,7 +219,7 @@
 <li><strong>Treat as code</strong>: Now working with CSV files is like working with source code</li>
 </ol>
 <p>A 200K record dataset becomes ~1000 CSV files. This is normal codebase size. Claude Code handles this naturally.</p>
-<h3>Example: Labeling at Scale</h3>
+<h3 id="example-labeling-at-scale">Example: Labeling at Scale</h3>
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#B31D28">- Column A|Column B|...</span></span>
 <span class="line"><span style="color:#22863A">+ Tag1,Tag2,Tag3|Column A|Column B|...</span></span></code></pre>
@@ -195,7 +232,7 @@
         </button>
       </div><div class="lang-en" lang="en">
 <p>Claude Code edits each CSV file, adding classification tags to each row. The operation is familiar - it&#39;s just file editing.</p>
-<h2>Parallel Task Agents</h2>
+<h2 id="parallel-task-agents">Parallel Task Agents</h2>
 <p>Claude Code can run up to 10 Task agents simultaneously. For labeling tasks, assign one agent per CSV chunk:</p>
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Running 10 Task agents... (ctrl+o to expand)</span></span>
@@ -228,7 +265,7 @@
         </button>
       </div><div class="lang-en" lang="en">
 <p>This is 10x parallelism for data processing tasks. The Task tool is one of Claude Code&#39;s most powerful features for consulting work.</p>
-<h2>The IR Workflow Pattern</h2>
+<h2 id="the-ir-workflow-pattern">The IR Workflow Pattern</h2>
 <p>IR = Intermediate Representation. This is the key architectural pattern for reliable report generation.</p>
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Raw CSV Data</span></span>
@@ -248,14 +285,14 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><div class="lang-en" lang="en">
-<h3>Why IR Matters</h3>
+<h3 id="why-ir-matters">Why IR Matters</h3>
 <p>IR provides a checkpoint between data processing and report generation:</p>
 <ol>
 <li><strong>Auditable</strong>: IR files can be inspected before final output</li>
 <li><strong>Iterative</strong>: Regenerate reports without reprocessing data</li>
 <li><strong>Verifiable</strong>: Facts in reports can be traced back to IR</li>
 </ol>
-<h3>Two-Phase IR Generation</h3>
+<h3 id="two-phase-ir-generation">Two-Phase IR Generation</h3>
 <p><strong>Phase 1: Raw IR</strong></p>
 <ul>
 <li>Query database with tag and source filters</li>
@@ -269,7 +306,7 @@
 <li>Validate and enrich metadata</li>
 </ul>
 <p>This separation prevents errors from propagating into final reports.</p>
-<h2>Report Validation: Preventing Hallucinations</h2>
+<h2 id="report-validation-preventing-hallucinations">Report Validation: Preventing Hallucinations</h2>
 <p>The critical innovation: <strong>validate every fact in the report has a source reference.</strong></p>
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>Report Markdown</span></span>
@@ -287,28 +324,28 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><div class="lang-en" lang="en">
-<h3>The report-validator Skill</h3>
+<h3 id="the-report-validator-skill">The report-validator Skill</h3>
 <p>A 3-step workflow:</p>
 <ol>
 <li><strong>Extract Facts</strong>: Script parses markdown, extracts dates/numbers into <code>.validation.json</code></li>
 <li><strong>Fill Sources</strong>: Task agents search IR and dataset files in parallel</li>
 <li><strong>Check Results</strong>: Script verifies no facts marked <code>&quot;NOT_FOUND&quot;</code></li>
 </ol>
-<h3>Smart Matching</h3>
+<h3 id="smart-matching">Smart Matching</h3>
 <p>The validator handles format variations:</p>
 <ul>
 <li><strong>Dates</strong>: &quot;2026-01-07&quot;, &quot;2026/01/07&quot;, &quot;January 7&quot;, &quot;1月7日&quot;</li>
 <li><strong>Numbers</strong>: &quot;1.8B&quot; = &quot;18亿&quot; = &quot;1.8 billion&quot;</li>
 </ul>
 <p>Core numeric values must exist in source, even in different formats.</p>
-<h3>Zero Tolerance</h3>
+<h3 id="zero-tolerance">Zero Tolerance</h3>
 <p>If ANY fact lacks a source reference, the report fails validation. This forces:</p>
 <ul>
 <li>Accurate transcription from sources</li>
 <li>No invented details</li>
 <li>Traceable claims</li>
 </ul>
-<h2>Agent Skills: Encapsulating Expertise</h2>
+<h2 id="agent-skills-encapsulating-expertise">Agent Skills: Encapsulating Expertise</h2>
 <p>Claude Code skills are reusable instruction sets that encapsulate domain expertise.</p>
 
 </div><div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>.claude/skills/</span></span>
@@ -325,7 +362,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><div class="lang-en" lang="en">
-<h3>Key Skills for Data Analysis</h3>
+<h3 id="key-skills-for-data-analysis">Key Skills for Data Analysis</h3>
 <p><strong>generate-report</strong>: Orchestrates the full pipeline</p>
 <ul>
 <li>Phase 0: Database deduplication</li>
@@ -346,12 +383,12 @@
 <li>Error checking (zero #REF!, #DIV/0!, etc.)</li>
 <li>Professional styling (column widths, alignment, wrapping)</li>
 </ul>
-<h2>The Complete Architecture</h2>
+<h2 id="the-complete-architecture">The Complete Architecture</h2>
 
 </div><img class="on-paper" src="/images/claude-code-data-analysis-architecture.svg" alt="Complete architecture: raw JSON datasets, preprocessing scripts, ten parallel task agents tagging articles, a PostgreSQL database, and two-phase IR generation" style="width:100%;max-width:700px;margin:1.5rem auto;display:block;" width="800" height="700" loading="lazy" decoding="async">
 
 <div class="lang-en" lang="en">
-<h2>Key Takeaways</h2>
+<h2 id="key-takeaways">Key Takeaways</h2>
 <ol>
 <li><p><strong>Reframe the problem</strong>: Data analysis becomes codebase file editing. Claude Code is optimized for this.</p>
 </li>

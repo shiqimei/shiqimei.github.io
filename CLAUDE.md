@@ -82,6 +82,14 @@ Markdown content...
 - Related = shared `topics` (rarer topic weighs more), plus shared title/excerpt keywords when two posts share at least two; ties go to the closer date; if fewer than 3 share anything, the closest posts by date fill in. Never the post itself or its previous / next. Give a new post 1-3 existing topics; add a word to `KEYWORD_STOPWORDS` when a coincidental match shows up
 - `scripts/check-links.js` checks the block on every post: one previous / next chain per language in date order, titles equal the target's `<h1>`, 2-3 related posts with no repeats, links stay in the page's language
 
+### Contents list of long posts (BLO-38)
+- `scripts/toc.js`, used by `generatePosts` in `scripts/build.js`: every `##` / `###` heading in a post gets an `id` made from its own text in that page's language (`1. The Problem Space` → `1-the-problem-space`, `处理流程` → `处理流程`; repeats get `-2`, `-3`; ids the template and `js/*.js` use are avoided; a heading id written by hand is kept). The id changes only when the heading text does
+- A post gets a list when its English page has at least `TOC_MIN_SECTIONS` (4) h2 + h3 headings and `TOC_MIN_WORDS` (800) words (`countWords`; code included, Chinese characters count 1.8 to a word). The English page decides for both pages. On 2026-12-03 the posts had up to 703 or at least 857 words, nothing in between: 16 of 27 have a list
+- Markup: `<nav class="toc" aria-label="Contents|目录"><details><summary>…</summary><ol>…</ol></details></nav>` first in `.post-content`, closed, h3 nested under their h2. Plain HTML, works without JS. The same form at every width (the 700px column stays as it is). Post pages name the header nav (`aria-label="Site"` / `网站`) because html-validate wants unique landmark names once there are two navs; 404.html drops it
+- CSS: closed it is an oat pill like the language switch, open a card with an ink border and uneven corners; no list numbers (headings often carry their own), sub-sections hang off a clay line; headings with an id get `scroll-margin-top: 20px`
+- Checks: `scripts/check-links.js` fails when a heading has no id, an id repeats on the page, a long post lacks the list (either language) or a short one has it, the list is not first or starts open, or its entries differ from the headings (id, text, order); every `#anchor` is also resolved like any link. check-overflow opens every `<details>` before measuring. Tests: `scripts/tests/toc.test.js`
+- Authors do nothing: write `##` / `###` headings and the build does the rest. Raise or lower the threshold only in `scripts/toc.js`
+
 Gists (`src/gists/*.md`):
 ```yaml
 ---

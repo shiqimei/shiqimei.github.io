@@ -51,7 +51,7 @@
         <svg class="brand-mark sketch" viewBox="0 0 32 32" aria-hidden="true"><path class="clay" d="M28.3 16.1l-.5 2.5 -1 2.5 -1.3 2.1 -1.7 1.9 -2 1.5 -2.2 1.2 -2.3 .8 -2.1 .1 -2.2-.4 -2.1-1 -1.9-1.3 -1.8-1.7 -1.5-2.1 -1.1-2.3 -.6-2.6 -.2-2.4 .4-2.5 .8-2.4 1.4-2.2 1.9-2 2.2-1.4 2.4-.9 2.5-.2 2.4 .3 2.6 .8 2.2 1.3 2.1 1.6 1.7 1.9 1.2 2.1 .6 2.4z"/><path d="M9.7 18.3l.2-.5 .3-.5 .2-.5 .3-.4 .3-.5 .4-.4 .4-.4 .4-.4 .5-.3 .5-.3 .5-.3 .6-.2 .5-.1 .6-.1 .6-.1 .6 0 .5 .1 .6 .2 .6 .2 .5 .3 .5 .3 .4 .3 .5 .4 .4 .4 .3 .4 .3 .5 .3 .4 .3 .5 .2 .5 .2 .5"/></svg>
         <span>Shiqi Mei</span>
       </a>
-      <nav class="site-nav">
+      <nav class="site-nav" aria-label="Site">
         <a href="/" class="nav-link active">Writing</a>
         <a href="/gists.html" class="nav-link">Gists</a>
         <a href="/projects.html" class="nav-link">Projects</a>
@@ -78,7 +78,7 @@
       <div class="post-content">
         <div class="lang-en" lang="en">
 <p>I&#39;ve been using <a href="https://karabiner-elements.pqrs.org/">Karabiner Elements</a> as my Mac&#39;s key remapping tool. My personal preference is to swap left-command and left-control, which works well for most applications. However, there are some applications where I don&#39;t want this swap to happen. This is where Karabiner Elements&#39; advanced rules come in.</p>
-<h2>The Problem</h2>
+<h2 id="the-problem">The Problem</h2>
 <p>Simple key remapping works globally across all applications. But what if you need:</p>
 <ul>
 <li>Different mappings for specific applications</li>
@@ -86,7 +86,7 @@
 <li>Complex conditional key behaviors</li>
 </ul>
 <p>Karabiner Elements solves this with Complex Modifications - JSON configuration files that define advanced remapping rules with conditions.</p>
-<h2>Creating Complex Modifications</h2>
+<h2 id="creating-complex-modifications">Creating Complex Modifications</h2>
 <p>You can use the online editor <a href="https://genesy.github.io/karabiner-complex-rules-generator/">Karabiner Complex Modification Generator</a> to create complex configurations. Here&#39;s an example that swaps left-command and left-control, but excludes specific applications:</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">{</span></span>
 <span class="line"><span style="color:#005CC5">  "title"</span><span style="color:#24292E">: </span><span style="color:#032F62">"basic key-remapping"</span><span style="color:#24292E">,</span></span>
@@ -147,7 +147,7 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><h2>Understanding the Configuration</h2>
+      </div><h2 id="understanding-the-configuration">Understanding the Configuration</h2>
 <p>Key elements of this configuration:</p>
 <ul>
 <li><code>from.key_code</code>: The key to remap (<code>left_gui</code> is Command, <code>left_control</code> is Control)</li>
@@ -156,7 +156,7 @@
 <li><code>bundle_identifiers</code>: Regex patterns matching app bundle IDs</li>
 <li><code>to.key_code</code>: The key to map to</li>
 </ul>
-<h2>Finding an App&#39;s Bundle Identifier</h2>
+<h2 id="finding-an-apps-bundle-identifier">Finding an App&#39;s Bundle Identifier</h2>
 <p>To get any application&#39;s bundle identifier, use this script:</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">osascript</span><span style="color:#005CC5"> -e</span><span style="color:#032F62"> 'id of app "After Effects"'</span></span>
 <span class="line"><span style="color:#6A737D"># Output: com.adobe.AfterEffects</span></span></code></pre>
@@ -192,7 +192,7 @@
 <td><code>com.microsoft.VSCode</code></td>
 </tr>
 </tbody></table>
-<h2>Installing the Configuration</h2>
+<h2 id="installing-the-configuration">Installing the Configuration</h2>
 <ol>
 <li>Save your JSON file with a <code>.json</code> extension</li>
 <li>Place it in <code>~/.config/karabiner/assets/complex_modifications/</code></li>
@@ -201,7 +201,7 @@
 <li>Click &quot;Add rule&quot; and enable your new rule</li>
 </ol>
 <p>Alternatively, you can import configurations directly from the online editor or paste your JSON into the Karabiner Elements preferences.</p>
-<h2>Other Useful Condition Types</h2>
+<h2 id="other-useful-condition-types">Other Useful Condition Types</h2>
 <ul>
 <li><code>frontmost_application_if</code>: Only apply to specific apps</li>
 <li><code>device_if</code>: Only apply to specific keyboards</li>

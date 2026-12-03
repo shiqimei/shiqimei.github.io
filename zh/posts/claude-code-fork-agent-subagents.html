@@ -51,7 +51,7 @@
         <svg class="brand-mark sketch" viewBox="0 0 32 32" aria-hidden="true"><path class="clay" d="M28.3 16.1l-.5 2.5 -1 2.5 -1.3 2.1 -1.7 1.9 -2 1.5 -2.2 1.2 -2.3 .8 -2.1 .1 -2.2-.4 -2.1-1 -1.9-1.3 -1.8-1.7 -1.5-2.1 -1.1-2.3 -.6-2.6 -.2-2.4 .4-2.5 .8-2.4 1.4-2.2 1.9-2 2.2-1.4 2.4-.9 2.5-.2 2.4 .3 2.6 .8 2.2 1.3 2.1 1.6 1.7 1.9 1.2 2.1 .6 2.4z"/><path d="M9.7 18.3l.2-.5 .3-.5 .2-.5 .3-.4 .3-.5 .4-.4 .4-.4 .4-.4 .5-.3 .5-.3 .5-.3 .6-.2 .5-.1 .6-.1 .6-.1 .6 0 .5 .1 .6 .2 .6 .2 .5 .3 .5 .3 .4 .3 .5 .4 .4 .4 .3 .4 .3 .5 .3 .4 .3 .5 .2 .5 .2 .5"/></svg>
         <span>Shiqi Mei</span>
       </a>
-      <nav class="site-nav">
+      <nav class="site-nav" aria-label="网站">
         <a href="/zh/" class="nav-link active">文章</a>
         <a href="/zh/gists.html" class="nav-link">小记</a>
         <a href="/zh/projects.html" class="nav-link">项目</a>
@@ -79,7 +79,7 @@
         <div class="lang-zh" lang="zh-CN">
 <p>在<a href="/zh/posts/agent-skill-vs-mcp-context-efficiency.html">上一篇文章</a>中，我讨论了 Agent Skills 如何通过渐进式披露和脚本执行实现上下文效率。但我指出了一个局限性：不支持嵌套技能。复杂工作流无法委托给子技能而不污染主上下文。</p>
 <p>Claude Code 现在通过两个新的技能参数解决了这个问题：<code>context: fork</code> 和 <code>agent: &lt;type&gt;</code>。</p>
-<h2>问题：技能执行污染上下文</h2>
+<h2 id="问题-技能执行污染上下文">问题：技能执行污染上下文</h2>
 <p>当技能运行时，所有中间工作都发生在主对话上下文中：</p>
 <ul>
 <li>每个 <code>Read</code> 工具调用及其输出</li>
@@ -89,7 +89,7 @@
 </ul>
 <p>一个探索代码库来回答问题的技能可能会进行 20+ 次工具调用。每一次都消耗 tokens。到技能返回答案时，你已经烧掉了本可用于实际工作的上下文。</p>
 <p>脚本执行对确定性操作有帮助。但对于需要全程 LLM 推理的技能呢——探索代码、做决策、适应发现的内容？</p>
-<h2>解决方案：Fork 上下文</h2>
+<h2 id="解决方案-fork-上下文">解决方案：Fork 上下文</h2>
 <p><code>context: fork</code> 参数在隔离的子智能体中运行技能：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">---</span></span>
 <span class="line"><span style="color:#22863A">name</span><span style="color:#24292E">: </span><span style="color:#032F62">analyze-codebase</span></span>
@@ -111,7 +111,7 @@
 <li>只有最终结果返回到主对话</li>
 </ol>
 <p>所有中间工具调用、文件内容和推理都保留在子智能体的上下文中。主对话只看到答案。</p>
-<h2>选择正确的智能体类型</h2>
+<h2 id="选择正确的智能体类型">选择正确的智能体类型</h2>
 <p><code>agent: &lt;type&gt;</code> 参数指定哪种专门的智能体运行技能：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">---</span></span>
 <span class="line"><span style="color:#22863A">name</span><span style="color:#24292E">: </span><span style="color:#032F62">explore-architecture</span></span>
@@ -157,7 +157,7 @@
 </tr>
 </tbody></table>
 <p>将智能体类型与技能需求匹配。探索技能受益于 <code>Explore</code> 智能体的优化搜索。部署技能可能使用 <code>Bash</code> 进行专注的命令执行。</p>
-<h2>实际示例</h2>
+<h2 id="实际示例">实际示例</h2>
 <p>考虑一个回答架构问题的技能：</p>
 <p><strong>不使用 fork：</strong></p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>用户："这个代码库中的认证是如何工作的？"</span></span>
@@ -194,7 +194,7 @@
         </button>
       </div><p>主对话消耗的总上下文：只有答案。</p>
 <p>子智能体做了同样的工作，但是隔离的。主对话保持干净。</p>
-<h2>何时使用 Fork</h2>
+<h2 id="何时使用-fork">何时使用 Fork</h2>
 <p>当你的技能满足以下条件时使用 <code>context: fork</code>：</p>
 <ul>
 <li>读取多个文件来综合答案</li>
@@ -208,7 +208,7 @@
 <li>你需要技能的中间结果在主对话中</li>
 <li>生成子智能体的开销超过上下文节省</li>
 </ul>
-<h2>完整图景</h2>
+<h2 id="完整图景">完整图景</h2>
 <p>这完成了技能效率的故事：</p>
 <ol>
 <li><strong>渐进式披露</strong>：启动时只加载 frontmatter（每个技能约 20 tokens）</li>
@@ -217,7 +217,7 @@
 <li><strong>上下文 fork</strong>：LLM 驱动的操作在隔离的子智能体中运行</li>
 </ol>
 <p>每一层都减少上下文消耗。它们一起使技能比传统工具架构效率高得多。</p>
-<h2>配置</h2>
+<h2 id="配置">配置</h2>
 <p>将这些参数添加到你的技能 frontmatter：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">---</span></span>
 <span class="line"><span style="color:#22863A">name</span><span style="color:#24292E">: </span><span style="color:#032F62">my-skill</span></span>
@@ -233,7 +233,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p>两个参数都是可选的。根据技能需求一起或分开使用。</p>
-<h2>结论</h2>
+<h2 id="结论">结论</h2>
 <p><code>context: fork</code> 和 <code>agent: &lt;type&gt;</code> 参数解决了嵌套技能问题。复杂技能现在可以运行复杂的多步操作而不消耗主对话上下文。</p>
 <p>模式很简单：隔离昂贵的操作，只返回结果。上下文是瓶颈——这些工具帮助你尊重它。</p>
 

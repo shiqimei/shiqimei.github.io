@@ -118,6 +118,8 @@ async function main() {
         const at = await page.evaluate(() => location.pathname + location.search);
         if (at !== url || res.url() !== base + url) problems.push(`redirected to ${at}`);
         await page.addStyleTag({ content: 'html,body{overflow-x:visible!important}' + (process.env.OVERFLOW_INJECT || '') });
+        // Measure folded content too: a long post's contents list (BLO-38) is closed until the reader opens it
+        await page.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true; }));
         await new Promise(r => setTimeout(r, 150));
         const m = await page.evaluate(measure);
         const want = url.startsWith('/zh/') ? 'zh' : 'en';

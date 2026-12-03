@@ -10,7 +10,8 @@
 // other language's blocks or when a Chinese page links to the English version of a post (and the
 // other way round), except for the language switch (links with hreflang).
 // It also reports posts whose English or Chinese version is missing (warnings, not failures), and
-// checks the previous / next and related links at the end of every post (BLO-23).
+// checks the previous / next and related links at the end of every post (BLO-23), and the contents list
+// of long posts against their headings (BLO-38).
 // HTML comments (<!-- ... -->) are skipped: a src or href in a comment is a note, not a link (BLO-28).
 //
 //   --root DIR   check the site in DIR instead of this repo (used by the tests)
@@ -19,6 +20,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { execFile } from 'child_process';
 import { blankComments } from './html-comments.js';
+import { countWords, headingText, needsToc, TOC_COPY, TOC_MIN_SECTIONS, TOC_MIN_WORDS } from './toc.js';
 
 const rootArg = process.argv.indexOf('--root');
 const ROOT = rootArg > 0 ? path.resolve(process.argv[rootArg + 1]) : path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -343,6 +345,51 @@ for (const lang of ['en', 'zh']) {
   const visited = new Set();
   for (let s = first?.[0]; s && !visited.has(s); s = slugOf(pages.get(s)?.pager.next?.href || '')) visited.add(s);
   if (pages.size && visited.size !== pages.size) errors.push(`${lang} reading links: previous / next chain reaches ${visited.size} of ${pages.size} posts`);
+}
+
+// Contents list (BLO-38, scripts/toc.js). On every post page: each h2 / h3 in the article has an id, no id is
+// used twice on the page, and a post has a list exactly when its English page reaches the threshold (then on both
+// language pages). The list links every heading, in page order, with the heading's own text; each of its
+// #anchors is also resolved by the link checks above, so a list entry pointing at a missing id fails twice.
+const tocDecision = new Map(); // slug -> list wanted, from the English page
+for (const file of htmlFiles.filter(f => /^(zh\/)?posts\/[^/]+\.html$/.test(f)).sort((a, b) => a.startsWith('zh/') - b.startsWith('zh/'))) {
+  const html = readPage(file);
+  if (/<meta http-equiv="refresh"/i.test(html)) continue;
+  const start = html.indexOf('<div class="post-content">');
+  const end = html.indexOf('</article>', start);
+  if (start < 0 || end < 0) continue;
+  const slug = file.replace(/^(zh\/)?posts\/|\.html$/g, '');
+  const region = html.slice(start, end);
+  const tocMatch = region.match(/<nav class="toc"[^>]*>[\s\S]*?<\/nav>/);
+  const article = region.replace(/<nav class="toc"[^>]*>[\s\S]*?<\/nav>/, '');
+  const where = `${file}:${lineOf(html, start)}`;
+  const headings = [...article.matchAll(/<h([23])(\s[^>]*)?>([\s\S]*?)<\/h\1>/g)].map(m => ({
+    id: decode((m[2] || '').match(/\sid="([^"]*)"/)?.[1] || ''), text: headingText(m[3]),
+  }));
+  for (const h of headings) if (!h.id) errors.push(`${where}: heading "${h.text}" has no id`);
+  const ids = [...html.matchAll(/<[a-zA-Z][^>]*?\sid="([^"]+)"/g)].map(m => decode(m[1]));
+  for (const id of new Set(ids.filter((id, i) => ids.indexOf(id) !== i))) errors.push(`${file}: id="${id}" is used more than once`);
+  const own = !file.startsWith('zh/');
+  if (own) tocDecision.set(slug, needsToc(headings, countWords(article)));
+  const wanted = tocDecision.get(slug);
+  if (wanted === undefined) continue;
+  if (wanted && !tocMatch) errors.push(`${where}: long post (${TOC_MIN_SECTIONS}+ headings, ${TOC_MIN_WORDS}+ words on the English page) has no contents list`);
+  if (!wanted && tocMatch) errors.push(`${where}: contents list on a post under the threshold (${TOC_MIN_SECTIONS}+ headings, ${TOC_MIN_WORDS}+ words on the English page)`);
+  if (!tocMatch) continue;
+  if (!/^<nav class="toc"/.test(region.replace(/^<div class="post-content">\s*/, ''))) errors.push(`${where}: contents list is not at the top of the article`);
+  const label = TOC_COPY[own ? 'en' : 'zh'].label;
+  if (!tocMatch[0].includes(`aria-label="${label}"`) || !new RegExp(`<summary><span class="toc-label">${label}</span>`).test(tocMatch[0])) {
+    errors.push(`${where}: contents list is not labelled "${label}"`);
+  }
+  if (/<details[^>]*\sopen/.test(tocMatch[0])) errors.push(`${where}: contents list starts open`);
+  const entries = [...tocMatch[0].matchAll(/<a href="#([^"]*)">([\s\S]*?)<\/a>/g)].map(m => ({ id: decode(m[1]), text: headingText(m[2]) }));
+  const got = JSON.stringify(entries);
+  const want = JSON.stringify(headings);
+  if (got !== want) {
+    const i = entries.findIndex((e, k) => JSON.stringify(e) !== JSON.stringify(headings[k]));
+    const at = i < 0 ? Math.min(entries.length, headings.length) : i;
+    errors.push(`${where}: contents list entry ${at + 1} is ${JSON.stringify(entries[at] || null)}, the article's heading ${at + 1} is ${JSON.stringify(headings[at] || null)}`);
+  }
 }
 
 function report() {

@@ -51,7 +51,7 @@
         <svg class="brand-mark sketch" viewBox="0 0 32 32" aria-hidden="true"><path class="clay" d="M28.3 16.1l-.5 2.5 -1 2.5 -1.3 2.1 -1.7 1.9 -2 1.5 -2.2 1.2 -2.3 .8 -2.1 .1 -2.2-.4 -2.1-1 -1.9-1.3 -1.8-1.7 -1.5-2.1 -1.1-2.3 -.6-2.6 -.2-2.4 .4-2.5 .8-2.4 1.4-2.2 1.9-2 2.2-1.4 2.4-.9 2.5-.2 2.4 .3 2.6 .8 2.2 1.3 2.1 1.6 1.7 1.9 1.2 2.1 .6 2.4z"/><path d="M9.7 18.3l.2-.5 .3-.5 .2-.5 .3-.4 .3-.5 .4-.4 .4-.4 .4-.4 .5-.3 .5-.3 .5-.3 .6-.2 .5-.1 .6-.1 .6-.1 .6 0 .5 .1 .6 .2 .6 .2 .5 .3 .5 .3 .4 .3 .5 .4 .4 .4 .3 .4 .3 .5 .3 .4 .3 .5 .2 .5 .2 .5"/></svg>
         <span>Shiqi Mei</span>
       </a>
-      <nav class="site-nav">
+      <nav class="site-nav" aria-label="网站">
         <a href="/zh/" class="nav-link active">文章</a>
         <a href="/zh/gists.html" class="nav-link">小记</a>
         <a href="/zh/projects.html" class="nav-link">项目</a>
@@ -77,17 +77,17 @@
 
       <div class="post-content">
         <div class="lang-zh" lang="zh-CN">
-<h2>瓶颈换地方了</h2>
+<h2 id="瓶颈换地方了">瓶颈换地方了</h2>
 <p>半年前，甚至一年前，用 agent 最难的是两件事：说清楚要什么，确认它做对了。</p>
 <p>现在这个问题基本解决了。Orca、Herdr、Fennec、T3Code 这类 ADE 把任务派发变成了异步的：派出去，去忙别的，回来看结果。说清楚和验收还是要人做，但已经不卡人了。</p>
 <p>那现在卡在哪？</p>
-<h2>拉磨的驴</h2>
+<h2 id="拉磨的驴">拉磨的驴</h2>
 <p>现在的 agent 就和拉磨的驴一样。打一鞭子，走一圈；再打一鞭子，再走一圈。</p>
 <p>只要人停下来，agent 就不会真的推进这件事。人睡觉，它停；人开会，它停；人想不出下一个需求，它也停。</p>
 <p>所以看起来，瓶颈是人的需求有限，人的产能也有限。</p>
 <img class="illustration" src="/images/demand-is-not-the-bottleneck/donkey-millstone.svg" alt="左：人挥一鞭子，驴绕着磨盘走一圈。右：人睡着了，驴就站着不动。" width="760" height="330" fetchpriority="high" decoding="async">
 
-<h2>需求真的有限吗？</h2>
+<h2 id="需求真的有限吗">需求真的有限吗？</h2>
 <p>我一开始也是这么想的。但仔细看一下，需求其实到处都是：</p>
 <ul>
 <li>用户反馈，Discord 里的抱怨</li>
@@ -102,12 +102,12 @@
 <p>所以有限的不是需求，是<strong>人“说出需求”的带宽</strong>。所有任务都要挤过这一根细管子。</p>
 <img class="illustration" src="/images/demand-is-not-the-bottleneck/narrow-pipe.svg" alt="反馈、崩溃、下滑的指标、失败的 CI、过期的依赖都涌进一个漏斗，漏斗的细颈是一个人，只有一点点流到 agent 那里，agent 们闲着。" width="760" height="330" loading="lazy" decoding="async">
 
-<h2>那 ralph loop 和 goal 呢？</h2>
+<h2 id="那-ralph-loop-和-goal-呢">那 ralph loop 和 goal 呢？</h2>
 <p>有人会问：不是已经有 ralph loop、goal 这种驱动 agent 长期执行的范式了吗？</p>
 <p>这个有两个问题。</p>
 <p>首先，goal 要定义得特别清楚。清楚的 goal 从哪来？还是来自人，还是要人把需求说清楚。管子还是那根管子。</p>
 <p>其次，goal 跑久了会跑偏。一个长循环里，agent 只看得到自己的上下文，自己给自己打分，跑得越久，离你真正想要的越远。</p>
-<h2>让 agent 自己去接需求</h2>
+<h2 id="让-agent-自己去接需求">让 agent 自己去接需求</h2>
 <p>所以解法不是让人说出更多需求，而是绕开这根管子：让 agent 直接接上需求的源头。</p>
 <p>人从“写需求”变成“挑需求”。agent 盯着这些信号，不停地提案；人只需要批准、否决，或者补一句。</p>
 <p>这样的好处是？</p>
@@ -117,7 +117,7 @@
 <p>人最后只保留两样东西：方向和否决权。</p>
 <img class="illustration" src="/images/demand-is-not-the-bottleneck/human-picks.svg" alt="拿着章程的 owner agent 读取信号，把提案卡片递给拿着手机的人。批准的卡片交给干活的 agent，否决的卡片连同理由记进品味笔记本。" width="760" height="360" loading="lazy" decoding="async">
 
-<h2>怎么不跑偏</h2>
+<h2 id="怎么不跑偏">怎么不跑偏</h2>
 <p>goal 的两个问题，用同一个办法解决：</p>
 <ul>
 <li>不写一个精确的 goal，写一份章程：为谁做、什么重要、什么不做。章程不用很精确，具体做什么交给信号决定。</li>
@@ -125,7 +125,7 @@
 <li>每个提案必须引用触发它的真实信号：哪条反馈、哪个崩溃、哪个指标。没有信号，就不提。</li>
 <li>成败看外部结果和人的采纳率，不看 agent 自己说“做完了”。</li>
 </ul>
-<h2>要防驴自己转圈</h2>
+<h2 id="要防驴自己转圈">要防驴自己转圈</h2>
 <p>agent 主动起来以后，最大的风险是瞎忙：刷任务数，改没人在乎的东西。</p>
 <p>所以只看结果和采纳率。采纳率掉下来，就自动调低它的主动程度。</p>
 

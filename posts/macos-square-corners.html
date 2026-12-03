@@ -51,7 +51,7 @@
         <svg class="brand-mark sketch" viewBox="0 0 32 32" aria-hidden="true"><path class="clay" d="M28.3 16.1l-.5 2.5 -1 2.5 -1.3 2.1 -1.7 1.9 -2 1.5 -2.2 1.2 -2.3 .8 -2.1 .1 -2.2-.4 -2.1-1 -1.9-1.3 -1.8-1.7 -1.5-2.1 -1.1-2.3 -.6-2.6 -.2-2.4 .4-2.5 .8-2.4 1.4-2.2 1.9-2 2.2-1.4 2.4-.9 2.5-.2 2.4 .3 2.6 .8 2.2 1.3 2.1 1.6 1.7 1.9 1.2 2.1 .6 2.4z"/><path d="M9.7 18.3l.2-.5 .3-.5 .2-.5 .3-.4 .3-.5 .4-.4 .4-.4 .4-.4 .5-.3 .5-.3 .5-.3 .6-.2 .5-.1 .6-.1 .6-.1 .6 0 .5 .1 .6 .2 .6 .2 .5 .3 .5 .3 .4 .3 .5 .4 .4 .4 .3 .4 .3 .5 .3 .4 .3 .5 .2 .5 .2 .5"/></svg>
         <span>Shiqi Mei</span>
       </a>
-      <nav class="site-nav">
+      <nav class="site-nav" aria-label="Site">
         <a href="/" class="nav-link active">Writing</a>
         <a href="/gists.html" class="nav-link">Gists</a>
         <a href="/projects.html" class="nav-link">Projects</a>
@@ -81,7 +81,7 @@
 <div class="lang-en" lang="en">
 <p>macOS has a distinctive look with its rounded window corners and subtle 1px window border. While aesthetically pleasing for most users, some prefer a sharper, more utilitarian appearance—especially when using terminal emulators like WezTerm with dark themes.</p>
 <p>This guide documents the process of modifying macOS system assets to achieve square window corners and remove the window border.</p>
-<h2>Prerequisites</h2>
+<h2 id="prerequisites">Prerequisites</h2>
 <p>This modification requires disabling macOS security features. <strong>Proceed at your own risk.</strong></p>
 <ol>
 <li>Boot into Recovery Mode (hold Power button on Apple Silicon, or Cmd+R on Intel)</li>
@@ -90,12 +90,12 @@
 <li>Disable Authenticated Root: <code>csrutil authenticated-root disable</code></li>
 <li>Restart</li>
 </ol>
-<h2>Tools Required</h2>
+<h2 id="tools-required">Tools Required</h2>
 <ul>
 <li><strong>ThemeEngine</strong> - A tool for editing .car (compiled asset catalog) files. <a href="https://github.com/jslegendre/ThemeEngine/releases/download/v1.0.0(119)/ThemeEngine.zip">Download</a>.</li>
 <li><strong>ImageMagick</strong> - For batch editing images: <code>brew install imagemagick</code></li>
 </ul>
-<h2>Understanding the Asset Structure</h2>
+<h2 id="understanding-the-asset-structure">Understanding the Asset Structure</h2>
 <p>Window appearance is controlled by assets in:</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>/System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
@@ -126,8 +126,8 @@
 <td>Small window variant</td>
 </tr>
 </tbody></table>
-<h2>Extracting and Modifying Assets</h2>
-<h3>Step 1: Backup the Original</h3>
+<h2 id="extracting-and-modifying-assets">Extracting and Modifying Assets</h2>
+<h3 id="step-1-backup-the-original">Step 1: Backup the Original</h3>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">cp</span><span style="color:#032F62"> /System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car</span><span style="color:#032F62"> ~/Downloads/Aqua.car</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -136,9 +136,9 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><h3>Step 2: Open in ThemeEngine</h3>
+      </div><h3 id="step-2-open-in-themeengine">Step 2: Open in ThemeEngine</h3>
 <p>Open <code>~/Downloads/Aqua.car</code> in ThemeEngine and navigate to the WindowFrame_WindowShapeEdges assets.</p>
-<h3>Step 3: Export and Edit Images</h3>
+<h3 id="step-3-export-and-edit-images">Step 3: Export and Edit Images</h3>
 <p>Export each WindowShapeEdges image. The original images have:</p>
 <ul>
 <li>Transparent center (window content area)</li>
@@ -157,9 +157,9 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><h3>Step 4: Import Back to ThemeEngine</h3>
+      </div><h3 id="step-4-import-back-to-themeengine">Step 4: Import Back to ThemeEngine</h3>
 <p>Drag the edited PNGs back into ThemeEngine on their corresponding asset slots and save (Cmd+Shift+S).</p>
-<h2>Applying the Modified Assets</h2>
+<h2 id="applying-the-modified-assets">Applying the Modified Assets</h2>
 <p>With SIP and Authenticated Root disabled:</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># 1. Backup current system file</span></span>
 <span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> cp</span><span style="color:#032F62"> /System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car</span><span style="color:#032F62"> ~/Documents/Aqua.car.backup</span></span>
@@ -185,7 +185,7 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><h2>Reverting Changes</h2>
+      </div><h2 id="reverting-changes">Reverting Changes</h2>
 <p>To restore the original appearance:</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># Copy backup back</span></span>
 <span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> cp</span><span style="color:#032F62"> ~/Documents/Aqua.car.backup</span><span style="color:#032F62"> ~/live_disk_mnt/System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car</span></span>
@@ -201,7 +201,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p>Or re-enable SIP and Authenticated Root in Recovery Mode to restore system integrity.</p>
-<h2>Alternative: JankyBorders</h2>
+<h2 id="alternative-jankyborders">Alternative: JankyBorders</h2>
 <p>For a less invasive approach, <a href="https://github.com/FelixKratz/JankyBorders">JankyBorders</a> can add custom window borders (but cannot remove the native border):</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">brew</span><span style="color:#032F62"> install</span><span style="color:#032F62"> FelixKratz/formulae/borders</span></span>
 <span class="line"><span style="color:#6F42C1">borders</span><span style="color:#032F62"> style=square</span><span style="color:#032F62"> active_color=</span><span style="color:#005CC5">0xff000000</span><span style="color:#032F62"> width=</span><span style="color:#005CC5">2.0</span></span></code></pre>
@@ -212,7 +212,7 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><h2>References</h2>
+      </div><h2 id="references">References</h2>
 <ul>
 <li><a href="https://github.com/ZimengXiong/osx-square-window-corners">osx-square-window-corners</a></li>
 <li><a href="https://github.com/andres1138/macOS_DisableRoundedWindowCorners">macOS_DisableRoundedWindowCorners</a></li>

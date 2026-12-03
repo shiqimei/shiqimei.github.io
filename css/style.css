@@ -881,6 +881,68 @@ html[data-lang="en"] .lang-en, html[data-lang="zh"] .lang-zh { display: block; }
   margin: 2rem 0 0.6rem;
 }
 
+/* A jump from the contents list (or a shared #link) leaves a little paper above the heading */
+.post-content :is(h2, h3)[id] { scroll-margin-top: 20px; }
+
+/* Contents list of a long post (BLO-38): closed at the top of the article, same form on every width.
+   Closed it is a pill like the language switch; open it is a card with uneven, hand-drawn corners. */
+.toc { margin: 0 0 1.75rem; font-family: var(--sans); }
+.toc details {
+  width: fit-content;
+  max-width: 100%;
+  background: var(--oat);
+  border: 1.5px solid transparent;
+  border-radius: 22px;
+}
+.toc details[open] {
+  width: auto;
+  background: var(--card);
+  border-color: var(--ink);
+  border-radius: 26px 14px 30px 16px / 16px 28px 14px 30px;
+}
+.toc summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 18px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 0.9375rem;
+  color: var(--ink);
+  border-radius: 22px;
+}
+.toc summary::-webkit-details-marker { display: none; }
+.toc summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin: -3px 0 0 4px;
+  border-right: 1.75px solid var(--clay);
+  border-bottom: 1.75px solid var(--clay);
+  transform: rotate(45deg);
+  transition: transform .2s;
+}
+.toc details[open] summary::after { margin-top: 3px; transform: rotate(225deg); }
+.toc-label { font-weight: 600; }
+.toc-count { font-size: 0.8125rem; color: var(--ink-3-on-oat); }
+.toc details[open] .toc-count { color: var(--ink-3-text); }
+.toc ol {
+  margin: 0;
+  padding: 2px 20px 16px;
+  list-style: none;
+  font-family: var(--serif);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+/* Headings often carry their own numbers ("1. The problem"), so the list adds none; sub-sections hang off a clay line */
+.toc ol ol { margin: 6px 0 2px 2px; padding: 0 0 0 14px; border-left: 1.5px solid var(--clay); font-size: 0.9375rem; }
+.post-content .toc li { margin: 0 0 0.55rem; }
+.post-content .toc ol ol li { margin-bottom: 0.35rem; }
+.post-content .toc a { color: var(--ink); border-bottom: none; overflow-wrap: anywhere; }
+.post-content .toc ol ol a { color: var(--ink-2); }
+.post-content .toc a:hover { color: var(--clay-dark); text-decoration: underline; text-decoration-color: var(--clay); text-underline-offset: 3px; }
+
 .post-content p, .post-content li { overflow-wrap: break-word; }
 .post-content p { margin-bottom: 1.25rem; }
 .post-content ul, .post-content ol { margin-bottom: 1.25rem; padding-left: 1.4rem; }

@@ -51,7 +51,7 @@
         <svg class="brand-mark sketch" viewBox="0 0 32 32" aria-hidden="true"><path class="clay" d="M28.3 16.1l-.5 2.5 -1 2.5 -1.3 2.1 -1.7 1.9 -2 1.5 -2.2 1.2 -2.3 .8 -2.1 .1 -2.2-.4 -2.1-1 -1.9-1.3 -1.8-1.7 -1.5-2.1 -1.1-2.3 -.6-2.6 -.2-2.4 .4-2.5 .8-2.4 1.4-2.2 1.9-2 2.2-1.4 2.4-.9 2.5-.2 2.4 .3 2.6 .8 2.2 1.3 2.1 1.6 1.7 1.9 1.2 2.1 .6 2.4z"/><path d="M9.7 18.3l.2-.5 .3-.5 .2-.5 .3-.4 .3-.5 .4-.4 .4-.4 .4-.4 .5-.3 .5-.3 .5-.3 .6-.2 .5-.1 .6-.1 .6-.1 .6 0 .5 .1 .6 .2 .6 .2 .5 .3 .5 .3 .4 .3 .5 .4 .4 .4 .3 .4 .3 .5 .3 .4 .3 .5 .2 .5 .2 .5"/></svg>
         <span>Shiqi Mei</span>
       </a>
-      <nav class="site-nav">
+      <nav class="site-nav" aria-label="网站">
         <a href="/zh/" class="nav-link active">文章</a>
         <a href="/zh/gists.html" class="nav-link">小记</a>
         <a href="/zh/projects.html" class="nav-link">项目</a>
@@ -76,7 +76,22 @@
       </header>
 
       <div class="post-content">
-        <div class="lang-zh" lang="zh-CN">
+        <nav class="toc" aria-label="目录">
+      <details>
+        <summary><span class="toc-label">目录</span> <span class="toc-count">共 8 节</span></summary>
+        <ol>
+          <li><a href="#问题定义">问题定义</a></li>
+          <li><a href="#数学原理">数学原理</a></li>
+          <li><a href="#分布结果">分布结果</a></li>
+          <li><a href="#实现">实现</a></li>
+          <li><a href="#参数调优">参数调优</a></li>
+          <li><a href="#适用场景">适用场景</a></li>
+          <li><a href="#变体">变体</a></li>
+          <li><a href="#核心洞察">核心洞察</a></li>
+        </ol>
+      </details>
+    </nav>
+    <div class="lang-zh" lang="zh-CN">
 <p>你有1000条高质量记录，还有10000条总记录，大部分是噪声。如何混合它们，让用户尽早遇到高质量内容，同时不会在中途就耗尽？</p>
 <p>这个问题随处可见：搜索结果排序、内容信息流、训练数据筛选、标注优先级排序。朴素的方法都会失败：</p>
 <ul>
@@ -85,7 +100,7 @@
 <li><strong>随机打乱</strong>：不可预测。有时高质量聚集，有时不会。</li>
 </ul>
 <p>指数衰减提供了更好的解决方案。</p>
-<h2>问题定义</h2>
+<h2 id="问题定义">问题定义</h2>
 <p>已知：</p>
 <ul>
 <li>1000条高质量记录（经过筛选、验证、重要的）</li>
@@ -98,7 +113,7 @@
 <li>高质量永远不应完全消失</li>
 <li>分布应该自然，不要突兀</li>
 </ul>
-<h2>数学原理</h2>
+<h2 id="数学原理">数学原理</h2>
 <p>指数衰减遵循公式：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>count(bucket_i) = initial_count × decay_factor^i</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
@@ -124,7 +139,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p>得到<code>k ≈ 0.72</code>。</p>
-<h2>分布结果</h2>
+<h2 id="分布结果">分布结果</h2>
 <p>初始数量 = 300，衰减因子 = 0.72：</p>
 <table>
 <thead>
@@ -209,7 +224,7 @@
 <li>即使最后一个桶也有16条高质量记录（不是零）</li>
 <li>首尾比例：30% → 1.6%（约20:1）</li>
 </ul>
-<h2>实现</h2>
+<h2 id="实现">实现</h2>
 <p>算法分三步：</p>
 <p><strong>步骤1：计算各桶目标数量</strong></p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#d73948">function</span><span style="color:#6F42C1"> calculateBucketTargets</span><span style="color:#24292E">(</span></span>
@@ -302,7 +317,7 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><h2>参数调优</h2>
+      </div><h2 id="参数调优">参数调优</h2>
 <p><strong>衰减因子控制曲线陡峭程度：</strong></p>
 <table>
 <thead>
@@ -349,7 +364,7 @@
 <li>较大的桶（1000）：分布更平滑，计算更少</li>
 <li>较小的桶（100）：控制更精细，衰减更自然</li>
 </ul>
-<h2>适用场景</h2>
+<h2 id="适用场景">适用场景</h2>
 <p><strong>适合使用：</strong></p>
 <ul>
 <li>相关性随位置下降的搜索结果</li>
@@ -363,11 +378,11 @@
 <li>确实需要均匀质量分布时</li>
 <li>高质量记录超过总量50%时（直接按质量排序即可）</li>
 </ul>
-<h2>变体</h2>
+<h2 id="变体">变体</h2>
 <p><strong>多层质量</strong>：不是二元的质量/噪声，可能有多个层级（优秀、良好、一般、差）。对每个层级使用不同参数应用指数衰减。</p>
 <p><strong>自适应衰减</strong>：如果有互动数据，根据实际用户行为调整衰减因子。如果用户比预期走得更深，就把曲线压平。</p>
 <p><strong>分桶随机化</strong>：不是在桶内纯随机分配，可以按次级属性（日期、来源、主题）进一步分层，确保多样性。</p>
-<h2>核心洞察</h2>
+<h2 id="核心洞察">核心洞察</h2>
 <p>指数衰减符合人类注意力模式。用户最可能与早期项目互动，后期项目的可能性递减。通过前置高质量内容并逐渐衰减，你可以：</p>
 <ol>
 <li>最大化早期互动（注意力最高时呈现质量）</li>

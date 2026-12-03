@@ -51,7 +51,7 @@
         <svg class="brand-mark sketch" viewBox="0 0 32 32" aria-hidden="true"><path class="clay" d="M28.3 16.1l-.5 2.5 -1 2.5 -1.3 2.1 -1.7 1.9 -2 1.5 -2.2 1.2 -2.3 .8 -2.1 .1 -2.2-.4 -2.1-1 -1.9-1.3 -1.8-1.7 -1.5-2.1 -1.1-2.3 -.6-2.6 -.2-2.4 .4-2.5 .8-2.4 1.4-2.2 1.9-2 2.2-1.4 2.4-.9 2.5-.2 2.4 .3 2.6 .8 2.2 1.3 2.1 1.6 1.7 1.9 1.2 2.1 .6 2.4z"/><path d="M9.7 18.3l.2-.5 .3-.5 .2-.5 .3-.4 .3-.5 .4-.4 .4-.4 .4-.4 .5-.3 .5-.3 .5-.3 .6-.2 .5-.1 .6-.1 .6-.1 .6 0 .5 .1 .6 .2 .6 .2 .5 .3 .5 .3 .4 .3 .5 .4 .4 .4 .3 .4 .3 .5 .3 .4 .3 .5 .2 .5 .2 .5"/></svg>
         <span>Shiqi Mei</span>
       </a>
-      <nav class="site-nav">
+      <nav class="site-nav" aria-label="网站">
         <a href="/zh/" class="nav-link active">文章</a>
         <a href="/zh/gists.html" class="nav-link">小记</a>
         <a href="/zh/projects.html" class="nav-link">项目</a>
@@ -81,7 +81,7 @@
 <div class="lang-zh" lang="zh-CN">
 <p>macOS 以其圆角窗口和微妙的 1px 窗口边框著称。虽然对大多数用户来说这很美观，但有些人更喜欢更锐利、更实用的外观——尤其是在使用 WezTerm 等深色主题终端模拟器时。</p>
 <p>本指南记录了修改 macOS 系统资源以实现方角窗口和移除窗口边框的过程。</p>
-<h2>前提条件</h2>
+<h2 id="前提条件">前提条件</h2>
 <p>此修改需要禁用 macOS 安全功能。<strong>风险自负。</strong></p>
 <ol>
 <li>启动进入恢复模式（Apple Silicon 按住电源键，Intel 按 Cmd+R）</li>
@@ -90,12 +90,12 @@
 <li>禁用 Authenticated Root：<code>csrutil authenticated-root disable</code></li>
 <li>重启</li>
 </ol>
-<h2>所需工具</h2>
+<h2 id="所需工具">所需工具</h2>
 <ul>
 <li><strong>ThemeEngine</strong> - 用于编辑 .car（编译资源目录）文件的工具。<a href="https://github.com/jslegendre/ThemeEngine/releases/download/v1.0.0(119)/ThemeEngine.zip">下载</a>。</li>
 <li><strong>ImageMagick</strong> - 用于批量编辑图片：<code>brew install imagemagick</code></li>
 </ul>
-<h2>理解资源结构</h2>
+<h2 id="理解资源结构">理解资源结构</h2>
 <p>窗口外观由以下位置的资源控制：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>/System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
@@ -126,8 +126,8 @@
 <td>小窗口变体</td>
 </tr>
 </tbody></table>
-<h2>提取和修改资源</h2>
-<h3>步骤 1：备份原始文件</h3>
+<h2 id="提取和修改资源">提取和修改资源</h2>
+<h3 id="步骤-1-备份原始文件">步骤 1：备份原始文件</h3>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">cp</span><span style="color:#032F62"> /System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car</span><span style="color:#032F62"> ~/Downloads/Aqua.car</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -136,9 +136,9 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><h3>步骤 2：在 ThemeEngine 中打开</h3>
+      </div><h3 id="步骤-2-在-themeengine-中打开">步骤 2：在 ThemeEngine 中打开</h3>
 <p>在 ThemeEngine 中打开 <code>~/Downloads/Aqua.car</code>，找到 WindowFrame_WindowShapeEdges 资源。</p>
-<h3>步骤 3：导出并编辑图片</h3>
+<h3 id="步骤-3-导出并编辑图片">步骤 3：导出并编辑图片</h3>
 <p>导出每个 WindowShapeEdges 图片。原始图片包含：</p>
 <ul>
 <li>透明的中心区域（窗口内容区）</li>
@@ -157,9 +157,9 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><h3>步骤 4：导入回 ThemeEngine</h3>
+      </div><h3 id="步骤-4-导入回-themeengine">步骤 4：导入回 ThemeEngine</h3>
 <p>将编辑后的 PNG 拖回 ThemeEngine 对应的资源槽位，保存（Cmd+Shift+S）。</p>
-<h2>应用修改后的资源</h2>
+<h2 id="应用修改后的资源">应用修改后的资源</h2>
 <p>在禁用 SIP 和 Authenticated Root 的情况下：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># 1. 备份当前系统文件</span></span>
 <span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> cp</span><span style="color:#032F62"> /System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car</span><span style="color:#032F62"> ~/Documents/Aqua.car.backup</span></span>
@@ -185,7 +185,7 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><h2>还原修改</h2>
+      </div><h2 id="还原修改">还原修改</h2>
 <p>要恢复原始外观：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># 复制备份</span></span>
 <span class="line"><span style="color:#6F42C1">sudo</span><span style="color:#032F62"> cp</span><span style="color:#032F62"> ~/Documents/Aqua.car.backup</span><span style="color:#032F62"> ~/live_disk_mnt/System/Library/CoreServices/SystemAppearance.bundle/Contents/Resources/Aqua.car</span></span>
@@ -201,7 +201,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p>或者在恢复模式中重新启用 SIP 和 Authenticated Root 来恢复系统完整性。</p>
-<h2>替代方案：JankyBorders</h2>
+<h2 id="替代方案-jankyborders">替代方案：JankyBorders</h2>
 <p>如果想要侵入性更小的方法，<a href="https://github.com/FelixKratz/JankyBorders">JankyBorders</a> 可以添加自定义窗口边框（但无法移除原生边框）：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">brew</span><span style="color:#032F62"> install</span><span style="color:#032F62"> FelixKratz/formulae/borders</span></span>
 <span class="line"><span style="color:#6F42C1">borders</span><span style="color:#032F62"> style=square</span><span style="color:#032F62"> active_color=</span><span style="color:#005CC5">0xff000000</span><span style="color:#032F62"> width=</span><span style="color:#005CC5">2.0</span></span></code></pre>
@@ -212,7 +212,7 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><h2>参考资料</h2>
+      </div><h2 id="参考资料">参考资料</h2>
 <ul>
 <li><a href="https://github.com/ZimengXiong/osx-square-window-corners">osx-square-window-corners</a></li>
 <li><a href="https://github.com/andres1138/macOS_DisableRoundedWindowCorners">macOS_DisableRoundedWindowCorners</a></li>

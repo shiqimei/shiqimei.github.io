@@ -51,7 +51,7 @@
         <svg class="brand-mark sketch" viewBox="0 0 32 32" aria-hidden="true"><path class="clay" d="M28.3 16.1l-.5 2.5 -1 2.5 -1.3 2.1 -1.7 1.9 -2 1.5 -2.2 1.2 -2.3 .8 -2.1 .1 -2.2-.4 -2.1-1 -1.9-1.3 -1.8-1.7 -1.5-2.1 -1.1-2.3 -.6-2.6 -.2-2.4 .4-2.5 .8-2.4 1.4-2.2 1.9-2 2.2-1.4 2.4-.9 2.5-.2 2.4 .3 2.6 .8 2.2 1.3 2.1 1.6 1.7 1.9 1.2 2.1 .6 2.4z"/><path d="M9.7 18.3l.2-.5 .3-.5 .2-.5 .3-.4 .3-.5 .4-.4 .4-.4 .4-.4 .5-.3 .5-.3 .5-.3 .6-.2 .5-.1 .6-.1 .6-.1 .6 0 .5 .1 .6 .2 .6 .2 .5 .3 .5 .3 .4 .3 .5 .4 .4 .4 .3 .4 .3 .5 .3 .4 .3 .5 .2 .5 .2 .5"/></svg>
         <span>Shiqi Mei</span>
       </a>
-      <nav class="site-nav">
+      <nav class="site-nav" aria-label="网站">
         <a href="/zh/" class="nav-link active">文章</a>
         <a href="/zh/gists.html" class="nav-link">小记</a>
         <a href="/zh/projects.html" class="nav-link">项目</a>
@@ -78,10 +78,10 @@
       <div class="post-content">
         <div class="lang-zh" lang="zh-CN">
 <p>我最近在双启动 Windows 10 和 Linux。当我决定移除 Linux 时，我只是从 Windows PE 格式化了 Linux 分区。糟糕的决定。重启后，我看到了 <code>grub rescue&gt;</code>。是时候学习启动系统实际是如何工作的了。</p>
-<h2>问题</h2>
+<h2 id="问题">问题</h2>
 <p>当你在 Windows 旁边安装 Linux 时，GRUB（Linux 引导程序）会接管 MBR。GRUB 将自身的一部分存储在 MBR 中，配置文件存储在 Linux 分区的 <code>/boot/grub/</code>。当你删除 Linux 分区时，你删除了 GRUB 的配置文件，但 GRUB 仍然在 MBR 中试图加载它们。</p>
-<h2>理解启动过程</h2>
-<h3>关键概念</h3>
+<h2 id="理解启动过程">理解启动过程</h2>
+<h3 id="关键概念">关键概念</h3>
 <p><strong>MBR（主引导记录）</strong></p>
 <p>硬盘的前 512 字节，包含：</p>
 <ul>
@@ -93,7 +93,7 @@
 <p>位于每个可引导分区的开头。包含加载操作系统引导程序（如 Windows 的 <code>bootmgr</code>）的代码。</p>
 <p><strong>BCD（引导配置数据）</strong></p>
 <p>Windows 引导配置文件，替代旧的 <code>boot.ini</code>。位于系统分区的 <code>\boot\bcd</code>。</p>
-<h3>Windows 引导序列</h3>
+<h3 id="windows-引导序列">Windows 引导序列</h3>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>BIOS → MBR → PBR → bootmgr → BCD → winload.exe → Windows 内核</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -102,7 +102,7 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><h3>Linux 引导序列</h3>
+      </div><h3 id="linux-引导序列">Linux 引导序列</h3>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>BIOS → MBR (GRUB Stage 1) → PBR → GRUB Stage 2 → grub.cfg → Linux 内核</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
           <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -111,7 +111,7 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><h3>GRUB 如何引导 Windows</h3>
+      </div><h3 id="grub-如何引导-windows">GRUB 如何引导 Windows</h3>
 <p>双启动时，GRUB 通过将控制权交给 <code>bootmgr</code> 来链式加载 Windows：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span>BIOS → MBR (GRUB) → PBR → bootmgr → BCD → Windows</span></span></code></pre>
         <button type="button" class="copy-btn" aria-label="Copy code">
@@ -121,7 +121,7 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><h2>尝试从 grub rescue 恢复</h2>
+      </div><h2 id="尝试从-grub-rescue-恢复">尝试从 grub rescue 恢复</h2>
 <p>首先，我尝试从 <code>grub rescue&gt;</code> 提示符恢复：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># 列出所有分区</span></span>
 <span class="line"><span style="color:#6F42C1">ls</span></span>
@@ -145,7 +145,7 @@
           <span class="copy-text">Copy</span>
         </button>
       </div><p>这对我不起作用——所有分区都返回 <code>error:unknown filesystem</code>，因为 Linux 分区已经不存在了。</p>
-<h2>解决方案：重建引导链</h2>
+<h2 id="解决方案-重建引导链">解决方案：重建引导链</h2>
 <p>我启动进入 Windows PE 并使用这些工具（通常包含在 PE 环境中）：</p>
 <ul>
 <li><strong>DiskGenius</strong>：重建 MBR</li>
@@ -153,13 +153,13 @@
 <li><strong>Bootice</strong>：重建 MBR、PBR，编辑 BCD</li>
 <li><strong>NTBoot</strong>：自动引导修复</li>
 </ul>
-<h3>步骤 1：使用 Bootice 重写 MBR</h3>
+<h3 id="步骤-1-使用-bootice-重写-mbr">步骤 1：使用 Bootice 重写 MBR</h3>
 <p>打开 Bootice，选择你的磁盘，点击“Process MBR”，选择“Windows NT 5.x/6.x MBR”。这会用 Windows MBR 替换 GRUB。</p>
-<h3>步骤 2：使用 Bootice 重写 PBR</h3>
+<h3 id="步骤-2-使用-bootice-重写-pbr">步骤 2：使用 Bootice 重写 PBR</h3>
 <p>在 Bootice 中，选择你的 Windows 分区，点击“Process PBR”，选择“BOOTMGR boot record”。这确保 PBR 指向 <code>bootmgr</code>。</p>
-<h3>步骤 3：使用 BCDrepair 修复 BCD</h3>
+<h3 id="步骤-3-使用-bcdrepair-修复-bcd">步骤 3：使用 BCDrepair 修复 BCD</h3>
 <p>运行 BCDrepair 让它自动修复 BCD 文件。这确保 Windows 知道在哪里找到 <code>winload.exe</code>。</p>
-<h2>总结</h2>
+<h2 id="总结">总结</h2>
 <p>Windows 引导链有三个关键组件：</p>
 <table>
 <thead>

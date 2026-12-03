@@ -51,7 +51,7 @@
         <svg class="brand-mark sketch" viewBox="0 0 32 32" aria-hidden="true"><path class="clay" d="M28.3 16.1l-.5 2.5 -1 2.5 -1.3 2.1 -1.7 1.9 -2 1.5 -2.2 1.2 -2.3 .8 -2.1 .1 -2.2-.4 -2.1-1 -1.9-1.3 -1.8-1.7 -1.5-2.1 -1.1-2.3 -.6-2.6 -.2-2.4 .4-2.5 .8-2.4 1.4-2.2 1.9-2 2.2-1.4 2.4-.9 2.5-.2 2.4 .3 2.6 .8 2.2 1.3 2.1 1.6 1.7 1.9 1.2 2.1 .6 2.4z"/><path d="M9.7 18.3l.2-.5 .3-.5 .2-.5 .3-.4 .3-.5 .4-.4 .4-.4 .4-.4 .5-.3 .5-.3 .5-.3 .6-.2 .5-.1 .6-.1 .6-.1 .6 0 .5 .1 .6 .2 .6 .2 .5 .3 .5 .3 .4 .3 .5 .4 .4 .4 .3 .4 .3 .5 .3 .4 .3 .5 .2 .5 .2 .5"/></svg>
         <span>Shiqi Mei</span>
       </a>
-      <nav class="site-nav">
+      <nav class="site-nav" aria-label="网站">
         <a href="/zh/" class="nav-link active">文章</a>
         <a href="/zh/gists.html" class="nav-link">小记</a>
         <a href="/zh/projects.html" class="nav-link">项目</a>
@@ -78,7 +78,7 @@
       <div class="post-content">
         <div class="lang-zh" lang="zh-CN">
 <p>我一直在使用 <a href="https://karabiner-elements.pqrs.org/">Karabiner Elements</a> 作为 Mac 的按键映射工具。我个人偏好是交换左 Command 和左 Control，这在大多数应用中效果很好。然而，有些应用我不希望进行这种交换。这就是 Karabiner Elements 高级规则发挥作用的地方。</p>
-<h2>问题</h2>
+<h2 id="问题">问题</h2>
 <p>简单的按键映射在所有应用中全局生效。但如果你需要：</p>
 <ul>
 <li>针对特定应用使用不同的映射</li>
@@ -86,7 +86,7 @@
 <li>复杂的条件按键行为</li>
 </ul>
 <p>Karabiner Elements 通过复杂修改（Complex Modifications）解决了这个问题——这是定义带条件的高级映射规则的 JSON 配置文件。</p>
-<h2>创建复杂修改</h2>
+<h2 id="创建复杂修改">创建复杂修改</h2>
 <p>你可以使用在线编辑器 <a href="https://genesy.github.io/karabiner-complex-rules-generator/">Karabiner Complex Modification Generator</a> 来创建复杂配置。这是一个交换左 Command 和左 Control 但排除特定应用的示例：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">{</span></span>
 <span class="line"><span style="color:#005CC5">  "title"</span><span style="color:#24292E">: </span><span style="color:#032F62">"basic key-remapping"</span><span style="color:#24292E">,</span></span>
@@ -147,7 +147,7 @@
           </svg>
           <span class="copy-text">Copy</span>
         </button>
-      </div><h2>理解配置</h2>
+      </div><h2 id="理解配置">理解配置</h2>
 <p>此配置的关键元素：</p>
 <ul>
 <li><code>from.key_code</code>：要重映射的按键（<code>left_gui</code> 是 Command，<code>left_control</code> 是 Control）</li>
@@ -156,7 +156,7 @@
 <li><code>bundle_identifiers</code>：匹配应用 Bundle ID 的正则表达式</li>
 <li><code>to.key_code</code>：映射到的按键</li>
 </ul>
-<h2>查找应用的 Bundle Identifier</h2>
+<h2 id="查找应用的-bundle-identifier">查找应用的 Bundle Identifier</h2>
 <p>要获取任何应用的 bundle identifier，使用此脚本：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">osascript</span><span style="color:#005CC5"> -e</span><span style="color:#032F62"> 'id of app "After Effects"'</span></span>
 <span class="line"><span style="color:#6A737D"># 输出: com.adobe.AfterEffects</span></span></code></pre>
@@ -192,7 +192,7 @@
 <td><code>com.microsoft.VSCode</code></td>
 </tr>
 </tbody></table>
-<h2>安装配置</h2>
+<h2 id="安装配置">安装配置</h2>
 <ol>
 <li>将你的 JSON 文件保存为 <code>.json</code> 扩展名</li>
 <li>放置到 <code>~/.config/karabiner/assets/complex_modifications/</code></li>
@@ -201,7 +201,7 @@
 <li>点击“Add rule”并启用你的新规则</li>
 </ol>
 <p>或者，你可以直接从在线编辑器导入配置，或将 JSON 粘贴到 Karabiner Elements 偏好设置中。</p>
-<h2>其他有用的条件类型</h2>
+<h2 id="其他有用的条件类型">其他有用的条件类型</h2>
 <ul>
 <li><code>frontmost_application_if</code>：仅对特定应用生效</li>
 <li><code>device_if</code>：仅对特定键盘生效</li>

@@ -51,7 +51,7 @@
         <svg class="brand-mark sketch" viewBox="0 0 32 32" aria-hidden="true"><path class="clay" d="M28.3 16.1l-.5 2.5 -1 2.5 -1.3 2.1 -1.7 1.9 -2 1.5 -2.2 1.2 -2.3 .8 -2.1 .1 -2.2-.4 -2.1-1 -1.9-1.3 -1.8-1.7 -1.5-2.1 -1.1-2.3 -.6-2.6 -.2-2.4 .4-2.5 .8-2.4 1.4-2.2 1.9-2 2.2-1.4 2.4-.9 2.5-.2 2.4 .3 2.6 .8 2.2 1.3 2.1 1.6 1.7 1.9 1.2 2.1 .6 2.4z"/><path d="M9.7 18.3l.2-.5 .3-.5 .2-.5 .3-.4 .3-.5 .4-.4 .4-.4 .4-.4 .5-.3 .5-.3 .5-.3 .6-.2 .5-.1 .6-.1 .6-.1 .6 0 .5 .1 .6 .2 .6 .2 .5 .3 .5 .3 .4 .3 .5 .4 .4 .4 .3 .4 .3 .5 .3 .4 .3 .5 .2 .5 .2 .5"/></svg>
         <span>Shiqi Mei</span>
       </a>
-      <nav class="site-nav">
+      <nav class="site-nav" aria-label="网站">
         <a href="/zh/" class="nav-link active">文章</a>
         <a href="/zh/gists.html" class="nav-link">小记</a>
         <a href="/zh/projects.html" class="nav-link">项目</a>
@@ -78,17 +78,17 @@
       <div class="post-content">
         <div class="lang-zh" lang="zh-CN">
 <p>使用 Windows PE 工具创建可启动 USB 驱动器后，我发现 Deepin 启动盘制作工具无法再检测到我的 USB 驱动器。格式化驱动器、重启电脑——都没用。以下是发生的情况以及如何修复。</p>
-<h2>问题</h2>
+<h2 id="问题">问题</h2>
 <p>当你使用某些工具创建 PE 可启动驱动器时，Windows 可能会开始将你的 USB 驱动器识别为“本地磁盘”而不是“可移动磁盘”。Deepin 启动盘制作工具（以及许多其他 Linux 启动盘创建工具）故意忽略本地磁盘，以防止意外覆盖你的系统驱动器。</p>
 <p>你可以在 Windows 磁盘管理中验证这一点（Win+X → 磁盘管理）。如果你的 USB 驱动器显示为“基本”磁盘而不是“可移动”，那就是问题所在。</p>
-<h2>为什么会这样</h2>
+<h2 id="为什么会这样">为什么会这样</h2>
 <p>USB 驱动器可以在两种模式下运行：</p>
 <ul>
 <li><strong>可移动媒体模式</strong>：正常的 USB 驱动器行为，被识别为可移动存储</li>
 <li><strong>固定磁盘模式</strong>：驱动器表现得像内部硬盘</li>
 </ul>
 <p>一些 PE 创建工具将 USB 驱动器的模式修改为固定磁盘，以支持多分区等功能。一旦进入此模式，Windows 就会将其视为本地磁盘。</p>
-<h2>解决方案</h2>
+<h2 id="解决方案">解决方案</h2>
 <p>解决方法是在 PE 环境中运行 Deepin 启动盘制作工具，那里的磁盘过滤行为不同：</p>
 <ol>
 <li>下载 PE 环境版本的 Deepin 启动盘制作工具</li>
@@ -97,13 +97,13 @@
 <li>在 PE 中运行 <code>deepin-boot-maker.exe</code></li>
 <li>USB 驱动器现在应该可见并可选择</li>
 </ol>
-<h2>重要说明</h2>
+<h2 id="重要说明">重要说明</h2>
 <ul>
 <li>此解决方案仅适用于 USB 之前被 PE 创建工具转换为固定磁盘模式的情况</li>
 <li>一些 USB 驱动器（特别是某些 SanDisk 型号）默认以固定磁盘模式出厂——这些可能根本无法与 Deepin 启动盘制作工具配合使用</li>
 <li>如果你的 USB 驱动器即使在 PE 中也无法识别，该驱动器可能有缺陷或被永久配置为固定磁盘</li>
 </ul>
-<h2>替代方案：将 USB 重置为可移动模式</h2>
+<h2 id="替代方案-将-usb-重置为可移动模式">替代方案：将 USB 重置为可移动模式</h2>
 <p>在某些 USB 驱动器上，你可以使用 <code>diskpart</code> 命令重置为可移动模式，但这并非对所有驱动器都有效：</p>
 <div class="code-block"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># 以管理员身份运行</span></span>
 <span class="line"><span style="color:#6F42C1">diskpart</span></span>

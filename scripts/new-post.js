@@ -77,6 +77,8 @@ Figures go in /images/${slug}/ as hand-drawn SVG: plain vector paths drawn on pa
 no SVG filter element and no CSS filter (they blur on phones; bake the wobble with ~/.local/share/blog-tools/bake-rough-svg.js).
 At least 700 wide. Put one in each language block, with alt text written in that block's language:
 <img class="illustration" src="/images/${slug}/<name>.svg" alt="…">
+Sections: use ## and ### headings. A long post (4+ of them and 800+ words) gets a contents list in both
+languages from the build, with an id for every heading; do not write one by hand.
 -->
 
 <div class="lang-en">
