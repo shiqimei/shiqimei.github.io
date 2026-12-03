@@ -3345,7 +3345,7 @@ echo "Build completed: 0 errors, 0 warnings"</code></pre>
       <guid isPermaLink="true">https://shiqimei.github.io/posts/macos-square-corners?lang=zh</guid>
       <pubDate>Sat, 03 Jan 2026 00:00:00 GMT</pubDate>
       <description>macOS 以其圆角窗口和微妙的 1px 窗口边框著称。虽然对大多数用户来说这很美观，但有些人更喜欢更锐利、更实用的外观——尤其是在使用 WezTerm 等深色主题终端模拟器时。</description>
-      <content:encoded><![CDATA[<img src="https://shiqimei.github.io/images/macos-square-corners.webp" alt="改完的效果：macOS 上的终端窗口变成直角，也没有窗口边框">
+      <content:encoded><![CDATA[<img src="https://shiqimei.github.io/images/macos-square-corners.jpg" alt="改完的效果：macOS 上的终端窗口变成直角，也没有窗口边框">
 
 <p>macOS 以其圆角窗口和微妙的 1px 窗口边框著称。虽然对大多数用户来说这很美观，但有些人更喜欢更锐利、更实用的外观——尤其是在使用 WezTerm 等深色主题终端模拟器时。</p>
 <p>本指南记录了修改 macOS 系统资源以实现方角窗口和移除窗口边框的过程。</p>

@@ -14,6 +14,7 @@
 //   - every href and src is an absolute http(s) or mailto address; addresses on this site exist in the build
 //   - no SVG images (several readers' image proxies drop them): figures use their PNG copy under images/feed/,
 //     which must be up to date with the SVG (scripts/feed-images.js)
+//   - no AVIF or WebP images and no <picture> / <source> (BLO-62): photos go out as their JPEG / PNG
 //   - no empty links, paragraphs, headings or list items
 // Usage: node scripts/check-feeds.js [--root <dir>]
 // The validator: FEEDVALIDATOR = a checkout of https://github.com/w3c/feedvalidator, FEEDVALIDATOR_PYTHON = a Python
@@ -87,6 +88,7 @@ function checkContent(where, html, link) {
         if (!servedFile(url)) fail(where, `${a} ${url} is not a file in the build`);
       }
       if (name === 'img' && /\.svg([?#]|$)/i.test(url)) fail(where, `SVG image ${url}: use its PNG copy (node scripts/feed-images.js)`);
+      if (name === 'img' && /\.(avif|webp)([?#]|$)/i.test(url)) fail(where, `${/avif/i.test(url) ? 'AVIF' : 'WebP'} image ${url}: feed readers get the JPEG / PNG (photoFormats().fallback in scripts/photos.js, BLO-62)`);
     }
   }
   for (const m of html.matchAll(/<(a|p|h[1-6]|li|pre|code|strong|em)\b[^>]*>(\s*)<\/\1>/g)) fail(where, `empty <${m[1]}> (${show(m[0])})`);

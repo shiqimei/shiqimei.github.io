@@ -114,3 +114,19 @@ test('wrong language or missing content namespace fails', () => {
   edit(root, 'feed.xml', s => s.replace(' xmlns:content="http://purl.org/rss/1.0/modules/content/"', ''));
   fails(root, /zh\/feed.xml: <language> is "en", want zh-cn/, /zh\/feed.xml: channel <title> is not Chinese/, /feed.xml: no xmlns:content/);
 });
+
+test('a photo as WebP or AVIF, or inside <picture>, fails (BLO-62)', () => {
+  const MAC = 'https://shiqimei.github.io/posts/macos-square-corners';
+  const root = site();
+  edit(root, 'feed.xml', inItem(MAC, s => s.replace('/images/macos-square-corners.jpg"', '/images/macos-square-corners.webp"')));
+  fails(root, /WebP image https:\/\/shiqimei.github.io\/images\/macos-square-corners.webp: feed readers get the JPEG \/ PNG/);
+
+  const root2 = site();
+  edit(root2, 'zh/feed.xml', inItem(`https://shiqimei.github.io/zh/posts/macos-square-corners`, s => s.replace('/images/macos-square-corners.jpg"', '/images/macos-square-corners.avif"')));
+  fails(root2, /AVIF image https:\/\/shiqimei.github.io\/images\/macos-square-corners.avif/);
+
+  const root3 = site();
+  edit(root3, 'feed.xml', inItem(MAC, s => s.replace(/(<img src="https:\/\/shiqimei.github.io\/images\/macos-square-corners.jpg"[^>]*>)/,
+    '<picture><source type="image/avif" srcset="https://shiqimei.github.io/images/macos-square-corners.avif">$1</picture>')));
+  fails(root3, /<picture> does not belong in a feed/, /<source> does not belong in a feed/);
+});

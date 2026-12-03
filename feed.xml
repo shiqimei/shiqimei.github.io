@@ -3369,7 +3369,7 @@ echo "Build completed: 0 errors, 0 warnings"</code></pre>
       <guid isPermaLink="true">https://shiqimei.github.io/posts/macos-square-corners?lang=en</guid>
       <pubDate>Sat, 03 Jan 2026 00:00:00 GMT</pubDate>
       <description>A deep dive into modifying macOS system assets to achieve square window corners and remove the 1px window border.</description>
-      <content:encoded><![CDATA[<img src="https://shiqimei.github.io/images/macos-square-corners.webp" alt="The result: a terminal window on macOS with square corners and no window border, over a forest wallpaper">
+      <content:encoded><![CDATA[<img src="https://shiqimei.github.io/images/macos-square-corners.jpg" alt="The result: a terminal window on macOS with square corners and no window border, over a forest wallpaper">
 
 <p>macOS has a distinctive look with its rounded window corners and subtle 1px window border. While aesthetically pleasing for most users, some prefer a sharper, more utilitarian appearance—especially when using terminal emulators like WezTerm with dark themes.</p>
 <p>This guide documents the process of modifying macOS system assets to achieve square window corners and remove the window border.</p>

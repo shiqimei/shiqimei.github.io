@@ -95,7 +95,9 @@
     img.alt = src.alt;
     img.removeAttribute('src');
     img.src = src.currentSrc || src.src; // already loaded: shows at once
-    var full = link.href;
+    // a photo: the full file in the format the page shows (AVIF / WebP copies on the link, BLO-62), else the JPEG / PNG
+    var shown = /\.(avif|webp)(?:[?#]|$)/i.exec(img.src);
+    var full = shown && link.getAttribute('data-' + shown[1].toLowerCase()) ? new URL(link.getAttribute('data-' + shown[1].toLowerCase()), location.href).href : link.href;
     if (full !== img.src) { // a phone-size srcset copy: swap in the full file when it arrives
       var big = new Image();
       big.onload = function () { if (dlg.open && opener === link) img.src = full; };

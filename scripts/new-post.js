@@ -85,7 +85,8 @@ At least 700 wide. Put one in each language block, with alt text written in that
 The alt says in one or two sentences what the figure shows, as a reader who cannot see it needs it (not its title
 or drawing style; 8+ English words, 12+ Chinese characters). A figure outside the blocks (shown in both) takes the
 English alt plus data-alt-zh="中文说明". Pure decoration: alt="" role="presentation". npm run precheck checks this.
-A photo (jpg/webp) at the top goes before the language blocks, with a phone-sized copy: see 写一篇新文章.md (照片).
+A photo (jpg/png/webp) at the top goes before the language blocks, with a phone-sized copy: see 写一篇新文章.md (照片).
+The build makes its AVIF / WebP copies and <picture> (commit them with images/photos.json); do not convert by hand.
 Sections: use ## and ### headings, the same ones in the same order in both blocks (the language switch takes the
 reader to the same section; precheck fails otherwise). A long post (4+ of them and 800+ words) gets a contents list
 in both languages from the build, with an id for every heading; do not write one by hand.

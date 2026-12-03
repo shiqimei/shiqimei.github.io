@@ -1,7 +1,8 @@
 // Pre-publish check for new or edited posts: one command that says whether a post can go out, before pushing.
 // It runs the same checks as CI (no copy of their logic) and sorts what they find by post and by topic:
 //
-//   1. Build          share images (og-images.js), feed figures (feed-images.js) and pages (build.js) regenerated
+//   1. Build          share images (og-images.js), feed figures (feed-images.js), photo AVIF / WebP copies (photos.js)
+//                     and pages (build.js) regenerated
 //   2. Both languages title, title_zh, date, excerpt, topics present; English and Chinese blocks paired;
 //                     /posts/<slug> and /zh/posts/<slug> built; no TODO left     (check-posts.js)
 //   3. Figures        images exist under /images/, SVGs have no filter and no dark background (check-posts.js)
@@ -13,6 +14,7 @@
 //                     no page-only markup, valid by the W3C Feed Validator    (check-feeds, BLO-41)
 //   9. Alt text       every image's alt is in its page's language and says what the figure shows (not a title,
 //                     file name or placeholder); both language pages have the figure; feeds carry the same alt (check-alt, BLO-44)
+//     Photos         every photo has AVIF and WebP copies and a <picture>; the <img> keeps JPEG / PNG (check-photos, BLO-62)
 // 10. Author name    the author's Chinese name is 世祺 everywhere: sources, templates, scripts, docs, built files (check-author-name, BLO-50)
 // 11. External links only with --external (goes online; this post's links only)
 //
@@ -126,10 +128,11 @@ let built = true;
 if (BUILD) {
   const og = await run('og-images.js');
   const fi = og.ok ? await run('feed-images.js') : null;
-  const b = og.ok && fi.ok ? await run('build.js') : null;
-  built = og.ok && fi.ok && b.ok;
-  const failed = !og.ok ? og : !fi.ok ? fi : b;
-  item('Build: share images, feed figures and pages regenerated', built ? [] : lines(failed.err + failed.out).slice(-8),
+  const ph = og.ok && fi.ok ? await run('photos.js') : null; // AVIF / WebP copies of new or changed photos (BLO-62)
+  const b = og.ok && fi.ok && ph.ok ? await run('build.js') : null;
+  built = og.ok && fi.ok && ph.ok && b.ok;
+  const failed = !og.ok ? og : !fi.ok ? fi : !ph.ok ? ph : b;
+  item('Build: share images, feed figures, photo copies and pages regenerated', built ? [] : lines(failed.err + failed.out).slice(-8),
     'fix the error above (often a front matter problem listed below), then run the precheck again');
 }
 
@@ -234,6 +237,11 @@ siteCheck('Alt text: every figure explained in its page\'s language', [['check-a
 siteCheck('Page speed: photos have phone-sized copies, images within budget', [['check-perf.js']],
   'a photo wider than 1600px or over 300 KB needs smaller copies of the same shape in srcset; on a Mac: sips --resampleWidth 1600 photo.jpg --out photo-1600.jpg && sips --resampleWidth 800 photo.jpg --out photo-800.jpg, then use the tag in 写一篇新文章.md (照片) and drop the full-size file',
   { pick: r => lines(r.err).map(l => l.trim()).filter(l => !/^warning: /.test(l)) });
+
+// Photos (BLO-62): AVIF and WebP copies written by the build, <picture> on the page; the author only adds the JPEG / PNG
+siteCheck('Photos: AVIF and WebP copies, JPEG / PNG for older browsers and feeds', [['check-photos.js']],
+  'run npm run precheck (or npm run build) without --no-build: it writes the copies (scripts/photos.js); commit them with images/photos.json and the built pages',
+  { pick: r => lines(r.err).map(l => l.trim()).filter(l => /^photos: /.test(l)).map(l => l.slice(8)) });
 
 siteCheck('Author name: the Chinese name is 世祺 everywhere', [['check-author-name.js']],
   'write 世祺 in the Markdown, template or script shown, rebuild, and commit the built files',

@@ -7,6 +7,7 @@ import { createHighlighter, bundledLanguages } from 'shiki';
 import imageSize from 'image-size';
 import { CARD_TINTS, CARD_DOODLES } from './sketch-art.js';
 import { COMMENT } from './html-comments.js';
+import { isPhoto, photoFormats, srcsetEntries } from './photos.js';
 import { TOPICS, TOPIC_UI, topicName } from './topics.js';
 import { fitSentences } from './share-text.js';
 import { secureSite } from './security.js';
@@ -193,17 +194,42 @@ function optimizeImages(html) {
   });
 }
 
+// Photos (BLO-62): a browser that reads AVIF or WebP takes those copies (scripts/photos.js writes them), any other
+// browser and every feed reader the JPEG / PNG. Same srcset widths and sizes in every format; the <img> keeps its
+// size, loading, alt and the rest, so layout and lazy loading do not change (css: picture { display: contents }).
+const photoAttr = (tag, name) => (tag.match(new RegExp(`\\s${name}="([^"]*)"`)) || [])[1];
+function photoPictures(html) {
+  return html.replace(new RegExp(`${COMMENT.source}|<img\\b[^>]*>`, 'g'), tag => {
+    if (!tag.startsWith('<img')) return tag;
+    const src = photoAttr(tag, 'src');
+    if (!src || !isPhoto(src)) return tag;
+    const srcset = photoAttr(tag, 'srcset');
+    const sizes = photoAttr(tag, 'sizes');
+    const entries = srcset ? srcsetEntries(srcset) : [[src]];
+    const list = format => entries.map(([url, w]) => [photoFormats(url)[format], w].filter(Boolean).join(' ')).join(', ');
+    const sizesAttr = sizes === undefined ? '' : ` sizes="${sizes}"`;
+    let img = tag.replace(/(\ssrc=")[^"]*"/, (m, a) => `${a}${photoFormats(src).fallback}"`);
+    if (srcset) img = img.replace(/(\ssrcset=")[^"]*"/, (m, a) => `${a}${list('fallback')}"`);
+    return `<picture><source type="image/avif" srcset="${list('avif')}"${sizesAttr}>`
+      + `<source type="image/webp" srcset="${list('webp')}"${sizesAttr}>${img}</picture>`;
+  });
+}
+
 // Each article image becomes a link to its full file; js/lightbox.js opens it full screen in the page
 // with pinch zoom (BLO-39), and without JS the link still opens the file. Images already inside a link,
 // in an HTML comment, or decorative (alt="" or aria-hidden) are left alone.
 const FIGURE_LINK_LABEL = { en: 'View full screen: ', zh: '全屏查看：' };
+// A photo's link carries its full-size AVIF and WebP too (data-avif / data-webp): the viewer opens the full file in
+// the format the page already shows, and the href stays the JPEG / PNG that opens anywhere without JS (BLO-62).
 function figureLinks(html, lang) {
-  return html.replace(new RegExp(`${COMMENT.source}|<a\\b[^>]*>[\\s\\S]*?<\\/a>|<img\\b[^>]*>`, 'g'), tag => {
-    if (!tag.startsWith('<img')) return tag;
-    const src = (tag.match(/\ssrc="([^"]+)"/) || [])[1];
-    const alt = (tag.match(/\salt="([^"]*)"/) || [])[1];
-    if (!src || !alt || /\saria-hidden="true"/.test(tag)) return tag;
-    return `<a class="figure-link" href="${src}" aria-label="${FIGURE_LINK_LABEL[lang]}${alt}">${tag}</a>`;
+  return html.replace(new RegExp(`${COMMENT.source}|<a\\b[^>]*>[\\s\\S]*?<\\/a>|<picture\\b[^>]*>[\\s\\S]*?<\\/picture>|<img\\b[^>]*>`, 'g'), tag => {
+    if (!tag.startsWith('<img') && !tag.startsWith('<picture')) return tag;
+    const img = (tag.match(/<img\b[^>]*>/) || [''])[0];
+    const src = (img.match(/\ssrc="([^"]+)"/) || [])[1];
+    const alt = (img.match(/\salt="([^"]*)"/) || [])[1];
+    if (!src || !alt || /\saria-hidden="true"/.test(img)) return tag;
+    const full = tag.startsWith('<picture') ? ` data-avif="${photoFormats(src).avif}" data-webp="${photoFormats(src).webp}"` : '';
+    return `<a class="figure-link" href="${src}"${full} aria-label="${FIGURE_LINK_LABEL[lang]}${alt}">${tag}</a>`;
   });
 }
 const LIGHTBOX_SCRIPT = '  <script src="/js/lightbox.js" defer></script>\n';
@@ -713,7 +739,7 @@ function generatePosts(posts) {
       if (lang === 'zh') content = localizePostLinks(content, zhSlugs);
       (post.feedHtml ||= {})[lang] = content; // the feeds' full text starts from here (feedContent)
       const toc = hasToc && headings.length ? tocBlock(headings, lang) : '';
-      const figures = figureLinks(optimizeImages(content), lang);
+      const figures = figureLinks(photoPictures(optimizeImages(content)), lang);
       let html = localizeHeader(template, lang)
         .replace('{{HTML_LANG}}', LANG_INFO[lang].htmlLang)
         .replace('{{DATA_LANG}}', lang)
@@ -1103,7 +1129,8 @@ function oldZhUrl(post) {
 //     with a dark theme)
 //   - only the attributes a reader uses are kept: href, src, alt, title, colspan/rowspan, align, start (no class, id,
 //     style, lang, aria-*, data-*, loading, tabindex)
-//   - SVG figures become their PNG copy (scripts/feed-images.js); photos with a srcset use their largest copy up to 1600px
+//   - SVG figures become their PNG copy (scripts/feed-images.js); photos with a srcset use their largest copy up to 1600px;
+//     a photo's <picture> and its AVIF / WebP sources are dropped, the <img> keeps its JPEG / PNG (BLO-62)
 // scripts/check-feeds.js checks the result in CI.
 const FEED_KEEP_ATTRS = { a: ['href', 'title'], img: ['src', 'alt', 'title'], td: ['colspan', 'rowspan', 'align'],
   th: ['colspan', 'rowspan', 'align'], ol: ['start'] };
@@ -1125,6 +1152,8 @@ function feedContent(html, pageUrl) {
     // Shiki and plain code blocks: text only (Shiki's markup is one <span> per line and token)
     .replace(/<pre\b[^>]*>\s*<code\b[^>]*>([\s\S]*?)<\/code>\s*<\/pre>/g, (m, code) => `<pre><code>${code.replace(/<[^>]+>/g, '')}</code></pre>`)
     .replace(/<button\b[\s\S]*?<\/button>/g, '')
+    // photos (BLO-62): the <img> alone, with its JPEG / PNG; feed readers do not all know <picture>, AVIF or WebP
+    .replace(/<\/?picture\b[^>]*>|<source\b[^>]*>/g, '')
     // section links beside headings (BLO-49): page-only, an icon with no text
     .replace(/<a class="section-link"[\s\S]*?<\/a>/g, '')
     .replace(/<script\b[\s\S]*?<\/script>/g, '')
@@ -1135,7 +1164,9 @@ function feedContent(html, pageUrl) {
       if (name === 'img') {
         kept = kept.map(([raw, a, v]) => {
           if (a !== 'src') return [raw, a, v];
-          const src = v.endsWith('.svg') && v.startsWith('/images/') ? feedImagePath(v) : feedPhotoSrc(tag, v);
+          const photo = feedPhotoSrc(tag, v);
+          // a WebP photo goes out as its JPEG copy (scripts/photos.js): not every feed reader shows WebP (BLO-62)
+          const src = v.endsWith('.svg') && v.startsWith('/images/') ? feedImagePath(v) : isPhoto(photo) ? photoFormats(photo).fallback : photo;
           return [raw, a, src];
         });
       }

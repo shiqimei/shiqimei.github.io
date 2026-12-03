@@ -37,6 +37,8 @@ jobs:
       # in its page's language that says what the figure shows, not a title, file name or placeholder; feeds carry the same alt, BLO-44), check-post-meta (date line
       # above each post title: reading time in the page language and equal to the article, updated date = JSON-LD dateModified, BLO-46),
       # check-author-name (the author's Chinese name is 世祺: the old wrong name anywhere in sources, docs or built files fails, BLO-50)
+      # check-photos (every photo has committed AVIF and WebP copies up to date with it and a <picture> with AVIF first, the
+      # <img> keeps JPEG / PNG for older browsers, full-screen links carry the full-size copies, BLO-62)
       - run: npm run precheck -- --all --no-build
       # Tests for npm run new-post, the post check and the link checker (samples are written to a temp dir, never the repo)
       - run: npm test

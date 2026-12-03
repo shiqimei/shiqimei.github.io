@@ -47,7 +47,8 @@ for (const [lang, dir] of [['en', 'posts'], ['zh', 'zh/posts']]) {
     const article = html.slice(start, end).replace(COMMENT, '');
     let figures = 0;
     // every image, with the link around it if there is one
-    for (const m of article.matchAll(/(<a\b[^>]*>)?\s*(<img\b[^>]*>)/g)) {
+    // a photo sits in <picture> with its AVIF / WebP sources (BLO-62) between the link and the <img>
+    for (const m of article.matchAll(/(<a\b[^>]*>)?\s*(?:<picture\b[^>]*>(?:\s*<source\b[^>]*>)*\s*)?(<img\b[^>]*>)/g)) {
       const [, link, img] = m;
       const src = (img.match(/\ssrc="([^"]+)"/) || [])[1];
       const alt = (img.match(/\salt="([^"]*)"/) || [])[1];
@@ -138,7 +139,9 @@ async function browserChecks() {
         const info = await page.$$eval('.post-content a.figure-link', (a, i) => {
           a[i].scrollIntoView({ block: 'center' });
           const img = a[i].querySelector('img');
-          return { href: a[i].href, label: a[i].getAttribute('aria-label'), svg: /\.svg$/.test(a[i].href), srcset: img.hasAttribute('srcset'), alt: img.alt };
+          const avif = a[i].getAttribute('data-avif');
+          return { href: a[i].href, label: a[i].getAttribute('aria-label'), svg: /\.svg$/.test(a[i].href), srcset: img.hasAttribute('srcset'), alt: img.alt,
+            avif: avif && new URL(avif, location.href).href, width: +img.getAttribute('width') };
         }, i);
         await sleep(50);
         const before = await state();
@@ -152,6 +155,14 @@ async function browserChecks() {
         opened++;
         if (s.label !== DIALOG[p.lang]) fail(fig, `dialog label "${s.label}", expected "${DIALOG[p.lang]}"`);
         if (!info.srcset && s.src !== info.href) fail(fig, `shows ${s.src}, expected ${info.href}`);
+        // a photo (BLO-62): Chrome shows AVIF, so the viewer must end on the full-size AVIF, not a phone copy or the JPEG
+        if (info.avif) {
+          const full = await page.waitForFunction((want, w) => {
+            const i = document.querySelector('dialog.lightbox[open] .lightbox-img');
+            return i && i.src === want && i.complete && i.naturalWidth === w;
+          }, { timeout: 8000 }, info.avif, info.width).then(() => true, () => false);
+          if (!full) fail(fig, `does not end on the full-size photo ${info.avif} (${info.width}px wide): shows ${(await state()).src}`);
+        }
         if (!s.complete) fail(fig, 'image did not load');
         if (s.alt !== info.alt) fail(fig, `full-screen image alt ${JSON.stringify(s.alt)}, expected the figure's ${JSON.stringify(info.alt)} (BLO-44)`);
         if (s.focusLabel !== CLOSE[p.lang]) fail(fig, `focus is on ${s.focus} "${s.focusLabel}", expected the close button "${CLOSE[p.lang]}"`);

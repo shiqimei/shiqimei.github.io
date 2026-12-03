@@ -4,7 +4,7 @@
 // 404.html for anything missing), watches the sources and rebuilds on save, then reloads only the browser tabs
 // whose page changed (a CSS, client JS or image change reloads every tab).
 //
-// A rebuild is the same steps precheck runs (og-images.js, feed-images.js, build.js; about 1 s for the whole
+// A rebuild is the same steps precheck runs (og-images.js, feed-images.js, photos.js, build.js; about 1 s for the whole
 // site), so what lands on disk is exactly what npm run build writes, and the committed-site check in CI
 // (node scripts/build.js && git diff --exit-code) is unaffected. build.js is not incremental: every page depends
 // on the post list (home, feeds, search, "Reading on" links), and a full run is fast enough.
@@ -24,9 +24,9 @@ import { spawn } from 'child_process';
 import { fileURLToPath } from 'url';
 
 const DEFAULT_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const BUILD_STEPS = [['og-images.js'], ['feed-images.js'], ['build.js']];
+const BUILD_STEPS = [['og-images.js'], ['feed-images.js'], ['photos.js'], ['build.js']];
 
-// Sources that feed the build, relative to the root. Generated output (images/og, images/feed, pages) is not watched.
+// Sources that feed the build, relative to the root. Generated output (images/og, images/feed, photo copies, pages) is not watched.
 const WATCH_DIRS = ['src', 'templates', 'css', 'js', 'images', 'scripts', 'fonts'];
 const WATCH_FILES = ['about.html', 'projects.html']; // hand-written pages (build.js adds their CSP and the /zh/ copies)
 const SOURCE_EXT = /\.(md|html|css|js|json|svg|png|jpe?g|webp|gif|woff2?|ttf)$/;
@@ -180,6 +180,10 @@ export async function startDev({ root = DEFAULT_ROOT, port = 4000, host = '0.0.0
     return queue;
   }
 
+  const photoCopy = rel => {
+    try { return Object.hasOwn(JSON.parse(fs.readFileSync(path.join(root, 'images/photos.json'), 'utf-8')), `/${rel}`); } catch { return false; }
+  };
+
   // --- watch ---
   let timer = null;
   const changedFiles = new Set();
@@ -187,6 +191,8 @@ export async function startDev({ root = DEFAULT_ROOT, port = 4000, host = '0.0.0
     if (!rel) return;
     rel = rel.split(path.sep).join('/');
     if (IGNORED.test(rel)) return;
+    // AVIF / WebP / JPEG copies photos.js writes (BLO-62): generated, like images/og and images/feed
+    if (rel === 'images/photos.json' || /\.avif$/i.test(rel) || photoCopy(rel)) return;
     // build.js itself rewrites about.html / projects.html (their CSP): ignore our own writes
     if (WATCH_FILES.includes(rel) && (building || Date.now() - lastBuildEnd < 300)) return;
     changedFiles.add(rel);

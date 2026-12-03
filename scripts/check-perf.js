@@ -273,7 +273,12 @@ function checkPage(page) {
 
     if (!file || !exists(file)) continue;
     const bytes = read(file).length;
-    const fetched = phoneCopy(tag, page) || file;
+    // In a <picture> (photos, BLO-62) a phone takes the first source it reads: the AVIF one in every current browser
+    const picStart = html.lastIndexOf('<picture', m.index);
+    const inPicture = picStart > html.lastIndexOf('</picture>', m.index);
+    const source = inPicture ? (html.slice(picStart, m.index).match(/<source\b[^>]*>/i) || [])[0] : null;
+    const sourceFile = source && (phoneCopy(source, page) || localPath(srcsetFirst(source), page));
+    const fetched = (sourceFile && exists(sourceFile) && sourceFile) || phoneCopy(tag, page) || file;
     const fetchedBytes = read(fetched).length;
     if (!lazy) {
       add(fetched, false, true);
@@ -318,6 +323,8 @@ function checkPage(page) {
   const firstImage = firstLoad.filter(r => r.image).reduce((n, r) => n + r.bytes, 0);
   return { page, requests: firstLoad.length, firstLoadBytes, firstImage, perLang };
 }
+
+const srcsetFirst = tag => ((attr(tag, 'srcset') || '').split(',')[0] || '').trim().split(/\s+/)[0];
 
 // The srcset file a phone downloads (smallest width descriptor >= PHONE_IMAGE_WIDTH), or null
 function phoneCopy(tag, page) {
