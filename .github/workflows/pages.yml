@@ -7,6 +7,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      since:
+        description: Also check that the posts changed since this commit are live and current (BLO-55)
+        required: false
+        default: ''
 
 # Nothing by default; each job gets only what it needs (BLO-37)
 permissions: {}
@@ -49,17 +54,28 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
-  # Share cards as the platforms fetch them, on the site just published (BLO-43): every sitemap address with the
-  # Facebook, X, LinkedIn, Slack, Telegram and Discord fetchers' user agents; 200 with no redirect, share tags in the
-  # first 32 KB, og:url/og:image absolute https, every card image 200 image/png under 5 MB at its declared size
+  # After every deploy (BLO-55, extends BLO-43). First the posts this push changed (source, pages, cards or figures,
+  # from the commit main was at before the push): each one's English and Chinese page is 200 and byte for byte this
+  # commit's file with the front matter title, its og:image is the committed image, feed.xml / zh/feed.xml carry its
+  # current item and sitemap.xml lists both addresses. Pages can serve the old version for a while, so this retries
+  # every 20 s for up to 10 min and fails only on what is still behind, listing each item. A push with no post change
+  # skips it. Then share cards as the platforms fetch them (BLO-43): every sitemap address with the Facebook, X,
+  # LinkedIn, Slack, Telegram and Discord fetchers' user agents; 200 with no redirect, share tags in the first 32 KB,
+  # og:url/og:image absolute https, every card image 200 image/png under 5 MB at its declared size
   live-share-cards:
     needs: deploy
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0  # to compare with the commit before the push
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - run: node scripts/check-share-live.js
+      - name: Changed posts live and current, then every share card
+        env:
+          SINCE: ${{ github.event_name == 'push' && github.event.before || inputs.since }}
+        run: node scripts/check-share-live.js --since "$SINCE"
