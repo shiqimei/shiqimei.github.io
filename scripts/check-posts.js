@@ -3,7 +3,7 @@
 //   - slug is lowercase-hyphenated (it becomes /posts/<slug> and /zh/posts/<slug>)
 //   - front matter has title, title_zh, date, excerpt and 1-3 topics; no unknown fields (a typo such as
 //     `titleZh` would otherwise be silently ignored by the build)
-//   - date (and updated, if present) is a real YYYY-MM-DD date; updated is not before date
+//   - date (and updated / updated_zh, if present) is a real YYYY-MM-DD date; neither is before date
 //   - title_zh has Chinese in it and only characters the Chinese share-card font has (scripts/og/zh-font.js)
 //   - both languages are there: at least one <div class="lang-en"> and one <div class="lang-zh">, the same number
 //     of each, none empty
@@ -28,7 +28,7 @@ import { descriptionProblem } from './share-text.js';
 export const DEFAULT_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 export const REQUIRED = ['title', 'title_zh', 'date', 'excerpt', 'topics'];
-export const OPTIONAL = ['series_part', 'ogImage', 'updated', 'description', 'description_zh'];
+export const OPTIONAL = ['series_part', 'ogImage', 'updated', 'updated_zh', 'description', 'description_zh'];
 export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const TOPIC_RE = SLUG_RE;
 const CJK = /[㐀-鿿]/;
@@ -218,13 +218,15 @@ export function checkPost(file, { root = DEFAULT_ROOT } = {}) {
     if (k === 'description' && CJK.test(data[k])) errors.push('description (English pages) has Chinese characters; the Chinese summary goes in description_zh');
   }
 
-  for (const k of ['date', 'updated']) {
+  for (const k of ['date', 'updated', 'updated_zh']) {
     if (data[k] === undefined) continue;
     const raw = rawValue(fm[1], k);
     if (!isValidDate(raw || '')) errors.push(`${k} "${raw}" must be a real date written YYYY-MM-DD (e.g. 2026-01-05)`);
   }
-  if (data.updated !== undefined && isValidDate(rawValue(fm[1], 'updated') || '') && isValidDate(rawValue(fm[1], 'date') || '')
-    && rawValue(fm[1], 'updated') < rawValue(fm[1], 'date')) errors.push('updated is earlier than date');
+  for (const k of ['updated', 'updated_zh']) {
+    if (data[k] !== undefined && isValidDate(rawValue(fm[1], k) || '') && isValidDate(rawValue(fm[1], 'date') || '')
+      && rawValue(fm[1], k) < rawValue(fm[1], 'date')) errors.push(`${k} is earlier than date`);
+  }
 
   if (!missing.includes('topics')) {
     if (!Array.isArray(data.topics)) errors.push('topics must be a list, e.g. topics: [claude-code, agent-context]');

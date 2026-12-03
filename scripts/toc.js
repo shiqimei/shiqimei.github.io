@@ -140,13 +140,9 @@ export function addSectionLinks(html, lang, pairs = null) {
 //
 // A section written in one language only goes here, by its id on that page. Its link then points to the
 // counterpart of the heading before it (where its text would be), or to the top when it comes first.
-// 2026-12-03: 26 of 27 posts line up exactly; the Chinese RAG post leaves out four English h3 sections.
-export const UNPAIRED_SECTIONS = {
-  'rag-architectures-overview': {
-    en: ['technical-deep-dive', 'trade-offs-2', 'integration-patterns', 'industry-trends'],
-    zh: [],
-  },
-};
+// Format: { 'slug': { en: ['id', ...], zh: [...] } }. Empty since 2026-12-03 (BLO-58): all 27 posts line up
+// exactly, after the four English-only h3 sections of the RAG post were translated.
+export const UNPAIRED_SECTIONS = {};
 
 const shape = headings => headings.map(h => `h${h.level}`).join(' ');
 

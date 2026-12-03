@@ -11,7 +11,7 @@ import { TOPICS, TOPIC_UI, topicName } from './topics.js';
 import { fitSentences } from './share-text.js';
 import { secureSite } from './security.js';
 import { addHeadingIds, addSectionLinks, countWords, needsToc, pairSections, tocBlock } from './toc.js';
-import { readingMinutes, readingLabel, updatedLabel } from './reading-time.js';
+import { readingMinutes, readingLabel, updatedLabel, updatedFor } from './reading-time.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -295,7 +295,7 @@ function socialMetaTags({ title, description, url, type = 'website', publishedTi
 }
 
 // Structured data (schema.org JSON-LD) for search engines. Only facts the site already states:
-// post fields come from the front matter (title, excerpt, date, ogImage, and `updated` when a post has it);
+// post fields come from the front matter (title, excerpt, date, ogImage, and `updated` / `updated_zh` when a post has it);
 // the author is the site owner as named on every page, with the GitHub profile and photo from About.
 // The English page is inLanguage "en" and points to its Chinese page via workTranslation; the Chinese
 // page is inLanguage "zh-CN" and points back via translationOfWork. The headline is the front matter
@@ -322,7 +322,8 @@ function postJsonLd(post, url, lang = 'en') {
   };
   if (post.excerpt && lang === 'en') data.description = post.excerpt;
   data.datePublished = isoDate(post.date);
-  if (post.updated) data.dateModified = isoDate(post.updated);
+  const updated = postUpdated(post, lang);
+  if (updated) data.dateModified = isoDate(updated);
   data.inLanguage = LANG_INFO[lang].htmlLang;
   data.author = AUTHOR;
   // Same image as the page's og:image: the hand-drawn English card on the English page, the Chinese card on the Chinese page
@@ -446,6 +447,7 @@ function readMarkdownFiles(dir) {
       topics: Array.isArray(data.topics) ? data.topics.map(String) : [],
       seriesPart: Number(data.series_part) || 0,
       updated: data.updated || '',
+      updatedZh: data.updated_zh || '', // a later change to the Chinese page only (BLO-58)
       content: body,
       html: bilingual ? null : processMarkdown(body),
       htmlByLang: bilingual ? { en: processMarkdown(body, 'en'), zh: processMarkdown(body, 'zh') } : null,
@@ -638,12 +640,16 @@ ${items}      </ul>
 // (the same field as article:modified_time and JSON-LD dateModified), and reading time, all in the page's language.
 // One oat pill; the dots between the parts are CSS (.post-meta-items), so on a narrow phone a part wraps whole to
 // the next line and that line does not start with a dot.
+// The updated date of a post's page in that language (scripts/reading-time.js updatedFor), or ''
+const postUpdated = (post, lang) => updatedFor(post.updated, post.updatedZh, lang);
+
 function postMeta(post, lang, articleHtml) {
+  const updated = postUpdated(post, lang);
   const time = (cls, date, text) => `<time${cls ? ` class="${cls}"` : ''} datetime="${isoDate(date)}">${text}</time>`;
   return '<p class="post-meta"><span><span class="post-meta-items">'
     + [
       time('', post.date, formatDateIn(post.date, lang)),
-      post.updated && time('post-updated', post.updated, updatedLabel(formatDateIn(post.updated, lang), lang)),
+      updated && time('post-updated', updated, updatedLabel(formatDateIn(updated, lang), lang)),
       `<span class="reading-time">${readingLabel(readingMinutes(articleHtml), lang)}</span>`,
     ].filter(Boolean).join(' ')
     + '</span></span></p>';
@@ -685,7 +691,7 @@ function generatePosts(posts) {
         type: 'article',
         publishedTime: isoDate(post.date),
         // only a date the author set: the page has no other record of when it last changed in a way that matters
-        modifiedTime: post.updated ? isoDate(post.updated) : null,
+        modifiedTime: postUpdated(post, lang) ? isoDate(postUpdated(post, lang)) : null,
         tags: post.topics.map(id => topicName(id, lang)),
         locale: LANG_INFO[lang].ogLocale,
         alternateLocale: bilingual ? LANG_INFO[otherLang(lang)].ogLocale : null,

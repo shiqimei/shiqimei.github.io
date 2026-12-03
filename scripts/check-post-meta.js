@@ -7,12 +7,13 @@
 //   - the front matter has `updated:` and the page does not show it ("Updated Dec 3, 2026" / "2026 年 12 月 3 日更新"),
 //     or its datetime differs from the front matter, the JSON-LD dateModified or article:modified_time
 //   - the front matter has no `updated:` and the page shows an updated date anyway
+//   (a Chinese page goes by the later of `updated:` and `updated_zh:`, scripts/reading-time.js updatedFor)
 // Usage: node scripts/check-post-meta.js [--root <site copy>]   (npm run check-post-meta; in npm run build, precheck and CI)
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import matter from 'gray-matter';
-import { readingMinutes, readingLabel, updatedLabel, READING_LABEL } from './reading-time.js';
+import { readingMinutes, readingLabel, updatedLabel, updatedFor, READING_LABEL } from './reading-time.js';
 
 const rootArg = process.argv.indexOf('--root');
 const ROOT = rootArg > 0 ? path.resolve(process.argv[rootArg + 1]) : path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -70,15 +71,16 @@ function checkPage(file, fm, lang) {
     .map(m => { try { return JSON.parse(m[1]); } catch { return {}; } })
     .find(b => b['@type'] === 'BlogPosting') || {};
   const modified = (html.match(/<meta property="article:modified_time" content="([^"]*)">/) || [])[1];
-  if (fm.updated) {
-    const want = iso(fm.updated);
+  const updated = updatedFor(fm.updated, fm.updated_zh, lang);
+  if (updated) {
+    const want = iso(updated);
     if (upd.length !== 1) fail(file, `front matter has updated: ${want} but the page shows ${upd.length ? upd.length + ' updated dates' : 'no updated date'}`);
     else {
       const [, dt, text] = upd[0];
       if (dt !== want) fail(file, `updated datetime ${dt}, front matter updated is ${want}`);
       if (ld.dateModified !== dt) fail(file, `updated datetime ${dt} differs from JSON-LD dateModified ${ld.dateModified}`);
       if (modified !== dt) fail(file, `updated datetime ${dt} differs from article:modified_time ${modified}`);
-      const label = updatedLabel(shown(fm.updated, lang), lang);
+      const label = updatedLabel(shown(updated, lang), lang);
       if (text !== label) fail(file, `updated date "${text}", expected "${label}" (${LANG_NAME[lang]})`);
     }
   } else if (upd.length || /Updated|更新/.test(meta)) {

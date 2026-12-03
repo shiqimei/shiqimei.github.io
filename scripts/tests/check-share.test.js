@@ -157,14 +157,15 @@ test('missing or wrong image size, alt text, locale and site name fail', () => {
 
 test('a post without topics as article:tag, with dates off its JSON-LD, or another <title> fails', () => {
   const root = site();
+  // the English page, since the Chinese one has a real modified time (updated_zh, BLO-58)
   edit(root, EN, h => h.replace(/ *<meta property="article:tag"[^>]*>\n/g, '')
-    .replace(/(<meta property="article:published_time" content=")[^"]*/, '$12020-01-01'));
+    .replace(/(<meta property="article:published_time" content=")[^"]*/, '$12020-01-01')
+    .replace(/(<meta property="article:published_time"[^>]*>)/, '$1\n  <meta property="article:modified_time" content="2026-06-01">'));
   edit(root, ZH, h => h.replace(/(<meta property="article:tag" content=")[^"]*/, '$1Data')
-    .replace(/(<meta property="article:published_time"[^>]*>)/, '$1\n  <meta property="article:modified_time" content="2026-06-01">')
     .replace(/<title>[^<]*<\/title>/, '<title>Shiqi Mei</title>'));
   fails(root, /^posts\/rag-architectures-overview.html: no article:tag/m,
     /^posts\/rag-architectures-overview.html: article:published_time 2020-01-01 differs from JSON-LD datePublished/m,
     /zh\/posts\/rag-architectures-overview.html: article:tag "Data" is not a site topic in Chinese/,
-    /zh\/posts\/rag-architectures-overview.html: article:modified_time 2026-06-01 differs from JSON-LD dateModified undefined/,
+    /^posts\/rag-architectures-overview.html: article:modified_time 2026-06-01 differs from JSON-LD dateModified undefined/m,
     /zh\/posts\/rag-architectures-overview.html: <title> "Shiqi Mei" is not "从分块到图谱：RAG 架构概览 - Shiqi Mei" \(WeChat/);
 });

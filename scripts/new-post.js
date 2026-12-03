@@ -69,6 +69,7 @@ title: ${title ? q(title) : '"TODO English title"'}
 title_zh: ${titleZh ? q(titleZh) : '"TODO 中文标题"'}
 date: ${date}
 # updated: YYYY-MM-DD  # optional, add later: the day of a real content change (not typo fixes); shown as "Updated …" / "…更新" under the title, also JSON-LD dateModified and article:modified_time; must not be before date
+# updated_zh: YYYY-MM-DD  # optional, add later: a real change to the Chinese text only (e.g. sections translated later); the Chinese page shows the later of updated / updated_zh, the English page only updated
 ${topicLine}
 excerpt: ${excerpt ? q(excerpt) : '"TODO One or two sentences for the home card, search, feed and share previews."'}
 # The Chinese summary is the first paragraph of the lang-zh block (Chinese home card, feed, search and share card),

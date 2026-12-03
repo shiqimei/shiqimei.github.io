@@ -10,6 +10,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import matter from 'gray-matter';
+import { updatedFor } from './reading-time.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_URL = 'https://shiqimei.github.io';
@@ -61,7 +62,8 @@ function checkPost(file, fm, slug, lang = 'en') {
   if (fm.excerpt && lang === 'en') want('description', fm.excerpt);
   else if (p.description !== undefined) errors.push(lang === 'zh' ? 'description set on the Chinese page, but the front matter has no Chinese summary' : 'description set but the front matter has no excerpt');
   if (p['@id'] !== `${url}#article`) errors.push(`@id is ${p['@id']}`);
-  if (fm.updated) want('dateModified', isoDate(fm.updated));
+  const updated = updatedFor(fm.updated, fm.updated_zh, lang); // the Chinese page goes by the later of updated / updated_zh
+  if (updated) want('dateModified', isoDate(updated));
   else if (p.dateModified !== undefined) errors.push('dateModified set but the front matter has no updated date');
   // image (only for a post with ogImage) is the page's own og:image: the Chinese card on the Chinese page
   if (fm.ogImage) want('image', new URL(lang === 'zh' && fm.title_zh ? `/images/og/zh/${slug}.png` : fm.ogImage, SITE_URL).href);

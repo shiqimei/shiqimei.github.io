@@ -1,5 +1,5 @@
 // Tests for the post meta line (BLO-46): reading time rules (scripts/reading-time.js), and scripts/check-post-meta.js on
-// the committed site, on a copy built with an `updated:` date, and on copies broken one way each.
+// the committed site, on a copy built with an `updated:` date (and the RAG post's `updated_zh:`), and on copies broken one way each.
 // Copies live in a temp dir (node_modules linked) and are deleted afterwards; nothing is written to the repo.
 // Run: npm test
 import { test, after } from 'node:test';
@@ -90,6 +90,42 @@ test('the committed site passes, every post page in both languages has a reading
   assert.doesNotMatch(metaLine(read(REPO, EN[0])), /post-updated/);
 });
 
+// BLO-58: the RAG post has updated_zh: 2026-12-03 (four sections translated), no updated:
+test('updated_zh: is shown on the Chinese page only, which goes by the later of updated / updated_zh', () => {
+  for (const f of ZH) assert.match(metaLine(read(REPO, f)), /<time class="post-updated" datetime="2026-12-03">2026 年 12 月 3 日更新<\/time>/);
+  for (const f of EN) {
+    assert.doesNotMatch(metaLine(read(REPO, f)), /post-updated/);
+    assert.doesNotMatch(read(REPO, f), /dateModified|article:modified_time/);
+  }
+  assert.match(read(REPO, ZH[0]), /"dateModified":"2026-12-03"/);
+
+  const dir = siteCopy();
+  withUpdated(dir, '2026-12-01'); // an older change to both: English shows it, Chinese keeps its own later date
+  let b = node(dir, 'build.js');
+  assert.equal(b.status, 0, b.out);
+  assert.match(metaLine(read(dir, EN[0])), /datetime="2026-12-01">Updated Dec 1, 2026</);
+  assert.match(metaLine(read(dir, ZH[0])), /datetime="2026-12-03">2026 年 12 月 3 日更新</);
+  assert.equal(check(dir).status, 0, check(dir).out);
+
+  edit(dir, [`src/posts/${SLUG}.md`], t => t.replace('updated: 2026-12-01', 'updated: 2026-12-05')); // a later one wins on both
+  b = node(dir, 'build.js');
+  assert.equal(b.status, 0, b.out);
+  assert.match(metaLine(read(dir, ZH[0])), /datetime="2026-12-05">2026 年 12 月 5 日更新</);
+  assert.match(read(dir, ZH[0]), /"dateModified":"2026-12-05"/);
+  assert.equal(check(dir).status, 0, check(dir).out);
+
+  // A Chinese page showing updated:'s older date instead of updated_zh's, or none, fails
+  const dir2 = siteCopy();
+  withUpdated(dir2, '2026-12-01');
+  b = node(dir2, 'build.js');
+  assert.equal(b.status, 0, b.out);
+  edit(dir2, [ZH[0]], h => h.replace(/<time class="post-updated"[^>]*>[^<]*<\/time> /, ''));
+  edit(dir2, [ZH[1]], h => h.replace('datetime="2026-12-03">2026 年 12 月 3 日更新', 'datetime="2026-12-01">2026 年 12 月 1 日更新'));
+  fails(dir2,
+    new RegExp(`${ZH[0]}: front matter has updated: 2026-12-03 but the page shows no updated date`),
+    new RegExp(`${ZH[1]}: updated datetime 2026-12-01, front matter updated is 2026-12-03`));
+});
+
 test('an updated: date is shown in each language and matches JSON-LD and article:modified_time', () => {
   const dir = siteCopy();
   withUpdated(dir, '2026-12-03');
@@ -155,4 +191,16 @@ test('check-posts and precheck reject an updated date before the post date', () 
   const r = node(dir, 'precheck.js', '--no-build', SLUG);
   assert.equal(r.status, 1, r.out);
   assert.match(r.out, new RegExp(`src/posts/${SLUG}.md: updated is earlier than date`));
+});
+
+test('check-posts rejects an updated_zh date before the post date or not written YYYY-MM-DD', () => {
+  const dir = siteCopy();
+  edit(dir, [`src/posts/${SLUG}.md`], t => t.replace('updated_zh: 2026-12-03', 'updated_zh: 2025-12-31'));
+  let r = node(dir, 'check-posts.js', SLUG);
+  assert.equal(r.status, 1, r.out);
+  assert.match(r.out, /updated_zh is earlier than date/);
+  edit(dir, [`src/posts/${SLUG}.md`], t => t.replace('updated_zh: 2025-12-31', 'updated_zh: 2026-12-3'));
+  r = node(dir, 'check-posts.js', SLUG);
+  assert.equal(r.status, 1, r.out);
+  assert.match(r.out, /updated_zh "2026-12-3" must be a real date/);
 });

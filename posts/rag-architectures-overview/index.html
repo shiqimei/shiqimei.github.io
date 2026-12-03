@@ -298,7 +298,7 @@ Two distinct modes based on query type.</p>
 <li>Full rebuild required for updates</li>
 <li>Complex infrastructure</li>
 </ul>
-<div class="section-heading section-h3"><h3 id="technical-deep-dive">Technical Deep Dive</h3><a class="section-link" href="#technical-deep-dive" aria-label="Link to section: Technical Deep Dive" title="Copy link to this section" data-pair="权衡"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="technical-deep-dive">Technical Deep Dive</h3><a class="section-link" href="#technical-deep-dive" aria-label="Link to section: Technical Deep Dive" title="Copy link to this section" data-pair="技术细节"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p><strong>Graph Database Options:</strong></p>
 <ul>
 <li><strong>Neo4j</strong>: Production-grade, ACID compliant, Cypher query language</li>
@@ -394,7 +394,7 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 </tr>
 </tbody></table>
 <p><strong>Hybrid Mode</strong> combines both for balanced precision and context.</p>
-<div class="section-heading section-h3"><h3 id="trade-offs-2">Trade-offs</h3><a class="section-link" href="#trade-offs-2" aria-label="Link to section: Trade-offs" title="Copy link to this section" data-pair="双层检索"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="trade-offs-2">Trade-offs</h3><a class="section-link" href="#trade-offs-2" aria-label="Link to section: Trade-offs" title="Copy link to this section" data-pair="权衡-2"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p><strong>Strengths:</strong></p>
 <ul>
 <li>90%+ cost reduction at query time</li>
@@ -852,7 +852,7 @@ Vector search retrieves relevant entities/relationships. <strong>No LLM needed f
 <td>Moderate</td>
 </tr>
 </tbody></table>
-<div class="section-heading section-h3"><h3 id="integration-patterns">Integration Patterns</h3><a class="section-link" href="#integration-patterns" aria-label="Link to section: Integration Patterns" title="Copy link to this section" data-pair="基础设施需求"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="integration-patterns">Integration Patterns</h3><a class="section-link" href="#integration-patterns" aria-label="Link to section: Integration Patterns" title="Copy link to this section" data-pair="集成模式"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p><strong>Standalone Deployment:</strong>
 Single RAG system handles all queries. Simplest to implement and maintain.</p>
 <p><strong>Hybrid Approach (Traditional + Graph):</strong>
@@ -883,7 +883,7 @@ RAG as a tool within an agent framework. Agent decides when to retrieve, which R
 <li>Hybrid retrieval mechanisms</li>
 <li>Automated architecture selection based on query patterns</li>
 </ul>
-<div class="section-heading section-h3"><h3 id="industry-trends">Industry Trends</h3><a class="section-link" href="#industry-trends" aria-label="Link to section: Industry Trends" title="Copy link to this section" data-pair="开放研究问题"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<div class="section-heading section-h3"><h3 id="industry-trends">Industry Trends</h3><a class="section-link" href="#industry-trends" aria-label="Link to section: Industry Trends" title="Copy link to this section" data-pair="行业趋势"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
 <p>What I&#39;m seeing in production deployments:</p>
 <ul>
 <li><strong>RAG as default</strong>: Most enterprise AI projects now start with RAG, not fine-tuning</li>

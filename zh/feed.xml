@@ -2419,6 +2419,22 @@ LLM为每个社区生成多层次的摘要报告，从细粒度到高层主题�
 <li>更新需要完全重建</li>
 <li>基础设施复杂</li>
 </ul>
+<h3>技术细节</h3>
+<p><strong>图数据库选项：</strong></p>
+<ul>
+<li><strong>Neo4j</strong>：生产级，支持 ACID 事务，使用 Cypher 查询语言</li>
+<li><strong>NetworkX</strong>：Python 库，适合做原型，只能在内存中运行</li>
+<li><strong>自定义</strong>：用 JSON/pickle 序列化，适合较简单的部署</li>
+</ul>
+<p><strong>社区检测算法：</strong></p>
+<ul>
+<li><strong>Leiden</strong>：默认选择，层次聚类，模块度优于 Louvain</li>
+<li><strong>Louvain</strong>：更快但精度较低，适合初步实验</li>
+</ul>
+<p><strong>嵌入集成：</strong>
+GraphRAG 可以在混合模式下运行，把图遍历和向量相似度结合起来做实体匹配。同一实体在不同文档中叫法不一时，这能提高召回率。</p>
+<p><strong>分层摘要策略：</strong>
+社区会在多个层级上生成摘要（例如 3-5 层）。高层捕捉更宽泛的主题，低层保留细节。查询路由根据问题的范围决定访问哪一层。</p>
 <h2>4. 方案二：LightRAG</h2>
 <p>2024年10月，香港大学的研究人员发布了LightRAG，专门解决GraphRAG的成本和更新局限。</p>
 <img src="https://shiqimei.github.io/images/feed/rag-figures/lightrag-pipeline.png" alt="LightRAG 的流水线：建索引时用 LLM 从每块抽取实体和关系，存进键值、向量、图三种存储；查询时只用向量和图检索，再调用一次 LLM 生成，约 100 个 token，GraphRAG 要 61 万。">
@@ -2499,6 +2515,22 @@ LLM为每个实体/关系生成键：</p>
 </tr>
 </tbody></table>
 <p><strong>混合模式</strong>结合两者以平衡精确度和上下文。</p>
+<h3>权衡</h3>
+<p><strong>优势：</strong></p>
+<ul>
+<li>查询成本降低 90% 以上</li>
+<li>查询响应比传统 RAG 快 30%</li>
+<li>增量更新，无需完全重建</li>
+<li>架构简单，更易调试</li>
+<li>完全开源，可定制</li>
+</ul>
+<p><strong>局限：</strong></p>
+<ul>
+<li>技术较新（2024 年 10 月发布），实战检验较少</li>
+<li>生态和社区规模较小</li>
+<li>没有自动社区检测</li>
+<li>可能遗漏需要全局上下文的复杂多跳关系</li>
+</ul>
 <h3>技术实现细节</h3>
 <p><strong>三种存储后端：</strong></p>
 <p>LightRAG采用可插拔的存储架构，包含三种不同的后端：</p>
@@ -2888,6 +2920,13 @@ LightRAG:  查询 → [LLM提取关键词] → 向量搜索 → [LLM生成]</cod
 <td>中等</td>
 </tr>
 </tbody></table>
+<h3>集成模式</h3>
+<p><strong>独立部署：</strong>
+由单一 RAG 系统处理所有查询。实现和维护都最简单。</p>
+<p><strong>混合方案（传统 + 图）：</strong>
+简单查询交给传统 RAG，复杂查询交给基于图的 RAG，用查询分类来决定路由。在成本和能力之间取得平衡。</p>
+<p><strong>智能体编排：</strong>
+把 RAG 作为智能体框架中的一个工具，由智能体决定何时检索、用哪种 RAG、如何组合结果。最灵活，但复杂度也最高。</p>
 <h3>评估指标</h3>
 <p>在对RAG系统进行基准测试时，需测量：</p>
 <ul>
@@ -2911,6 +2950,14 @@ LightRAG:  查询 → [LLM提取关键词] → 向量搜索 → [LLM生成]</cod
 <li>平衡索引与查询成本</li>
 <li>混合检索机制</li>
 <li>基于查询模式的自动架构选择</li>
+</ul>
+<h3>行业趋势</h3>
+<p>我在生产部署中看到的趋势：</p>
+<ul>
+<li><strong>RAG 成为默认选择</strong>：大多数企业 AI 项目现在从 RAG 起步，而不是微调</li>
+<li><strong>图感知检索走向主流</strong>：连传统 RAG 系统也在加入对关系的感知</li>
+<li><strong>成本优化推动采用</strong>：LightRAG 的思路之所以受欢迎，是因为规模一大，查询成本就很关键</li>
+<li><strong>混合架构兴起</strong>：企业同时运行多种 RAG，并用智能路由分配查询</li>
 </ul>
 <h2>10. 结论</h2>
 <p>RAG不是单一事物。传统RAG提供简洁和速度。GraphRAG以高成本提供深度关系理解。LightRAG在图推理与实用经济性之间取得平衡。</p>

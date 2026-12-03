@@ -46,3 +46,13 @@ export const readingLabel = (minutes, lang) => (lang === 'zh' ? `约 ${minutes} 
 export const READING_LABEL = { en: /^(\d+) min read$/, zh: /^约 (\d+) 分钟$/ };
 
 export const updatedLabel = (formatted, lang) => (lang === 'zh' ? `${formatted}更新` : `Updated ${formatted}`);
+
+// The updated date a page shows (BLO-58): `updated:` is a real content change to the post (both languages);
+// `updated_zh:` one to the Chinese page only (e.g. sections translated later). The English page shows `updated`,
+// the Chinese page the later of the two. Takes front matter values (Date or 'YYYY-MM-DD'); returns one of them or ''.
+const dayOf = d => new Date(d).toISOString().slice(0, 10);
+export function updatedFor(updated, updatedZh, lang) {
+  const dates = [updated, lang === 'zh' ? updatedZh : null].filter(Boolean);
+  if (!dates.length) return '';
+  return dates.reduce((a, b) => (dayOf(b) > dayOf(a) ? b : a));
+}
