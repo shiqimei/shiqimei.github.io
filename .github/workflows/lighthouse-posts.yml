@@ -43,6 +43,7 @@ jobs:
         with:
           name: lhr-shard-${{ matrix.shard }}
           path: .lighthouseci/lhr-*.json
+          include-hidden-files: true # .lighthouseci is a dot directory, skipped by default
           retention-days: 14
           if-no-files-found: error
 
