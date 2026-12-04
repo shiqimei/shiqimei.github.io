@@ -13,6 +13,7 @@ import zlib from 'zlib';
 import { execFile } from 'child_process';
 import { fileURLToPath } from 'url';
 import { WORKFLOWS } from '../wait-for-checks.js';
+import { fixedIn } from '../check-audit.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SCRIPT = path.join(ROOT, 'scripts/check-audit.js');
@@ -162,11 +163,19 @@ test('on GitHub Actions: one error annotation per failing package and a table in
     const summary = path.join(dir, 'summary.md');
     const r = await audit(dir, reg, [], { GITHUB_ACTIONS: 'true', GITHUB_STEP_SUMMARY: summary });
     assert.equal(r.code, 1, r.out);
-    assert.match(r.out, /^::error file=package-lock\.json,title=high advisory in lodash::lodash 4\.17\.20: Command Injection in lodash; fixed in 4\.17\.21; fix: upgrade lodash/m);
+    assert.match(r.out, /^::error file=package-lock\.json,title=high advisory in lodash::lodash 4\.17\.20: Command Injection in lodash; fixed in lodash 4\.17\.21; fix: upgrade lodash/m);
     const md = fs.readFileSync(summary, 'utf8');
     assert.match(md, /## npm audit/);
     assert.match(md, /\| ✗ high \| lodash 4\.17\.20 \| \[GHSA-35jh-r3h4-6jhm\]\(https:\/\/github\.com\/advisories\/GHSA-35jh-r3h4-6jhm\) \| 4\.17\.21 \|/);
   });
+});
+
+test('"fixed in" for a package with several advisories is the version that clears all of them', () => {
+  const f = { name: 'lodash', advisories: [{ ghsa: 'A' }, { ghsa: 'B' }, { ghsa: 'C' }] };
+  // lodash 4.17.20 on 2026-12-04: GHSA-35jh 4.17.21, GHSA-r5fr 4.18.0, GHSA-xxjr 4.17.23
+  assert.equal(fixedIn(f, { 'A lodash': '4.17.21', 'B lodash': '4.18.0', 'C lodash': '4.17.23' }), '4.18.0');
+  assert.equal(fixedIn(f, { 'A lodash': '4.9.0', 'B lodash': '4.10.0', 'C lodash': '4.10.0' }), '4.10.0');
+  assert.equal(fixedIn(f, { 'A lodash': '4.17.21', 'B lodash': '4.18.0' }), null, 'one unknown: only the advisories can say');
 });
 
 test('workflow: on push to main, pull requests and weekly; runs check-audit; not a Deploy Pages gate', () => {

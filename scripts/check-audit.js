@@ -100,6 +100,16 @@ function fixText(f) {
   return 'see the advisory';
 }
 
+// The version that clears every advisory of the package: the highest first-patched version, or null when one of
+// them has none known (then only the advisories can say).
+const parts = (v) => v.split(/[.+-]/).slice(0, 3).map(Number);
+const newer = (a, b) => { const x = parts(a), y = parts(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
+export function fixedIn(f, patched) {
+  const v = f.advisories.map((a) => patched[`${a.ghsa} ${f.name}`]);
+  if (!v.length || v.some((x) => !x)) return null;
+  return v.reduce((m, x) => (newer(x, m) ? x : m));
+}
+
 export function format(list, patched, level) {
   const lines = [];
   for (const f of list) {
@@ -111,6 +121,8 @@ export function format(list, patched, level) {
       const fixed = patched[`${a.ghsa} ${f.name}`];
       lines.push(`    ${a.severity}: ${a.title}, affects ${a.range}; fixed in ${f.name} ${fixed ? `${fixed}` : '(see advisory)'} - ${a.url}`);
     }
+    const all = f.advisories.length > 1 && fixedIn(f, patched);
+    if (all) lines.push(`    every advisory above is fixed in ${f.name} ${all}`);
     if (f.through.length) lines.push(`    flagged because it depends on vulnerable ${f.through.join(', ')}`);
     lines.push(`    fix: ${fixText(f)}`);
   }
@@ -119,7 +131,7 @@ export function format(list, patched, level) {
 
 function summaryTable(list, patched, level) {
   const rows = list.map((f) => {
-    const fixed = [...new Set(f.advisories.map((a) => patched[`${a.ghsa} ${f.name}`]).filter(Boolean))].join(', ') || '-';
+    const fixed = fixedIn(f, patched) || '-';
     const adv = f.advisories.map((a) => `[${a.ghsa || a.title}](${a.url})`).join(' ') || `through ${f.through.join(', ')}`;
     return `| ${rank(f.severity) >= rank(level) ? '✗' : '·'} ${f.severity} | ${f.name} ${f.versions.join(', ')} | ${adv} | ${fixed} | ${fixText(f).replace(/\|/g, '\\|')} |`;
   });
@@ -153,8 +165,8 @@ async function main() {
 
   if (process.env.GITHUB_ACTIONS) {
     for (const f of failing) {
-      const fixed = [...new Set(f.advisories.map((a) => patched[`${a.ghsa} ${f.name}`]).filter(Boolean))].join(', ');
-      console.log(`::error file=package-lock.json,title=${f.severity} advisory in ${f.name}::${f.name} ${f.versions.join(', ')}: ${f.advisories.map((a) => a.title).join('; ') || `through ${f.through.join(', ')}`}${fixed ? `; fixed in ${fixed}` : ''}; fix: ${fixText(f)}`);
+      const fixed = fixedIn(f, patched);
+      console.log(`::error file=package-lock.json,title=${f.severity} advisory in ${f.name}::${f.name} ${f.versions.join(', ')}: ${f.advisories.map((a) => a.title).join('; ') || `through ${f.through.join(', ')}`}${fixed ? `; fixed in ${f.name} ${fixed}` : ''}; fix: ${fixText(f)}`);
     }
   }
   if (process.env.GITHUB_STEP_SUMMARY) {
