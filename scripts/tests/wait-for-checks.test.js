@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'fs';
 import http from 'http';
 import { spawn } from 'child_process';
-import { latestRun, verdict, WORKFLOWS } from '../wait-for-checks.js';
+import { describe, latestRun, verdict, WORKFLOWS } from '../wait-for-checks.js';
 
 const SHA = 'a'.repeat(40);
 const run = (o) => ({ id: 1, head_sha: SHA, event: 'push', status: 'completed', conclusion: 'success', created_at: '2026-12-04T01:00:00Z', ...o });
@@ -34,6 +34,26 @@ test('deploy only when every check passed; any red, cancelled or timed-out check
   assert.equal(verdict({ a: run({ status: 'in_progress', conclusion: null }), b: run({ conclusion: 'failure' }) }), 'fail');
 });
 
+// BLO-75: a run still going whose attempt already has a red job can no longer pass
+const job = (name, o) => ({ name, status: 'completed', conclusion: 'success', html_url: `https://x/job/${name}`, ...o });
+test('a red job fails its run at once, while the slower jobs still run; green, skipped or running jobs wait', () => {
+  const going = (jobs) => run({ status: 'in_progress', conclusion: null, jobs });
+  const ok = run({});
+  const slow = job('npm test (check-offline)', { status: 'in_progress', conclusion: null });
+  for (const conclusion of ['failure', 'cancelled', 'timed_out', 'action_required', 'startup_failure']) {
+    assert.equal(verdict({ a: ok, b: going([slow, job('npm test (rest)', { conclusion })]) }), 'fail', conclusion);
+  }
+  assert.equal(verdict({ a: ok, b: going([slow, job('internal-links'), job('optional', { conclusion: 'skipped' }), job('n', { conclusion: 'neutral' })]) }), 'wait');
+  assert.equal(verdict({ a: ok, b: going([job('queued', { status: 'queued', conclusion: null })]) }), 'wait');
+  assert.equal(verdict({ a: ok, b: going(undefined) }), 'wait');
+  // every job green but the run not closed yet: still only the run's own conclusion lets the deploy go
+  assert.equal(verdict({ a: ok, b: going([job('internal-links'), job('layout-shift')]) }), 'wait');
+  // the red job is named with its link
+  const line = describe('check-links.yml', going([slow, job('npm test (rest)', { conclusion: 'failure' })]));
+  assert.match(line, /in_progress .*job "npm test \(rest\)" failure https:\/\/x\/job\/npm test \(rest\)/);
+  assert.doesNotMatch(line, /check-offline/);
+});
+
 test('it waits for Check links and Lighthouse, the two push checks of main', () => {
   assert.deepEqual(WORKFLOWS, ['check-links.yml', 'lighthouse.yml']);
   for (const wf of WORKFLOWS) {
@@ -45,18 +65,20 @@ test('it waits for Check links and Lighthouse, the two push checks of main', () 
   assert.match(pages, /^ {2}checks:\n[\s\S]*?node scripts\/wait-for-checks\.js/m);
 });
 
-// Stand-in API: state[wf] is a list of runs; poll n (one request per workflow) first applies timeline[n].
+// Stand-in API: state[wf] is a list of runs, state.jobs['<run id>/<attempt>'] the jobs of one attempt of a run.
+// Each poll starts with the check-links.yml request; poll n first applies timeline[n]. state.requests lists the paths.
 async function withApi(timeline, fn) {
-  const state = { 'check-links.yml': [], 'lighthouse.yml': [] };
-  let calls = 0;
+  const state = { 'check-links.yml': [], 'lighthouse.yml': [], jobs: {}, requests: [] };
+  let polls = 0;
   const server = http.createServer((req, res) => {
+    state.requests.push(req.url);
+    const send = (body) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(body)); };
+    const j = /^\/repos\/o\/r\/actions\/runs\/(\d+)\/attempts\/(\d+)\/jobs\b/.exec(req.url);
+    if (j) return send({ jobs: state.jobs[`${j[1]}/${j[2]}`] || [] });
     const m = /\/repos\/o\/r\/actions\/workflows\/([^/]+)\/runs\?head_sha=([0-9a-f]+)/.exec(req.url);
-    if (!m || !(m[1] in state)) { res.writeHead(404); return res.end('{}'); }
-    calls++;
-    const step = timeline[Math.min(Math.floor((calls - 1) / 2), timeline.length - 1)];
-    step(state);
-    res.writeHead(200, { 'content-type': 'application/json' });
-    res.end(JSON.stringify({ workflow_runs: state[m[1]] }));
+    if (!m || !['check-links.yml', 'lighthouse.yml'].includes(m[1])) { res.writeHead(404); return res.end('{}'); }
+    if (m[1] === 'check-links.yml') timeline[Math.min(polls++, timeline.length - 1)](state);
+    send({ workflow_runs: state[m[1]] });
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   try {
@@ -121,4 +143,50 @@ test('a re-run that turns green counts: the newest attempt decides', async () =>
   ], runScript);
   assert.equal(code, 0, out);
   assert.match(out, /attempt 2/);
+});
+
+// BLO-75: a red job stops the deploy while the slowest job of Check links is still running
+test('a failed job stops the deploy before its run ends, and names the job', async () => {
+  let api;
+  const { code, out } = await withApi([
+    (s) => {
+      s['check-links.yml'] = [pending({ id: 7, name: 'Check links' })];
+      s['lighthouse.yml'] = [pending({ id: 8, name: 'Lighthouse' })];
+      s.jobs['7/1'] = [job('internal-links', { status: 'in_progress', conclusion: null }), job('npm test (check-offline)', { status: 'in_progress', conclusion: null })];
+    },
+    (s) => { s.jobs['7/1'][0] = job('internal-links', { conclusion: 'failure', html_url: 'https://x/job/1' }); api = s; },
+  ], runScript);
+  assert.equal(code, 1, out);
+  assert.match(out, /Not deployed: a check did not pass/);
+  assert.match(out, /Check links in_progress .*job "internal-links" failure https:\/\/x\/job\/1/);
+  assert.doesNotMatch(out, /deploying/);
+  // it stopped on the second poll: the run itself never ended
+  assert.equal(api.requests.filter((u) => u.includes('check-links.yml')).length, 2);
+  assert.ok(api.requests.some((u) => u.startsWith('/repos/o/r/actions/runs/7/attempts/1/jobs')));
+});
+
+test('a red job of an earlier attempt does not stop a re-run; its own jobs decide', async () => {
+  const { code, out } = await withApi([
+    (s) => {
+      s['check-links.yml'] = [pending({ id: 7, run_attempt: 2 })];
+      s['lighthouse.yml'] = [run({ id: 8 })];
+      s.jobs['7/1'] = [job('internal-links', { conclusion: 'failure' })];
+      s.jobs['7/2'] = [job('internal-links', { status: 'in_progress', conclusion: null })];
+    },
+    (s) => { s.jobs['7/2'] = [job('internal-links')]; },
+    (s) => { s['check-links.yml'] = [run({ id: 7, run_attempt: 2 })]; },
+  ], runScript);
+  assert.equal(code, 0, out);
+  assert.match(out, /All checks passed: deploying/);
+});
+
+test('the jobs are read only while a run is going', async () => {
+  let api;
+  const { code, out } = await withApi([
+    (s) => { s['check-links.yml'] = [run({ id: 7 })]; s['lighthouse.yml'] = [pending({ id: 8 })]; api = s; },
+    (s) => { s['lighthouse.yml'] = [run({ id: 8 })]; },
+  ], runScript);
+  assert.equal(code, 0, out);
+  const jobs = api.requests.filter((u) => u.includes('/jobs'));
+  assert.ok(jobs.length >= 1 && jobs.every((u) => u.startsWith('/repos/o/r/actions/runs/8/attempts/1/jobs')), jobs.join(' '));
 });

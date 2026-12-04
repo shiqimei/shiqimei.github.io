@@ -45,6 +45,10 @@ import { HOME_SAVED_TAG, OFFLINE_PAGE, PAGES_CACHE, REGISTER_TAG, SAVE_DATA_CACH
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const errors = [];
+// Where the time goes (BLO-75): one line at the end, "step 1.2 s" for each step below
+const times = [];
+let lapAt = Date.now();
+const lap = name => { const now = Date.now(); times.push(`${name} ${((now - lapAt) / 1000).toFixed(1)} s`); lapAt = now; };
 const fail = (where, msg) => errors.push(`${where}: ${msg}`);
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf-8');
 
@@ -114,12 +118,14 @@ if (!chrome) {
 const { default: puppeteer } = await import('puppeteer-core');
 const files = process.env.CHECK_OFFLINE_FILES ? JSON.parse(process.env.CHECK_OFFLINE_FILES) : {};
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'check-offline-'));
+lap('static');
 let server = await serve(ROOT, files, 0, { serviceWorker: true });
 const port = server.address().port;
 const base = `http://127.0.0.1:${port}`;
 const stop = () => new Promise(r => { server.closeAllConnections(); server.close(() => r()); });
 const browser = await puppeteer.launch({ executablePath: chrome, headless: true, args: ['--no-sandbox', '--disable-gpu'] });
 const wait = ms => new Promise(r => setTimeout(r, ms));
+lap('launch');
 
 // In the page: what a reader sees
 function look() {
@@ -333,7 +339,7 @@ try {
     { name: 'Save-Data', light: true, post: true, connection: { saveData: true, effectiveType: '4g' } },
     { name: '2g', light: true, connection: { saveData: false, effectiveType: '2g' } },
     { name: 'normal network' },
-  ]) await dataCheck(mode);
+  ]) { await dataCheck(mode); lap(`0 ${mode.name}`); }
 
   // 1. read two posts online
   const tab = await browser.newPage();
@@ -359,6 +365,7 @@ try {
     if (!seen[p.url].images.length) fail(p.url, 'online: no figures shown (pick a post with figures)');
   }
   await tab.close();
+  lap('1 posts online');
 
   // 1b. the home pages tag the posts just read, and only those
   for (const h of HOMES) {
@@ -373,6 +380,7 @@ try {
     }
     await home.close();
   }
+  lap('1b homes online');
 
   // 2. a weak network: connections open, no answer
   await stop();
@@ -392,6 +400,7 @@ try {
   for (const s of hung) s.destroy();
   // then no network at all
   await stop();
+  lap('2 weak network');
 
   // 3. read posts open again
   const off = await browser.newPage();
@@ -439,6 +448,7 @@ try {
     }
     await home.close();
   }
+  lap('3 posts offline + 3b homes offline');
 
   // 4. posts never opened: the offline page in their language
   for (const p of UNREAD) {
@@ -457,6 +467,7 @@ try {
     console.log(`  ✓ offline, never opened ${p.url}: offline page (${now.lang}), lists ${listed.length} saved posts`);
   }
   await off.close();
+  lap('4 never opened');
 
   // 5. a new deploy: changed post text and stylesheet, so a new sw.js
   const p = READ[0];
@@ -503,6 +514,7 @@ try {
   if (css !== 'deployed') fail(p.url, 'after a new deploy and a reload: still the old stylesheet');
   else console.log(`  ✓ new deploy: new text at once; the new worker replaced the stylesheet (${oldCss} → ${newCssKey})`);
   await again.close();
+  lap('5 new deploy');
 } catch (e) {
   fail('check-offline', e.stack || e.message);
 } finally {
@@ -513,6 +525,8 @@ try {
 finish();
 
 function finish() {
+  lap('end');
+  console.log(`Time: ${times.join(', ')}`);
   if (errors.length) {
     console.error(`\nOffline reading: ${errors.length} problem(s)`);
     for (const e of errors) console.error(`  ✗ ${e}`);

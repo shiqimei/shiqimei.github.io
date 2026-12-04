@@ -6,6 +6,8 @@
 //
 // For each workflow it takes the newest run of the commit that is not a pull_request run (push, or a manual run).
 // A run being re-run counts as unfinished again, so re-running Deploy Pages after a check was re-run green publishes.
+// While a run is still going it also reads that attempt's jobs (BLO-75): one job that already ended failed, cancelled
+// or timed out fails the check at once, without waiting for its slowest sibling (the run can no longer pass).
 //
 //   node scripts/wait-for-checks.js [--sha <commit>] [--workflows check-links.yml,lighthouse.yml]
 //                                   [--interval 20] [--wait 3000] [--missing 300]
@@ -22,10 +24,18 @@ export function latestRun(runs, sha) {
   return mine[0] || null;
 }
 
-// state of one workflow: 'missing' | 'pending' | 'passed' | 'failed'
+// A job that ended this way makes its run fail whatever the other jobs do. Skipped (an `if:` that was false) and
+// neutral do not; a job still running has no conclusion yet.
+const JOB_OK = new Set(['success', 'skipped', 'neutral']);
+export function failedJobs(jobs) {
+  return (jobs || []).filter((j) => j.status === 'completed' && !JOB_OK.has(j.conclusion));
+}
+
+// state of one workflow: 'missing' | 'pending' | 'passed' | 'failed'. run.jobs, when read, are the jobs of the
+// run's current attempt.
 export function stateOf(run) {
   if (!run) return 'missing';
-  if (run.status !== 'completed') return 'pending';
+  if (run.status !== 'completed') return failedJobs(run.jobs).length ? 'failed' : 'pending';
   return run.conclusion === 'success' ? 'passed' : 'failed';
 }
 
@@ -40,8 +50,9 @@ export function verdict(byWorkflow) {
 export function describe(wf, run) {
   const s = stateOf(run);
   if (s === 'missing') return `${wf}: no run of this commit yet`;
-  const what = s === 'pending' ? run.status : run.conclusion;
-  return `${wf}: ${run.name || wf} ${what} (attempt ${run.run_attempt || 1}) ${run.html_url || ''}`.trim();
+  const what = run.status !== 'completed' ? run.status : run.conclusion;
+  const jobs = run.status !== 'completed' ? failedJobs(run.jobs).map((j) => `; job "${j.name}" ${j.conclusion}${j.html_url ? ` ${j.html_url}` : ''}`).join('') : '';
+  return `${wf}: ${run.name || wf} ${what} (attempt ${run.run_attempt || 1}) ${run.html_url || ''}${jobs}`.trim();
 }
 
 function args(argv) {
@@ -53,13 +64,21 @@ function args(argv) {
   return o;
 }
 
-async function fetchRuns(api, repo, token, wf, sha) {
-  const url = `${api}/repos/${repo}/actions/workflows/${wf}/runs?head_sha=${sha}&per_page=100`;
+async function get(url, token) {
   const res = await fetch(url, {
     headers: { accept: 'application/vnd.github+json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
   });
   if (!res.ok) throw new Error(`GET ${url}: ${res.status} ${await res.text()}`);
-  return (await res.json()).workflow_runs || [];
+  return res.json();
+}
+
+async function fetchRuns(api, repo, token, wf, sha) {
+  return (await get(`${api}/repos/${repo}/actions/workflows/${wf}/runs?head_sha=${sha}&per_page=100`, token)).workflow_runs || [];
+}
+
+// The jobs of the attempt that is running now (an earlier attempt's red job must not fail a re-run)
+async function fetchJobs(api, repo, token, run) {
+  return (await get(`${api}/repos/${repo}/actions/runs/${run.id}/attempts/${run.run_attempt || 1}/jobs?per_page=100`, token)).jobs || [];
 }
 
 async function main() {
@@ -82,7 +101,11 @@ async function main() {
   for (;;) {
     const by = {};
     try {
-      for (const wf of workflows) by[wf] = latestRun(await fetchRuns(api, repo, token, wf, sha), sha);
+      for (const wf of workflows) {
+        const run = latestRun(await fetchRuns(api, repo, token, wf, sha), sha);
+        if (run && run.status !== 'completed') run.jobs = await fetchJobs(api, repo, token, run);
+        by[wf] = run;
+      }
       errors = 0;
     } catch (e) {
       // A passing blip of the API is not a failed check; give up only when it keeps failing.

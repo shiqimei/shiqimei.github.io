@@ -10,6 +10,9 @@ permissions:
   contents: read
 
 jobs:
+  # The checks of the committed site run in three jobs side by side (BLO-75; one job took 10 min): this one (precheck,
+  # HTML, screen readers, keyboard, rebuild without a diff), page-checks (search to code blocks) and phone-checks (tap
+  # targets to the first-visit budgets). Every step below is the one it was; only the job it runs in changed.
   internal-links:
     runs-on: ubuntu-latest
     steps:
@@ -62,6 +65,18 @@ jobs:
       # Space with the clay ring; reduced motion means no smooth scroll and no fade; no layout shift; not printed, not in the feeds
       # npm test above also breaks each of these on purpose and checks the tests fail (scripts/tests/keyboard.test.js)
       - run: npm run test:keyboard
+      # The committed HTML must match the Markdown sources
+      - run: node scripts/build.js && git diff --exit-code
+
+  # Browser checks of the committed site, part 2 of 3 (BLO-75): search, topic filter, 404 page, CSP, figure viewer, code blocks
+  page-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci
       # Search palette: post text in both languages is found, loads only when the palette opens, title > summary > text order, works without the text file (BLO-22)
       # BLO-51: fixed Chinese and English queries find the expected posts (words split at spaces and between Chinese and English,
       # Chinese pieces, word starts, plurals, hyphens), hits marked, own language first, no-results hint; on a 390px phone a tap
@@ -84,6 +99,16 @@ jobs:
       # at 390px it covers no code, is a 44px tall target and wide blocks show the scroll shadow; Tab reaches it and
       # Enter / Space copy exactly the code with "Copied" / "已复制" feedback; on desktop it shows on hover and keyboard focus
       - run: npm run check-code-blocks
+
+  # Browser checks of the committed site, part 3 of 3 (BLO-75): tap targets, printing, offline reading, overflow, first-visit budgets
+  phone-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci
       # Phones (BLO-47): every link and button that stands on its own answers taps in at least 44x44px, English and /zh/
       - run: npm run check-tap-targets
       # Printing and Save as PDF (BLO-59): English and /zh/ posts with figures, code, tables and external links, rendered
@@ -104,8 +129,6 @@ jobs:
       # and css/home.css / css/post.css draw them exactly like css/style.css (computed styles at 390/1280px, light/dark,
       # topic, search, print; on posts also the figure viewer and the end of the article)
       - run: npm run check-transfer
-      # The committed HTML must match the Markdown sources
-      - run: node scripts/build.js && git diff --exit-code
 
   # npm test (scripts/tests/*.test.js: every check above, broken on purpose, must fail; samples are written to a temp
   # dir, never the repo), in parallel jobs beside the one above (BLO-70). One test file runs its tests one after
@@ -151,12 +174,18 @@ jobs:
   # address), opened cold as a 390px phone on slow 4G with a 4x slower CPU, scrolled top to bottom and back with
   # scroll anchoring off (as Safari on iPhone), light and dark: fails when the layout shifts add up to more than
   # 0.01 on any page, naming what moved, or when an image, video, iframe or inline SVG has no size to hold its box
+  # light and dark run side by side (BLO-75; 7 min in one job), each scheme over every page as before
   layout-shift:
+    name: layout-shift (${{ matrix.scheme }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        scheme: [light, dark]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - run: npm ci
-      - run: npm run check-cls
+      - run: npm run check-cls -- --scheme ${{ matrix.scheme }}
