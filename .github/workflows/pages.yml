@@ -16,12 +16,35 @@ on:
 # Nothing by default; each job gets only what it needs (BLO-37)
 permissions: {}
 
-# One deployment at a time; never cancel one that is already publishing.
+# One deployment at a time; never cancel one that is already publishing. A run waiting on its checks holds the
+# group, so pushes are published in order; of several pushes waiting behind it only the newest runs (it carries
+# all of their changes).
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
+  # Publish only what passed (BLO-74): wait until Check links and Lighthouse have finished on this commit and fail,
+  # so nothing is deployed and the live site stays as it was, unless both passed. They start with the push and take
+  # about 14 minutes, so a change goes live that much later. A red check that is re-run green is published by
+  # re-running this run (gh run rerun <id>); the next push to main publishes everything anyway.
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read  # checkout
+      actions: read   # read the Check links and Lighthouse runs of this commit
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Wait for Check links and Lighthouse to pass on this commit
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/wait-for-checks.js --sha "$GITHUB_SHA"
+
+  # Built beside the wait (about a minute); the artifact is only published by deploy, after checks passed
   build:
     runs-on: ubuntu-latest
     permissions:
@@ -42,7 +65,7 @@ jobs:
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
 
   deploy:
-    needs: build
+    needs: [checks, build]
     runs-on: ubuntu-latest
     permissions:
       pages: write     # publish the artifact
@@ -68,6 +91,7 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
+      actions: read  # find the commit the site was last published from
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -75,7 +99,20 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+      # Since BLO-74 a push whose checks failed is not published, so on a push compare with the commit of the last
+      # Deploy Pages run that went through (the commit before the push when there is none)
       - name: Changed posts live and current, then every share card
         env:
-          SINCE: ${{ github.event_name == 'push' && github.event.before || inputs.since }}
-        run: node scripts/check-share-live.js --since "$SINCE"
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          MANUAL_SINCE: ${{ inputs.since }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            SINCE=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/pages.yml/runs?branch=main&status=success&per_page=20" \
+              --jq "[.workflow_runs[] | select(.id != $GITHUB_RUN_ID)][0].head_sha // empty" || true)
+            SINCE=${SINCE:-$BEFORE}
+          else
+            SINCE=$MANUAL_SINCE
+          fi
+          echo "Posts changed since $SINCE"
+          node scripts/check-share-live.js --since "$SINCE"
