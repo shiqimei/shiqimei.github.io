@@ -96,3 +96,32 @@ test('a relative hreflang link in <head> fails', () => {
   // the language switch in the page body carries hreflang with a relative href on purpose and is not affected
   assert.deepEqual(subscribeErrors(null).filter(relative), []);
 });
+
+// BLO-76: every post carries the language switch to its two pages, and a post with only one of them fails
+function switchErrors(prep) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'check-links-switch-'));
+  temps.push(root);
+  fs.cpSync(REPO, root, { recursive: true, filter: src => !/[/\\](node_modules|\.git|src|scripts|templates)$/.test(src) });
+  prep(root);
+  const run = spawnSync(process.execPath, [CHECKER, '--root', root], { encoding: 'utf-8' });
+  return { status: run.status, lines: (run.stdout + run.stderr).split('\n').filter(l => /page missing|language switch/.test(l)) };
+}
+
+test('a post with only one language or a wrong language switch fails', () => {
+  assert.deepEqual(switchErrors(() => {}).lines, []);
+  const noZh = switchErrors(root => fs.rmSync(path.join(root, `${ZH}.html`)));
+  assert.equal(noZh.status, 1);
+  assert.ok(noZh.lines.some(l => l.includes(`${ZH}.html: page missing`)), noZh.lines.join('\n'));
+  const noEn = switchErrors(root => fs.rmSync(path.join(root, `${EN}.html`)));
+  assert.equal(noEn.status, 1);
+  assert.ok(noEn.lines.some(l => l.includes(`${EN}.html: page missing`)), noEn.lines.join('\n'));
+  const wrong = switchErrors(root => {
+    const p = path.join(root, `${ZH}.html`);
+    const html = fs.readFileSync(p, 'utf-8');
+    const changed = html.replace(`href="/zh/posts/rag-architectures-overview"`, 'href="/zh/posts/the-living-kernel"');
+    assert.notEqual(changed, html);
+    fs.writeFileSync(p, changed);
+  });
+  assert.equal(wrong.status, 1);
+  assert.ok(wrong.lines.some(l => l.includes(`${ZH}.html: language switch is`)), wrong.lines.join('\n'));
+});

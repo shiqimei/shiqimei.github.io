@@ -12,6 +12,9 @@
 //     differs from the English one, an English post's title has no Chinese
 //   - hreflang en and zh (and x-default, when present, = en) point to pages that exist, the page's own language
 //     points to itself, and each target carries the same set back
+// Both languages for every post (BLO-76): an English post's zh page and a Chinese post's en page are posts too, and a
+//   Chinese post's card is its own (images/og/zh/<slug>.png, not another post's or the site's) and a different image
+//   from its English page's card (not a copy of it); the summary counts the posts that have all of it
 // Posts (og:type article): every JSON-LD block parses; one BlogPosting whose url = canonical, inLanguage matches,
 //   headline = og:title = <h1>, and image (when set) = og:image
 // sitemap.xml lists every page (with the same hreflang set) and nothing else; feed.xml lists every English post,
@@ -27,6 +30,7 @@
 //     article:modified_time only with and equal to JSON-LD dateModified; 1+ article:tag, each a site topic named
 //     in the page's language (scripts/topics.js)
 // Usage: node scripts/check-share.js [--root <dir>]
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -277,6 +281,43 @@ for (const p of pages) {
   }
 }
 
+// 3b. Every post in both languages with its own Chinese card (BLO-76)
+const slugOf = url => { try { return decodeURIComponent(new URL(url).pathname).replace(/\/$/, '').split('/').pop(); } catch { return undefined; } };
+const cardFile = p => { try { return decodeURIComponent(new URL(p.one('og:image')).pathname).slice(1); } catch { return undefined; } };
+const cardHash = rel => rel && fs.existsSync(path.join(ROOT, rel)) ? crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, rel))).digest('hex') : undefined;
+const pairs = new Map(); // slug -> { en, zh, complete }
+for (const p of pages.filter(isPost)) {
+  const zh = p.file.startsWith('zh/');
+  const slug = slugOf(p.canonical[0]);
+  if (!slug) continue;
+  const pair = pairs.get(slug) || { complete: true };
+  pairs.set(slug, pair);
+  pair[zh ? 'zh' : 'en'] = p;
+  const other = zh ? 'en' : 'zh';
+  const url = (p.hreflang[other] || [])[0];
+  const target = url && pageAt(url);
+  if (!target || !isPost(target)) {
+    pair.complete = false;
+    if (target) fail(p.file, `hreflang ${other} ${url} is not a post: every post needs ${zh ? 'an English' : 'a Chinese'} version`);
+    continue; // a missing page is reported under hreflang above
+  }
+  if (!zh) continue;
+  const own = `images/og/zh/${slug}.png`;
+  const card = cardFile(p);
+  if (card !== own) { pair.complete = false; fail(p.file, `Chinese post uses ${card} as og:image, expected its own Chinese card ${own}`); continue; }
+  const hash = cardHash(card);
+  if (!hash) { pair.complete = false; continue; } // reported under og:image above
+  const enCard = cardFile(target);
+  if (enCard && cardHash(enCard) === hash) { pair.complete = false; fail(p.file, `Chinese card ${card} is the same image as the English page's card ${enCard}: render the Chinese card (npm run build)`); }
+  for (const q of pages) {
+    if (q === p || slugOf(q.canonical[0]) === slug) continue;
+    const qCard = cardFile(q);
+    if (qCard && qCard !== card && cardHash(qCard) === hash) { pair.complete = false; fail(p.file, `Chinese card ${card} is the same image as ${qCard} (${q.file}): render the Chinese card (npm run build)`); break; }
+  }
+}
+for (const pair of pairs.values()) if (!pair.en || !pair.zh) pair.complete = false;
+const complete = [...pairs.values()].filter(pair => pair.complete).length;
+
 // 4. Sitemap and feeds
 const read = rel => fs.existsSync(path.join(ROOT, rel)) ? fs.readFileSync(path.join(ROOT, rel), 'utf-8') : null;
 const urls = new Map(); // canonical -> pages
@@ -319,4 +360,5 @@ const posts = pages.filter(isPost);
 const enPosts = new Set(posts.filter(p => !p.file.startsWith('zh/')).map(p => p.canonical[0])).size;
 const zhPosts = new Set(posts.filter(p => p.file.startsWith('zh/')).map(p => p.canonical[0])).size;
 console.log(`\nShare cards and language links: ${pages.length} pages (${urls.size} addresses: ${enPosts} English + ${zhPosts} Chinese posts, ${urls.size - enPosts - zhPosts} other), ${redirects} redirects, sitemap and 2 feeds: ${errors.length ? `${errors.length} problem(s)` : 'all OK'}`);
+console.log(`Both languages: ${complete}/${pairs.size} posts have an English and a Chinese page and their own Chinese card`);
 if (errors.length) process.exit(1);

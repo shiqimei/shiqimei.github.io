@@ -34,7 +34,8 @@ jobs:
       # check-posts (both languages, required front matter, real dates, images exist with no filters or black backgrounds,
       # no half-width quotes/parentheses around Chinese, no TODO left from npm run new-post), og-images --check (share images match
       # the titles; hashes only), check-links (internal links, anchors, contents lists on the committed site; external links are
-      # not checked here), check-meta, check-jsonld and check-share (share cards, JSON-LD, hreflang, sitemap and feeds, BLO-33),
+      # not checked here), check-meta, check-jsonld and check-share (share cards, JSON-LD, hreflang, sitemap and feeds, BLO-33;
+      # every post has an English and a Chinese page and the Chinese page its own Chinese card, BLO-76),
       # check-feeds (both feeds carry full text with absolute addresses, PNG figures up to date with their SVGs, no page-only
       # markup, the article of the right language, valid by the W3C Feed Validator, BLO-41), check-alt (every image has alt text
       # in its page's language that says what the figure shows, not a title, file name or placeholder; feeds carry the same alt, BLO-44), check-post-meta (date line

@@ -249,8 +249,12 @@ for (const file of htmlFiles.filter(f => /^posts\/[^/]+\.html$/.test(f))) {
 // with aria-current on the page's own language. /zh/ pages have the Chinese nav and footer and no
 // English nav label, and dates in the Chinese format; English pages keep the English ones.
 const SWITCH_PAGES = [['index.html', '/', '/zh/'], ['about.html', '/about.html', '/zh/about.html'], ['projects.html', '/projects.html', '/zh/projects.html']];
-for (const file of htmlFiles.filter(f => /^posts\/[^/]+\.html$/.test(f))) {
-  if (files.has('zh/' + file)) SWITCH_PAGES.push([file, '/' + file.replace(/\.html$/, ''), '/zh/' + file.replace(/\.html$/, '')]);
+// Every post has both pages (BLO-76): an English post with no /zh/ page, or a /zh/ post with no English page, fails
+// ("page missing") instead of being left out. Redirect stubs of moved posts (meta refresh) have no Chinese page.
+const isRedirect = file => /<meta http-equiv="refresh"/i.test(readPage(file));
+const postPages = htmlFiles.filter(f => /^(zh\/)?posts\/[^/]+\.html$/.test(f) && !isRedirect(f)).map(f => f.replace(/^zh\//, ''));
+for (const file of [...new Set(postPages)].sort()) {
+  SWITCH_PAGES.push([file, '/' + file.replace(/\.html$/, ''), '/zh/' + file.replace(/\.html$/, '')]);
 }
 const NAV = { en: ['Writing', 'Gists', 'Projects', 'About'], zh: ['文章', '小记', '项目', '关于'] };
 const DATE = { en: /^[A-Z][a-z]{2} \d{1,2}, \d{4}$/, zh: /^\d{4} 年 \d{1,2} 月 \d{1,2} 日$/ };

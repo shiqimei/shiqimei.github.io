@@ -10,6 +10,7 @@
 //   5. Share images   English and Chinese cards exist and match the titles       (og-images.js --check)
 //   6. Links          internal links, anchors, contents list, images, language links (check-links.js)
 //   7. Metadata       share tags, JSON-LD, hreflang, sitemap, feeds, date line   (check-meta, check-jsonld, check-share, check-post-meta)
+//                     and every post in both languages with its own Chinese card (check-share, BLO-76)
 //   8. Feeds          full text in both feeds reads cleanly in feed readers: absolute addresses, PNG figures,
 //                     no page-only markup, valid by the W3C Feed Validator    (check-feeds, BLO-41)
 //   9. Alt text       every image's alt is in its page's language and says what the figure shows (not a title,

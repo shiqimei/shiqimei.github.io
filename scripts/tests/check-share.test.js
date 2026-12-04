@@ -49,6 +49,9 @@ test('the committed site passes', () => {
   const { status, out } = run(site());
   assert.equal(status, 0, out);
   assert.match(out, /all OK/);
+  // BLO-76: every post is complete in both languages
+  const [, done, all] = out.match(/Both languages: (\d+)\/(\d+) posts/);
+  assert.equal(done, all, out);
 });
 
 test('a Chinese page with the English card or the English title fails', () => {
@@ -113,6 +116,41 @@ test('a post missing from the sitemap or a feed fails', () => {
     /^feed.xml: missing https:\/\/shiqimei.github.io\/posts\/rag-architectures-overview/m,
     /zh\/feed.xml: missing https:\/\/shiqimei.github.io\/zh\/posts\/rag-architectures-overview/,
     /zh\/feed.xml: item https:\/\/shiqimei.github.io\/posts\/rag-architectures-overview is not a Chinese post/);
+});
+
+// BLO-76: every post has both languages, and its Chinese page has its own Chinese card
+test('a post without its Chinese or English version fails', () => {
+  const root = site();
+  for (const f of ZH) fs.rmSync(path.join(root, f));
+  fails(root, new RegExp(`posts/${SLUG}.html: hreflang zh https://shiqimei.github.io/zh/posts/${SLUG} is not a page in the build`));
+  assert.match(run(root).out, /Both languages: (\d+)\/(?!\1\b)\d+ posts/);
+
+  const root2 = site();
+  for (const f of EN) fs.rmSync(path.join(root2, f));
+  fails(root2, new RegExp(`zh/posts/${SLUG}.html: hreflang en https://shiqimei.github.io/posts/${SLUG} is not a page in the build`));
+
+  // the translation link leads to a page that is not a post (the Chinese home page)
+  const root3 = site();
+  edit(root3, EN, h => h.replace(`<link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/${SLUG}">`, '<link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/">'));
+  fails(root3, new RegExp(`posts/${SLUG}.html: hreflang zh https://shiqimei.github.io/zh/ is not a post: every post needs a Chinese version`));
+});
+
+test('a Chinese post without its own Chinese card fails', () => {
+  // another post's Chinese card, or the Chinese site card
+  const root = site();
+  edit(root, ZH, h => h.replaceAll(`/images/og/zh/${SLUG}.png`, '/images/og/zh/the-living-kernel.png'));
+  fails(root, new RegExp(`zh/posts/${SLUG}.html: Chinese post uses images/og/zh/the-living-kernel.png as og:image, expected its own Chinese card images/og/zh/${SLUG}.png`));
+  const root2 = site();
+  edit(root2, ZH, h => h.replaceAll(`/images/og/zh/${SLUG}.png`, '/images/og/zh/site.png'));
+  fails(root2, /Chinese post uses images\/og\/zh\/site.png as og:image/);
+
+  // the Chinese card file is the English card (copied over it), or another post's Chinese card
+  const root3 = site();
+  fs.copyFileSync(path.join(REPO, `images/og/${SLUG}.png`), path.join(root3, `images/og/zh/${SLUG}.png`));
+  fails(root3, new RegExp(`zh/posts/${SLUG}.html: Chinese card images/og/zh/${SLUG}.png is the same image as the English page's card images/og/${SLUG}.png`));
+  const root4 = site();
+  fs.copyFileSync(path.join(REPO, 'images/og/zh/the-living-kernel.png'), path.join(root4, `images/og/zh/${SLUG}.png`));
+  fails(root4, new RegExp(`Chinese card images/og/zh/${SLUG}.png is the same image as images/og/zh/the-living-kernel.png`));
 });
 
 // BLO-43: what platform fetchers need
