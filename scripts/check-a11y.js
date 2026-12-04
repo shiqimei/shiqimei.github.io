@@ -210,6 +210,9 @@ async function runPass(browser, base, pass) {
       await sleep(100);
       out.push({ page: `${label} (${pass.name}, figure viewer open)`, violations: await scan(page, 'html') });
       await page.keyboard.press('Escape');
+      // Escape closes the viewer through history.back() (js/lightbox.js), which runs later: wait until it has, or it
+      // lands on the next page.goto and aborts it (net::ERR_ABORTED on the next post, CI run 47242067100, BLO-74)
+      await page.waitForFunction(() => !document.querySelector('dialog.lightbox')?.open && !history.state?.lightbox, { timeout: 5000 });
     }
     // A script error can leave the language toggle or a widget half set up
     if (scriptErrors.length) out.push({ page: `${label} (${pass.name})`, violations: [{ id: 'page-script-error', impact: 'serious', help: 'Page scripts must run without errors',
