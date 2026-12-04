@@ -41,7 +41,8 @@
     "check-cls": "node scripts/check-cls.js",
     "check-print": "node scripts/check-print.js",
     "check-offline": "node scripts/check-offline.js",
-    "check-transfer": "node scripts/check-transfer.js"
+    "check-transfer": "node scripts/check-transfer.js",
+    "check-audit": "node scripts/check-audit.js"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",

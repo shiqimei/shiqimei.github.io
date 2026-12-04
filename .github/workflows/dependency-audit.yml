@@ -1,0 +1,34 @@
+name: Dependency audit
+
+# Known vulnerabilities in the npm dependencies (BLO-77): scripts/check-audit.js reads package-lock.json, asks the
+# registry's audit endpoint and fails on a high or critical advisory, listing the package, installed version, why it
+# is in the tree, the advisory, the version that fixes it and what to run (also as annotations and a job summary
+# table). Weekly as well as on push, because advisories are published for versions that were clean when committed.
+# Not a Deploy Pages gate on purpose (not in WORKFLOWS of scripts/wait-for-checks.js): a newly published advisory
+# must not stop a post from going live. It turns red on its own and the next commit fixes it.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 1 * * 1' # Monday 09:17 in Singapore (UTC+8), after Dependabot's weekly look at 09:00
+  workflow_dispatch:
+
+# Read the repository, nothing else (BLO-37)
+permissions:
+  contents: read
+
+jobs:
+  npm-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      # Nothing to install: npm audit works from the lockfile. GITHUB_TOKEN only raises the rate limit of the
+      # "fixed in" lookup in GitHub's advisory database.
+      - run: node scripts/check-audit.js
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

@@ -1,15 +1,34 @@
-# Weekly update PRs for npm packages and the pinned GitHub Actions (BLO-37). Actions are pinned to commit SHAs
-# with the version in a comment; Dependabot updates both. Merge only after Check links, Lighthouse and a look at the diff.
+# Dependabot (BLO-37, narrowed in BLO-77). Two kinds of PR, both rare, so they do not pile up:
+# - npm: security updates only. Version updates are off (open-pull-requests-limit 0 turns off version updates, not
+#   security ones); every security fix for the week comes in one grouped PR. Needs "Dependabot alerts" and
+#   "Dependabot security updates" on in the repository settings (turned on in BLO-77). New advisories also turn the
+#   "Dependency audit" workflow red (scripts/check-audit.js), so nothing depends on a PR being noticed.
+# - github-actions: version updates, every action in one weekly PR, so a deprecated runtime or version is replaced
+#   before GitHub turns it off. Actions are pinned to commit SHAs with the version in a comment; Dependabot updates both.
+# Merge a PR into main when Check links, Lighthouse and Dependency audit are green and the diff is what it says.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
+      day: monday
+      time: '09:00'
       timezone: Asia/Singapore
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 0
+    groups:
+      npm-security:
+        applies-to: security-updates
+        patterns: ['*']
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+      day: monday
+      time: '09:00'
       timezone: Asia/Singapore
+    open-pull-requests-limit: 1
+    groups:
+      actions:
+        applies-to: version-updates
+        patterns: ['*']
