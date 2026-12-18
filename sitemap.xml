@@ -49,6 +49,20 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/projects.html"/>
   </url>
   <url>
+    <loc>https://shiqimei.github.io/posts/who-reviews-100-agents</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/who-reviews-100-agents"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/who-reviews-100-agents"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/who-reviews-100-agents"/>
+  </url>
+  <url>
+    <loc>https://shiqimei.github.io/zh/posts/who-reviews-100-agents</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/who-reviews-100-agents"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/who-reviews-100-agents"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/who-reviews-100-agents"/>
+  </url>
+  <url>
     <loc>https://shiqimei.github.io/posts/demand-is-not-the-bottleneck</loc>
     <lastmod>2026-11-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/demand-is-not-the-bottleneck"/>

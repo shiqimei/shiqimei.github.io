@@ -5,8 +5,128 @@
     <link>https://shiqimei.github.io/zh/</link>
     <description>我在做 Runta 和 Fennec，记下把工作交给机器、同时让人始终掌控的心得。</description>
     <language>zh-cn</language>
-    <lastBuildDate>Sun, 29 Nov 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 18 Dec 2026 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://shiqimei.github.io/zh/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>从形式化证明到大规模自主 Agent</title>
+      <link>https://shiqimei.github.io/zh/posts/who-reviews-100-agents</link>
+      <guid isPermaLink="true">https://shiqimei.github.io/posts/who-reviews-100-agents?lang=zh</guid>
+      <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
+      <description>如果我同时带 100 个 Coding Agent，谁来验收它们写的代码？</description>
+      <content:encoded><![CDATA[<p>如果我同时带 100 个 Coding Agent，谁来验收它们写的代码？</p>
+<h2>从多写的 56 行说起</h2>
+<p>最近看到 <a href="https://arxiv.org/pdf/2612.05654">TensorLean</a> 用 Lean 4 为部分 PTX 指令建模，证明检查规则可靠，再拿它去查 GPU 程序。</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/ptx.png" alt="TensorLean 根据 PTX 指令的内存读写语义，用在 Lean 4 中证明过的规则检查 GPU 程序。">
+
+<p>DeepGEMM 里，两个专家各占 200 行。第一个还剩 72 行，线程块却写了 128 行。多出的 56 行，隔壁也在写。</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/overlap.png" alt="两个线程块分别写第 128 到 255 行和第 200 到 327 行，斜线标出的 56 行发生了写冲突。">
+
+<p>上游测试用了 4096 行，刚好整除。</p>
+<p>再看 <a href="https://arxiv.org/pdf/2607.13276">AWS Aurora DSQL</a>。用 TLA+ 和 P 检查完协议模型，真跑起来，网络出故障怎么办？</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/dsql.png" alt="Aurora DSQL 在设计阶段检查协议模型，用 turmoil 模拟网络故障，也在有负载的集群上做故障注入。">
+
+<h2>形式化知识与符号主义</h2>
+<p>符号主义 AI 的老项目 <a href="https://arxiv.org/abs/2308.04445">Cyc</a> 试着写下常识。<a href="https://mizar.uwb.edu.pl/">Mizar</a> 和 Lean 的 <a href="https://leanprover-community.github.io/mathlib4_docs/">mathlib</a> 积累了可以复用的数学证明。</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/knowledge-history.png" alt="Cyc 表达常识中的概念、规则和例外，Mizar 和 mathlib 把数学知识组织成可复用、可检查的定义和定理。">
+
+<p>把我眼里的常识写成你能拿来证明新结论的形式化知识，得补多少前提？</p>
+<h2>LLM 和证明系统互为补充</h2>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/partners.png" alt="从猜想、自然语言理解、寻找证明到判断证明和大规模试错，Agent 擅长提出候选，Lean 擅长精确检查和反馈。">
+
+<p>Agent 猜引理，Lean 报告还差哪几步。思路可以换十次，最后的证明交给 <a href="https://lean-lang.org/doc/reference/latest/ValidatingProofs/">Lean 内核</a>检查。</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/proof-loop.png" alt="Agent 把候选证明交给 Lean，拿回剩余目标继续尝试，最终由内核在给定的定义与公理下检查证明。">
+
+<p>要证哪句话，谁来定？</p>
+<h2>形式化规格</h2>
+<p>把「什么叫做对」单独写成代码，就是形式化规格（Formal Specification）。实现随时可以换。</p>
+<h3>从 Coding Agent 到大规模自主 Agent</h3>
+<p>假设 100 个 Agent 一天写十万行代码，我的一天还是 24 小时。</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/review.png" alt="一群 Agent 接连交来代码改动，只有一个人审核，桌上的改动已经摞得比人还高。">
+
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/bottleneck.png" alt="瓶颈从人写代码的速度，移到理解和修改、审核和验证，最后移到定义正确性并自动验证。">
+
+<p><strong>我想让人维护规格，Agent 维护实现和证明。</strong></p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/layers.png" alt="人用自然语言表达意图，Agent 翻译并澄清歧义，以确认过的形式化规格为准，生成可替换的实现并证明它满足规格。">
+
+<h3>如果从第一天就为 Agent 设计</h3>
+<p>函数只有规格也能进项目。证明没写完，互不依赖的目标已经可以分工。</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/principles.png" alt="五条设计原则包括规格独立存在、允许未完成的中间状态、提供结构化接口、分开修改权限，以及优化时证明语义保持。">
+
+<p>这是我想给 Agent 的编译器接口。</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/interface.png" alt="设想中的编译器接口允许 Agent 获取证明目标和上下文、搜索定理、尝试实现、检查等价性和查询依赖图。">
+
+<p>加上 <code>M % 128 == 0</code>，那 56 行的问题也消失了。可我原来能传 200 啊。<strong>改实现、改规格、加公理，权限得分开。</strong></p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/compiler.png" alt="规格编译器把自然语言变成候选规格，检查一致性、覆盖性和可实现性，交人修正和确认，再交给 Agent 实现。">
+
+<h2>需求形式化与精化</h2>
+<p>写代码之前，我希望规格编译器先回来问我几个问题。</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/boundaries.png" alt="人审核规格是否符合意图，用形式化证明检查实现，再用可信编译和运行时验证检查实际执行。">
+
+<p>我把规格这一层叫 FormSpec。在我设想的工具链里，要把 Lean 的保证带到二进制，还得证明编译保持语义。</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/architecture.png" alt="设想中，人给出意图，Agent 提交 FormSpec、实现和证明，内核检查证明，经验证的编译器产出程序和证书。">
+
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/runtime.png" alt="后续还需要运行时验证，以及对操作系统、数据库和网络行为的明确建模。">
+
+<p>就拿这个博客试试。「把这个系列的文章按顺序排好。」</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/questions.png" alt="两篇互相要求优先是冲突，同日文章谁在前是可能的遗漏，三篇不能删却只给两个位置则无法实现。">
+
+<p>第二个问题是真的。《新引擎》前三篇同日发布。<a href="https://shiqimei.github.io/zh/">首页</a>上的顺序，和从<a href="https://shiqimei.github.io/zh/posts/end-of-human-bandwidth">第一篇</a>点「下一篇」的顺序不同。</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/reading-order.png" alt="同日发布的三篇文章，两种排法都满足日期规则，只有一二三也满足篇号规则。">
+
+<p>先按日期升序，再加一条「同日按篇号排」。新版允许的排法，旧版都允许。这就是<strong>精化</strong>。</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/calculus.png" alt="意图先形式化为抽象规格，经过零次或多次精化得到具体规格，再实现并附上证明。绿色集合中的行为仍在蓝色集合内。">
+
+<p>规格演算要说清每一步保留了什么。找不到反例，还不足以证明需求完整。</p>
+<h2>自然语言依赖共享语义</h2>
+<p><strong>人真正离不开的是共享的语义，以及一起建立新语义的能力。</strong></p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/meaning.png" alt="自然语言复用共享知识，让人先用还没成形的概念，也能描述尚未理解的现象，比如滑动有点黏。">
+
+<p>我说「还剩三个苹果」，你顺路买了一袋回来。我哪句话让你买了？</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/semantics.png" alt="从符号、语法、语义、语用到接地，Count(Apple) = 3 表示数量，但是否要补货、什么算苹果还需要上下文。">
+
+<p>我希望 FormSpec 允许需求一开始就不明确。</p>
+<ol>
+<li>形式化内核不依赖自然语言。</li>
+<li>未完整定义的概念也能有形式化身份。</li>
+<li>语义不确定性可以显式表达、交换和精化。</li>
+</ol>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/uncertainty.png" alt="在同日排序规则尚未选定时，先给 tieBreak 一个名字和类型，Agent 可以传递候选顺序，确定规则后再缩小选择。">
+
+<p>同日怎么排还没定，已经可以证明，任意 <code>tieBreak</code> 都不会打乱日期顺序。</p>
+<h2>符号接地问题</h2>
+<p>桌上有几个苹果？</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/apples.png" alt="桌上有一个完整苹果和两个半个苹果，机器人在想应该回答一、二还是三。">
+
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/grounding.png" alt="按能装进礼盒的整果算是一个，做派有两个苹果的量，机械臂一次拿一块要抓三次。">
+
+<p><code>Apple</code> 怎么和镜头里的实物对上？这是<a href="https://arxiv.org/abs/cs/9906002">符号接地问题</a>。认出来以后，按什么单位数，还得看任务。</p>
+<h3>两个 Agent 可以不用自然语言吗</h3>
+<p>共享定义和假设之后，可以用内容哈希指向同一份规格。</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/shared-spec.png" alt="共享的形式化内核连接逻辑、类型和显式的世界模型，Agent 通过内容寻址复用同一份规格。">
+
+<p>给自然数列表排序，发这段 Lean 4 就够了。</p>
+<pre><code>def SortSpec (input out : List Nat) : Prop :=
+  out.Pairwise (· ≤ ·) ∧ out.Perm input</code></pre>
+
+      <img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/sort.png" alt="输出空列表也满足有序。加上排列条件后，输入 3、1、1 时，两个 1 都得保留。">
+
+<p>空列表也有序。加上 <code>Perm</code>，两个 1 都得还给我。<a href="https://shiqimei.github.io/public/code/WhoReviews.lean">下载 Lean 文件</a>检查排序和精化证明。</p>
+<h2>Agent 之间共享什么</h2>
+<p>两个 Agent 各有自己的世界模型，靠重叠的常识理解彼此。</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/worlds.png" alt="两个 Agent 的世界模型有重叠。它们借共享知识理解任务，用 FormSpec 传递这次明确约定的部分。">
+
+<p>我在试做 FKR（Formal Knowledge Registry）。像用 npm 一样，装一个 Lean 包，就能引用别人的定理。</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/packages.png" alt="Ledger 证明成功扣款后余额加扣款额等于原余额。Checkout 引用两次这个定理，证明两次成功扣款的总额不超过预算。">
+
+<p>同一笔订单超时重试，扣了两次，预算够，证明照样过。要防重扣，得定义「同一笔」。</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/knowledge-stack.png" alt="世界知识帮助理解。可复用的定义、定理和规格提供共同的形式语义。FormSpec 在上面表达意图和约束，协商、精化并交换证据。">
+
+<p><strong>隐式知识可以参与理解、推理、生成和协商。形式化证明依赖的前提，必须显式化，才能获得相应的证明保证。</strong></p>
+<h2>最终目标</h2>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/goals.png" alt="人通过规格和精化定义正确性，Agent 通过规格通信并交换证据，自动验证支撑更多自主 Agent 协作。">
+
+<p>我希望自己只用审一次规则，100 个 Agent 每次改完代码，都能拿这份规则重新验证。</p>]]></content:encoded>
+    </item>
     <item>
       <title>有限的不是需求，是说出需求</title>
       <link>https://shiqimei.github.io/zh/posts/demand-is-not-the-bottleneck</link>

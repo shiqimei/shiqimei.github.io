@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8X/EMLaFv261zOhedQkhbsWiqbxDm1yVX6TVPVkh/s0=' 'sha256-8pl2M7uirB4+EwB8/CjCPhOD0A1EOLcQWACurG6K678=' 'sha256-O9IeECPav1455U6s9qTGLRbYolBFn+1Icy7jwsnttlg=' 'sha256-ztAT1+iDc395lY2orQcAwWVmRuQ9l3I9bMtrxJCX/r0='; style-src 'self' 'unsafe-hashes' 'sha256-IgsHr2DHbovjwpvRl0jMgrHYrI3vMsXpilPKCg9cHAM=' 'sha256-MMls6rLm/4pFmoVH5rc0rjWoYYnDDT1NQdMJ5hRER8w=' 'sha256-UtfrClQZ2r4kAWcywGTAYRsyX/s2pkl4siMRQYgPck4=' 'sha256-f8xtKShAI6QDJbusiUA2p7OJV641YJmuPkFuaYoCTNU='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#faf7f0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1916" media="(prefers-color-scheme: dark)">
+  <title>From Formal Proofs to Autonomy at Scale - Shiqi Mei</title>
+  <script>
+    // Old links picked the language with ?lang=; each language now has its own address
+    try {
+      if (new URLSearchParams(location.search).get('lang') === 'zh') location.replace('/zh/posts/who-reviews-100-agents' + location.hash);
+    } catch (e) {}
+  </script>
+  <link rel="canonical" href="https://shiqimei.github.io/posts/who-reviews-100-agents">
+  <link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/who-reviews-100-agents">
+  <link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/who-reviews-100-agents">
+  <link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/who-reviews-100-agents">
+  <meta name="description" content="A GPU kernel wrote 56 rows too many. If I put a hundred coding agents to work, how do I tell them which rows they can touch?">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Shiqi Mei">
+  <meta property="og:title" content="From Formal Proofs to Autonomy at Scale">
+  <meta property="og:description" content="A GPU kernel wrote 56 rows too many. If I put a hundred coding agents to work, how do I tell them which rows they can touch?">
+  <meta property="og:url" content="https://shiqimei.github.io/posts/who-reviews-100-agents">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="article:published_time" content="2026-12-18">
+  <meta property="article:tag" content="Humans &amp; AI">
+  <meta property="article:tag" content="Engineering">
+  <meta property="article:tag" content="Agents &amp; context">
+  <meta property="og:image" content="https://shiqimei.github.io/images/og/who-reviews-100-agents.png">
+  <meta property="og:image:secure_url" content="https://shiqimei.github.io/images/og/who-reviews-100-agents.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="From Formal Proofs to Autonomy at Scale">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="From Formal Proofs to Autonomy at Scale">
+  <meta name="twitter:description" content="A GPU kernel wrote 56 rows too many. If I put a hundred coding agents to work, how do I tell them which rows they can touch?">
+  <meta name="twitter:image" content="https://shiqimei.github.io/images/og/who-reviews-100-agents.png">
+  <meta name="twitter:image:alt" content="From Formal Proofs to Autonomy at Scale">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://shiqimei.github.io/posts/who-reviews-100-agents#article","mainEntityOfPage":"https://shiqimei.github.io/posts/who-reviews-100-agents","url":"https://shiqimei.github.io/posts/who-reviews-100-agents","headline":"From Formal Proofs to Autonomy at Scale","description":"A GPU kernel wrote 56 rows too many. If I put a hundred coding agents to work, how do I tell them which rows they can touch?","datePublished":"2026-12-18","inLanguage":"en","author":{"@type":"Person","@id":"https://shiqimei.github.io/#person","name":"Shiqi Mei","url":"https://shiqimei.github.io/"},"isPartOf":{"@id":"https://shiqimei.github.io/#website"},"workTranslation":{"@type":"BlogPosting","@id":"https://shiqimei.github.io/zh/posts/who-reviews-100-agents#article","inLanguage":"zh-CN","url":"https://shiqimei.github.io/zh/posts/who-reviews-100-agents"}}</script>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preload" href="/fonts/source-serif-4-latin-core.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin-core.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/post.css">
+  <link rel="alternate" type="application/rss+xml" hreflang="en" title="Shiqi Mei (English)" href="https://shiqimei.github.io/feed.xml">
+  <link rel="alternate" type="application/rss+xml" hreflang="zh" title="Shiqi Mei（中文）" href="https://shiqimei.github.io/zh/feed.xml">
+</head>
+<body>
+  <div class="container">
+    <header class="site-header">
+      <a class="skip-link" href="#main">Skip to content</a>
+      <a class="brand" href="/">
+        <svg class="brand-mark sketch" viewBox="0 0 32 32" aria-hidden="true"><path class="clay" d="M28.3 16.1l-.5 2.5 -1 2.5 -1.3 2.1 -1.7 1.9 -2 1.5 -2.2 1.2 -2.3 .8 -2.1 .1 -2.2-.4 -2.1-1 -1.9-1.3 -1.8-1.7 -1.5-2.1 -1.1-2.3 -.6-2.6 -.2-2.4 .4-2.5 .8-2.4 1.4-2.2 1.9-2 2.2-1.4 2.4-.9 2.5-.2 2.4 .3 2.6 .8 2.2 1.3 2.1 1.6 1.7 1.9 1.2 2.1 .6 2.4z"/><path d="M9.7 18.3l.2-.5 .3-.5 .2-.5 .3-.4 .3-.5 .4-.4 .4-.4 .4-.4 .5-.3 .5-.3 .5-.3 .6-.2 .5-.1 .6-.1 .6-.1 .6 0 .5 .1 .6 .2 .6 .2 .5 .3 .5 .3 .4 .3 .5 .4 .4 .4 .3 .4 .3 .5 .3 .4 .3 .5 .2 .5 .2 .5"/></svg>
+        <span>Shiqi Mei</span>
+      </a>
+      <nav class="site-nav" aria-label="Site">
+        <a href="/" class="nav-link active">Writing</a>
+        <a href="/gists.html" class="nav-link">Gists</a>
+        <a href="/projects.html" class="nav-link">Projects</a>
+        <a href="/about.html" class="nav-link">About</a>
+      </nav>
+      <button type="button" class="search-btn" id="searchBtn" aria-keyshortcuts="Meta+K">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+        <span class="search-label">Search</span>
+        <kbd aria-hidden="true">⌘K</kbd>
+      </button>
+    </header>
+
+    <main id="main" class="post-main">
+    <article>
+      <header class="post-header">
+        <p class="post-meta"><span><span class="post-meta-items"><time datetime="2026-12-18">Dec 18, 2026</time> <span class="reading-time">3 min read</span></span></span></p>
+        <h1 class="post-title">From Formal Proofs to Autonomy at Scale</h1>
+        <div class="lang-toggle visible" id="langToggle" role="group" aria-label="Language / 语言">
+          <a href="/posts/who-reviews-100-agents" hreflang="en" lang="en" class="active" aria-current="page">English</a>
+          <a href="/zh/posts/who-reviews-100-agents" hreflang="zh" lang="zh-CN">中文</a>
+        </div>
+      </header>
+
+      <div class="post-content">
+        <div class="lang-en" lang="en">
+<p>If I put 100 coding agents to work, who reviews their code?</p>
+<div class="section-heading section-h2"><h2 id="the-extra-56-rows">The extra 56 rows</h2><a class="section-link" href="#the-extra-56-rows" aria-label="Link to section: The extra 56 rows" title="Copy link to this section" data-pair="从多写的-56-行说起"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<p><a href="https://arxiv.org/pdf/2612.05654">TensorLean</a> checks GPU kernels using rules proved sound in Lean 4 for a subset of NVIDIA PTX.</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/ptx.svg" aria-label="View full screen: TensorLean checks memory operations in compiled PTX using rules proved sound against a model in Lean 4."><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/ptx-portrait.svg" width="760" height="933"><img class="illustration" src="/images/who-reviews-100-agents/ptx.svg" alt="TensorLean checks memory operations in compiled PTX using rules proved sound against a model in Lean 4." width="760" height="346" fetchpriority="high" decoding="async"></picture></a>
+
+<p>In DeepGEMM, two experts each get 200 rows. A block wrote 128 with only 72 left. Both experts wrote the same 56 rows.</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/overlap.svg" aria-label="View full screen: One block writes rows 128 through 255. Another writes 200 through 327. The hatched 56 rows get both writes."><img class="illustration" src="/images/who-reviews-100-agents/overlap.svg" alt="One block writes rows 128 through 255. Another writes 200 through 327. The hatched 56 rows get both writes." width="760" height="268" loading="lazy" decoding="async"></a>
+
+<p>The tests used 4,096 rows. No remainder.</p>
+<p><a href="https://arxiv.org/pdf/2607.13276">Aurora DSQL</a> used TLA+ and P to check protocols. What about network failures in the running system?</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/dsql.svg" aria-label="View full screen: Aurora DSQL checks protocol models, simulates network failures with turmoil, and injects faults under load."><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/dsql-portrait.svg" width="760" height="1010"><img class="illustration" src="/images/who-reviews-100-agents/dsql.svg" alt="Aurora DSQL checks protocol models, simulates network failures with turmoil, and injects faults under load." width="760" height="486" loading="lazy" decoding="async"></picture></a>
+
+<div class="section-heading section-h2"><h2 id="symbolic-ai-and-formalized-knowledge">Symbolic AI and formalized knowledge</h2><a class="section-link" href="#symbolic-ai-and-formalized-knowledge" aria-label="Link to section: Symbolic AI and formalized knowledge" title="Copy link to this section" data-pair="形式化知识与符号主义"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<p><a href="https://arxiv.org/abs/2308.04445">Cyc</a> tried to encode common sense. <a href="https://mizar.uwb.edu.pl/">Mizar</a> and Lean’s <a href="https://leanprover-community.github.io/mathlib4_docs/">mathlib</a> give us reusable mathematics.</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/knowledge-history.svg" aria-label="View full screen: Cyc records concepts, rules and exceptions. Mizar and mathlib collect mathematical definitions and machine-checked proofs."><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/knowledge-history-portrait.svg" width="760" height="1041"><img class="illustration" src="/images/who-reviews-100-agents/knowledge-history.svg" alt="Cyc records concepts, rules and exceptions. Mizar and mathlib collect mathematical definitions and machine-checked proofs." width="760" height="465" loading="lazy" decoding="async"></picture></a>
+
+<p>How many hidden assumptions do you need to reuse my proof?</p>
+<div class="section-heading section-h2"><h2 id="where-llms-and-provers-fit-together">Where LLMs and provers fit together</h2><a class="section-link" href="#where-llms-and-provers-fit-together" aria-label="Link to section: Where LLMs and provers fit together" title="Copy link to this section" data-pair="llm-和证明系统互为补充"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<a class="figure-link" href="/images/who-reviews-100-agents/partners.svg" aria-label="View full screen: An agent proposes conjectures, interprets requests and explores proof ideas. Lean runs tactics, checks proofs and reports the remaining goals."><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/partners-portrait.svg" width="760" height="1347"><img class="illustration" src="/images/who-reviews-100-agents/partners.svg" alt="An agent proposes conjectures, interprets requests and explores proof ideas. Lean runs tactics, checks proofs and reports the remaining goals." width="760" height="583" loading="lazy" decoding="async"></picture></a>
+
+<p>An agent tries a lemma. Lean reports the remaining goals. After ten false starts, the <a href="https://lean-lang.org/doc/reference/latest/ValidatingProofs/">kernel</a> checks the final proof.</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/proof-loop.svg" aria-label="View full screen: The agent sends a proof attempt, receives outstanding goals, and tries again until the kernel can check the proof under the stated assumptions."><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/proof-loop-portrait.svg" width="760" height="952"><img class="illustration" src="/images/who-reviews-100-agents/proof-loop.svg" alt="The agent sends a proof attempt, receives outstanding goals, and tries again until the kernel can check the proof under the stated assumptions." width="760" height="397" loading="lazy" decoding="async"></picture></a>
+
+<p>Who picked the statement to prove?</p>
+<div class="section-heading section-h2"><h2 id="formal-specifications">Formal specifications</h2><a class="section-link" href="#formal-specifications" aria-label="Link to section: Formal specifications" title="Copy link to this section" data-pair="形式化规格"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<p>A formal specification lets me write down what counts as correct once, then swap implementations.</p>
+<div class="section-heading section-h3"><h3 id="from-coding-agents-to-autonomy-at-scale">From coding agents to autonomy at scale</h3><a class="section-link" href="#from-coding-agents-to-autonomy-at-scale" aria-label="Link to section: From coding agents to autonomy at scale" title="Copy link to this section" data-pair="从-coding-agent-到大规模自主-agent"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<p>Suppose my 100 agents write 100,000 lines a day. I still have 24 hours.</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/review.svg" aria-label="View full screen: Agents keep sending changes to a lone reviewer. The stack on the desk has grown taller than the reviewer."><img class="illustration" src="/images/who-reviews-100-agents/review.svg" alt="Agents keep sending changes to a lone reviewer. The stack on the desk has grown taller than the reviewer." width="760" height="304" loading="lazy" decoding="async"></a>
+
+<a class="figure-link" href="/images/who-reviews-100-agents/bottleneck.svg" aria-label="View full screen: The bottleneck moves from writing code to editing it, reviewing it, then defining correctness and automating the checks."><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/bottleneck-portrait.svg" width="760" height="1083"><img class="illustration" src="/images/who-reviews-100-agents/bottleneck.svg" alt="The bottleneck moves from writing code to editing it, reviewing it, then defining correctness and automating the checks." width="760" height="536" loading="lazy" decoding="async"></picture></a>
+
+<p><strong>I’d maintain the specification and let agents maintain the code and proofs.</strong></p>
+<a class="figure-link" href="/images/who-reviews-100-agents/layers.svg" aria-label="View full screen: A person describes the intent. An agent resolves ambiguities, then supplies an implementation and a proof against the agreed specification."><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/layers-portrait.svg" width="760" height="1032"><img class="illustration" src="/images/who-reviews-100-agents/layers.svg" alt="A person describes the intent. An agent resolves ambiguities, then supplies an implementation and a proof against the agreed specification." width="760" height="507" loading="lazy" decoding="async"></picture></a>
+
+<div class="section-heading section-h3"><h3 id="designing-for-agents-from-day-one">Designing for agents from day one</h3><a class="section-link" href="#designing-for-agents-from-day-one" aria-label="Link to section: Designing for agents from day one" title="Copy link to this section" data-pair="如果从第一天就为-agent-设计"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<p>Give an unfinished function a spec. Agents can already work on independent proof goals.</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/principles.svg" aria-label="View full screen: Make specs first-class, keep unfinished work shareable, expose compiler queries, separate permissions, and prove that optimizations preserve the required behavior."><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/principles-portrait.svg" width="760" height="1119"><img class="illustration" src="/images/who-reviews-100-agents/principles.svg" alt="Make specs first-class, keep unfinished work shareable, expose compiler queries, separate permissions, and prove that optimizations preserve the required behavior." width="760" height="630" loading="lazy" decoding="async"></picture></a>
+
+<p>Here’s the compiler interface I’d want.</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/interface.svg" aria-label="View full screen: Six proposed compiler calls expose goals, context, theorems, implementation trials, equivalence checks and dependencies."><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/interface-portrait.svg" width="760" height="996"><img class="illustration" src="/images/who-reviews-100-agents/interface.svg" alt="Six proposed compiler calls expose goals, context, theorems, implementation trials, equivalence checks and dependencies." width="760" height="442" loading="lazy" decoding="async"></picture></a>
+
+<p>Requiring <code>M % 128 == 0</code> also makes our bug disappear. But I used to be allowed to pass 200. <strong>Changing a spec or adding an axiom needs separate permission.</strong></p>
+<a class="figure-link" href="/images/who-reviews-100-agents/compiler.svg" aria-label="View full screen: A spec compiler looks for conflicts, gaps and impossible constraints. A human revises the candidate before agents implement the reviewed specification."><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/compiler-portrait.svg" width="760" height="1195"><img class="illustration" src="/images/who-reviews-100-agents/compiler.svg" alt="A spec compiler looks for conflicts, gaps and impossible constraints. A human revises the candidate before agents implement the reviewed specification." width="760" height="658" loading="lazy" decoding="async"></picture></a>
+
+<div class="section-heading section-h2"><h2 id="formalizing-and-refining-a-requirement">Formalizing and refining a requirement</h2><a class="section-link" href="#formalizing-and-refining-a-requirement" aria-label="Link to section: Formalizing and refining a requirement" title="Copy link to this section" data-pair="需求形式化与精化"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<p>I want a spec compiler to ask questions before anyone writes code.</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/boundaries.svg" aria-label="View full screen: People review intent. Proofs check implementations. Compilation and runtime checks address what actually executes."><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/boundaries-portrait.svg" width="760" height="1078"><img class="illustration" src="/images/who-reviews-100-agents/boundaries.svg" alt="People review intent. Proofs check implementations. Compilation and runtime checks address what actually executes." width="760" height="536" loading="lazy" decoding="async"></picture></a>
+
+<p>I call this layer FormSpec. To extend a Lean proof to a binary, I’d also need evidence that compilation preserves behavior.</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/architecture.svg" aria-label="View full screen: In the proposed toolchain, an agent produces a spec, code and proof. A kernel checks the proof and a verified compiler produces a binary with a certificate."><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/architecture-portrait.svg" width="760" height="1165"><img class="illustration" src="/images/who-reviews-100-agents/architecture.svg" alt="In the proposed toolchain, an agent produces a spec, code and proof. A kernel checks the proof and a verified compiler produces a binary with a certificate." width="760" height="698" loading="lazy" decoding="async"></picture></a>
+
+<a class="figure-link" href="/images/who-reviews-100-agents/runtime.svg" aria-label="View full screen: Future work includes runtime checks and explicit models of the OS, database and network."><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/runtime-portrait.svg" width="760" height="997"><img class="illustration" src="/images/who-reviews-100-agents/runtime.svg" alt="Future work includes runtime checks and explicit models of the OS, database and network." width="760" height="392" loading="lazy" decoding="async"></picture></a>
+
+<p>“Put this series of posts in order.” What could go wrong?</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/questions.svg" aria-label="View full screen: Two posts cannot each precede the other. A tie may need a rule. Three required posts cannot fit in two single-post slots."><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/questions-portrait.svg" width="760" height="1129"><img class="illustration" src="/images/who-reviews-100-agents/questions.svg" alt="Two posts cannot each precede the other. A tie may need a rule. Three required posts cannot fit in two single-post slots." width="760" height="555" loading="lazy" decoding="async"></picture></a>
+
+<p>I published three parts of The New Engine on the same day. Compare the <a href="/">home page</a> with the Next links from <a href="/posts/end-of-human-bandwidth">Part I</a>.</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/reading-order.svg" aria-label="View full screen: Both orders pass a date-only check for the three posts. Only 1, 2, 3 also passes a part-number check."><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/reading-order-portrait.svg" width="760" height="921"><img class="illustration" src="/images/who-reviews-100-agents/reading-order.svg" alt="Both orders pass a date-only check for the three posts. Only 1, 2, 3 also passes a part-number check." width="760" height="457" loading="lazy" decoding="async"></picture></a>
+
+<p>Start with oldest first. Break ties by part number. Every order still allowed satisfies the original rule. That’s <strong>refinement</strong>.</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/calculus.svg" aria-label="View full screen: Formalize intent, refine the abstract spec zero or more times, and implement the resulting spec. The smaller set of allowed behaviors stays inside the larger one."><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/calculus-portrait.svg" width="760" height="1146"><img class="illustration" src="/images/who-reviews-100-agents/calculus.svg" alt="Formalize intent, refine the abstract spec zero or more times, and implement the resulting spec. The smaller set of allowed behaviors stays inside the larger one." width="760" height="575" loading="lazy" decoding="async"></picture></a>
+
+<p>A specification calculus tracks what changed and what survived. Searching for counterexamples alone can’t certify completeness.</p>
+<div class="section-heading section-h2"><h2 id="natural-language-runs-on-shared-meaning">Natural language runs on shared meaning</h2><a class="section-link" href="#natural-language-runs-on-shared-meaning" aria-label="Link to section: Natural language runs on shared meaning" title="Copy link to this section" data-pair="自然语言依赖共享语义"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<p><strong>We need shared meanings and a way to invent new ones together.</strong></p>
+<a class="figure-link" href="/images/who-reviews-100-agents/meaning.svg" aria-label="View full screen: We draw on shared knowledge, use ideas before defining them, and describe things we can't yet explain, like scrolling that feels sticky."><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/meaning-portrait.svg" width="760" height="1151"><img class="illustration" src="/images/who-reviews-100-agents/meaning.svg" alt="We draw on shared knowledge, use ideas before defining them, and describe things we can't yet explain, like scrolling that feels sticky." width="760" height="524" loading="lazy" decoding="async"></picture></a>
+
+<p>“Three apples left.” You buy a bag on your way home. Where did I ask you to?</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/semantics.svg" aria-label="View full screen: The symbols and syntax of Count(Apple) = 3 give a count. Context tells us whether to reorder. Grounding connects Apple to the world."><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/semantics-portrait.svg" width="760" height="1108"><img class="illustration" src="/images/who-reviews-100-agents/semantics.svg" alt="The symbols and syntax of Count(Apple) = 3 give a count. Context tells us whether to reorder. Grounding connects Apple to the world." width="760" height="564" loading="lazy" decoding="async"></picture></a>
+
+<p>I’d give FormSpec three rules.</p>
+<ol>
+<li>Keep natural language out of the kernel.</li>
+<li>Give unfinished concepts a formal identity.</li>
+<li>Make uncertainty explicit, shareable and refinable.</li>
+</ol>
+<a class="figure-link" href="/images/who-reviews-100-agents/uncertainty.svg" aria-label="View full screen: Give the undecided tie breaker a name and type. Agents can exchange candidate orders and narrow the choices later."><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/uncertainty-portrait.svg" width="760" height="1003"><img class="illustration" src="/images/who-reviews-100-agents/uncertainty.svg" alt="Give the undecided tie breaker a name and type. Agents can exchange candidate orders and narrow the choices later." width="760" height="511" loading="lazy" decoding="async"></picture></a>
+
+<p>For any <code>tieBreak</code>, the dates still run in order.</p>
+<div class="section-heading section-h2"><h2 id="the-symbol-grounding-problem">The symbol grounding problem</h2><a class="section-link" href="#the-symbol-grounding-problem" aria-label="Link to section: The symbol grounding problem" title="Copy link to this section" data-pair="符号接地问题"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<p>How many apples are on the table?</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/apples.svg" aria-label="View full screen: An agent sees one whole apple and two halves and considers three different answers."><img class="illustration" src="/images/who-reviews-100-agents/apples.svg" alt="An agent sees one whole apple and two halves and considers three different answers." width="760" height="244" loading="lazy" decoding="async"></a>
+
+<a class="figure-link" href="/images/who-reviews-100-agents/grounding.svg" aria-label="View full screen: A packer has one intact apple, a baker has two apples' worth of fruit, and a robot needs three pickups."><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/grounding-portrait.svg" width="760" height="997"><img class="illustration" src="/images/who-reviews-100-agents/grounding.svg" alt="A packer has one intact apple, a baker has two apples' worth of fruit, and a robot needs three pickups." width="760" height="364" loading="lazy" decoding="async"></picture></a>
+
+<p>Connecting <code>Apple</code> to what a camera sees is the <a href="https://arxiv.org/abs/cs/9906002">symbol grounding problem</a>. The task determines the unit.</p>
+<div class="section-heading section-h3"><h3 id="can-two-agents-skip-natural-language">Can two agents skip natural language?</h3><a class="section-link" href="#can-two-agents-skip-natural-language" aria-label="Link to section: Can two agents skip natural language?" title="Copy link to this section" data-pair="两个-agent-可以不用自然语言吗"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<p>Yes, given shared definitions and assumptions. A content hash can identify the agreed spec.</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/shared-spec.svg" aria-label="View full screen: Agents use a shared formal core, logic, types and explicit world models to refer to the same content-addressed specifications."><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/shared-spec-portrait.svg" width="760" height="1028"><img class="illustration" src="/images/who-reviews-100-agents/shared-spec.svg" alt="Agents use a shared formal core, logic, types and explicit world models to refer to the same content-addressed specifications." width="760" height="526" loading="lazy" decoding="async"></picture></a>
+
+<p>Here’s a sorting request in Lean 4.</p>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#d73948;--shiki-dark:#F97583">def</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> SortSpec</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (input out : List Nat) : </span><span style="color:#d73948;--shiki-dark:#F97583">Prop</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> :=</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  out.Pairwise (· ≤ ·) ∧ out.Perm input</span></span></code></pre>
+        <button type="button" class="copy-btn" aria-label="Copy code">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div><a class="figure-link" href="/images/who-reviews-100-agents/sort.svg" aria-label="View full screen: The empty list is sorted. Only the second output also returns both ones and the three."><img class="illustration" src="/images/who-reviews-100-agents/sort.svg" alt="The empty list is sorted. Only the second output also returns both ones and the three." width="760" height="250" loading="lazy" decoding="async"></a>
+
+<p>An empty list is sorted. <code>Perm</code> makes the agent give me back both ones. <a href="/public/code/WhoReviews.lean">Check the Lean proofs</a> for sorting and refinement.</p>
+<div class="section-heading section-h2"><h2 id="what-agents-share">What agents share</h2><a class="section-link" href="#what-agents-share" aria-label="Link to section: What agents share" title="Copy link to this section" data-pair="agent-之间共享什么"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<p>Two agents can draw on overlapping world knowledge to interpret a request.</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/worlds.svg" aria-label="View full screen: Agents draw on the overlap of their world models to understand each other. FormSpec carries the explicit agreement."><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/worlds-portrait.svg" width="760" height="915"><img class="illustration" src="/images/who-reviews-100-agents/worlds.svg" alt="Agents draw on the overlap of their world models to understand each other. FormSpec carries the explicit agreement." width="760" height="437" loading="lazy" decoding="async"></picture></a>
+
+<p>I’m experimenting with FKR, a Formal Knowledge Registry. I install a Lean package to reuse someone else’s theorem.</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/packages.svg" aria-label="View full screen: Ledger proves that a successful debit conserves the balance. Checkout applies the theorem twice to prove that two successful debits stay within budget."><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/packages-portrait.svg" width="760" height="952"><img class="illustration" src="/images/who-reviews-100-agents/packages.svg" alt="Ledger proves that a successful debit conserves the balance. Checkout applies the theorem twice to prove that two successful debits stay within budget." width="760" height="381" loading="lazy" decoding="async"></picture></a>
+
+<p>A retry charges me twice, still within budget. What counts as “the same order”?</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/knowledge-stack.svg" aria-label="View full screen: Shared world knowledge supports understanding, a formal library supplies reusable definitions and proofs, and FormSpec carries intent, negotiation and evidence."><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/knowledge-stack-portrait.svg" width="760" height="1053"><img class="illustration" src="/images/who-reviews-100-agents/knowledge-stack.svg" alt="Shared world knowledge supports understanding, a formal library supplies reusable definitions and proofs, and FormSpec carries intent, negotiation and evidence." width="760" height="574" loading="lazy" decoding="async"></picture></a>
+
+<p><strong>Implicit knowledge helps us understand, reason, generate and negotiate. A proof needs its premises made explicit.</strong></p>
+<div class="section-heading section-h2"><h2 id="where-i-want-this-to-go">Where I want this to go</h2><a class="section-link" href="#where-i-want-this-to-go" aria-label="Link to section: Where I want this to go" title="Copy link to this section" data-pair="最终目标"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<a class="figure-link" href="/images/who-reviews-100-agents/goals.svg" aria-label="View full screen: People define correctness, agents exchange checkable specifications, and automated verification supports many autonomous agents working together."><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/goals-portrait.svg" width="760" height="1132"><img class="illustration" src="/images/who-reviews-100-agents/goals.svg" alt="People define correctness, agents exchange checkable specifications, and automated verification supports many autonomous agents working together." width="760" height="558" loading="lazy" decoding="async"></picture></a>
+
+<p>I want to review the rule once and let all 100 agents check every change against it.</p>
+
+</div>
+      </div>
+    </article>
+    <section class="read-next" aria-label="More posts">
+      <div class="read-next-pager">
+        <a class="read-next-link prev" href="/posts/demand-is-not-the-bottleneck" rel="prev">
+          <span class="read-next-label"><span aria-hidden="true">&larr; </span>Previous</span>
+          <span class="read-next-title">Demand Isn't Scarce. Saying It Is.</span>
+        </a>
+      </div>
+      <h2 class="read-next-heading">Related posts</h2>
+      <ul class="read-next-related">
+        <li><a href="/posts/the-living-kernel">The New Engine: The Living Kernel</a> <time class="read-next-date" datetime="2026-02-24">Feb 24, 2026</time></li>
+        <li><a href="/posts/the-context-protocol">The New Engine: The Context Protocol</a> <time class="read-next-date" datetime="2026-02-21">Feb 21, 2026</time></li>
+        <li><a href="/posts/ai-agents-code-universal-tool">AI Agents and the New Tool Paradigm: Code as the Universal Interface</a> <time class="read-next-date" datetime="2025-08-07">Aug 7, 2025</time></li>
+      </ul>
+      <p class="read-next-subscribe"><svg class="read-next-feed-mark" viewBox="0 0 20 20" aria-hidden="true"><circle cx="4.8" cy="15.4" r="1.6"/><path d="M3.6 9.4c3.9-.2 7.1 3 7 6.9"/><path d="M3.8 4.1c6.8-.3 12.4 5.2 12.2 12.1"/></svg><a class="read-next-feed" href="/feed.xml" type="application/rss+xml">Subscribe via RSS</a> to get new posts in your feed reader.</p>
+    </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>&copy; 2026 Shiqi Mei</p>
+    </footer>
+  </div>
+  <script src="/js/copy-code.js" defer></script>
+  <script>(function(){var d=document,b=d.getElementById('searchBtn'),state=0,open=0,warm=0,proxy=null;if(!b)return;
+function drop(){if(proxy){proxy.remove();proxy=null}}
+function load(){if(state)return;state=1;var s=d.createElement('script');s.src='/js/search.js';
+s.onload=function(){off();if(warm)b.dispatchEvent(new Event('pointerenter'));if(open){b.click();var i=d.getElementById('searchInput');if(proxy&&proxy.value&&i){i.value=proxy.value;i.dispatchEvent(new Event('input'))}}drop()};
+s.onerror=function(){state=0;open=0;s.remove();drop()};d.body.appendChild(s)}
+function hover(){warm=1;load()}
+function click(e){e.preventDefault();open=1;if(!proxy){proxy=d.createElement('input');proxy.className='search-focus-proxy';proxy.tabIndex=-1;proxy.setAttribute('aria-hidden','true');d.body.appendChild(proxy);proxy.focus({preventScroll:true})}load()}
+function key(e){if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();open=1;load()}}
+function off(){b.removeEventListener('pointerenter',hover);b.removeEventListener('focus',hover);b.removeEventListener('click',click);d.removeEventListener('keydown',key)}
+b.addEventListener('pointerenter',hover);b.addEventListener('focus',hover);b.addEventListener('click',click);d.addEventListener('keydown',key)})();</script>
+  <script>(function(){var d=document,state=0,pending=null,L=d.querySelectorAll('a.figure-link');
+for(var i=0;i<L.length;i++)L[i].setAttribute('aria-haspopup','dialog');if(history.state&&history.state.lightbox)history.replaceState(null,'');
+function fig(e){return e.target.closest&&e.target.closest('a.figure-link')}
+function load(){if(state)return;state=1;var s=d.createElement('script');s.src='/js/lightbox.js';
+s.onload=function(){off();var a=pending;pending=null;if(a)a.click()};
+s.onerror=function(){state=0;s.remove();var a=pending;pending=null;if(a)location.href=a.href};d.body.appendChild(s)}
+function near(e){if(fig(e))load()}
+function click(e){var a=fig(e);if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();pending=a;load()}
+function off(){d.removeEventListener('pointerover',near);d.removeEventListener('focusin',near);d.removeEventListener('touchstart',near);d.removeEventListener('click',click)}
+d.addEventListener('pointerover',near);d.addEventListener('focusin',near);d.addEventListener('touchstart',near,{passive:true});d.addEventListener('click',click)})();</script>
+  <script src="/js/section-link.js" defer></script>
+  <script>(function(){var w=navigator.serviceWorker;if(!w)return;addEventListener('load',function(){if(window.__blogDev)return;var c=navigator.connection,light=!!(c&&(c.saveData||/2g$/.test(c.effectiveType||''))),k=window.caches;function go(){(k?(light?k.open('blog-save-data'):k.delete('blog-save-data')).catch(function(){}):Promise.resolve()).then(function(){return w.register('/sw.js',{updateViaCache:'none'})}).then(function(){return w.ready}).then(function(){function keep(){w.controller.postMessage({type:'keep',page:location.href,light:light,files:performance.getEntriesByType('resource').map(function(e){return e.name})});if(light)return;Array.prototype.forEach.call(document.querySelectorAll('img[loading=lazy]'),function(i){if(i.getClientRects().length)i.loading='eager'})}if(w.controller)keep();else w.addEventListener('controllerchange',keep,{once:true})}).catch(function(){})}if(window.requestIdleCallback)requestIdleCallback(go,{timeout:3000});else setTimeout(go,1000)})})();</script>
+</body>
+</html>

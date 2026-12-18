@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" role="img" aria-label="The empty list and the list one, one, three are both sorted. Only the second is a permutation of three, one, one.">
+  <defs>
+    <g id="one">
+      <path d="M-21-27l41-1q3 26 1 55l-42 1Z" fill="#e4edf1" stroke="#547992"/>
+      <path d="M-9-6l12-10q-2 12-1 30m-10 1 19-1" stroke-width="3.4"/>
+    </g>
+    <g id="three">
+      <path d="M-21-28l42 1q-2 31 0 55l-41-1Z" fill="#f6e0cf" stroke="#bd613d"/>
+      <path d="M-11-12q13-11 20-1 5 7-10 12 17-2 12 10-8 12-23 3" stroke-width="3.4"/>
+    </g>
+    <g id="tick" stroke="#688352">
+      <path d="M-16-1l12 13q12-16 29-29" stroke-width="5"/>
+    </g>
+    <g id="bracket">
+      <path d="M-87-37q-10-2-16 0l-1 73 15 1M87-37l16 1-1 72-15 1"/>
+    </g>
+  </defs>
+  <g fill="none" stroke="#29251f" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6">
+    <use href="#bracket" transform="translate(124 136) rotate(-2)"/>
+    <use href="#three" transform="translate(64 138) rotate(-6)"/>
+    <use href="#one" transform="translate(124 135) rotate(4)"/>
+    <use href="#one" transform="translate(184 134) rotate(-4)"/>
+    <path d="M242 136q21 0 31-28 13-43 66-40m-14-11 16 11-16 9M242 136q25 1 33 36 5 21 32 21m-13-10 15 10-14 10" stroke="#8a8276"/>
+    <path d="M404 36l-15-1-1 71 15 1m33-70 15 1-2 68-14 1"/>
+    <use href="#bracket" transform="translate(422 192) rotate(1)"/>
+    <use href="#one" transform="translate(362 190) rotate(3)"/>
+    <use href="#one" transform="translate(422 193) rotate(-4)"/>
+    <use href="#three" transform="translate(482 192) rotate(5)"/>
+    <path stroke="#cfc5b1" d="M547 44q94 2 195-1M542 132l196-2"/>
+    <use href="#tick" transform="translate(591 86)"/>
+    <use href="#tick" transform="translate(591 194)"/>
+    <use href="#tick" transform="translate(699 194)"/>
+    <path stroke="#c25e39" stroke-width="4.7" d="M682 70q20 18 35 35m-2-37-32 36"/>
+    <path stroke="#cd7148" stroke-width="2.8" d="M464 51l16-12m-12 25 20-3m-20 16 13 6"/>
+  </g>
+  <g fill="#29251f" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="27">
+    <text x="592" y="32">Sorted</text>
+    <text x="699" y="32">Perm</text>
+  </g>
+</svg>

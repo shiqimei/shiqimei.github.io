@@ -1469,6 +1469,18 @@ article + .site-footer, .post-main + .site-footer { max-width: 700px; margin-lef
 /* Hand-drawn illustrations are already on paper: no flip, a little more room */
 .post-content img.illustration { width: 100%; border-radius: 0; }
 @media (min-width: 760px) { .post-content img.illustration { width: calc(100% + 80px); max-width: none; margin-left: -40px; } }
+article:has(picture img.illustration) .post-title { text-wrap: balance; }
+@media screen {
+  .post-content:has(picture img.illustration) img.illustration {
+    width: min(100%, 550px);
+    margin-inline: auto;
+  }
+}
+@media screen and (max-width: 519px) {
+  .post-content:has(picture img.illustration) a.figure-link {
+    margin-inline: max(-12px, calc(50% - 175px));
+  }
+}
 
 .post-content .post-note { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: 0.95em; color: var(--ink-2); }
 

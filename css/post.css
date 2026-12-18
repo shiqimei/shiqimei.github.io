@@ -1055,6 +1055,18 @@ article + .site-footer, .post-main + .site-footer { max-width: 700px; margin-lef
 @media (min-width: 760px) {
   .post-content img.illustration { width: calc(100% + 80px); max-width: none; margin-left: -40px; }
 }
+article:has(picture img.illustration) .post-title { text-wrap: balance; }
+@media screen {
+  .post-content:has(picture img.illustration) img.illustration {
+    width: min(100%, 550px);
+    margin-inline: auto;
+  }
+}
+@media screen and (max-width: 519px) {
+  .post-content:has(picture img.illustration) a.figure-link {
+    margin-inline: max(-12px, calc(50% - 175px));
+  }
+}
 .post-content { overflow-wrap: break-word; }
 .post-content a { overflow-wrap: anywhere; }
 .post-content iframe, .post-content svg, .post-content canvas, .post-content embed, .post-content object { max-width: 100%; }

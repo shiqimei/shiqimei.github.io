@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 268" role="img" aria-label="Two stores of 128 rows overlap on rows 200 through 255, the first 56 rows of the second expert.">
+  <defs>
+    <pattern id="hatch" width="11" height="12" patternUnits="userSpaceOnUse">
+      <path d="M-1 12L10 0m0 12 11-12" stroke="#c35e39" stroke-width="2.3"/>
+    </pattern>
+  </defs>
+  <g fill="none" stroke="#29251f" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#ece6d7" d="M60 51Q201 53 380 50L380 77Q219 75 59 78Z"/>
+    <path fill="#f5eedf" d="M380 50Q558 53 699 51L701 77Q550 76 380 77Z"/>
+    <path d="M62 39q-1-9 9-9l131 1q14 0 17-10 4 10 17 10l126-2q7 0 7 10M391 39q0-9 10-9l121 1q15 0 18-10 3 9 17 9l132-1q9 1 9 10" stroke="#a49b8a" stroke-width="1.8"/>
+    <path stroke="#938774" stroke-width="2" stroke-dasharray="5 7" d="M380 43q-2 73 0 180M265 79v14m320-15v65"/>
+    <path stroke="#c35e39" stroke-dasharray="4 6" stroke-width="2" d="M470 78q-2 62 0 143"/>
+    <path fill="#dbe6ec" stroke="#547992" d="M265 104Q365 101 470 104L469 146Q369 144 264 146Z"/>
+    <path fill="#e3eadb" stroke="#677b56" d="M380 155Q500 157 585 154L586 198Q484 196 380 198Z"/>
+    <path fill="#f3d2bc" stroke="none" d="M381 103h88v41h-88zM381 156h88v41h-88z"/>
+    <path fill="url(#hatch)" stroke="#b65330" d="M380 103l90 1-1 42-89-1zM380 155q42 2 89 1l1 41-90 1z"/>
+    <path stroke="#547992" d="M151 131q31-17 94-7m-12-10 13 10-15 6"/>
+    <path stroke="#677b56" d="M676 145q-24 26-74 30m10-11-11 11 14 6"/>
+    <path stroke="#b65330" d="M380 211q0 9 11 9l26 1 8 7 8-8q38 2 37-9"/>
+    <path stroke="#d0704a" d="M395 258q27-5 59-1" stroke-width="3"/>
+  </g>
+  <g text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" fill="#29251f" font-size="22">
+    <text x="220" y="20" font-style="italic">M = 200</text>
+    <text x="540" y="20" font-style="italic">M = 200</text>
+    <text x="220" y="71">0 – 199</text>
+    <text x="540" y="71">200 – 399</text>
+    <text x="323" y="132" font-size="21">128 – 255</text>
+    <text x="528" y="184" font-size="21">200 – 327</text>
+    <text x="106" y="140" font-size="25" fill="#446780" font-style="italic">128</text>
+    <text x="695" y="137" font-size="25" fill="#526b42" font-style="italic">128</text>
+    <text x="425" y="252" fill="#a34728" font-size="28" font-weight="bold">56</text>
+  </g>
+</svg>

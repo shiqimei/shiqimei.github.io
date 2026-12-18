@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 304" role="img" aria-label="A stream of agents hands code to one person whose desk is already buried in changes.">
+  <defs>
+    <g id="bot" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.7">
+      <path d="M-20 33q4-23 7-23h26q6 2 8 23" fill="#faf7f0" stroke="#29251f"/>
+      <path d="M1-18l-1-9m-3-4a3.6 3.6 0 1 0 7 0 3.6 3.6 0 1 0-7 0" fill="#faf7f0" stroke="#29251f"/>
+      <path d="M-19-18Q0-20 21-18q10 1 10 13l-1 11q0 11-11 12-18 1-39 0-10 0-10-12l-1-11q0-13 12-13Z" stroke="currentColor" fill="#faf7f0"/>
+      <path d="M-9-4a2.6 2.6 0 1 0 5 0 2.6 2.6 0 1 0-5 0m22 0a2.6 2.6 0 1 0 5 0 2.6 2.6 0 1 0-5 0M-3 7q8 6 15-1" stroke="#29251f" fill="none"/>
+    </g>
+    <g id="diff" fill="#faf7f0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path stroke="#29251f" d="M-22-28q20 2 36 0l9 9-1 47-44-1q2-29 0-55Z"/>
+      <path d="M13-27v9l8-1" stroke="#29251f"/>
+      <path d="M-14-12h18M-14 13l28-1" stroke="#918677"/>
+      <path d="M-14-5l6 0m5 0 15-1" stroke="#ce6945"/>
+      <path d="M-14 5h6m-3-3v6m9-3 16 1" stroke="#73895b"/>
+    </g>
+    <g id="pile" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="#faf7f0">
+      <path d="M1 34l2-29 101-2 1 30z" stroke="#29251f"/>
+      <path d="M4 12q55-1 86-3m-71 8 84 1M2 24q63 3 94-1m-62 5 68 1" stroke="#a49b8a" stroke-width="1.8"/>
+      <path d="M0 5l14-8 101 1-11 6Z" stroke="#29251f"/>
+    </g>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#29251f" stroke-width="2.8">
+    <path stroke="#e8dfce" stroke-width="8" d="M333 277q183 5 379-1M37 276q74 4 156-1"/>
+    <g color="#29251f">
+      <use href="#bot" transform="translate(60 62) rotate(-7)"/>
+      <use href="#bot" transform="translate(154 64) rotate(4)" color="#6f8fa8"/>
+      <use href="#bot" transform="translate(58 146) rotate(-4)" color="#7d8c6b"/>
+      <use href="#bot" transform="translate(151 149) rotate(5)"/>
+      <use href="#bot" transform="translate(58 232) rotate(3)"/>
+      <use href="#bot" transform="translate(151 237) rotate(-6)" color="#d0704a"/>
+    </g>
+    <path d="M198 57q76-43 147 12m-145 82q77-7 139-57m-141 145q73-6 135-119" stroke="#9c9180" stroke-dasharray="5 9" stroke-width="2.2"/>
+    <use href="#diff" transform="translate(266 42) rotate(15) scale(.85)"/>
+    <use href="#diff" transform="translate(289 125) rotate(-13) scale(.8)"/>
+    <use href="#diff" transform="translate(240 218) rotate(12) scale(.8)"/>
+    <path stroke="#a79a86" d="M337 51l18 25-27-1m-9 23 23-7-9 21"/>
+    <path d="M680 224q-6-48 6-76 4-13 18-10 14 2 8 19-10 36-6 67" stroke="#6f8fa8" fill="#dfe9ed"/>
+    <path d="M581 223q8-69 34-86l32-4q30 16 35 90" fill="#faf7f0"/>
+    <path d="M591 76q-9 40 14 56 23 16 47 1 25-14 21-47-5-34-43-33-27 0-39 23Z" fill="#faf7f0"/>
+    <path d="M592 87q-13-19 6-26-4-12 12-15 6-15 25-5 19-6 25 9 21-1 19 18 13 7 3 24l-10 6q-7-17-15-17l-4 9q-8-17-9-24-8 11-29 9l-13-2z" fill="#29251f"/>
+    <path d="M607 96l-5 10 6 1m2 13q9-6 17-1M589 82l11-3m13 0 10 4"/>
+    <path d="M597 94l.1 2m21-1v2" stroke-width="4"/>
+    <path d="M597 89q-14 0-11 12 2 8 13 4 8-4 4-13-2-4-6-3Zm24 1q-13-2-12 10 2 10 14 7 9-5 4-13l-6-4Zm-17 6h5m20 1 24-7" stroke-width="1.9"/>
+    <path d="M563 50l10 16m7-37 3 22m-46 18 25 8" stroke="#d0704a" stroke-width="3.4"/>
+    <path d="M659 168q8 51-36 43l-35-14" stroke-width="3.1"/>
+    <use href="#diff" transform="translate(562 173) rotate(-18) scale(1.22)"/>
+    <path d="M606 191q-11-21-20-14-8 7 3 17l-8-2q-1 14 21 12" fill="#faf7f0"/>
+    <use href="#pile" transform="translate(373 188) rotate(1)"/>
+    <use href="#pile" transform="translate(367 161) rotate(-2)"/>
+    <use href="#pile" transform="translate(377 131) rotate(1)"/>
+    <use href="#pile" transform="translate(371 100) rotate(3)"/>
+    <use href="#pile" transform="translate(361 73) rotate(-3)"/>
+    <use href="#pile" transform="translate(369 38) rotate(4)"/>
+    <path d="M319 222q160 2 418-1l-1 12q-218-1-417 1ZM351 234l-2 43m347-44 3 44" fill="#efe7d7"/>
+    <path d="M448 18l4 12m18-13-4 11m19-3-8 8" stroke="#d0704a"/>
+  </g>
+</svg>

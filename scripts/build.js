@@ -231,6 +231,13 @@ function figureLinks(html, lang) {
     const alt = (img.match(/\salt="([^"]*)"/) || [])[1];
     if (!src || !alt || /\saria-hidden="true"/.test(img)) return tag;
     const full = tag.startsWith('<picture') ? ` data-avif="${photoFormats(src).avif}" data-webp="${photoFormats(src).webp}"` : '';
+    if (tag === img && src.endsWith('.svg')) {
+      const portrait = src.replace(/\.svg$/, '-portrait.svg');
+      const size = intrinsicSize(portrait);
+      if (size) {
+        tag = `<picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="${portrait}" width="${size.width}" height="${size.height}">${img}</picture>`;
+      }
+    }
     return `<a class="figure-link" href="${src}"${full} aria-label="${FIGURE_LINK_LABEL[lang]}${alt}">${tag}</a>`;
   });
 }

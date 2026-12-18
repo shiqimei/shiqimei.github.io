@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8X/EMLaFv261zOhedQkhbsWiqbxDm1yVX6TVPVkh/s0=' 'sha256-Eq3MoFFk+cppnDDOGfpGtUWAwJeLKzguXFZRqwdTnQM=' 'sha256-O9IeECPav1455U6s9qTGLRbYolBFn+1Icy7jwsnttlg=' 'sha256-ztAT1+iDc395lY2orQcAwWVmRuQ9l3I9bMtrxJCX/r0='; style-src 'self' 'unsafe-hashes' 'sha256-IgsHr2DHbovjwpvRl0jMgrHYrI3vMsXpilPKCg9cHAM=' 'sha256-MMls6rLm/4pFmoVH5rc0rjWoYYnDDT1NQdMJ5hRER8w=' 'sha256-UtfrClQZ2r4kAWcywGTAYRsyX/s2pkl4siMRQYgPck4=' 'sha256-f8xtKShAI6QDJbusiUA2p7OJV641YJmuPkFuaYoCTNU='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#faf7f0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1916" media="(prefers-color-scheme: dark)">
+  <title>从形式化证明到大规模自主 Agent - Shiqi Mei</title>
+  <script>
+    // Old links picked the language with ?lang=; each language now has its own address
+    try {
+      if (new URLSearchParams(location.search).get('lang') === 'en') location.replace('/posts/who-reviews-100-agents' + location.hash);
+    } catch (e) {}
+  </script>
+  <link rel="canonical" href="https://shiqimei.github.io/zh/posts/who-reviews-100-agents">
+  <link rel="alternate" hreflang="en" href="https://shiqimei.github.io/posts/who-reviews-100-agents">
+  <link rel="alternate" hreflang="zh" href="https://shiqimei.github.io/zh/posts/who-reviews-100-agents">
+  <link rel="alternate" hreflang="x-default" href="https://shiqimei.github.io/posts/who-reviews-100-agents">
+  <meta name="description" content="如果我同时带 100 个 Coding Agent，谁来验收它们写的代码？">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Shiqi Mei">
+  <meta property="og:title" content="从形式化证明到大规模自主 Agent">
+  <meta property="og:description" content="如果我同时带 100 个 Coding Agent，谁来验收它们写的代码？">
+  <meta property="og:url" content="https://shiqimei.github.io/zh/posts/who-reviews-100-agents">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="article:published_time" content="2026-12-18">
+  <meta property="article:tag" content="人与 AI">
+  <meta property="article:tag" content="工程实践">
+  <meta property="article:tag" content="智能体与上下文">
+  <meta property="og:image" content="https://shiqimei.github.io/images/og/zh/who-reviews-100-agents.png">
+  <meta property="og:image:secure_url" content="https://shiqimei.github.io/images/og/zh/who-reviews-100-agents.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="从形式化证明到大规模自主 Agent">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="从形式化证明到大规模自主 Agent">
+  <meta name="twitter:description" content="如果我同时带 100 个 Coding Agent，谁来验收它们写的代码？">
+  <meta name="twitter:image" content="https://shiqimei.github.io/images/og/zh/who-reviews-100-agents.png">
+  <meta name="twitter:image:alt" content="从形式化证明到大规模自主 Agent">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://shiqimei.github.io/zh/posts/who-reviews-100-agents#article","mainEntityOfPage":"https://shiqimei.github.io/zh/posts/who-reviews-100-agents","url":"https://shiqimei.github.io/zh/posts/who-reviews-100-agents","headline":"从形式化证明到大规模自主 Agent","datePublished":"2026-12-18","inLanguage":"zh-CN","author":{"@type":"Person","@id":"https://shiqimei.github.io/#person","name":"Shiqi Mei","url":"https://shiqimei.github.io/"},"isPartOf":{"@id":"https://shiqimei.github.io/#website"},"translationOfWork":{"@type":"BlogPosting","@id":"https://shiqimei.github.io/posts/who-reviews-100-agents#article","inLanguage":"en","url":"https://shiqimei.github.io/posts/who-reviews-100-agents"}}</script>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preload" href="/fonts/source-serif-4-latin-core.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin-core.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/post.css">
+  <link rel="alternate" type="application/rss+xml" hreflang="zh" title="Shiqi Mei（中文）" href="https://shiqimei.github.io/zh/feed.xml">
+  <link rel="alternate" type="application/rss+xml" hreflang="en" title="Shiqi Mei (English)" href="https://shiqimei.github.io/feed.xml">
+</head>
+<body>
+  <div class="container">
+    <header class="site-header">
+      <a class="skip-link" href="#main">跳到正文</a>
+      <a class="brand" href="/zh/">
+        <svg class="brand-mark sketch" viewBox="0 0 32 32" aria-hidden="true"><path class="clay" d="M28.3 16.1l-.5 2.5 -1 2.5 -1.3 2.1 -1.7 1.9 -2 1.5 -2.2 1.2 -2.3 .8 -2.1 .1 -2.2-.4 -2.1-1 -1.9-1.3 -1.8-1.7 -1.5-2.1 -1.1-2.3 -.6-2.6 -.2-2.4 .4-2.5 .8-2.4 1.4-2.2 1.9-2 2.2-1.4 2.4-.9 2.5-.2 2.4 .3 2.6 .8 2.2 1.3 2.1 1.6 1.7 1.9 1.2 2.1 .6 2.4z"/><path d="M9.7 18.3l.2-.5 .3-.5 .2-.5 .3-.4 .3-.5 .4-.4 .4-.4 .4-.4 .5-.3 .5-.3 .5-.3 .6-.2 .5-.1 .6-.1 .6-.1 .6 0 .5 .1 .6 .2 .6 .2 .5 .3 .5 .3 .4 .3 .5 .4 .4 .4 .3 .4 .3 .5 .3 .4 .3 .5 .2 .5 .2 .5"/></svg>
+        <span>Shiqi Mei</span>
+      </a>
+      <nav class="site-nav" aria-label="网站">
+        <a href="/zh/" class="nav-link active">文章</a>
+        <a href="/zh/gists.html" class="nav-link">小记</a>
+        <a href="/zh/projects.html" class="nav-link">项目</a>
+        <a href="/zh/about.html" class="nav-link">关于</a>
+      </nav>
+      <button type="button" class="search-btn" id="searchBtn" aria-keyshortcuts="Meta+K">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+        <span class="search-label">搜索</span>
+        <kbd aria-hidden="true">⌘K</kbd>
+      </button>
+    </header>
+
+    <main id="main" class="post-main">
+    <article>
+      <header class="post-header">
+        <p class="post-meta"><span><span class="post-meta-items"><time datetime="2026-12-18">2026 年 12 月 18 日</time> <span class="reading-time">约 3 分钟</span></span></span></p>
+        <h1 class="post-title">从形式化证明到大规模自主 Agent</h1>
+        <div class="lang-toggle visible" id="langToggle" role="group" aria-label="Language / 语言">
+          <a href="/posts/who-reviews-100-agents" hreflang="en" lang="en">English</a>
+          <a href="/zh/posts/who-reviews-100-agents" hreflang="zh" lang="zh-CN" class="active" aria-current="page">中文</a>
+        </div>
+      </header>
+
+      <div class="post-content">
+        <div class="lang-zh" lang="zh-CN">
+<p>如果我同时带 100 个 Coding Agent，谁来验收它们写的代码？</p>
+<div class="section-heading section-h2"><h2 id="从多写的-56-行说起">从多写的 56 行说起</h2><a class="section-link" href="#从多写的-56-行说起" aria-label="本节链接：从多写的 56 行说起" title="复制本节链接" data-pair="the-extra-56-rows"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<p>最近看到 <a href="https://arxiv.org/pdf/2612.05654">TensorLean</a> 用 Lean 4 为部分 PTX 指令建模，证明检查规则可靠，再拿它去查 GPU 程序。</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/ptx.svg" aria-label="全屏查看：TensorLean 根据 PTX 指令的内存读写语义，用在 Lean 4 中证明过的规则检查 GPU 程序。"><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/ptx-portrait.svg" width="760" height="933"><img class="illustration" src="/images/who-reviews-100-agents/ptx.svg" alt="TensorLean 根据 PTX 指令的内存读写语义，用在 Lean 4 中证明过的规则检查 GPU 程序。" width="760" height="346" fetchpriority="high" decoding="async"></picture></a>
+
+<p>DeepGEMM 里，两个专家各占 200 行。第一个还剩 72 行，线程块却写了 128 行。多出的 56 行，隔壁也在写。</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/overlap.svg" aria-label="全屏查看：两个线程块分别写第 128 到 255 行和第 200 到 327 行，斜线标出的 56 行发生了写冲突。"><img class="illustration" src="/images/who-reviews-100-agents/overlap.svg" alt="两个线程块分别写第 128 到 255 行和第 200 到 327 行，斜线标出的 56 行发生了写冲突。" width="760" height="268" loading="lazy" decoding="async"></a>
+
+<p>上游测试用了 4096 行，刚好整除。</p>
+<p>再看 <a href="https://arxiv.org/pdf/2607.13276">AWS Aurora DSQL</a>。用 TLA+ 和 P 检查完协议模型，真跑起来，网络出故障怎么办？</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/dsql.svg" aria-label="全屏查看：Aurora DSQL 在设计阶段检查协议模型，用 turmoil 模拟网络故障，也在有负载的集群上做故障注入。"><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/dsql-portrait.svg" width="760" height="1010"><img class="illustration" src="/images/who-reviews-100-agents/dsql.svg" alt="Aurora DSQL 在设计阶段检查协议模型，用 turmoil 模拟网络故障，也在有负载的集群上做故障注入。" width="760" height="486" loading="lazy" decoding="async"></picture></a>
+
+<div class="section-heading section-h2"><h2 id="形式化知识与符号主义">形式化知识与符号主义</h2><a class="section-link" href="#形式化知识与符号主义" aria-label="本节链接：形式化知识与符号主义" title="复制本节链接" data-pair="symbolic-ai-and-formalized-knowledge"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<p>符号主义 AI 的老项目 <a href="https://arxiv.org/abs/2308.04445">Cyc</a> 试着写下常识。<a href="https://mizar.uwb.edu.pl/">Mizar</a> 和 Lean 的 <a href="https://leanprover-community.github.io/mathlib4_docs/">mathlib</a> 积累了可以复用的数学证明。</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/knowledge-history.svg" aria-label="全屏查看：Cyc 表达常识中的概念、规则和例外，Mizar 和 mathlib 把数学知识组织成可复用、可检查的定义和定理。"><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/knowledge-history-portrait.svg" width="760" height="1041"><img class="illustration" src="/images/who-reviews-100-agents/knowledge-history.svg" alt="Cyc 表达常识中的概念、规则和例外，Mizar 和 mathlib 把数学知识组织成可复用、可检查的定义和定理。" width="760" height="465" loading="lazy" decoding="async"></picture></a>
+
+<p>把我眼里的常识写成你能拿来证明新结论的形式化知识，得补多少前提？</p>
+<div class="section-heading section-h2"><h2 id="llm-和证明系统互为补充">LLM 和证明系统互为补充</h2><a class="section-link" href="#llm-和证明系统互为补充" aria-label="本节链接：LLM 和证明系统互为补充" title="复制本节链接" data-pair="where-llms-and-provers-fit-together"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<a class="figure-link" href="/images/who-reviews-100-agents/partners.svg" aria-label="全屏查看：从猜想、自然语言理解、寻找证明到判断证明和大规模试错，Agent 擅长提出候选，Lean 擅长精确检查和反馈。"><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/partners-portrait.svg" width="760" height="1347"><img class="illustration" src="/images/who-reviews-100-agents/partners.svg" alt="从猜想、自然语言理解、寻找证明到判断证明和大规模试错，Agent 擅长提出候选，Lean 擅长精确检查和反馈。" width="760" height="583" loading="lazy" decoding="async"></picture></a>
+
+<p>Agent 猜引理，Lean 报告还差哪几步。思路可以换十次，最后的证明交给 <a href="https://lean-lang.org/doc/reference/latest/ValidatingProofs/">Lean 内核</a>检查。</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/proof-loop.svg" aria-label="全屏查看：Agent 把候选证明交给 Lean，拿回剩余目标继续尝试，最终由内核在给定的定义与公理下检查证明。"><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/proof-loop-portrait.svg" width="760" height="952"><img class="illustration" src="/images/who-reviews-100-agents/proof-loop.svg" alt="Agent 把候选证明交给 Lean，拿回剩余目标继续尝试，最终由内核在给定的定义与公理下检查证明。" width="760" height="397" loading="lazy" decoding="async"></picture></a>
+
+<p>要证哪句话，谁来定？</p>
+<div class="section-heading section-h2"><h2 id="形式化规格">形式化规格</h2><a class="section-link" href="#形式化规格" aria-label="本节链接：形式化规格" title="复制本节链接" data-pair="formal-specifications"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<p>把「什么叫做对」单独写成代码，就是形式化规格（Formal Specification）。实现随时可以换。</p>
+<div class="section-heading section-h3"><h3 id="从-coding-agent-到大规模自主-agent">从 Coding Agent 到大规模自主 Agent</h3><a class="section-link" href="#从-coding-agent-到大规模自主-agent" aria-label="本节链接：从 Coding Agent 到大规模自主 Agent" title="复制本节链接" data-pair="from-coding-agents-to-autonomy-at-scale"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<p>假设 100 个 Agent 一天写十万行代码，我的一天还是 24 小时。</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/review.svg" aria-label="全屏查看：一群 Agent 接连交来代码改动，只有一个人审核，桌上的改动已经摞得比人还高。"><img class="illustration" src="/images/who-reviews-100-agents/review.svg" alt="一群 Agent 接连交来代码改动，只有一个人审核，桌上的改动已经摞得比人还高。" width="760" height="304" loading="lazy" decoding="async"></a>
+
+<a class="figure-link" href="/images/who-reviews-100-agents/bottleneck.svg" aria-label="全屏查看：瓶颈从人写代码的速度，移到理解和修改、审核和验证，最后移到定义正确性并自动验证。"><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/bottleneck-portrait.svg" width="760" height="1083"><img class="illustration" src="/images/who-reviews-100-agents/bottleneck.svg" alt="瓶颈从人写代码的速度，移到理解和修改、审核和验证，最后移到定义正确性并自动验证。" width="760" height="536" loading="lazy" decoding="async"></picture></a>
+
+<p><strong>我想让人维护规格，Agent 维护实现和证明。</strong></p>
+<a class="figure-link" href="/images/who-reviews-100-agents/layers.svg" aria-label="全屏查看：人用自然语言表达意图，Agent 翻译并澄清歧义，以确认过的形式化规格为准，生成可替换的实现并证明它满足规格。"><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/layers-portrait.svg" width="760" height="1032"><img class="illustration" src="/images/who-reviews-100-agents/layers.svg" alt="人用自然语言表达意图，Agent 翻译并澄清歧义，以确认过的形式化规格为准，生成可替换的实现并证明它满足规格。" width="760" height="507" loading="lazy" decoding="async"></picture></a>
+
+<div class="section-heading section-h3"><h3 id="如果从第一天就为-agent-设计">如果从第一天就为 Agent 设计</h3><a class="section-link" href="#如果从第一天就为-agent-设计" aria-label="本节链接：如果从第一天就为 Agent 设计" title="复制本节链接" data-pair="designing-for-agents-from-day-one"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<p>函数只有规格也能进项目。证明没写完，互不依赖的目标已经可以分工。</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/principles.svg" aria-label="全屏查看：五条设计原则包括规格独立存在、允许未完成的中间状态、提供结构化接口、分开修改权限，以及优化时证明语义保持。"><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/principles-portrait.svg" width="760" height="1119"><img class="illustration" src="/images/who-reviews-100-agents/principles.svg" alt="五条设计原则包括规格独立存在、允许未完成的中间状态、提供结构化接口、分开修改权限，以及优化时证明语义保持。" width="760" height="630" loading="lazy" decoding="async"></picture></a>
+
+<p>这是我想给 Agent 的编译器接口。</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/interface.svg" aria-label="全屏查看：设想中的编译器接口允许 Agent 获取证明目标和上下文、搜索定理、尝试实现、检查等价性和查询依赖图。"><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/interface-portrait.svg" width="760" height="996"><img class="illustration" src="/images/who-reviews-100-agents/interface.svg" alt="设想中的编译器接口允许 Agent 获取证明目标和上下文、搜索定理、尝试实现、检查等价性和查询依赖图。" width="760" height="442" loading="lazy" decoding="async"></picture></a>
+
+<p>加上 <code>M % 128 == 0</code>，那 56 行的问题也消失了。可我原来能传 200 啊。<strong>改实现、改规格、加公理，权限得分开。</strong></p>
+<a class="figure-link" href="/images/who-reviews-100-agents/compiler.svg" aria-label="全屏查看：规格编译器把自然语言变成候选规格，检查一致性、覆盖性和可实现性，交人修正和确认，再交给 Agent 实现。"><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/compiler-portrait.svg" width="760" height="1195"><img class="illustration" src="/images/who-reviews-100-agents/compiler.svg" alt="规格编译器把自然语言变成候选规格，检查一致性、覆盖性和可实现性，交人修正和确认，再交给 Agent 实现。" width="760" height="658" loading="lazy" decoding="async"></picture></a>
+
+<div class="section-heading section-h2"><h2 id="需求形式化与精化">需求形式化与精化</h2><a class="section-link" href="#需求形式化与精化" aria-label="本节链接：需求形式化与精化" title="复制本节链接" data-pair="formalizing-and-refining-a-requirement"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<p>写代码之前，我希望规格编译器先回来问我几个问题。</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/boundaries.svg" aria-label="全屏查看：人审核规格是否符合意图，用形式化证明检查实现，再用可信编译和运行时验证检查实际执行。"><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/boundaries-portrait.svg" width="760" height="1078"><img class="illustration" src="/images/who-reviews-100-agents/boundaries.svg" alt="人审核规格是否符合意图，用形式化证明检查实现，再用可信编译和运行时验证检查实际执行。" width="760" height="536" loading="lazy" decoding="async"></picture></a>
+
+<p>我把规格这一层叫 FormSpec。在我设想的工具链里，要把 Lean 的保证带到二进制，还得证明编译保持语义。</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/architecture.svg" aria-label="全屏查看：设想中，人给出意图，Agent 提交 FormSpec、实现和证明，内核检查证明，经验证的编译器产出程序和证书。"><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/architecture-portrait.svg" width="760" height="1165"><img class="illustration" src="/images/who-reviews-100-agents/architecture.svg" alt="设想中，人给出意图，Agent 提交 FormSpec、实现和证明，内核检查证明，经验证的编译器产出程序和证书。" width="760" height="698" loading="lazy" decoding="async"></picture></a>
+
+<a class="figure-link" href="/images/who-reviews-100-agents/runtime.svg" aria-label="全屏查看：后续还需要运行时验证，以及对操作系统、数据库和网络行为的明确建模。"><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/runtime-portrait.svg" width="760" height="997"><img class="illustration" src="/images/who-reviews-100-agents/runtime.svg" alt="后续还需要运行时验证，以及对操作系统、数据库和网络行为的明确建模。" width="760" height="392" loading="lazy" decoding="async"></picture></a>
+
+<p>就拿这个博客试试。「把这个系列的文章按顺序排好。」</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/questions.svg" aria-label="全屏查看：两篇互相要求优先是冲突，同日文章谁在前是可能的遗漏，三篇不能删却只给两个位置则无法实现。"><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/questions-portrait.svg" width="760" height="1129"><img class="illustration" src="/images/who-reviews-100-agents/questions.svg" alt="两篇互相要求优先是冲突，同日文章谁在前是可能的遗漏，三篇不能删却只给两个位置则无法实现。" width="760" height="555" loading="lazy" decoding="async"></picture></a>
+
+<p>第二个问题是真的。《新引擎》前三篇同日发布。<a href="/zh/">首页</a>上的顺序，和从<a href="/zh/posts/end-of-human-bandwidth">第一篇</a>点「下一篇」的顺序不同。</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/reading-order.svg" aria-label="全屏查看：同日发布的三篇文章，两种排法都满足日期规则，只有一二三也满足篇号规则。"><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/reading-order-portrait.svg" width="760" height="921"><img class="illustration" src="/images/who-reviews-100-agents/reading-order.svg" alt="同日发布的三篇文章，两种排法都满足日期规则，只有一二三也满足篇号规则。" width="760" height="457" loading="lazy" decoding="async"></picture></a>
+
+<p>先按日期升序，再加一条「同日按篇号排」。新版允许的排法，旧版都允许。这就是<strong>精化</strong>。</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/calculus.svg" aria-label="全屏查看：意图先形式化为抽象规格，经过零次或多次精化得到具体规格，再实现并附上证明。绿色集合中的行为仍在蓝色集合内。"><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/calculus-portrait.svg" width="760" height="1146"><img class="illustration" src="/images/who-reviews-100-agents/calculus.svg" alt="意图先形式化为抽象规格，经过零次或多次精化得到具体规格，再实现并附上证明。绿色集合中的行为仍在蓝色集合内。" width="760" height="575" loading="lazy" decoding="async"></picture></a>
+
+<p>规格演算要说清每一步保留了什么。找不到反例，还不足以证明需求完整。</p>
+<div class="section-heading section-h2"><h2 id="自然语言依赖共享语义">自然语言依赖共享语义</h2><a class="section-link" href="#自然语言依赖共享语义" aria-label="本节链接：自然语言依赖共享语义" title="复制本节链接" data-pair="natural-language-runs-on-shared-meaning"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<p><strong>人真正离不开的是共享的语义，以及一起建立新语义的能力。</strong></p>
+<a class="figure-link" href="/images/who-reviews-100-agents/meaning.svg" aria-label="全屏查看：自然语言复用共享知识，让人先用还没成形的概念，也能描述尚未理解的现象，比如滑动有点黏。"><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/meaning-portrait.svg" width="760" height="1151"><img class="illustration" src="/images/who-reviews-100-agents/meaning.svg" alt="自然语言复用共享知识，让人先用还没成形的概念，也能描述尚未理解的现象，比如滑动有点黏。" width="760" height="524" loading="lazy" decoding="async"></picture></a>
+
+<p>我说「还剩三个苹果」，你顺路买了一袋回来。我哪句话让你买了？</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/semantics.svg" aria-label="全屏查看：从符号、语法、语义、语用到接地，Count(Apple) = 3 表示数量，但是否要补货、什么算苹果还需要上下文。"><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/semantics-portrait.svg" width="760" height="1108"><img class="illustration" src="/images/who-reviews-100-agents/semantics.svg" alt="从符号、语法、语义、语用到接地，Count(Apple) = 3 表示数量，但是否要补货、什么算苹果还需要上下文。" width="760" height="564" loading="lazy" decoding="async"></picture></a>
+
+<p>我希望 FormSpec 允许需求一开始就不明确。</p>
+<ol>
+<li>形式化内核不依赖自然语言。</li>
+<li>未完整定义的概念也能有形式化身份。</li>
+<li>语义不确定性可以显式表达、交换和精化。</li>
+</ol>
+<a class="figure-link" href="/images/who-reviews-100-agents/uncertainty.svg" aria-label="全屏查看：在同日排序规则尚未选定时，先给 tieBreak 一个名字和类型，Agent 可以传递候选顺序，确定规则后再缩小选择。"><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/uncertainty-portrait.svg" width="760" height="1003"><img class="illustration" src="/images/who-reviews-100-agents/uncertainty.svg" alt="在同日排序规则尚未选定时，先给 tieBreak 一个名字和类型，Agent 可以传递候选顺序，确定规则后再缩小选择。" width="760" height="511" loading="lazy" decoding="async"></picture></a>
+
+<p>同日怎么排还没定，已经可以证明，任意 <code>tieBreak</code> 都不会打乱日期顺序。</p>
+<div class="section-heading section-h2"><h2 id="符号接地问题">符号接地问题</h2><a class="section-link" href="#符号接地问题" aria-label="本节链接：符号接地问题" title="复制本节链接" data-pair="the-symbol-grounding-problem"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<p>桌上有几个苹果？</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/apples.svg" aria-label="全屏查看：桌上有一个完整苹果和两个半个苹果，机器人在想应该回答一、二还是三。"><img class="illustration" src="/images/who-reviews-100-agents/apples.svg" alt="桌上有一个完整苹果和两个半个苹果，机器人在想应该回答一、二还是三。" width="760" height="244" loading="lazy" decoding="async"></a>
+
+<a class="figure-link" href="/images/who-reviews-100-agents/grounding.svg" aria-label="全屏查看：按能装进礼盒的整果算是一个，做派有两个苹果的量，机械臂一次拿一块要抓三次。"><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/grounding-portrait.svg" width="760" height="997"><img class="illustration" src="/images/who-reviews-100-agents/grounding.svg" alt="按能装进礼盒的整果算是一个，做派有两个苹果的量，机械臂一次拿一块要抓三次。" width="760" height="364" loading="lazy" decoding="async"></picture></a>
+
+<p><code>Apple</code> 怎么和镜头里的实物对上？这是<a href="https://arxiv.org/abs/cs/9906002">符号接地问题</a>。认出来以后，按什么单位数，还得看任务。</p>
+<div class="section-heading section-h3"><h3 id="两个-agent-可以不用自然语言吗">两个 Agent 可以不用自然语言吗</h3><a class="section-link" href="#两个-agent-可以不用自然语言吗" aria-label="本节链接：两个 Agent 可以不用自然语言吗" title="复制本节链接" data-pair="can-two-agents-skip-natural-language"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<p>共享定义和假设之后，可以用内容哈希指向同一份规格。</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/shared-spec.svg" aria-label="全屏查看：共享的形式化内核连接逻辑、类型和显式的世界模型，Agent 通过内容寻址复用同一份规格。"><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/shared-spec-portrait.svg" width="760" height="1028"><img class="illustration" src="/images/who-reviews-100-agents/shared-spec.svg" alt="共享的形式化内核连接逻辑、类型和显式的世界模型，Agent 通过内容寻址复用同一份规格。" width="760" height="526" loading="lazy" decoding="async"></picture></a>
+
+<p>给自然数列表排序，发这段 Lean 4 就够了。</p>
+<div class="code-block"><pre class="shiki shiki-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8" tabindex="0"><code><span class="line"><span style="color:#d73948;--shiki-dark:#F97583">def</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> SortSpec</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (input out : List Nat) : </span><span style="color:#d73948;--shiki-dark:#F97583">Prop</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> :=</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  out.Pairwise (· ≤ ·) ∧ out.Perm input</span></span></code></pre>
+        <button type="button" class="copy-btn" aria-label="复制代码" lang="zh-CN">
+          <svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">复制</span>
+        </button>
+      </div><a class="figure-link" href="/images/who-reviews-100-agents/sort.svg" aria-label="全屏查看：输出空列表也满足有序。加上排列条件后，输入 3、1、1 时，两个 1 都得保留。"><img class="illustration" src="/images/who-reviews-100-agents/sort.svg" alt="输出空列表也满足有序。加上排列条件后，输入 3、1、1 时，两个 1 都得保留。" width="760" height="250" loading="lazy" decoding="async"></a>
+
+<p>空列表也有序。加上 <code>Perm</code>，两个 1 都得还给我。<a href="/public/code/WhoReviews.lean">下载 Lean 文件</a>检查排序和精化证明。</p>
+<div class="section-heading section-h2"><h2 id="agent-之间共享什么">Agent 之间共享什么</h2><a class="section-link" href="#agent-之间共享什么" aria-label="本节链接：Agent 之间共享什么" title="复制本节链接" data-pair="what-agents-share"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<p>两个 Agent 各有自己的世界模型，靠重叠的常识理解彼此。</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/worlds.svg" aria-label="全屏查看：两个 Agent 的世界模型有重叠。它们借共享知识理解任务，用 FormSpec 传递这次明确约定的部分。"><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/worlds-portrait.svg" width="760" height="915"><img class="illustration" src="/images/who-reviews-100-agents/worlds.svg" alt="两个 Agent 的世界模型有重叠。它们借共享知识理解任务，用 FormSpec 传递这次明确约定的部分。" width="760" height="437" loading="lazy" decoding="async"></picture></a>
+
+<p>我在试做 FKR（Formal Knowledge Registry）。像用 npm 一样，装一个 Lean 包，就能引用别人的定理。</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/packages.svg" aria-label="全屏查看：Ledger 证明成功扣款后余额加扣款额等于原余额。Checkout 引用两次这个定理，证明两次成功扣款的总额不超过预算。"><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/packages-portrait.svg" width="760" height="952"><img class="illustration" src="/images/who-reviews-100-agents/packages.svg" alt="Ledger 证明成功扣款后余额加扣款额等于原余额。Checkout 引用两次这个定理，证明两次成功扣款的总额不超过预算。" width="760" height="381" loading="lazy" decoding="async"></picture></a>
+
+<p>同一笔订单超时重试，扣了两次，预算够，证明照样过。要防重扣，得定义「同一笔」。</p>
+<a class="figure-link" href="/images/who-reviews-100-agents/knowledge-stack.svg" aria-label="全屏查看：世界知识帮助理解。可复用的定义、定理和规格提供共同的形式语义。FormSpec 在上面表达意图和约束，协商、精化并交换证据。"><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/knowledge-stack-portrait.svg" width="760" height="1053"><img class="illustration" src="/images/who-reviews-100-agents/knowledge-stack.svg" alt="世界知识帮助理解。可复用的定义、定理和规格提供共同的形式语义。FormSpec 在上面表达意图和约束，协商、精化并交换证据。" width="760" height="574" loading="lazy" decoding="async"></picture></a>
+
+<p><strong>隐式知识可以参与理解、推理、生成和协商。形式化证明依赖的前提，必须显式化，才能获得相应的证明保证。</strong></p>
+<div class="section-heading section-h2"><h2 id="最终目标">最终目标</h2><a class="section-link" href="#最终目标" aria-label="本节链接：最终目标" title="复制本节链接" data-pair="where-i-want-this-to-go"><svg class="section-link-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.5c-1.1-1.2-1-2.9.2-4l2.4-2.3c1.2-1.1 3-1.1 4.1.1 1.1 1.2 1 2.9-.1 4l-1.3 1.3"/><path d="M11.5 8.6c1.1 1.2 1 2.9-.2 4l-2.4 2.3c-1.2 1.1-3 1.1-4.1-.1-1.1-1.2-1-2.9.1-4l1.3-1.3"/></svg></a></div>
+<a class="figure-link" href="/images/who-reviews-100-agents/goals.svg" aria-label="全屏查看：人通过规格和精化定义正确性，Agent 通过规格通信并交换证据，自动验证支撑更多自主 Agent 协作。"><picture><source media="(max-width: 519px)" type="image/svg+xml" srcset="/images/who-reviews-100-agents/goals-portrait.svg" width="760" height="1132"><img class="illustration" src="/images/who-reviews-100-agents/goals.svg" alt="人通过规格和精化定义正确性，Agent 通过规格通信并交换证据，自动验证支撑更多自主 Agent 协作。" width="760" height="558" loading="lazy" decoding="async"></picture></a>
+
+<p>我希望自己只用审一次规则，100 个 Agent 每次改完代码，都能拿这份规则重新验证。</p>
+
+</div>
+      </div>
+    </article>
+    <section class="read-next" aria-label="更多文章">
+      <div class="read-next-pager">
+        <a class="read-next-link prev" href="/zh/posts/demand-is-not-the-bottleneck" rel="prev">
+          <span class="read-next-label"><span aria-hidden="true">&larr; </span>上一篇</span>
+          <span class="read-next-title">有限的不是需求，是说出需求</span>
+        </a>
+      </div>
+      <h2 class="read-next-heading">相关文章</h2>
+      <ul class="read-next-related">
+        <li><a href="/zh/posts/the-living-kernel">新引擎：活内核</a> <time class="read-next-date" datetime="2026-02-24">2026 年 2 月 24 日</time></li>
+        <li><a href="/zh/posts/the-context-protocol">新引擎：上下文协议</a> <time class="read-next-date" datetime="2026-02-21">2026 年 2 月 21 日</time></li>
+        <li><a href="/zh/posts/ai-agents-code-universal-tool">AI 智能体与工具范式转变：代码作为通用工具</a> <time class="read-next-date" datetime="2025-08-07">2025 年 8 月 7 日</time></li>
+      </ul>
+      <p class="read-next-subscribe"><svg class="read-next-feed-mark" viewBox="0 0 20 20" aria-hidden="true"><circle cx="4.8" cy="15.4" r="1.6"/><path d="M3.6 9.4c3.9-.2 7.1 3 7 6.9"/><path d="M3.8 4.1c6.8-.3 12.4 5.2 12.2 12.1"/></svg><a class="read-next-feed" href="/zh/feed.xml" type="application/rss+xml">用 RSS 订阅</a>，新文章会出现在你的阅读器里。</p>
+    </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>&copy; 2026 世祺</p>
+    </footer>
+  </div>
+  <script src="/js/copy-code.js" defer></script>
+  <script>(function(){var d=document,b=d.getElementById('searchBtn'),state=0,open=0,warm=0,proxy=null;if(!b)return;
+function drop(){if(proxy){proxy.remove();proxy=null}}
+function load(){if(state)return;state=1;var s=d.createElement('script');s.src='/js/search.js';
+s.onload=function(){off();if(warm)b.dispatchEvent(new Event('pointerenter'));if(open){b.click();var i=d.getElementById('searchInput');if(proxy&&proxy.value&&i){i.value=proxy.value;i.dispatchEvent(new Event('input'))}}drop()};
+s.onerror=function(){state=0;open=0;s.remove();drop()};d.body.appendChild(s)}
+function hover(){warm=1;load()}
+function click(e){e.preventDefault();open=1;if(!proxy){proxy=d.createElement('input');proxy.className='search-focus-proxy';proxy.tabIndex=-1;proxy.setAttribute('aria-hidden','true');d.body.appendChild(proxy);proxy.focus({preventScroll:true})}load()}
+function key(e){if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();open=1;load()}}
+function off(){b.removeEventListener('pointerenter',hover);b.removeEventListener('focus',hover);b.removeEventListener('click',click);d.removeEventListener('keydown',key)}
+b.addEventListener('pointerenter',hover);b.addEventListener('focus',hover);b.addEventListener('click',click);d.addEventListener('keydown',key)})();</script>
+  <script>(function(){var d=document,state=0,pending=null,L=d.querySelectorAll('a.figure-link');
+for(var i=0;i<L.length;i++)L[i].setAttribute('aria-haspopup','dialog');if(history.state&&history.state.lightbox)history.replaceState(null,'');
+function fig(e){return e.target.closest&&e.target.closest('a.figure-link')}
+function load(){if(state)return;state=1;var s=d.createElement('script');s.src='/js/lightbox.js';
+s.onload=function(){off();var a=pending;pending=null;if(a)a.click()};
+s.onerror=function(){state=0;s.remove();var a=pending;pending=null;if(a)location.href=a.href};d.body.appendChild(s)}
+function near(e){if(fig(e))load()}
+function click(e){var a=fig(e);if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();pending=a;load()}
+function off(){d.removeEventListener('pointerover',near);d.removeEventListener('focusin',near);d.removeEventListener('touchstart',near);d.removeEventListener('click',click)}
+d.addEventListener('pointerover',near);d.addEventListener('focusin',near);d.addEventListener('touchstart',near,{passive:true});d.addEventListener('click',click)})();</script>
+  <script src="/js/section-link.js" defer></script>
+  <script>(function(){var w=navigator.serviceWorker;if(!w)return;addEventListener('load',function(){if(window.__blogDev)return;var c=navigator.connection,light=!!(c&&(c.saveData||/2g$/.test(c.effectiveType||''))),k=window.caches;function go(){(k?(light?k.open('blog-save-data'):k.delete('blog-save-data')).catch(function(){}):Promise.resolve()).then(function(){return w.register('/sw.js',{updateViaCache:'none'})}).then(function(){return w.ready}).then(function(){function keep(){w.controller.postMessage({type:'keep',page:location.href,light:light,files:performance.getEntriesByType('resource').map(function(e){return e.name})});if(light)return;Array.prototype.forEach.call(document.querySelectorAll('img[loading=lazy]'),function(i){if(i.getClientRects().length)i.loading='eager'})}if(w.controller)keep();else w.addEventListener('controllerchange',keep,{once:true})}).catch(function(){})}if(window.requestIdleCallback)requestIdleCallback(go,{timeout:3000});else setTimeout(go,1000)})})();</script>
+</body>
+</html>

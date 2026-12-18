@@ -9,6 +9,16 @@
   },
   {
     "type": "post",
+    "title": "From Formal Proofs to Autonomy at Scale",
+    "excerpt": "A GPU kernel wrote 56 rows too many. If I put a hundred coding agents to work, how do I tell them which rows they can touch?",
+    "date": "Dec 18, 2026",
+    "url": "posts/who-reviews-100-agents",
+    "zhUrl": "zh/posts/who-reviews-100-agents",
+    "zhTitle": "从形式化证明到大规模自主 Agent",
+    "zhExcerpt": "如果我同时带 100 个 Coding Agent，谁来验收它们写的代码？"
+  },
+  {
+    "type": "post",
     "title": "Demand Isn't Scarce. Saying It Is.",
     "excerpt": "Agents today are a donkey at a millstone: one lash, one lap. It looks like human demand is the limit. It isn't. Demand is everywhere. What's scarce is the human bandwidth to say it.",
     "date": "Nov 29, 2026",

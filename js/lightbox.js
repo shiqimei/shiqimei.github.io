@@ -39,6 +39,9 @@
     dlg.addEventListener('pointermove', onMove);
     dlg.addEventListener('pointerup', onUp);
     dlg.addEventListener('pointercancel', onUp);
+    dlg.addEventListener('touchstart', function (event) {
+      if (event.target === dlg) event.preventDefault();
+    }, { passive: false });
     dlg.addEventListener('wheel', onWheel, { passive: false });
     dlg.addEventListener('gesturestart', function (e) { e.preventDefault(); }); // iOS: no page zoom behind
     window.addEventListener('resize', function () { if (dlg.open) { fit(); clampAndCommit(); } });
@@ -90,15 +93,17 @@
     var src = link.querySelector('img');
     if (!dlg) build();
     opener = link;
-    var w = +src.getAttribute('width'), h = +src.getAttribute('height');
+    var variant = link.querySelector('source[media][type="image/svg+xml"]');
+    var size = variant && matchMedia(variant.media).matches ? variant : src;
+    var w = +size.getAttribute('width'), h = +size.getAttribute('height');
     ratio = w && h ? w / h : (src.naturalWidth / src.naturalHeight) || 1;
     img.alt = src.alt;
     img.removeAttribute('src');
-    img.src = src.currentSrc || src.src; // already loaded: shows at once
+    img.src = size === variant ? variant.srcset : src.currentSrc || src.src;
     // a photo: the full file in the format the page shows (AVIF / WebP copies on the link, BLO-62), else the JPEG / PNG
     var shown = /\.(avif|webp)(?:[?#]|$)/i.exec(img.src);
     var full = shown && link.getAttribute('data-' + shown[1].toLowerCase()) ? new URL(link.getAttribute('data-' + shown[1].toLowerCase()), location.href).href : link.href;
-    if (full !== img.src) { // a phone-size srcset copy: swap in the full file when it arrives
+    if (!variant && full !== img.src) { // a phone-size srcset copy: swap in the full file when it arrives
       var big = new Image();
       big.onload = function () { if (dlg.open && opener === link) img.src = full; };
       big.src = full;

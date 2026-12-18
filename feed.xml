@@ -5,8 +5,128 @@
     <link>https://shiqimei.github.io/</link>
     <description>notes on software, systems, and tools</description>
     <language>en</language>
-    <lastBuildDate>Sun, 29 Nov 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 18 Dec 2026 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://shiqimei.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>From Formal Proofs to Autonomy at Scale</title>
+      <link>https://shiqimei.github.io/posts/who-reviews-100-agents</link>
+      <guid isPermaLink="true">https://shiqimei.github.io/posts/who-reviews-100-agents?lang=en</guid>
+      <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
+      <description>A GPU kernel wrote 56 rows too many. If I put a hundred coding agents to work, how do I tell them which rows they can touch?</description>
+      <content:encoded><![CDATA[<p>If I put 100 coding agents to work, who reviews their code?</p>
+<h2>The extra 56 rows</h2>
+<p><a href="https://arxiv.org/pdf/2612.05654">TensorLean</a> checks GPU kernels using rules proved sound in Lean 4 for a subset of NVIDIA PTX.</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/ptx.png" alt="TensorLean checks memory operations in compiled PTX using rules proved sound against a model in Lean 4.">
+
+<p>In DeepGEMM, two experts each get 200 rows. A block wrote 128 with only 72 left. Both experts wrote the same 56 rows.</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/overlap.png" alt="One block writes rows 128 through 255. Another writes 200 through 327. The hatched 56 rows get both writes.">
+
+<p>The tests used 4,096 rows. No remainder.</p>
+<p><a href="https://arxiv.org/pdf/2607.13276">Aurora DSQL</a> used TLA+ and P to check protocols. What about network failures in the running system?</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/dsql.png" alt="Aurora DSQL checks protocol models, simulates network failures with turmoil, and injects faults under load.">
+
+<h2>Symbolic AI and formalized knowledge</h2>
+<p><a href="https://arxiv.org/abs/2308.04445">Cyc</a> tried to encode common sense. <a href="https://mizar.uwb.edu.pl/">Mizar</a> and Lean’s <a href="https://leanprover-community.github.io/mathlib4_docs/">mathlib</a> give us reusable mathematics.</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/knowledge-history.png" alt="Cyc records concepts, rules and exceptions. Mizar and mathlib collect mathematical definitions and machine-checked proofs.">
+
+<p>How many hidden assumptions do you need to reuse my proof?</p>
+<h2>Where LLMs and provers fit together</h2>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/partners.png" alt="An agent proposes conjectures, interprets requests and explores proof ideas. Lean runs tactics, checks proofs and reports the remaining goals.">
+
+<p>An agent tries a lemma. Lean reports the remaining goals. After ten false starts, the <a href="https://lean-lang.org/doc/reference/latest/ValidatingProofs/">kernel</a> checks the final proof.</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/proof-loop.png" alt="The agent sends a proof attempt, receives outstanding goals, and tries again until the kernel can check the proof under the stated assumptions.">
+
+<p>Who picked the statement to prove?</p>
+<h2>Formal specifications</h2>
+<p>A formal specification lets me write down what counts as correct once, then swap implementations.</p>
+<h3>From coding agents to autonomy at scale</h3>
+<p>Suppose my 100 agents write 100,000 lines a day. I still have 24 hours.</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/review.png" alt="Agents keep sending changes to a lone reviewer. The stack on the desk has grown taller than the reviewer.">
+
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/bottleneck.png" alt="The bottleneck moves from writing code to editing it, reviewing it, then defining correctness and automating the checks.">
+
+<p><strong>I’d maintain the specification and let agents maintain the code and proofs.</strong></p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/layers.png" alt="A person describes the intent. An agent resolves ambiguities, then supplies an implementation and a proof against the agreed specification.">
+
+<h3>Designing for agents from day one</h3>
+<p>Give an unfinished function a spec. Agents can already work on independent proof goals.</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/principles.png" alt="Make specs first-class, keep unfinished work shareable, expose compiler queries, separate permissions, and prove that optimizations preserve the required behavior.">
+
+<p>Here’s the compiler interface I’d want.</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/interface.png" alt="Six proposed compiler calls expose goals, context, theorems, implementation trials, equivalence checks and dependencies.">
+
+<p>Requiring <code>M % 128 == 0</code> also makes our bug disappear. But I used to be allowed to pass 200. <strong>Changing a spec or adding an axiom needs separate permission.</strong></p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/compiler.png" alt="A spec compiler looks for conflicts, gaps and impossible constraints. A human revises the candidate before agents implement the reviewed specification.">
+
+<h2>Formalizing and refining a requirement</h2>
+<p>I want a spec compiler to ask questions before anyone writes code.</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/boundaries.png" alt="People review intent. Proofs check implementations. Compilation and runtime checks address what actually executes.">
+
+<p>I call this layer FormSpec. To extend a Lean proof to a binary, I’d also need evidence that compilation preserves behavior.</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/architecture.png" alt="In the proposed toolchain, an agent produces a spec, code and proof. A kernel checks the proof and a verified compiler produces a binary with a certificate.">
+
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/runtime.png" alt="Future work includes runtime checks and explicit models of the OS, database and network.">
+
+<p>“Put this series of posts in order.” What could go wrong?</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/questions.png" alt="Two posts cannot each precede the other. A tie may need a rule. Three required posts cannot fit in two single-post slots.">
+
+<p>I published three parts of The New Engine on the same day. Compare the <a href="https://shiqimei.github.io/">home page</a> with the Next links from <a href="https://shiqimei.github.io/posts/end-of-human-bandwidth">Part I</a>.</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/reading-order.png" alt="Both orders pass a date-only check for the three posts. Only 1, 2, 3 also passes a part-number check.">
+
+<p>Start with oldest first. Break ties by part number. Every order still allowed satisfies the original rule. That’s <strong>refinement</strong>.</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/calculus.png" alt="Formalize intent, refine the abstract spec zero or more times, and implement the resulting spec. The smaller set of allowed behaviors stays inside the larger one.">
+
+<p>A specification calculus tracks what changed and what survived. Searching for counterexamples alone can’t certify completeness.</p>
+<h2>Natural language runs on shared meaning</h2>
+<p><strong>We need shared meanings and a way to invent new ones together.</strong></p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/meaning.png" alt="We draw on shared knowledge, use ideas before defining them, and describe things we can't yet explain, like scrolling that feels sticky.">
+
+<p>“Three apples left.” You buy a bag on your way home. Where did I ask you to?</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/semantics.png" alt="The symbols and syntax of Count(Apple) = 3 give a count. Context tells us whether to reorder. Grounding connects Apple to the world.">
+
+<p>I’d give FormSpec three rules.</p>
+<ol>
+<li>Keep natural language out of the kernel.</li>
+<li>Give unfinished concepts a formal identity.</li>
+<li>Make uncertainty explicit, shareable and refinable.</li>
+</ol>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/uncertainty.png" alt="Give the undecided tie breaker a name and type. Agents can exchange candidate orders and narrow the choices later.">
+
+<p>For any <code>tieBreak</code>, the dates still run in order.</p>
+<h2>The symbol grounding problem</h2>
+<p>How many apples are on the table?</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/apples.png" alt="An agent sees one whole apple and two halves and considers three different answers.">
+
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/grounding.png" alt="A packer has one intact apple, a baker has two apples' worth of fruit, and a robot needs three pickups.">
+
+<p>Connecting <code>Apple</code> to what a camera sees is the <a href="https://arxiv.org/abs/cs/9906002">symbol grounding problem</a>. The task determines the unit.</p>
+<h3>Can two agents skip natural language?</h3>
+<p>Yes, given shared definitions and assumptions. A content hash can identify the agreed spec.</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/shared-spec.png" alt="Agents use a shared formal core, logic, types and explicit world models to refer to the same content-addressed specifications.">
+
+<p>Here’s a sorting request in Lean 4.</p>
+<pre><code>def SortSpec (input out : List Nat) : Prop :=
+  out.Pairwise (· ≤ ·) ∧ out.Perm input</code></pre>
+
+      <img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/sort.png" alt="The empty list is sorted. Only the second output also returns both ones and the three.">
+
+<p>An empty list is sorted. <code>Perm</code> makes the agent give me back both ones. <a href="https://shiqimei.github.io/public/code/WhoReviews.lean">Check the Lean proofs</a> for sorting and refinement.</p>
+<h2>What agents share</h2>
+<p>Two agents can draw on overlapping world knowledge to interpret a request.</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/worlds.png" alt="Agents draw on the overlap of their world models to understand each other. FormSpec carries the explicit agreement.">
+
+<p>I’m experimenting with FKR, a Formal Knowledge Registry. I install a Lean package to reuse someone else’s theorem.</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/packages.png" alt="Ledger proves that a successful debit conserves the balance. Checkout applies the theorem twice to prove that two successful debits stay within budget.">
+
+<p>A retry charges me twice, still within budget. What counts as “the same order”?</p>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/knowledge-stack.png" alt="Shared world knowledge supports understanding, a formal library supplies reusable definitions and proofs, and FormSpec carries intent, negotiation and evidence.">
+
+<p><strong>Implicit knowledge helps us understand, reason, generate and negotiate. A proof needs its premises made explicit.</strong></p>
+<h2>Where I want this to go</h2>
+<img src="https://shiqimei.github.io/images/feed/who-reviews-100-agents/goals.png" alt="People define correctness, agents exchange checkable specifications, and automated verification supports many autonomous agents working together.">
+
+<p>I want to review the rule once and let all 100 agents check every change against it.</p>]]></content:encoded>
+    </item>
     <item>
       <title>Demand Isn&apos;t Scarce. Saying It Is.</title>
       <link>https://shiqimei.github.io/posts/demand-is-not-the-bottleneck</link>

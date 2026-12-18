@@ -196,7 +196,11 @@ async function browserChecks() {
           a[i].scrollIntoView({ block: 'center' });
           const img = a[i].querySelector('img');
           const avif = a[i].getAttribute('data-avif');
+          const variant = a[i].querySelector('source[type="image/svg+xml"][media]');
+          const portrait = variant && matchMedia(variant.media).matches;
           return { href: a[i].href, label: a[i].getAttribute('aria-label'), svg: /\.svg$/.test(a[i].href), srcset: img.hasAttribute('srcset'), alt: img.alt,
+            expected: portrait ? new URL(variant.srcset, location.href).href : a[i].href,
+            aspect: portrait ? +variant.getAttribute('width') / +variant.getAttribute('height') : null,
             avif: avif && new URL(avif, location.href).href, width: +img.getAttribute('width') };
         }, i);
         await sleep(50);
@@ -210,7 +214,8 @@ async function browserChecks() {
         if (!s.open) { fail(fig, 'did not open'); continue; }
         opened++;
         if (s.label !== DIALOG[p.lang]) fail(fig, `dialog label "${s.label}", expected "${DIALOG[p.lang]}"`);
-        if (!info.srcset && s.src !== info.href) fail(fig, `shows ${s.src}, expected ${info.href}`);
+        if (!info.srcset && s.src !== info.expected) fail(fig, `shows ${s.src}, expected ${info.expected}`);
+        if (info.aspect && Math.abs(s.rect.w / s.rect.h - info.aspect) > 0.002) fail(fig, 'wrong aspect ratio for the phone illustration');
         // a photo (BLO-62): Chrome shows AVIF, so the viewer must end on the full-size AVIF, not a phone copy or the JPEG
         if (info.avif) {
           const full = await page.waitForFunction((want, w) => {
