@@ -23,7 +23,7 @@ function site() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'check-feeds-test-'));
   temps.push(root);
   for (const f of fs.readdirSync(REPO)) if (/\.(html|xml)$/.test(f)) fs.copyFileSync(path.join(REPO, f), path.join(root, f));
-  for (const d of ['posts', 'zh', 'images', 'src']) fs.cpSync(path.join(REPO, d), path.join(root, d), { recursive: true });
+  for (const d of ['posts', 'zh', 'images', 'public', 'src']) fs.cpSync(path.join(REPO, d), path.join(root, d), { recursive: true });
   return root;
 }
 function edit(root, file, fn) {
@@ -48,7 +48,8 @@ const inItem = (link, fn) => xml => xml.replace(new RegExp(`(<link>${link.replac
 test('the committed feeds pass', () => {
   const { status, out } = run(site());
   assert.equal(status, 0, out);
-  assert.match(out, /54 items/);
+  const postCount = fs.readdirSync(path.join(REPO, 'src/posts')).filter(file => file.endsWith('.md')).length;
+  assert.match(out, new RegExp(`2 feeds, ${2 * postCount} items with full text`));
   assert.match(out, /all OK/);
 });
 
